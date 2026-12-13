@@ -12,16 +12,26 @@ namespace SteelGearRogue.Core
     {
         public const int SubWavesPerStage = 10;
         public const float SubWaveDurationSec = 120f; // 10 x 120s = 1200s (20 min at 1x, 10 min at 2x)
+        public const float MidBoss1TimeSec = 300f;    // 05:00
+        public const float EliteBossTimeSec = 600f;   // 10:00 (Special Gimmicks)
+        public const float MidBoss2TimeSec = 900f;    // 15:00
+        public const float FinalBossTimeSec = 1200f;  // 20:00 (Special Gimmicks)
         private const float BaseFixedDelta = 0.02f;   // 50Hz deterministic physics step
 
         public int currentStageNumber = 1; // 1..10
         public DifficultyId currentDifficulty = DifficultyId.Easy;
         public int currentSubWave = 1;     // 1..10
+        public float runElapsedSec = 0f;   // 0..1200s
         public float waveTimeRemaining = SubWaveDurationSec;
         public bool is2xSpeed;
 
+        private bool _mid1Spawned, _eliteSpawned, _mid2Spawned, _finalSpawned;
+
         public CampaignProgressSave SaveData { get; private set; } = new CampaignProgressSave();
         public event Action<int> OnEnterFieldWorkshop;
+        public event Action<int> OnMidBossSpawned;      // 1 = 05:00, 2 = 15:00
+        public event Action OnEliteBossSpawned;         // 10:00 (Orbit Pylons + Gravity Pulse + Strikes)
+        public event Action OnFinalBossSpawned;         // 20:00 (4 Pylon Shield + 4-Way Laser + Phase 2)
         public event Action<int, DifficultyId, string[]> OnStageRunCleared;
 
         private void Start()
@@ -36,6 +46,12 @@ namespace SteelGearRogue.Core
             {
                 ToggleGameSpeed();
             }
+
+            runElapsedSec += Time.deltaTime;
+            if (!_mid1Spawned && runElapsedSec >= MidBoss1TimeSec) { _mid1Spawned = true; OnMidBossSpawned?.Invoke(1); }
+            if (!_eliteSpawned && runElapsedSec >= EliteBossTimeSec) { _eliteSpawned = true; OnEliteBossSpawned?.Invoke(); }
+            if (!_mid2Spawned && runElapsedSec >= MidBoss2TimeSec) { _mid2Spawned = true; OnMidBossSpawned?.Invoke(2); }
+            if (!_finalSpawned && runElapsedSec >= FinalBossTimeSec) { _finalSpawned = true; OnFinalBossSpawned?.Invoke(); }
 
             if (waveTimeRemaining > 0f)
             {

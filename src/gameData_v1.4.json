@@ -1,6 +1,6 @@
 {
-  "version": "1.4.0-final",
-  "updated": "2026-12-13",
+  "version": "1.5.0-3d-boss-gimmicks",
+  "updated": "2026-12-14",
   "runStructure": {
     "singleStagePerRun": true,
     "baseRunDurationSeconds": 1200,
@@ -9,6 +9,61 @@
     "supportedTimeScales": [1.0, 2.0],
     "speedToggleShortcut": "Tab",
     "simulationMode": "fixed_substep_deterministic"
+  },
+  "bossSchedule": [
+    {
+      "id": "mid1",
+      "spawnAtSeconds": 300,
+      "spawnAtLabel": "05:00",
+      "tier": "mid_boss",
+      "label": "1차 중간 보스",
+      "models": { "empire": "nemesis", "xeno": "sentinel" },
+      "gimmicks": ["3연발 중장갑 포격", "전술 보급 대량 드롭"]
+    },
+    {
+      "id": "elite",
+      "spawnAtSeconds": 600,
+      "spawnAtLabel": "10:00",
+      "tier": "elite_boss",
+      "label": "엘리트 보스",
+      "models": { "empire": "nemesis", "xeno": "sentinel" },
+      "gimmicks": [
+        "궤도 방어 파일런 2기 (피해 -35% 실드 · 전멸 시 브레이크 +30%)",
+        "중력장 펄스 & 견인 파동 (Space 부스터 이탈)",
+        "3지점 예고 조준 폭격"
+      ]
+    },
+    {
+      "id": "mid2",
+      "spawnAtSeconds": 900,
+      "spawnAtLabel": "15:00",
+      "tier": "mid_boss",
+      "label": "2차 중간 보스",
+      "models": { "empire": "nemesis", "xeno": "sentinel" },
+      "gimmicks": ["강화 3연발 중장갑 포격", "최종 결전 대비 대량 고철 드롭"]
+    },
+    {
+      "id": "final",
+      "spawnAtSeconds": 1200,
+      "spawnAtLabel": "20:00",
+      "tier": "final_boss",
+      "label": "최종 보스",
+      "models": { "empire": "nemesis", "xeno": "archon" },
+      "gimmicks": [
+        "4대 궤도 프리즘 파일런 실드 (피해 -55% · 전멸 시 코어 브레이크 5초 +35%)",
+        "자이로 4방향 회전 레이저 스위프",
+        "HP 50% 2페이즈 특이점 폭주 (중력 붕괴 + 전방위 탄막 + 4지점 궤도 폭격)"
+      ]
+    }
+  ],
+  "models3d": {
+    "player": "SGR00_ModularTank_Root (cannon | siege | gatling | blade | command)",
+    "empireRegular": "Empire_ArmoredTank",
+    "xenoRegular": "Enemy02_Xeno_PrismDrone",
+    "empireBoss": "Boss01_Empire_EisenhardtNemesis",
+    "xenoElite": "Boss03_Xeno_GravitonSentinel",
+    "xenoFinal": "FinalBoss_ArchonPrime",
+    "orbitPylon": "Archon_OrbitPylon"
   },
   "difficulties": [
     { "id": "easy", "label": "쉬움", "enemyHpMult": 1.0, "enemyDmgMult": 1.0, "spawnRateMult": 1.0, "sampleRewardMult": 1.0 },
