@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Steel Gear Rogue v1.7 — Military Camo 3D · Open Field · Rarity Traits</title>
+<title>Steel Gear Rogue v1.8 — 7200×5400 Open Field · 3D Landmarks · 140 Traits &amp; Fusions</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Segoe UI',sans-serif}
 body{background:#0b0e14;color:#e6edf3;overflow:hidden;display:flex;align-items:center;justify-content:center;height:100vh}
@@ -12,11 +12,11 @@ body{background:#0b0e14;color:#e6edf3;overflow:hidden;display:flex;align-items:c
 #gl3d{position:absolute;inset:0;width:980px;height:620px;pointer-events:none;border-radius:10px}
 #overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,11,17,.88);z-index:10;overflow-y:auto;padding:18px}
 #overlay.hidden{display:none}
-.panel{max-width:1060px;width:96%;max-height:92vh;overflow-y:auto;background:#141a24;border:1px solid #33415c;border-radius:14px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.85)}
+.panel{max-width:1080px;width:96%;max-height:92vh;overflow-y:auto;background:#141a24;border:1px solid #33415c;border-radius:14px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.85)}
 h1{font-size:21px;margin-bottom:4px;color:#7dd3fc}
 h2{font-size:14.5px;margin:13px 0 7px;color:#cbd5e1}
 .sub{font-size:12.5px;color:#94a3b8;margin-bottom:10px;line-height:1.45}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px;margin-top:6px}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:6px}
 .trait-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:8px;margin-top:8px}
 .sgr-ico svg{width:100%;height:100%;display:block}
@@ -25,6 +25,12 @@ h2{font-size:14.5px;margin:13px 0 7px;color:#cbd5e1}
 .card-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .card-head-text{min-width:0;flex:1}
 .rbadge{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:99px;margin-bottom:4px;letter-spacing:.2px}
+.tagpill{display:inline-block;font-size:10px;padding:1px 6px;border-radius:4px;background:rgba(15,23,42,.75);border:1px solid #334155;color:#cbd5e1;margin-left:4px}
+.lvpips{display:flex;gap:3px;margin-top:6px}
+.lvpip{width:16px;height:5px;border-radius:2px;background:#263248}
+.lvpip.on{background:#38bdf8}
+.lvpip.next{background:#fde047}
+.lvpip.max{background:#fbbf24}
 .card.r-common{border-color:#475569;background:linear-gradient(145deg,#1b2332,#171e2b)}
 .card.r-rare{border-color:#0284c7;background:linear-gradient(145deg,#16263b,#192233);box-shadow:0 0 12px rgba(56,189,248,.12)}
 .card.r-epic{border-color:#9333ea;background:linear-gradient(145deg,#25193b,#1a1f33);box-shadow:0 0 14px rgba(192,132,252,.18)}
@@ -55,8 +61,9 @@ button,a.btnlink{background:#0284c7;color:#fff;border:none;padding:8px 14px;bord
 button:hover,a.btnlink:hover{background:#0369a1}
 button.sec,a.btnlink.sec{background:#334155}
 #hud{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:980px;max-width:96vw;display:flex;justify-content:space-between;align-items:center;z-index:6;font-size:12px;background:rgba(13,18,28,.92);padding:6px 12px;border-radius:10px;border:1px solid #334155;gap:6px;flex-wrap:wrap}
-#spdBtn,#jumpBtn{padding:4px 10px;font-size:11.5px;border-radius:99px;background:#0f766e;border:1px solid #2dd4bf;color:#fff;cursor:pointer}
+#spdBtn,#jumpBtn,#bagBtn{padding:4px 10px;font-size:11.5px;border-radius:99px;background:#0f766e;border:1px solid #2dd4bf;color:#fff;cursor:pointer}
 #spdBtn.fast{background:#b45309;border-color:#fbbf24}
+#bagBtn{background:#1d4ed8;border-color:#60a5fa}
 #jumpBtn{background:#581c87;border-color:#c084fc;display:none}
 #xpbar{position:fixed;top:46px;left:50%;transform:translateX(-50%);width:980px;max-width:96vw;height:5px;background:#1e293b;border-radius:99px;overflow:hidden;z-index:5}
 #xpfill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#818cf8)}
@@ -74,11 +81,12 @@ button.sec,a.btnlink.sec{background:#334155}
 <body>
 <div id="hud">
   <div><strong id="hStage">S1 [쉬움] W1/10</strong> | <span id="hChassis">-</span> | <span id="hHp">HP 0/0</span> | <span id="hLv">LV.1</span></div>
-  <div style="display:flex;align-items:center;gap:7px">
+  <div style="display:flex;align-items:center;gap:6px">
     <span>⏱ <strong id="hElapsed">00:00</strong>/20:00 (W <strong id="hTime">120s</strong>)</span> |
     <span>🚀 <span id="hDash">1</span></span> |
     <span>⚙ <strong id="hScrap">0</strong></span> |
-    <span id="hSyn">시너지: 대기</span>
+    <span id="hSyn">융합: 0</span>
+    <button id="bagBtn" title="단축키: I">📊 보유 특성</button>
     <button id="spdBtn" title="단축키: Tab 또는 F">⏩ 1.0x</button>
     <button id="jumpBtn" title="테스트 모드 전용: 다음 보스(5/10/15/20분)로 즉시 이동">⏭ 보스 테스트</button>
   </div>
@@ -108,6 +116,7 @@ button.sec,a.btnlink.sec{background:#334155}
 <script src="./public/models3d_hq.js"></script>
 <script src="./public/models3d.js"></script>
 <script src="./public/icons.js"></script>
+<script src="./public/traits_data.js"></script>
 <script src="./public/standalone.js"></script>
 </body>
 </html>

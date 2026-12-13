@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Steel Gear Rogue — 특성 도감 (140종 + 신화 융합 12종)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Segoe UI',sans-serif}
+body{background:#0b0e14;color:#e6edf3;padding:22px 18px 60px;line-height:1.45}
+.wrap{max-width:1240px;margin:0 auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid #263248}
+h1{font-size:24px;color:#7dd3fc}
+.sub{font-size:13px;color:#94a3b8;margin-top:4px}
+a.btn{background:#0284c7;color:#fff;text-decoration:none;padding:9px 16px;border-radius:8px;font-weight:600;font-size:13px}
+a.btn:hover{background:#0369a1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:#141a24;border:1px solid #28354a;border-radius:10px;padding:11px 14px}
+.stat b{display:block;font-size:19px;color:#f8fafc;margin-top:2px}
+.stat span{font-size:11.5px;color:#94a3b8}
+.controls{background:#141a24;border:1px solid #28354a;border-radius:12px;padding:14px;margin-bottom:18px;display:flex;flex-direction:column;gap:10px}
+.tabs,.filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tab,.flt{background:#1d2636;border:1px solid #334155;color:#cbd5e1;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:600}
+.tab:hover,.flt:hover{border-color:#38bdf8}
+.tab.active{background:#0284c7;border-color:#7dd3fc;color:#fff}
+.tab.fusion-tab.active{background:#be185d;border-color:#f472b6;color:#fff}
+.flt.active{background:#334155;border-color:#fde047;color:#fef08a}
+#search{flex:1;min-width:220px;background:#0f141e;border:1px solid #334155;color:#f8fafc;padding:7px 12px;border-radius:8px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px;margin-bottom:24px}
+.sgr-ico svg{width:100%;height:100%;display:block}
+.card{background:#151c29;border:1px solid #334155;border-radius:11px;padding:13px;display:flex;flex-direction:column;gap:6px}
+.card.r-common{border-color:#475569}
+.card.r-rare{border-color:#0284c7;background:linear-gradient(155deg,#152336,#141b27)}
+.card.r-epic{border-color:#9333ea;background:linear-gradient(155deg,#221736,#151c29)}
+.card.r-legendary{border-color:#d97706;background:linear-gradient(155deg,#302210,#171e2b)}
+.card.r-mythic{border-color:#db2777;background:linear-gradient(155deg,#341330,#1b1732);box-shadow:0 0 18px rgba(244,114,182,.16)}
+.chead{display:flex;align-items:center;gap:10px}
+.chead-t{min-width:0;flex:1}
+.rbadge{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:99px;margin-bottom:3px}
+.tag{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:4px;background:#0f172a;border:1px solid #334155;color:#cbd5e1;margin-left:4px}
+.card h3{font-size:15px;color:#f8fafc}
+.card p{font-size:12.2px;color:#cbd5e1}
+.lvline{font-size:11.8px;color:#fde047;font-weight:600}
+.recipe{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:rgba(15,23,42,.65);border:1px solid rgba(244,114,182,.35);border-radius:8px;padding:7px 9px;font-size:11.5px;color:#fbcfe8;margin-top:4px}
+.ing{background:#2d2010;border:1px solid #d97706;color:#fde68a;padding:2px 7px;border-radius:6px;font-weight:600}
+h2{font-size:17px;color:#f472b6;margin:18px 0 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h1>📖 STEEL GEAR ROGUE — 전술 특성 도감</h1>
+      <p class="sub">7개 속성 × 20종 = 총 140종 특성 (Lv.1~5 강화) + 전설 2종 만렙(Lv.5) 조합 시 각성하는 12종 신화 융합 특성</p>
+    </div>
+    <a class="btn" href="./index.html">◀ 게임으로 돌아가기</a>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="controls">
+    <div class="tabs" id="routeTabs"></div>
+    <div class="filters">
+      <div id="rarityBtns" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      <input id="search" type="text" placeholder="특성명, 옵션 태그, 효과 검색 (예: 칼날, 도탄, 자탄, 흡혈, 궤도)..." />
+    </div>
+  </div>
+
+  <div id="fusionSection"></div>
+  <div id="traitGrid" class="grid"></div>
+</div>
+
+<script src="./public/icons.js"></script>
+<script src="./public/traits_data.js"></script>
+<script>
+(() => {
+  const UI = window.SGR_UI, TDB = window.SGR_TRAITS;
+  let curRoute = 'ALL', curRarity = 'ALL', query = '';
+
+  const counts = { common: 0, rare: 0, epic: 0, legendary: 0 };
+  TDB.TRAITS.forEach(t => counts[t.rarity]++);
+
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><span>총 특성 수 (7속성 × 20종)</span><b>${TDB.TRAITS.length}종</b></div>
+    <div class="stat"><span>일반 ★ / 희귀 ★★</span><b>${counts.common}종 / ${counts.rare}종</b></div>
+    <div class="stat"><span>영웅 ★★★ / 전설 ★★★★</span><b>${counts.epic}종 / ${counts.legendary}종</b></div>
+    <div class="stat"><span>전설 Lv.5 융합 신화 ✦</span><b style="color:#f472b6">${TDB.FUSIONS.length}종</b></div>
+  `;
+
+  const routeList = [
+    { id: 'ALL', label: '전체 (140)' },
+    ...Object.values(TDB.ROUTES).map(r => ({ id: r.id, label: `${r.name} (20)` })),
+    { id: 'FUSION', label: `✦ 신화 융합 (${TDB.FUSIONS.length})` }
+  ];
+  const rarList = [
+    { id: 'ALL', label: '모든 등급' },
+    { id: 'common', label: '★ 일반' },
+    { id: 'rare', label: '★★ 희귀' },
+    { id: 'epic', label: '★★★ 영웅' },
+    { id: 'legendary', label: '★★★★ 전설' }
+  ];
+
+  const routeTabs = document.getElementById('routeTabs');
+  const rarityBtns = document.getElementById('rarityBtns');
+  const searchEl = document.getElementById('search');
+
+  function renderControls() {
+    routeTabs.innerHTML = routeList.map(r =>
+      `<button class="tab ${r.id === 'FUSION' ? 'fusion-tab' : ''} ${curRoute === r.id ? 'active' : ''}" data-r="${r.id}">${r.label}</button>`
+    ).join('');
+    routeTabs.querySelectorAll('.tab').forEach(b => b.onclick = () => { curRoute = b.dataset.r; render(); });
+
+    rarityBtns.innerHTML = rarList.map(r =>
+      `<button class="flt ${curRarity === r.id ? 'active' : ''}" data-g="${r.id}">${r.label}</button>`
+    ).join('');
+    rarityBtns.querySelectorAll('.flt').forEach(b => b.onclick = () => { curRarity = b.dataset.g; render(); });
+  }
+
+  searchEl.oninput = e => { query = e.target.value.trim().toLowerCase(); render(); };
+
+  function renderFusions() {
+    const q = query;
+    const list = TDB.FUSIONS.filter(f => {
+      if (curRoute !== 'ALL' && curRoute !== 'FUSION' && !f.routes.includes(curRoute)) return false;
+      if (!q) return true;
+      const r1 = TDB.TRAIT_MAP[f.req[0]]?.name || '';
+      const r2 = TDB.TRAIT_MAP[f.req[1]]?.name || '';
+      return (f.name + f.desc + r1 + r2).toLowerCase().includes(q);
+    });
+    if (!list.length) return '';
+    return `<h2>✦ 신화 융합 특성 (${list.length}종) — 조합 전설 특성 2종 모두 Lv.5 달성 시 자동 각성</h2>
+      <div class="fgrid">${list.map(f => {
+        const a = TDB.TRAIT_MAP[f.req[0]], b = TDB.TRAIT_MAP[f.req[1]];
+        return `<div class="card r-mythic">
+          <div class="chead">
+            ${UI.iconHtml(f.icon, 42)}
+            <div class="chead-t">
+              ${UI.rarityBadgeHtml('mythic', `${TDB.ROUTES[f.routes[0]].name} × ${TDB.ROUTES[f.routes[1]].name}`)}
+              <h3>${f.name}</h3>
+            </div>
+          </div>
+          <p>${f.desc}</p>
+          <div class="recipe">
+            <span class="ing">★★★★ ${a.name} Lv.5</span>
+            <span>+</span>
+            <span class="ing">★★★★ ${b.name} Lv.5</span>
+          </div>
+        </div>`;
+      }).join('')}</div>`;
+  }
+
+  function render() {
+    renderControls();
+    const fusionSec = document.getElementById('fusionSection');
+    const grid = document.getElementById('traitGrid');
+
+    fusionSec.innerHTML = (curRoute === 'FUSION' || curRarity === 'ALL') ? renderFusions() : '';
+    if (curRoute === 'FUSION') { grid.innerHTML = ''; return; }
+
+    const list = TDB.TRAITS.filter(tr => {
+      if (curRoute !== 'ALL' && tr.route !== curRoute) return false;
+      if (curRarity !== 'ALL' && tr.rarity !== curRarity) return false;
+      if (query) {
+        const hay = `${tr.id} ${tr.name} ${tr.tag} ${tr.desc} ${tr.perLvText} ${TDB.ROUTES[tr.route].name}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    });
+
+    grid.innerHTML = list.map(tr => {
+      const rInfo = TDB.ROUTES[tr.route];
+      const fus = tr.rarity === 'legendary' ? TDB.FUSIONS.find(f => f.req.includes(tr.id)) : null;
+      const partner = fus ? TDB.TRAIT_MAP[fus.req[0] === tr.id ? fus.req[1] : fus.req[0]] : null;
+      return `<div class="card r-${tr.rarity}">
+        <div class="chead">
+          ${UI.iconHtml(tr.route, 38)}
+          <div class="chead-t">
+            ${UI.rarityBadgeHtml(tr.rarity, `${rInfo.name} · ${tr.id}`)}
+            <span class="tag">${tr.tag}</span>
+            <h3>${tr.name}</h3>
+          </div>
+        </div>
+        <p>${tr.desc}</p>
+        <div class="lvline">▲ ${tr.perLvText} (최대 Lv.5)</div>
+        ${fus ? `<div class="recipe">✦ Lv.5 융합: <b>${partner.name}</b> → <b style="color:#f472b6">${fus.name}</b></div>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

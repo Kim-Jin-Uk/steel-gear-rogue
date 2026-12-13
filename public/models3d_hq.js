@@ -6,12 +6,14 @@
   const THREE = window.THREE;
 
   // ===========================================================================
-  // Steel Gear Rogue v1.7 — Military-Painted WebGL PBR 3D Model Factory
+  // Steel Gear Rogue v1.8 — Military-Painted WebGL PBR 3D Model Factory
   // Features:
   //   - Matte Military Camo / Olive Drab / Desert Khaki / Panzer Crimson Paint
-  //   - Caution Hazard Stripes + Brushed Panel/Rivet Bump Maps
-  //   - Per-Chassis Tactical Liveries (MK-I, Titan, Vulcan, Durandal, Aegis)
-  //   - Open-Field Scrolling Camera Sync (1:1 pixel-accurate WebGL overlay)
+  //   - Sleek Golden Aura Ring for Lv.5 Mastery (no gaudy solid-gold hulls!)
+  //   - Real-Time 3D Blade Length Scaling for Melee Traits (1.0x -> 2.4x)
+  //   - 10 Stage-Themed 3D Environment Models (Rocks, Ruins, Bunkers, Silos,
+  //     Supply Crates, Anti-Tank Traps, Foundry Pipes, Alien Monoliths/Spires)
+  //   - Open-Field Scrolling Camera Sync (7200x5400) with Viewport Culling
   // ===========================================================================
 
   function createArmorBumpTexture() {
@@ -51,7 +53,6 @@
     const g = c.getContext('2d');
     g.fillStyle = base;
     g.fillRect(0, 0, 256, 256);
-    // Organic military camo patches
     const blobs = [
       [30, 40, 68, 42, patch1], [150, 30, 82, 48, patch2], [210, 130, 74, 54, patch1],
       [70, 165, 92, 50, patch2], [175, 215, 76, 44, patch1], [18, 220, 60, 38, patch2]
@@ -62,12 +63,10 @@
       g.ellipse(x, y, rw * 0.65, rh * 0.55, 0.4, 0, Math.PI * 2);
       g.fill();
     });
-    // Subtle weathering & armor panel seams
     g.strokeStyle = 'rgba(0,0,0,0.28)';
     g.lineWidth = 3;
     g.strokeRect(4, 4, 248, 248);
     g.beginPath(); g.moveTo(4, 128); g.lineTo(252, 128); g.moveTo(128, 4); g.lineTo(128, 252); g.stroke();
-    // Edge wear highlight
     g.strokeStyle = 'rgba(255,255,255,0.09)';
     g.lineWidth = 1.5;
     g.strokeRect(7, 7, 242, 242);
@@ -103,10 +102,28 @@
     return tex;
   }
 
+  function createAuraDiscTexture() {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(64, 64, 18, 64, 64, 62);
+    gr.addColorStop(0, 'rgba(251,191,36,0.0)');
+    gr.addColorStop(0.55, 'rgba(251,191,36,0.16)');
+    gr.addColorStop(0.80, 'rgba(253,224,71,0.52)');
+    gr.addColorStop(0.92, 'rgba(245,158,11,0.28)');
+    gr.addColorStop(1, 'rgba(245,158,11,0.0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 128, 128);
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
   const bumpTex = createArmorBumpTexture();
   const hazardTex = createHazardTexture();
+  const auraDiscTex = createAuraDiscTexture();
 
-  // Military Paint Materials (Matte/Satin Painted Armor — NOT bare grey metal!)
+  // Military Paint + Environment Materials
   const MATS = {
     oliveCamo: new THREE.MeshStandardMaterial({
       map: createCamoTexture('#556b45', '#3f5034', '#6d7b54', 'rgba(250,204,21,0.45)'),
@@ -131,12 +148,29 @@
     steelLight: new THREE.MeshStandardMaterial({ color: 0x8f9baa, metalness: 0.82, roughness: 0.28 }),
     copper: new THREE.MeshStandardMaterial({ color: 0xb4733c, metalness: 0.82, roughness: 0.32 }),
     rubber: new THREE.MeshStandardMaterial({ color: 0x1a1e24, metalness: 0.12, roughness: 0.90 }),
-    goldTrim: new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.86, roughness: 0.24, emissive: 0x92400e, emissiveIntensity: 0.3 }),
+    goldTrim: new THREE.MeshStandardMaterial({ color: 0xd99b26, metalness: 0.78, roughness: 0.30 }),
     cyanGlow: new THREE.MeshStandardMaterial({ color: 0x67e8f9, emissive: 0x06b6d4, emissiveIntensity: 2.1, metalness: 0.15, roughness: 0.12 }),
     flameGlow: new THREE.MeshStandardMaterial({ color: 0xfdba74, emissive: 0xf97316, emissiveIntensity: 2.5, transparent: true, opacity: 0.92, roughness: 0.1 }),
     acidGlow: new THREE.MeshStandardMaterial({ color: 0x4ade80, emissive: 0x16a34a, emissiveIntensity: 1.8, metalness: 0.2, roughness: 0.2 }),
 
-    // Empire Faction (Panzer Field-Grey + Oxblood Crimson + Brass)
+    // Subtle Golden Mastery Aura Materials
+    auraDisc: new THREE.MeshBasicMaterial({ map: auraDiscTex, transparent: true, opacity: 0.82, depthWrite: false, blending: THREE.AdditiveBlending }),
+    auraRing: new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }),
+    auraMote: new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending }),
+
+    // Environment PBR Materials (Rocks, Concrete Ruins, Rust Steel, Sandbags, Alien Stone)
+    rockDark: new THREE.MeshStandardMaterial({ color: 0x4a4d48, metalness: 0.08, roughness: 0.92, flatShading: true }),
+    rockLight: new THREE.MeshStandardMaterial({ color: 0x67695e, metalness: 0.06, roughness: 0.88, flatShading: true }),
+    concrete: new THREE.MeshStandardMaterial({ color: 0x737773, metalness: 0.08, roughness: 0.88, bumpMap: bumpTex, bumpScale: 0.04 }),
+    concreteDark: new THREE.MeshStandardMaterial({ color: 0x484b49, metalness: 0.10, roughness: 0.90 }),
+    rustSteel: new THREE.MeshStandardMaterial({ color: 0x6e4736, metalness: 0.55, roughness: 0.72, bumpMap: bumpTex, bumpScale: 0.03 }),
+    sandbag: new THREE.MeshStandardMaterial({ color: 0x9c8e6c, metalness: 0.05, roughness: 0.94 }),
+    crateOlive: new THREE.MeshStandardMaterial({ color: 0x4f5c3d, metalness: 0.15, roughness: 0.78 }),
+    moltenGlow: new THREE.MeshStandardMaterial({ color: 0xfb923c, emissive: 0xea580c, emissiveIntensity: 2.0, roughness: 0.25 }),
+    alienObsidian: new THREE.MeshStandardMaterial({ color: 0x1e1938, metalness: 0.52, roughness: 0.34, flatShading: true }),
+    alienCrystal: new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x7e22ce, emissiveIntensity: 1.1, metalness: 0.25, roughness: 0.18, flatShading: true }),
+
+    // Empire Faction
     empPanzer: new THREE.MeshStandardMaterial({
       map: createCamoTexture('#3d424a', '#2b3036', '#4c5159', 'rgba(220,38,38,0.65)'),
       metalness: 0.35, roughness: 0.62, bumpMap: bumpTex, bumpScale: 0.035
@@ -145,7 +179,7 @@
     empRedGlow: new THREE.MeshStandardMaterial({ color: 0xf87171, emissive: 0xdc2626, emissiveIntensity: 1.7, roughness: 0.2 }),
     empBrass: new THREE.MeshStandardMaterial({ color: 0xb08d57, metalness: 0.84, roughness: 0.30 }),
 
-    // Xeno Faction (Pearl Ceramic White + Royal Indigo + Anodized Gold)
+    // Xeno Faction
     xenoCeramic: new THREE.MeshStandardMaterial({ color: 0xedf2f7, metalness: 0.28, roughness: 0.22 }),
     xenoIndigo: new THREE.MeshStandardMaterial({ color: 0x252052, metalness: 0.55, roughness: 0.28 }),
     goldCore: new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 2.4, metalness: 0.45, roughness: 0.12 }),
@@ -183,30 +217,31 @@
   }
 
   // ===========================================================================
-  // 1. SGR-00 Modular Tank — Military Painted Liveries per Chassis!
+  // 1. SGR-00 Modular Tank — Military Paint + Subtle Golden Lv.5 Aura!
   // ===========================================================================
   function createSGR00Tank(mode = 'siege', masterFlags = 0) {
     const root = new THREE.Group();
     root.name = 'SGR00_ModularTank_Root';
+    const hasMaster = masterFlags !== 0;
     const mMob = (masterFlags & 1) !== 0;
     const mBlast = (masterFlags & 2) !== 0;
     const mMg = (masterFlags & 4) !== 0;
-    const mMelee = (masterFlags & 8) !== 0;
     const mSup = (masterFlags & 16) !== 0;
-    const mSum = (masterFlags & 32) !== 0;
     const mDeb = (masterFlags & 64) !== 0;
 
-    // Pick faction/chassis military paint scheme
+    // Authentic military paint scheme (preserved even at Lv.5 Mastery!)
     const bodyPaint = mode === 'gatling' ? MATS.desertCamo
       : mode === 'siege' ? MATS.forestCamo
       : mode === 'blade' ? MATS.navyCamo
       : MATS.oliveCamo;
     const trimPaint = mode === 'gatling' ? MATS.oliveDark
-      : mode === 'command' ? MATS.goldTrim
+      : mode === 'command' ? MATS.khakiArmor
       : MATS.khakiArmor;
 
     const flames = [];
     const spinners = [];
+    let bladePivot = null;
+    let auraGroup = null;
 
     const shadow = addMesh(
       root,
@@ -215,17 +250,32 @@
       0, 0.03, 0, -Math.PI / 2
     );
 
+    // Subtle Golden Aura Ring + Floating Motes at Lv.5 Mastery (replaces tacky solid gold!)
+    if (hasMaster) {
+      auraGroup = new THREE.Group();
+      auraGroup.position.set(0, 0.08, 0);
+      root.add(auraGroup);
+      addMesh(auraGroup, new THREE.PlaneGeometry(6.8, 6.8), MATS.auraDisc, 0, 0.02, 0, -Math.PI / 2);
+      const outerRing = addMesh(auraGroup, new THREE.RingGeometry(2.55, 2.74, 36), MATS.auraRing, 0, 0.06, 0, -Math.PI / 2);
+      const motes = [];
+      const moteGeo = new THREE.OctahedronGeometry(0.11, 0);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const m = addMesh(auraGroup, moteGeo, MATS.auraMote, Math.cos(a) * 2.45, 0.45 + (i % 3) * 0.35, Math.sin(a) * 2.45);
+        motes.push({ mesh: m, baseA: a, baseY: 0.45 + (i % 3) * 0.35 });
+      }
+      auraGroup.userData = { outerRing, motes };
+    }
+
     // 1. Sloped Military-Painted Main Hull + ERA Reactive Armor Bricks
     addMesh(root, createSlopedHullGeo(1.78, 3.25, 0.76), bodyPaint, 0, 0.24, 0);
     addMesh(root, new THREE.BoxGeometry(1.42, 0.16, 1.95), trimPaint, 0, 1.02, -0.18);
     for (let i = 0; i < 4; i++) {
       addMesh(root, new THREE.BoxGeometry(0.96, 0.06, 0.12), MATS.rubber, 0, 1.11, -0.58 - i * 0.20);
     }
-    // Khaki / Olive ERA Reactive Armor Blocks on Front Glacis
     for (const sx of [-0.52, 0, 0.52]) {
       addMesh(root, new THREE.BoxGeometry(0.42, 0.15, 0.34), trimPaint, sx, 0.85, 1.18, 0.42);
     }
-    // Twin Glowing Optical Visors
     for (const sx of [-0.58, 0.58]) {
       addMesh(root, new THREE.BoxGeometry(0.28, 0.09, 0.12), mDeb ? MATS.acidGlow : MATS.cyanGlow, sx, 0.82, 1.46, 0.25);
     }
@@ -242,14 +292,12 @@
         addMesh(root, wheelGeo, MATS.rubber, sx, 0.26, wz, 0, 0, Math.PI / 2);
         addMesh(root, hubGeo, MATS.khakiArmor, sx, 0.26, wz, 0, 0, Math.PI / 2);
       }
-      // Front caution stripe plate on fender
       addMesh(root, new THREE.BoxGeometry(0.54, 0.14, 0.42), MATS.hazard, sx, 0.72, 1.54);
-      // Glowing Alien Cyan Power Conduit along skirt flank
       const sideOut = sx > 0 ? sx + 0.29 : sx - 0.29;
       addMesh(root, new THREE.CylinderGeometry(0.045, 0.045, 2.25, 10), mDeb ? MATS.acidGlow : MATS.cyanGlow, sideOut, 0.68, -0.05, Math.PI / 2);
     }
 
-    // 3. Front 7-Spike Dozer Blade with Caution Hazard Stripe Beam
+    // 3. Front 7-Spike Dozer Blade
     const bladeGroup = new THREE.Group();
     bladeGroup.position.set(0, 0.36, 1.88);
     root.add(bladeGroup);
@@ -264,25 +312,23 @@
       addMesh(bladeGroup, spikeGeo, MATS.steelLight, px, -0.06, 0.24, Math.PI / 2 - 0.22);
     }
 
-    // 4. Twin Rear Jet Afterburner Thrusters (Copper Nozzles + Plasma Cones)
+    // 4. Twin Rear Jet Afterburner Thrusters
     for (const sx of [-0.52, 0.52]) {
       addMesh(root, new THREE.CylinderGeometry(0.26, 0.30, 0.54, 16), MATS.gunmetal, sx, 0.68, -1.74, Math.PI / 2);
       addMesh(root, new THREE.TorusGeometry(0.23, 0.045, 8, 16), MATS.copper, sx, 0.68, -2.00);
-      const fl = addMesh(root, new THREE.ConeGeometry(0.19, mMob ? 1.15 : 0.55, 12), MATS.flameGlow, sx, 0.68, mMob ? -2.52 : -2.24, -Math.PI / 2);
+      const fl = addMesh(root, new THREE.ConeGeometry(0.19, mMob ? 1.05 : 0.55, 12), MATS.flameGlow, sx, 0.68, mMob ? -2.45 : -2.24, -Math.PI / 2);
       flames.push(fl);
     }
 
-    // 5. Independent 360-Degree Octagonal Painted Turret
+    // 5. Independent 360-Degree Octagonal Military-Painted Turret (always authentic paint)
     const turret = new THREE.Group();
     turret.name = 'Turret_Pivot';
     turret.position.set(0, 1.12, -0.05);
     root.add(turret);
 
-    const turMat = mSum ? MATS.goldTrim : bodyPaint;
-    addMesh(turret, new THREE.CylinderGeometry(0.92, 1.08, 0.46, 8), turMat, 0, 0.26, 0, 0, Math.PI / 8);
+    addMesh(turret, new THREE.CylinderGeometry(0.92, 1.08, 0.46, 8), bodyPaint, 0, 0.26, 0, 0, Math.PI / 8);
     addMesh(turret, new THREE.CylinderGeometry(0.76, 0.92, 0.16, 8), trimPaint, 0, 0.56, 0, 0, Math.PI / 8);
     addMesh(turret, new THREE.BoxGeometry(1.18, 0.34, 0.52), MATS.oliveDark, 0, 0.30, -0.88);
-    // Commander's cupola hatch + periscope
     addMesh(turret, new THREE.CylinderGeometry(0.32, 0.36, 0.16, 14), MATS.gunmetal, 0.24, 0.68, -0.18);
     addMesh(turret, new THREE.BoxGeometry(0.22, 0.08, 0.14), MATS.cyanGlow, 0.24, 0.74, 0.04);
     for (const sx of [-0.96, 0.96]) {
@@ -293,7 +339,7 @@
       addMesh(turret, new THREE.BoxGeometry(0.14, 0.30, 0.18), MATS.copper, sx, 0.30, -0.26);
     }
 
-    // 6. Modular Weapon Socket (5 Military-Detailed Variants)
+    // 6. Modular Weapon Socket (always military gunmetal/copper/cyan — no solid gold!)
     const weapon = new THREE.Group();
     weapon.position.set(0, 0.30, 0.78);
     turret.add(weapon);
@@ -304,8 +350,8 @@
         addMesh(weapon, new THREE.BoxGeometry(0.34, 0.34, 0.56), MATS.oliveDark, sx, 0, 0.18);
         addMesh(weapon, new THREE.CylinderGeometry(0.10, 0.13, 1.95, 16), MATS.gunmetal, sx, 0, 1.15, Math.PI / 2);
         addMesh(weapon, new THREE.CylinderGeometry(0.16, 0.16, 0.42, 16), bodyPaint, sx, 0, 1.05, Math.PI / 2);
-        addMesh(weapon, new THREE.TorusGeometry(0.13, 0.03, 8, 16), mBlast ? MATS.goldCore : MATS.cyanGlow, sx, 0, 1.52);
-        addMesh(weapon, new THREE.CylinderGeometry(0.17, 0.15, 0.36, 12), mBlast ? MATS.goldTrim : MATS.copper, sx, 0, 2.18, Math.PI / 2);
+        addMesh(weapon, new THREE.TorusGeometry(0.13, 0.03, 8, 16), MATS.cyanGlow, sx, 0, 1.52);
+        addMesh(weapon, new THREE.CylinderGeometry(0.17, 0.15, 0.36, 12), MATS.copper, sx, 0, 2.18, Math.PI / 2);
       });
     } else if (mode === 'siege') {
       addMesh(weapon, new THREE.BoxGeometry(0.92, 0.44, 0.62), MATS.oliveDark, 0, 0, 0.15);
@@ -314,7 +360,7 @@
         addMesh(weapon, new THREE.CylinderGeometry(0.11, 0.135, 2.05, 16), MATS.gunmetal, sx, 0, 1.38, Math.PI / 2);
         addMesh(weapon, new THREE.TorusGeometry(0.145, 0.035, 8, 16), MATS.cyanGlow, sx, 0, 1.05);
         addMesh(weapon, new THREE.TorusGeometry(0.135, 0.03, 8, 16), MATS.cyanGlow, sx, 0, 1.65);
-        addMesh(weapon, new THREE.CylinderGeometry(0.18, 0.15, 0.42, 12), mBlast ? MATS.goldTrim : MATS.copper, sx, 0, 2.45, Math.PI / 2);
+        addMesh(weapon, new THREE.CylinderGeometry(0.18, 0.15, 0.42, 12), MATS.copper, sx, 0, 2.45, Math.PI / 2);
       }
     } else if (mode === 'gatling') {
       for (const sx of [-1.14, 1.14]) {
@@ -328,7 +374,7 @@
         pod.add(rotCluster);
         for (let b = 0; b < 6; b++) {
           const ba = (b / 6) * Math.PI * 2;
-          addMesh(rotCluster, new THREE.CylinderGeometry(0.038, 0.038, 1.48, 8), mMg ? MATS.goldTrim : MATS.gunmetal, Math.cos(ba) * 0.12, Math.sin(ba) * 0.12, 0, Math.PI / 2);
+          addMesh(rotCluster, new THREE.CylinderGeometry(0.038, 0.038, 1.48, 8), MATS.gunmetal, Math.cos(ba) * 0.12, Math.sin(ba) * 0.12, 0, Math.PI / 2);
         }
         addMesh(rotCluster, new THREE.CylinderGeometry(0.17, 0.17, 0.08, 14), MATS.copper, 0, 0, 0.48, Math.PI / 2);
         addMesh(rotCluster, new THREE.CylinderGeometry(0.17, 0.17, 0.08, 14), MATS.copper, 0, 0, -0.25, Math.PI / 2);
@@ -337,9 +383,13 @@
     } else if (mode === 'blade') {
       addMesh(weapon, new THREE.BoxGeometry(0.48, 0.40, 0.92), MATS.gunmetal, 0, 0, 0.25);
       addMesh(weapon, new THREE.BoxGeometry(1.18, 0.22, 0.28), MATS.copper, 0, 0, 0.78);
-      addMesh(weapon, new THREE.BoxGeometry(0.84, 0.14, 0.16), mMelee ? MATS.goldCore : MATS.cyanGlow, 0, 0, 0.88);
-      const bLen = mMelee ? 3.45 : 2.95;
-      addMesh(weapon, new THREE.BoxGeometry(0.16, 0.20, bLen * 0.86), MATS.steelLight, 0, 0, 0.88 + bLen * 0.43);
+      addMesh(weapon, new THREE.BoxGeometry(0.84, 0.14, 0.16), MATS.cyanGlow, 0, 0, 0.88);
+      // Scalable blade pivot so Melee Reach traits visibly extend the 3D sword!
+      bladePivot = new THREE.Group();
+      bladePivot.position.set(0, 0, 0.86);
+      weapon.add(bladePivot);
+      const bLen = 2.95;
+      addMesh(bladePivot, new THREE.BoxGeometry(0.16, 0.20, bLen * 0.86), MATS.steelLight, 0, 0, bLen * 0.43);
       const bladeShape = new THREE.Shape();
       bladeShape.moveTo(0, -0.22);
       bladeShape.lineTo(bLen * 0.84, -0.18);
@@ -350,7 +400,7 @@
       const bGeo = new THREE.ExtrudeGeometry(bladeShape, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 1 });
       bGeo.translate(0, 0, -0.035);
       bGeo.rotateY(-Math.PI / 2);
-      addMesh(weapon, bGeo, mMelee ? MATS.goldCore : MATS.cyanGlow, 0, 0, 0.86);
+      addMesh(bladePivot, bGeo, MATS.cyanGlow, 0, 0, 0);
     } else if (mode === 'command') {
       addMesh(weapon, new THREE.BoxGeometry(0.68, 0.44, 0.68), MATS.oliveDark, -0.18, 0.46, -0.72);
       const pts = [];
@@ -371,18 +421,104 @@
     }
 
     if (mMg && mode !== 'gatling') {
-      for (const sx of [-1.05, 1.05]) addMesh(turret, new THREE.CylinderGeometry(0.08, 0.08, 1.25, 8), MATS.goldTrim, sx, 0.34, 0.72, Math.PI / 2);
+      for (const sx of [-1.05, 1.05]) addMesh(turret, new THREE.CylinderGeometry(0.08, 0.08, 1.25, 8), MATS.gunmetal, sx, 0.34, 0.72, Math.PI / 2);
     }
     if (mSup && mode !== 'command') {
       addMesh(turret, new THREE.TorusGeometry(0.55, 0.03, 6, 18), MATS.cyanGlow, 0, 0.92, -0.25, Math.PI / 2);
     }
 
-    root.userData = { turret, flames, spinners, shadow };
+    root.userData = { turret, flames, spinners, shadow, bladePivot, auraGroup };
     return root;
   }
 
   // ===========================================================================
-  // 2. Empire Regular Armored Tank (Panzer Field-Grey + Oxblood Crimson)
+  // 2. Stage-Themed 3D Environment Models (Rocks, Ruins, Bunkers, Silos, Xeno)
+  // ===========================================================================
+  function createEnvObject(type) {
+    const root = new THREE.Group();
+    const shMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.36, depthWrite: false });
+
+    if (type === 'rock') {
+      addMesh(root, new THREE.CircleGeometry(2.6, 16), shMat, 0, 0.03, 0, -Math.PI / 2);
+      addMesh(root, new THREE.DodecahedronGeometry(1.65, 0), MATS.rockDark, -0.3, 1.05, 0.1, 0.2, 0.5, 0.1);
+      addMesh(root, new THREE.DodecahedronGeometry(1.15, 0), MATS.rockLight, 1.05, 0.72, -0.55, 0.4, 1.1, 0.2);
+      addMesh(root, new THREE.DodecahedronGeometry(0.75, 0), MATS.rockLight, -1.15, 0.48, 0.85, 0.1, 0.3, 0.5);
+    } else if (type === 'ruin') {
+      addMesh(root, new THREE.CircleGeometry(3.4, 18), shMat, 0, 0.03, 0, -Math.PI / 2);
+      // L-shaped bombed concrete building walls
+      addMesh(root, new THREE.BoxGeometry(3.6, 2.6, 0.48), MATS.concrete, 0, 1.3, -1.4);
+      addMesh(root, new THREE.BoxGeometry(0.48, 2.2, 3.0), MATS.concrete, -1.6, 1.1, 0.1);
+      // Broken upper corner & dark interior floor
+      addMesh(root, new THREE.BoxGeometry(3.2, 0.18, 2.6), MATS.concreteDark, 0, 0.09, 0);
+      addMesh(root, new THREE.BoxGeometry(1.5, 0.85, 0.50), MATS.concreteDark, -0.95, 2.85, -1.4, 0, 0, 0.12);
+      // Exposed steel rebar pillars & rubble chunks
+      for (const rx of [-1.2, 0.2, 1.4]) {
+        addMesh(root, new THREE.CylinderGeometry(0.05, 0.05, 1.1, 6), MATS.rustSteel, rx, 2.85, -1.4, 0.12, 0, -0.15);
+      }
+      addMesh(root, new THREE.DodecahedronGeometry(0.65, 0), MATS.concreteDark, 0.85, 0.38, 0.55);
+      addMesh(root, new THREE.BoxGeometry(0.9, 0.25, 0.7), MATS.concrete, 0.1, 0.2, 0.95, 0.1, 0.5, 0.2);
+    } else if (type === 'bunker') {
+      addMesh(root, new THREE.CircleGeometry(3.5, 20), shMat, 0, 0.03, 0, -Math.PI / 2);
+      addMesh(root, new THREE.CylinderGeometry(2.3, 2.75, 1.55, 8), MATS.concrete, 0, 0.78, 0, 0, Math.PI / 8);
+      addMesh(root, new THREE.CylinderGeometry(2.45, 2.45, 0.32, 8), MATS.concreteDark, 0, 1.65, 0, 0, Math.PI / 8);
+      // Firing slit embrasure
+      addMesh(root, new THREE.BoxGeometry(1.65, 0.34, 0.4), MATS.rubber, 0, 1.12, 2.35);
+      // Sandbag barricade arc
+      for (let i = -2; i <= 2; i++) {
+        addMesh(root, new THREE.BoxGeometry(0.62, 0.32, 0.42), MATS.sandbag, i * 0.66, 0.22, 2.85, 0, i * 0.14);
+      }
+    } else if (type === 'silo') {
+      addMesh(root, new THREE.CircleGeometry(2.8, 18), shMat, 0, 0.03, 0, -Math.PI / 2);
+      addMesh(root, new THREE.CylinderGeometry(1.55, 1.55, 3.2, 16), MATS.rustSteel, 0, 1.6, 0);
+      addMesh(root, new THREE.CylinderGeometry(1.60, 1.60, 0.38, 16), MATS.hazard, 0, 2.1, 0);
+      addMesh(root, new THREE.SphereGeometry(1.55, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), MATS.concreteDark, 0, 3.2, 0);
+      addMesh(root, new THREE.CylinderGeometry(0.22, 0.22, 2.6, 8), MATS.gunmetal, 1.75, 1.3, 0);
+    } else if (type === 'crate') {
+      addMesh(root, new THREE.CircleGeometry(2.3, 14), shMat, 0, 0.03, 0, -Math.PI / 2);
+      addMesh(root, new THREE.BoxGeometry(1.45, 1.05, 1.45), MATS.crateOlive, -0.65, 0.52, 0.25, 0, 0.18);
+      addMesh(root, new THREE.BoxGeometry(1.35, 0.95, 1.35), MATS.khakiArmor, 0.82, 0.48, -0.25, 0, -0.28);
+      addMesh(root, new THREE.BoxGeometry(1.10, 0.85, 1.10), MATS.crateOlive, -0.15, 1.45, 0.05, 0, 0.42);
+      addMesh(root, new THREE.BoxGeometry(1.14, 0.16, 1.14), MATS.hazard, -0.15, 1.50, 0.05, 0, 0.42);
+    } else if (type === 'czech') {
+      addMesh(root, new THREE.CircleGeometry(2.1, 14), shMat, 0, 0.03, 0, -Math.PI / 2);
+      // Steel hedgehog anti-tank beams
+      const beam = new THREE.BoxGeometry(0.26, 2.6, 0.26);
+      addMesh(root, beam, MATS.rustSteel, 0, 0.92, 0, 0.65, 0, 0.55);
+      addMesh(root, beam, MATS.rustSteel, 0, 0.92, 0, -0.65, 0.4, -0.55);
+      addMesh(root, beam, MATS.gunmetal, 0, 0.92, 0, 0.2, -0.5, 0.95);
+    } else if (type === 'foundry') {
+      addMesh(root, new THREE.CircleGeometry(3.0, 18), shMat, 0, 0.03, 0, -Math.PI / 2);
+      addMesh(root, new THREE.CylinderGeometry(1.1, 1.45, 3.6, 12), MATS.concreteDark, -0.6, 1.8, 0);
+      addMesh(root, new THREE.CylinderGeometry(0.75, 0.95, 2.8, 12), MATS.rustSteel, 1.0, 1.4, 0.4);
+      addMesh(root, new THREE.TorusGeometry(0.85, 0.18, 8, 16), MATS.moltenGlow, -0.6, 3.55, 0, Math.PI / 2);
+      addMesh(root, new THREE.BoxGeometry(2.6, 0.36, 0.45), MATS.hazard, 0.1, 0.8, 1.2);
+    } else if (type === 'monolith') {
+      addMesh(root, new THREE.CircleGeometry(2.6, 18), shMat, 0, 0.03, 0, -Math.PI / 2);
+      const body = new THREE.Group();
+      body.position.set(0, 2.4, 0);
+      root.add(body);
+      addMesh(body, new THREE.CylinderGeometry(0.45, 1.15, 4.2, 4), MATS.alienObsidian, 0, 0, 0);
+      const ring1 = addMesh(body, new THREE.TorusGeometry(1.55, 0.08, 8, 24), MATS.cyanGlow, 0, 0.2, 0, Math.PI / 2 + 0.25);
+      root.userData = { body, ring1, bob: true };
+    } else if (type === 'spire') {
+      addMesh(root, new THREE.CircleGeometry(2.4, 16), shMat, 0, 0.03, 0, -Math.PI / 2);
+      addMesh(root, new THREE.ConeGeometry(0.95, 3.8, 5), MATS.alienCrystal, 0, 1.9, 0, 0.08, 0.2, 0.05);
+      addMesh(root, new THREE.ConeGeometry(0.65, 2.5, 5), MATS.cyanGlow, 0.95, 1.25, 0.45, 0.18, 0.6, -0.25);
+      addMesh(root, new THREE.ConeGeometry(0.55, 2.1, 5), MATS.alienObsidian, -0.85, 1.05, -0.35, -0.15, 0.3, 0.22);
+    } else {
+      // Alien energy conduit arch
+      addMesh(root, new THREE.CircleGeometry(2.8, 16), shMat, 0, 0.03, 0, -Math.PI / 2);
+      addMesh(root, new THREE.BoxGeometry(0.65, 3.2, 0.65), MATS.alienObsidian, -1.4, 1.6, 0);
+      addMesh(root, new THREE.BoxGeometry(0.65, 3.2, 0.65), MATS.alienObsidian, 1.4, 1.6, 0);
+      addMesh(root, new THREE.BoxGeometry(3.45, 0.55, 0.72), MATS.xenoIndigo, 0, 3.15, 0);
+      const core = addMesh(root, new THREE.OctahedronGeometry(0.58, 0), MATS.violetGlow, 0, 1.85, 0);
+      root.userData = { spinCore: core };
+    }
+    return root;
+  }
+
+  // ===========================================================================
+  // 3. Empire Regular Armored Tank
   // ===========================================================================
   function createEmpireTank() {
     const root = new THREE.Group();
@@ -405,7 +541,7 @@
   }
 
   // ===========================================================================
-  // 3. Xeno Prism Hover Drone (Pearl Ceramic + Royal Indigo + Cyan Glow)
+  // 4. Xeno Prism Hover Drone
   // ===========================================================================
   function createPrismDrone() {
     const root = new THREE.Group();
@@ -422,7 +558,7 @@
   }
 
   // ===========================================================================
-  // 4. Boss 01: Empire Eisenhardt Nemesis (Panzer Grey + Crimson + Brass)
+  // 5. Boss 01: Empire Eisenhardt Nemesis
   // ===========================================================================
   function createNemesisBoss() {
     const root = new THREE.Group();
@@ -430,7 +566,6 @@
     addMesh(root, createSlopedHullGeo(3.25, 5.10, 1.05), MATS.empPanzer, 0, 0.36, 0);
     addMesh(root, new THREE.BoxGeometry(2.60, 0.56, 3.65), MATS.empCrimson, 0, 1.48, -0.15);
     addMesh(root, new THREE.BoxGeometry(2.68, 0.16, 0.48), MATS.empBrass, 0, 1.54, 1.48);
-    // Front Siege Plow with Hazard Stripes
     addMesh(root, new THREE.BoxGeometry(4.15, 0.68, 0.42), MATS.gunmetal, 0, 0.54, 2.75, -0.35);
     addMesh(root, new THREE.BoxGeometry(4.05, 0.20, 0.46), MATS.hazard, 0, 0.82, 2.66, -0.35);
     for (let i = 0; i < 5; i++) {
@@ -445,7 +580,6 @@
         addMesh(root, wheelGeo, MATS.empBrass, sx, 0.32, sz + wz, 0, 0, Math.PI / 2);
       }
     }
-    // Exposed Alien Seed Core in Rear Containment Cradle
     const core = addMesh(root, new THREE.OctahedronGeometry(0.68, 0), MATS.cyanGlow, 0, 1.98, -1.42);
     addMesh(root, new THREE.TorusGeometry(0.84, 0.06, 8, 20), MATS.empBrass, 0, 1.88, -1.42, Math.PI / 2);
     for (const [sx, sz] of [[-1.12, 1.40], [1.12, 1.40], [-1.12, -0.88], [1.12, -0.88]]) {
@@ -469,7 +603,7 @@
   }
 
   // ===========================================================================
-  // 5. Boss 03: Xeno Graviton Sentinel (Royal Indigo + Pearl Ceramic + Gold)
+  // 6. Boss 03: Xeno Graviton Sentinel
   // ===========================================================================
   function createSentinelBoss() {
     const root = new THREE.Group();
@@ -502,7 +636,7 @@
   }
 
   // ===========================================================================
-  // 6. Final Boss: Archon Prime (Golden Singularity + Ceramic/Indigo Gyros)
+  // 7. Final Boss: Archon Prime
   // ===========================================================================
   function createArchonBoss(withPylons = false) {
     const root = new THREE.Group();
@@ -536,9 +670,6 @@
     return root;
   }
 
-  // ===========================================================================
-  // 7. Destructible Orbiting Prism Pylon
-  // ===========================================================================
   function createPrismPylon() {
     const root = new THREE.Group();
     addMesh(root, new THREE.CircleGeometry(0.95, 14), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32, depthWrite: false }), 0, 0.03, 0, -Math.PI / 2);
@@ -561,6 +692,21 @@
       const baseY = ud.bob ? 0 : obj.rotation.y;
       ud.turret.rotation.y = (Math.PI / 2 - turAng) - baseY;
     }
+    if (ud.bladePivot && opts.meleeScale) {
+      const s = Math.max(1, Math.min(2.6, opts.meleeScale));
+      ud.bladePivot.scale.set(1, 1, s);
+    }
+    if (ud.auraGroup) {
+      ud.auraGroup.rotation.y = time * 0.85;
+      const pulse = 0.96 + Math.sin(time * 4.2) * 0.06;
+      ud.auraGroup.scale.set(pulse, 1, pulse);
+      const motes = ud.auraGroup.userData?.motes;
+      if (motes) {
+        for (const mt of motes) {
+          mt.mesh.position.y = mt.baseY + Math.sin(time * 3.2 + mt.baseA * 2) * 0.25;
+        }
+      }
+    }
     if (ud.flames) {
       const pulse = (opts.dashActive ? 1.85 : 1.0) * (0.88 + Math.sin(time * 28) * 0.22);
       ud.flames.forEach(fl => { fl.scale.set(1, pulse, 1); });
@@ -576,7 +722,7 @@
   }
 
   // ===========================================================================
-  // 8. Open-Field Synchronized WebGL 3D Overlay Renderer (1:1 Camera Tracking)
+  // 8. Open-Field Synchronized WebGL 3D Overlay Renderer (with 3D Environment!)
   // ===========================================================================
   class GameRenderer {
     constructor(canvas, width, height) {
@@ -600,7 +746,6 @@
       this.camera.position.set(0, 800 * sinP, 800 * cosP);
       this.camera.lookAt(0, 0, 0);
 
-      // Warm Outdoor Military Sunlight + Sky Hemisphere + Rim Accent
       this.hemi = new THREE.HemisphereLight(0xdbeafe, 0x3b352a, 1.05);
       this.scene.add(this.hemi);
 
@@ -618,6 +763,8 @@
       this.playerMesh = null;
       this.playerKey = '';
       this.entityMap = new Map();
+      this.envMap = new Map();
+      this.envStageKey = '';
       this._nextId = 1;
     }
 
@@ -625,6 +772,9 @@
       if (this.playerMesh) { this.scene.remove(this.playerMesh); this.playerMesh = null; this.playerKey = ''; }
       for (const obj of this.entityMap.values()) this.scene.remove(obj);
       this.entityMap.clear();
+      for (const obj of this.envMap.values()) this.scene.remove(obj);
+      this.envMap.clear();
+      this.envStageKey = '';
       this.renderer.clear();
     }
 
@@ -632,7 +782,40 @@
       if (!G) { this.clear(); return; }
       this.rimLight.color.setHex(alienStage ? 0xc084fc : 0x38bdf8);
 
-      // 1. Sync Player SGR-00 3D Tank relative to Open-Field Camera
+      // 0. Sync 3D Stage Environment Objects (Rocks, Ruins, Bunkers, Silos, Monoliths)
+      const stageKey = `${G.stageIdx}_${G.envObjs ? G.envObjs.length : 0}`;
+      if (this.envStageKey !== stageKey) {
+        for (const obj of this.envMap.values()) this.scene.remove(obj);
+        this.envMap.clear();
+        this.envStageKey = stageKey;
+      }
+      if (G.envObjs) {
+        for (let i = 0; i < G.envObjs.length; i++) {
+          const eo = G.envObjs[i];
+          const ex = (eo.x - camX) - this.W / 2;
+          const ez = (eo.y - camY) - this.H / 2;
+          const onScreen = Math.abs(ex) < this.W / 2 + 160 && Math.abs(ez) < this.H / 2 + 160;
+          let mesh = this.envMap.get(eo.id);
+          if (onScreen) {
+            if (!mesh) {
+              mesh = createEnvObject(eo.type);
+              mesh.scale.setScalar(eo.scale || 12);
+              mesh.rotation.y = eo.rot || 0;
+              this.scene.add(mesh);
+              this.envMap.set(eo.id, mesh);
+            }
+            mesh.visible = true;
+            mesh.position.set(ex, 0, ez);
+            if (mesh.userData && (mesh.userData.bob || mesh.userData.spinCore)) {
+              animateModel(mesh, dt, time, undefined, undefined, { seed: i * 1.7 });
+            }
+          } else if (mesh) {
+            mesh.visible = false;
+          }
+        }
+      }
+
+      // 1. Sync Player SGR-00 3D Tank
       const pKey = `${G.ch.mode}_${masterFlags}`;
       if (this.playerKey !== pKey) {
         if (this.playerMesh) this.scene.remove(this.playerMesh);
@@ -645,8 +828,10 @@
       const pz = (G.y - camY) - this.H / 2;
       this.playerMesh.position.set(px, 0, pz);
       this.playerGlow.position.set(px, 28, pz);
+      this.playerGlow.color.setHex(masterFlags !== 0 ? 0xfbbf24 : 0x22d3ee);
       const tur = G.ch.mode === 'blade' ? G.bladeAng : (G.ch.mode === 'command' ? G.radarAng : G.turAng);
-      animateModel(this.playerMesh, dt, time, G.ang, tur, { dashActive: G.dashActive > 0 });
+      const meleeScale = 1 + ((G.build && G.build.meleeReach) || 0);
+      animateModel(this.playerMesh, dt, time, G.ang, tur, { dashActive: G.dashActive > 0, meleeScale });
 
       // 2. Sync Enemies, Bosses & Pylons with Viewport Culling
       const seen = new Set();
@@ -670,7 +855,7 @@
         }
         const ex = (e.x - camX) - this.W / 2;
         const ez = (e.y - camY) - this.H / 2;
-        const onScreen = Math.abs(ex) < this.W / 2 + 120 && Math.abs(ez) < this.H / 2 + 120;
+        const onScreen = Math.abs(ex) < this.W / 2 + 130 && Math.abs(ez) < this.H / 2 + 130;
         obj.visible = onScreen;
         if (onScreen) {
           obj.position.set(ex, 0, ez);
@@ -722,6 +907,7 @@
   window.SGR3D_HQ = {
     MATS,
     createSGR00Tank,
+    createEnvObject,
     createEmpireTank,
     createPrismDrone,
     createNemesisBoss,
