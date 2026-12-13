@@ -1,0 +1,8 @@
+{
+  "colorGroups": [
+    { "query": "tag:#moc", "color": { "a": 1, "rgb": 3245823 } },
+    { "query": "tag:#chassis", "color": { "a": 1, "rgb": 15381290 } },
+    { "query": "tag:#routes", "color": { "a": 1, "rgb": 2263625 } },
+    { "query": "tag:#synergy", "color": { "a": 1, "rgb": 11360511 } }
+  ]
+}

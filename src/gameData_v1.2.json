@@ -1,0 +1,54 @@
+{
+  "version": "1.2.0",
+  "updated": "2026-12-13",
+  "chassis": [
+    { "id": "mk1", "name": "MK-I 스탠다드", "hasMainCannon": true, "weaponMode": "standard_cannon", "hp": 135, "speed": 195, "dashCd": 3.2, "aoeMult": 1.0, "freeRerolls": 1, "desc": "표준 360도 자동 주포 탑재 · 무료 리롤 +1" },
+    { "id": "titan", "name": "타이탄 시즈", "hasMainCannon": true, "weaponMode": "siege_cannon", "hp": 195, "speed": 158, "dashCd": 3.8, "aoeMult": 1.35, "freeRerolls": 0, "desc": "대구경 고폭 주포 탑재 · 폭발 반경 1.35배 증폭" },
+    { "id": "vulcan", "name": "벌컨 랩터", "hasMainCannon": false, "weaponMode": "twin_gatling", "hp": 108, "speed": 242, "dashCd": 2.2, "aoeMult": 1.0, "freeRerolls": 0, "desc": "주포 없음 · 트윈 개틀링 기본 탑재 (범위 획득 시 5타 폭발탄)" },
+    { "id": "durandal", "name": "듀란달 블레이드", "hasMainCannon": false, "weaponMode": "barrel_greatsword", "hp": 160, "speed": 212, "dashCd": 2.6, "aoeMult": 1.15, "freeRerolls": 0, "desc": "포탄 사격 없음 · 360도 회전 포신 대검 + 적 탄환 패링" },
+    { "id": "aegis", "name": "이지스 커맨더", "hasMainCannon": false, "weaponMode": "command_radar", "hp": 128, "speed": 186, "dashCd": 3.0, "aoeMult": 1.1, "freeRerolls": 0, "desc": "주포 없음 · 레이더 마킹 + 시작 보병 2기 & 지원 폭격 특화" }
+  ],
+  "routes": [
+    { "id": "BLAST_1", "route": "BLAST", "tier": "standard", "minStage": 1, "name": "대구경 고폭약", "desc": "전역 폭발·참격·폭격 범위 +25%, 피해량 +18%" },
+    { "id": "BLAST_2", "route": "BLAST", "tier": "standard", "minStage": 1, "name": "클러스터 분열 자탄", "desc": "폭발 및 강타 지점에 추가 자탄 폭발 생성" },
+    { "id": "DEBUFF_1", "route": "DEBUFF", "tier": "standard", "minStage": 1, "name": "테르밋 소이·부식탄", "desc": "공격 적중 시 화상 지속피해 및 장갑 부식(받는 피해 +25%)" },
+    { "id": "DEBUFF_2", "route": "DEBUFF", "tier": "standard", "minStage": 1, "name": "고전압 냉각 코일", "desc": "연쇄 전격 전이 및 적 이동속도 35% 둔화" },
+    { "id": "MG_1", "route": "MG", "tier": "standard", "minStage": 1, "name": "동축 개틀링 포드", "desc": "보조 기관총 활성화 및 연사력·발사 탄수 강화" },
+    { "id": "MG_2", "route": "MG", "tier": "standard", "minStage": 1, "name": "텅스텐 도탄 탄자", "desc": "기관총 탄환 적중 시 인접 적에게 자동 도탄" },
+    { "id": "MELEE_1", "route": "MELEE", "tier": "standard", "minStage": 1, "name": "초경합금 포신 블레이드", "desc": "360도 포신 회전 참격 및 적 탄환 패링 활성화·강화" },
+    { "id": "MELEE_2", "route": "MELEE", "tier": "standard", "minStage": 1, "name": "흡혈 용접 장갑판", "desc": "포신 참격 속도 증가 및 근접 처치 시 장갑 즉시 회복" },
+    { "id": "MOB_1", "route": "MOBILITY", "tier": "standard", "minStage": 1, "name": "터보 스파이크 충각 도저", "desc": "이동속도 +18%, 부스터 중 무적 충각 피해 및 넉백" },
+    { "id": "MOB_2", "route": "MOBILITY", "tier": "standard", "minStage": 1, "name": "블레이징 지뢰 트랙", "desc": "주행 궤적 뒤편에 화염 지뢰 장판 자동 설치" },
+    { "id": "SUM_1", "route": "SUMMON", "tier": "standard", "minStage": 1, "name": "강습 보병·바주카 분대", "desc": "자율 사격 아군 보병 최대 인원 +2 및 화력 강화" },
+    { "id": "SUM_2", "route": "SUMMON", "tier": "standard", "minStage": 1, "name": "야전 정비 공병반", "desc": "호위 공병 추가 및 주기적 전차 체력 자동 수리" },
+    { "id": "SUP_1", "route": "SUPPORT", "tier": "standard", "minStage": 1, "name": "전술기 네이팜 폭격", "desc": "주기적으로 적 밀집 구역에 전투기 직선 융단 폭격" },
+    { "id": "SUP_2", "route": "SUPPORT", "tier": "standard", "minStage": 1, "name": "자주포 화력 유도", "desc": "다수 표적 위치에 연속 곡사포 포격 지원" },
+    { "id": "XENO_BLAST", "route": "BLAST", "tier": "alien_overtech", "minStage": 6, "name": "중력자 붕괴 탄두", "desc": "[외계 초기술] 폭발 범위 +45% 및 반물질 충격파 방출" },
+    { "id": "XENO_DEBUFF", "route": "DEBUFF", "tier": "alien_overtech", "minStage": 6, "name": "나노 분자 침식장", "desc": "[외계 초기술] 4원소 복합 감염 및 처치 시 전이 폭발" },
+    { "id": "XENO_MG", "route": "MG", "tier": "alien_overtech", "minStage": 6, "name": "다중 위상 플라즈마 발칸", "desc": "[외계 초기술] 기관총 연사력 대폭 상승 및 관통·도탄 강화" },
+    { "id": "XENO_MELEE", "route": "MELEE", "tier": "alien_overtech", "minStage": 6, "name": "차원 절단 플라즈마 대검", "desc": "[외계 초기술] 포신검 반경 대폭 확장 및 원거리 검기 방출" },
+    { "id": "XENO_MOB", "route": "MOBILITY", "tier": "alien_overtech", "minStage": 6, "name": "반중력 워프 스러스터", "desc": "[외계 초기술] 부스터 쿨타임 대폭 감소 및 차원 균열 궤적" },
+    { "id": "XENO_SUM", "route": "SUMMON", "tier": "alien_overtech", "minStage": 6, "name": "자가복제 제노 스웜 드론", "desc": "[외계 초기술] 고속 프리즘 자율 드론 편대 +2 증원" },
+    { "id": "XENO_SUP", "route": "SUPPORT", "tier": "alien_overtech", "minStage": 6, "name": "모선 해킹 수직 레이저", "desc": "[외계 초기술] 고체력 적 다수에게 초고화력 궤도 심판 광선" }
+  ],
+  "synergies": [
+    { "id": "F01", "name": "폭쇄 해머", "req": ["BLAST", "MELEE"], "minLv": 2, "autoPassive": true, "desc": "포신 참격 적중 시 검 끝에서 대구경 영거리 폭발 동시 격발" },
+    { "id": "F02", "name": "소이 탄막", "req": ["MG", "DEBUFF"], "minLv": 2, "autoPassive": true, "desc": "기관총 탄환 전체에 화상·부식 탄두 자동 적용" },
+    { "id": "F03", "name": "열압력 재앙", "req": ["BLAST", "DEBUFF"], "minLv": 2, "autoPassive": true, "desc": "모든 폭발 지점에 지속 화염·부식 융해 장판 생성" },
+    { "id": "F04", "name": "기병 돌격", "req": ["MOBILITY", "MELEE"], "minLv": 2, "autoPassive": true, "desc": "부스터 돌진 시 360도 초고속 포신 참격 자동 발동" },
+    { "id": "F05", "name": "기계화 강습", "req": ["MOBILITY", "SUMMON"], "minLv": 2, "autoPassive": true, "desc": "소환 유닛 이동·공격속도가 차체 기동 보너스 공유" },
+    { "id": "F06", "name": "합동 화력 유도", "req": ["SUMMON", "SUPPORT"], "minLv": 2, "autoPassive": true, "desc": "소환 유닛 공격마다 지원 폭격 쿨타임 가속" }
+  ],
+  "stages": [
+    { "stage": 1, "act": 1, "faction": "empire", "durationSec": 60, "title": "잿더미의 기동", "boss": "회수 전차 스캐빈저 렉스" },
+    { "stage": 2, "act": 1, "faction": "empire", "durationSec": 65, "title": "약탈자의 보급창", "boss": "화염 중전차 인페르노 볼크" },
+    { "stage": 3, "act": 1, "faction": "empire", "durationSec": 70, "title": "강철 궤도 차단작전", "boss": "초중열차포 베히모스 09" },
+    { "stage": 4, "act": 1, "faction": "empire", "durationSec": 75, "title": "지그프리트 철벽", "boss": "다포탑 요새 카이저 벨트" },
+    { "stage": 5, "act": 2, "faction": "empire", "durationSec": 90, "title": "검은 용광로 수도", "boss": "자율 기병 발키리 오토마타" },
+    { "stage": 6, "act": 2, "faction": "alien", "durationSec": 85, "title": "심연의 태엽", "boss": "융합 기함 아이젠하르트 네메시스" },
+    { "stage": 7, "act": 3, "faction": "alien", "durationSec": 75, "title": "결정화된 대지", "boss": "행성 정화 거수 테라-리퍼" },
+    { "stage": 8, "act": 3, "faction": "alien", "durationSec": 80, "title": "성층권 수확탑", "boss": "중력 수호자 그래비톤 센티넬" },
+    { "stage": 9, "act": 3, "faction": "alien", "durationSec": 85, "title": "강철 성운의 갑판", "boss": "방어 총괄체 이지스 프리즘" },
+    { "stage": 10, "act": 3, "faction": "alien", "durationSec": 90, "title": "특이점 분쇄", "boss": "차원 수확 중추 아르콘 프라임" }
+  ]
+}

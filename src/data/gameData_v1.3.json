@@ -1,0 +1,40 @@
+{
+  "version": "1.3.0-final",
+  "updated": "2026-12-13",
+  "metaProgression": {
+    "mode": "hybrid_capped_plus_unlocks",
+    "cappedStats": [
+      { "id": "meta_hp", "name": "보강 장갑 용접", "maxRank": 5, "perRankPct": 4, "totalCapPct": 20 },
+      { "id": "meta_aspd", "name": "T.A.C.-0 연산 오버클럭", "maxRank": 5, "perRankPct": 3, "totalCapPct": 15 },
+      { "id": "meta_scrap", "name": "자력 고철 회수기", "maxRank": 4, "perRankFlatScrap": 5, "totalCapFlat": 20 },
+      { "id": "meta_repair", "name": "야전 용접 효율화", "maxRank": 3, "perRankPct": 10, "totalCapPct": 30 }
+    ],
+    "horizontalUnlocks": ["chassis_4_types", "starting_tactical_cores_10", "relic_codex", "alien_overtech_codex"]
+  },
+  "economyRules": {
+    "combatLevelUpPool": "owned_routes_level_up_and_base_stats_only",
+    "fieldWorkshopPool": "new_route_unlock_lv1_repair_relics_and_alien_cores",
+    "routeMaxLevelCap": 5
+  },
+  "routeMasteriesLv5": [
+    { "route": "BLAST", "masterName": "시즈 저거너트 포탑", "visual": "대구경 2연장 확장 주포", "ultimatePassive": "매 4번째 폭발마다 아레나 전역 지진 충격파 방출" },
+    { "route": "DEBUFF", "masterName": "연금술 반응로 배기관", "visual": "외부 형광 산성·냉각 파이프", "ultimatePassive": "디버프 3중첩 적 즉발 원소 붕괴 연쇄 폭발" },
+    { "route": "MG", "masterName": "쿼드 벌컨 오버드라이브", "visual": "양측면 4연장 개틀링 포드", "ultimatePassive": "기관총 탄환 100% 관통 및 과열 한계 영구 해제" },
+    { "route": "MELEE", "masterName": "엑스칼리버 고주파 대검", "visual": "초장거리 발광 대검 포신", "ultimatePassive": "스윙마다 관통 검기 방출 및 보스 탄환 반사" },
+    { "route": "MOBILITY", "masterName": "트윈 제트 애프터버너", "visual": "후면 쌍발 제트 노즐·전면 도저", "ultimatePassive": "부스터 2스택 충전 및 주행 경로 상시 폭발 화염 트레일" },
+    { "route": "SUMMON", "masterName": "이동식 기갑 사령부", "visual": "장갑 지휘탑·드론 사출 해치", "ultimatePassive": "정예 중화기 분대 상시 유지 및 아군 피해 40% 흡수·반사" },
+    { "route": "SUPPORT", "masterName": "전술 위성 업링크 안테나", "visual": "대형 회전 위성 레이더 접시", "ultimatePassive": "모든 지원 폭격 2연속 투하 및 보스 상시 표적 마킹(+25% 피해)" }
+  ],
+  "stageEnvironmentGimmicks": [
+    { "stage": 1, "gimmickId": "wreck_cover", "name": "파괴 가능 전차 잔해 엄폐물", "effect": "직사탄 차폐 및 파괴 시 고철 드롭" },
+    { "stage": 2, "gimmickId": "fuel_drum", "name": "연쇄 유폭 연료 드럼통", "effect": "타격 시 광역 폭발 및 화염 장판" },
+    { "stage": 3, "gimmickId": "rail_express", "name": "고속 군수열차 관통 선로", "effect": "25초마다 경고선 후 열차 통과 즉사급 충돌 판정" },
+    { "stage": 4, "gimmickId": "minefield", "name": "매설 대전차 지뢰 지대", "effect": "접근 1초 후 폭발, 부스터로 적 유인 폭사 가능" },
+    { "stage": 5, "gimmickId": "molten_canal", "name": "범람하는 고열 쇳물 수로", "effect": "주기적 열기 분출 및 화상·부식 부여" },
+    { "stage": 6, "gimmickId": "emp_pillar", "name": "시드 코어 전자기 공명 기둥", "effect": "파괴 시 주변 적 감전 스턴 및 T.A.C.-0 공속 가속" },
+    { "stage": 7, "gimmickId": "prism_crystal", "name": "외계 프리즘 굴절 수정군", "effect": "탄환 굴절 및 분쇄 시 다량 경험치 코어 드롭" },
+    { "stage": 8, "gimmickId": "gravity_belt", "name": "반중력 인력·척력 벨트", "effect": "주기적 중력 방향 전환 가속·감속 구역" },
+    { "stage": 9, "gimmickId": "vacuum_vent", "name": "성층권 진공 방열 해치", "effect": "개방 시 흡입 기류 및 플라즈마 열풍 분출" },
+    { "stage": 10, "gimmickId": "singularity_lens", "name": "특이점 중력 렌즈 포털", "effect": "통과 투사체 가속·증폭 및 직접 접촉 시 공간 피해" }
+  ]
+}

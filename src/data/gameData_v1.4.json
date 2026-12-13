@@ -1,0 +1,24 @@
+{
+  "version": "1.4.0-final",
+  "updated": "2026-12-13",
+  "runStructure": {
+    "singleStagePerRun": true,
+    "baseRunDurationSeconds": 1200,
+    "subWavesPerStage": 10,
+    "subWaveDurationSeconds": 120,
+    "supportedTimeScales": [1.0, 2.0],
+    "speedToggleShortcut": "Tab",
+    "simulationMode": "fixed_substep_deterministic"
+  },
+  "difficulties": [
+    { "id": "easy", "label": "쉬움", "enemyHpMult": 1.0, "enemyDmgMult": 1.0, "spawnRateMult": 1.0, "sampleRewardMult": 1.0 },
+    { "id": "normal", "label": "보통", "enemyHpMult": 1.45, "enemyDmgMult": 1.35, "spawnRateMult": 1.2, "sampleRewardMult": 1.6 },
+    { "id": "hard", "label": "어려움", "enemyHpMult": 2.1, "enemyDmgMult": 1.75, "spawnRateMult": 1.4, "sampleRewardMult": 2.5 }
+  ],
+  "unlockRule": {
+    "initialUnlocked": ["S1_easy"],
+    "onClearEasy": ["SAME_STAGE_normal", "NEXT_STAGE_easy"],
+    "onClearNormal": ["SAME_STAGE_hard"],
+    "onClearHard": ["SAME_STAGE_mastery_badge"]
+  }
+}
