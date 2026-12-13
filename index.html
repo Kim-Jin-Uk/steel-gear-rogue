@@ -76,6 +76,20 @@ button.sec,a.btnlink.sec{background:#334155}
 #bossHpFill{height:100%;width:100%;background:linear-gradient(90deg,#f43f5e,#fb923c)}
 #bossGimmick{font-size:11px;color:#fde047;margin-top:4px;min-height:14px}
 #toast{position:fixed;top:128px;left:50%;transform:translateX(-50%);background:rgba(14,24,42,.95);border:1px solid #38bdf8;color:#e0f2fe;padding:8px 18px;border-radius:99px;font-size:13px;z-index:8;display:none;pointer-events:none}
+.pen-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:8px}
+.pen-card{background:#1b1a2e;border:1px solid #4c1d95;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:5px}
+.pen-card.on{border-color:#f43f5e;background:linear-gradient(145deg,#2b1529,#1b1830);box-shadow:0 0 12px rgba(244,63,94,.2)}
+.pen-ctrl{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px}
+.pen-ctrl button{padding:3px 10px;font-size:12px;border-radius:6px;background:#334155}
+.pen-ctrl button:hover{background:#e11d48}
+.rank-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}
+.rank-table th,.rank-table td{padding:7px 8px;border-bottom:1px solid #263248;text-align:left}
+.rank-table th{color:#94a3b8;font-weight:700;background:#0f1623}
+.rank-table tr.me{background:rgba(56,189,248,.12)}
+.tier-pill{display:inline-block;padding:2px 7px;border-radius:6px;font-weight:800;font-size:11px}
+.t-SSS{background:#be123c;color:#fef08a}.t-SS{background:#9333ea;color:#f5d0fe}.t-S{background:#d97706;color:#fef3c7}.t-A{background:#0284c7;color:#e0f2fe}.t-B{background:#0f766e;color:#ccfbf1}.t-C{background:#475569;color:#e2e8f0}
+button.challenge{background:linear-gradient(90deg,#be123c,#9333ea);border:1px solid #f472b6}
+button.daily{background:#0f766e;border:1px solid #2dd4bf}
 </style>
 </head>
 <body>

@@ -31,22 +31,100 @@
   let glRenderer = null;
   try { if (window.SGR3D_HQ && glCanvas) glRenderer = new window.SGR3D_HQ.GameRenderer(glCanvas, W, H); } catch (e) { console.warn('WebGL fallback:', e); }
 
-  const defaultSave = { samples: 35, hp: 0, aspd: 0, scrap: 0, repair: 0, trait: 'vanguard', unlocked: ['S1_easy'], cleared: [], selStage: 0, selDiff: 'easy', speed: 1, devAll: false };
+  const defaultPenalties = { swarm: 0, hp: 0, dmg: 0, spd: 0, boss: 0, noheal: 0, scarce: 0, dash: 0 };
+  const defaultSave = {
+    samples: 0, hp: 0, dmg: 0, aspd: 0, scrap: 0, repair: 0,
+    trait: 'vanguard', unlocked: ['S1_easy'], cleared: [],
+    selStage: 0, selDiff: 'easy', speed: 1, devAll: false,
+    dailyLast: '', dailyStreak: 0, callsign: 'COMMANDER-01',
+    penalties: Object.assign({}, defaultPenalties), rankings: []
+  };
   const saved = Object.assign({}, defaultSave, JSON.parse(localStorage.getItem('sgr_meta_v14') || '{}'));
+  saved.penalties = Object.assign({}, defaultPenalties, saved.penalties || {});
+  if (!Array.isArray(saved.rankings)) saved.rankings = [];
   function saveMeta() { localStorage.setItem('sgr_meta_v14', JSON.stringify(saved)); }
 
+  // 1-Hour Stage 1 Easy -> 7+ Days Stage 10 Hard Exponential Progression Curve
+  const STAGE_POWER = [1.0, 1.45, 2.10, 3.05, 4.40, 6.40, 9.20, 13.2, 18.8, 26.5];
   const DIFFS = {
-    easy: { id: 'easy', name: '쉬움', hpM: 1.0, dmgM: 1.0, spM: 1.0, rwM: 1.0 },
-    normal: { id: 'normal', name: '보통', hpM: 1.45, dmgM: 1.35, spM: 1.2, rwM: 1.6 },
-    hard: { id: 'hard', name: '어려움', hpM: 2.1, dmgM: 1.75, spM: 1.4, rwM: 2.5 }
+    easy:   { id: 'easy',   name: '쉬움',   hpM: 1.00, dmgM: 1.00, spM: 1.00, rwM: 1.00, rankAdd: 0 },
+    normal: { id: 'normal', name: '보통',   hpM: 1.85, dmgM: 1.55, spM: 1.25, rwM: 1.85, rankAdd: 10 },
+    hard:   { id: 'hard',   name: '어려움', hpM: 3.60, dmgM: 2.45, spM: 1.55, rwM: 3.40, rankAdd: 24 }
   };
 
   const META_DEFS = [
-    { k: 'hp', icon: 'fortress', rarity: 'common', name: '보강 장갑 용접', max: 5, cost: 10, unit: '+4% HP (최대 +20%)' },
-    { k: 'aspd', icon: 'overclock', rarity: 'rare', name: 'T.A.C.-0 연산 오버클럭', max: 5, cost: 10, unit: '+3% 공속 (최대 +15%)' },
-    { k: 'scrap', icon: 'scavenger', rarity: 'rare', name: '자력 고철 회수기', max: 4, cost: 12, unit: '초기고철 +5·자석 (최대 +20)' },
-    { k: 'repair', icon: 'heal', rarity: 'epic', name: '야전 용접 효율화', max: 3, cost: 12, unit: '수리량 +10% (최대 +30%)' }
+    { k: 'hp',     icon: 'fortress',  rarity: 'common',    name: '보강 장갑 용접',    max: 30, base: 12, step: 8,  unit: 'Rank당 +8% HP (최대 +240%)' },
+    { k: 'dmg',    icon: 'vanguard',  rarity: 'legendary', name: '화력 증폭 코어',    max: 30, base: 14, step: 9,  unit: 'Rank당 모든 화력 +9% (최대 +270%)' },
+    { k: 'aspd',   icon: 'overclock', rarity: 'rare',      name: '연산 오버클럭',     max: 30, base: 12, step: 8,  unit: 'Rank당 공속 +5% (최대 +150%)' },
+    { k: 'scrap',  icon: 'scavenger', rarity: 'rare',      name: '자력 고철 회수기',  max: 20, base: 12, step: 7,  unit: 'Rank당 초기고철 +8 · 자석 +14px' },
+    { k: 'repair', icon: 'heal',      rarity: 'epic',      name: '야전 수리·장갑막',  max: 20, base: 14, step: 8,  unit: 'Rank당 수리 +12% · 피해 경감 +1%' }
   ];
+
+  const PENALTIES = [
+    { k: 'swarm',  name: '적 개체수 폭증',     max: 5, heat: 1, unit: '단계당 스폰 +25%' },
+    { k: 'hp',     name: '적 장갑 초강화',     max: 5, heat: 1, unit: '단계당 적·보스 HP +35%' },
+    { k: 'dmg',    name: '적 화력 과부하',     max: 5, heat: 1, unit: '단계당 적 공격력 +25%' },
+    { k: 'spd',    name: '적 기동·탄속 가속',  max: 5, heat: 1, unit: '단계당 적 이속·탄속 +15%' },
+    { k: 'boss',   name: '보스 기믹·실드 폭주', max: 5, heat: 2, unit: '단계당 기믹 가속 +20% · 실드 강화' },
+    { k: 'noheal', name: '수리 효율 저하',     max: 5, heat: 1, unit: '단계당 모든 회복량 -16%' },
+    { k: 'scarce', name: '보급 차단',          max: 5, heat: 1, unit: '단계당 고철·경험치 -12%' },
+    { k: 'dash',   name: '추진기 과열',        max: 5, heat: 1, unit: '단계당 부스터 쿨타임 +20%' }
+  ];
+
+  const SEED_RANKINGS = [
+    { callsign: 'IRON-VALKYRIE', chassis: '듀란달 블레이드', heat: 32, score: 86400, tier: 'SSS', cleared: true, date: '2026-12-10', penSummary: '개체수5·HP5·화력4·보스4' },
+    { callsign: 'AEGIS-ZERO',    chassis: '이지스 커맨더',   heat: 24, score: 56200, tier: 'SS',  cleared: true, date: '2026-12-11', penSummary: '개체수4·HP4·보스3·수리3' },
+    { callsign: 'SIEGE-REX',     chassis: '타이탄 시즈',     heat: 18, score: 36800, tier: 'S',   cleared: true, date: '2026-12-12', penSummary: '개체수3·HP3·화력3·보스2' },
+    { callsign: 'RAPTOR-99',     chassis: '벌컨 랩터',       heat: 12, score: 21500, tier: 'A',   cleared: true, date: '2026-12-12', penSummary: '개체수3·HP2·기동2' },
+    { callsign: 'ROOKIE-MK1',    chassis: 'MK-I 스탠다드',   heat: 6,  score: 12400, tier: 'B',   cleared: true, date: '2026-12-13', penSummary: '개체수2·HP2·화력2' }
+  ];
+
+  function metaCost(m, rank) { return Math.round(m.base + rank * m.step + rank * rank * 1.15); }
+  function totalMetaRank() { return META_DEFS.reduce((acc, m) => acc + (saved[m.k] || 0), 0); }
+  function recommendedRank(sIdx, diffId) { return Math.round(4 + sIdx * 7.2 + (DIFFS[diffId]?.rankAdd || 0)); }
+  function isEndgameUnlocked() { return saved.devAll || saved.cleared.includes('S10_hard'); }
+  function todayKey() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+  function dailyRewardAmount() { return Math.min(180, 30 + (saved.dailyStreak || 0) * 25); }
+  function getPenaltyStats(penObj = {}) {
+    const p = Object.assign({}, defaultPenalties, penObj);
+    const heat = PENALTIES.reduce((s, d) => s + (p[d.k] || 0) * d.heat, 0);
+    const summary = PENALTIES.filter(d => (p[d.k] || 0) > 0).map(d => `${d.name.split(' ')[0]}${p[d.k]}`).join('·') || '기본';
+    return {
+      raw: p, heat, summary,
+      spawnMult: 1 + p.swarm * 0.25,
+      hpMult: 1 + p.hp * 0.35,
+      dmgMult: 1 + p.dmg * 0.25,
+      spdMult: 1 + p.spd * 0.15,
+      bossCdMult: 1 / (1 + p.boss * 0.20),
+      bossShieldAdd: p.boss * 0.05,
+      healMult: Math.max(0.20, 1 - p.noheal * 0.16),
+      resMult: Math.max(0.40, 1 - p.scarce * 0.12),
+      dashCdMult: 1 + p.dash * 0.20
+    };
+  }
+  function calcScoreAndTier(runG, cleared) {
+    const heat = runG.pen ? runG.pen.heat : 0;
+    const heatMult = 1 + heat * 0.18 + heat * heat * 0.012;
+    const survBase = cleared ? 10000 : Math.round((runG.elapsed / TOTAL_RUN_SEC) * 6000);
+    const hpPct = Math.round((runG.hp / Math.max(1, runG.maxHp)) * 100);
+    const raw = survBase + (runG.kills || 0) * 12 + hpPct * 25 + (runG.fusions ? runG.fusions.size : 0) * 1500;
+    const score = Math.round(raw * heatMult * (cleared ? 1.5 : 0.75));
+    const tier = score >= 80000 ? 'SSS' : score >= 50000 ? 'SS' : score >= 30000 ? 'S' : score >= 18000 ? 'A' : score >= 10000 ? 'B' : 'C';
+    return { score, tier, heat };
+  }
+  function recordRanking(runG, cleared) {
+    const { score, tier, heat } = calcScoreAndTier(runG, cleared);
+    const entry = {
+      callsign: (saved.callsign || 'COMMANDER-01').slice(0, 16),
+      chassis: runG.ch.name, heat, score, tier, cleared,
+      date: todayKey(), penSummary: runG.pen ? runG.pen.summary : '기본', isMe: true
+    };
+    saved.rankings.push(entry);
+    saved.rankings.sort((a, b) => b.score - a.score);
+    saved.rankings = saved.rankings.slice(0, 20);
+    saveMeta();
+    return entry;
+  }
 
   const HANGAR_CORES = [
     { id: 'fortress', rarity: 'common', icon: 'fortress', name: '방벽 장갑 코어', desc: '최대 HP +24 · 피격 피해 8% 경감' },
@@ -224,28 +302,38 @@
     if (!HANGAR_CORES.some(t => t.id === saved.trait)) saved.trait = 'vanguard';
     const curSt = STAGES[saved.selStage];
 
+    const myRank = totalMetaRank(), recR = recommendedRank(saved.selStage, saved.selDiff);
+    const canDaily = saved.dailyLast !== todayKey();
+    const endgameReady = isEndgameUnlocked();
+
     panel.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <h1>STEEL GEAR ROGUE v1.8 — 초대형 오픈필드 · 3D 지형물 · 140종 특성</h1>
+        <h1>STEEL GEAR ROGUE v1.9 — 장기 성장 밸런스 · 엔드게임 패널티 랭킹전</h1>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <a class="btnlink" href="./codex.html" target="_blank">📖 특성 도감 (140종+융합)</a>
-          <a class="btnlink sec" href="./3d_viewer/viewer_3d_sgr00.html" target="_blank">🧊 아군 3D 뷰어</a>
-          <a class="btnlink sec" href="./3d_viewer/viewer_3d_enemies_and_bosses.html" target="_blank">👾 보스 3D 뷰어</a>
-          <a class="btnlink sec" href="./3d_viewer/viewer_3d_munitions_and_drones.html" target="_blank">🚀 탄약·폭발·드론 3D 뷰어</a>
+          <button class="daily" id="dailyBtn" ${canDaily ? '' : 'style="opacity:.55"'}>🎁 일일 보급 ${canDaily ? '(+' + dailyRewardAmount() + ' 샘플)' : '(수령완료 · ' + saved.dailyStreak + '일차)'}</button>
+          <button class="challenge" id="chalBtn">${endgameReady ? '🔥 극한 패널티 챌린지' : '🔒 패널티 챌린지 (S10 어려움 클리어)'}</button>
+          <button class="sec" id="rankBtn">🏆 랭킹보드</button>
+          <a class="btnlink" href="./codex.html" target="_blank">📖 특성 도감</a>
+          <a class="btnlink sec" href="./3d_viewer/viewer_3d_sgr00.html" target="_blank">🧊 아군 3D</a>
+          <a class="btnlink sec" href="./3d_viewer/viewer_3d_enemies_and_bosses.html" target="_blank">👾 보스 3D</a>
+          <a class="btnlink sec" href="./3d_viewer/viewer_3d_munitions_and_drones.html" target="_blank">🚀 탄약·드론 3D</a>
           <button class="sec" id="devBtn">${saved.devAll ? '🔓 테스트 전체해금 ON' : '🔒 정규 해금 모드'}</button>
         </div>
       </div>
-      <p class="sub"><b>7200×5400 초대형 오픈필드</b> + 3D 폐건물·벙커·바위·외계 오벨리스크 · <b>7속성×20종(140종) Lv.1~5 특성</b> · 전설 2종 만렙 시 <b>신화 융합 특성 각성</b> · 5레벨 황금 아우라</p>
-      <h2>🗺 1. 작전 스테이지 &amp; 난이도 선택 (현재 선택: <span style="color:#7dd3fc">Stage ${curSt.s} ${curSt.title} [${DIFFS[saved.selDiff].name}]</span>)</h2>
-      <div class="sgrid">${STAGES.map((st, idx) => `<div class="scard"><h4>S${st.s}. ${st.title}</h4><div class="dbtns">${['easy', 'normal', 'hard'].map(d => {
+      <p class="sub"><b>성장 밸런스</b>: Stage 1 쉬움(약 1시간·권장 Rank 4+) → Stage 10 어려움(7일+ 장기 육성·권장 Rank 90+) · 모든 난이도 정복 시 <b>패널티 조합 랭킹전</b> 해금</p>
+      <h2>🗺 1. 작전 스테이지 &amp; 난이도 선택 (선택: <span style="color:#7dd3fc">Stage ${curSt.s} ${curSt.title} [${DIFFS[saved.selDiff].name}]</span> · <span style="color:${myRank >= recR ? '#34d399' : '#fbbf24'}">내 보강 Rank ${myRank} / 권장 Rank ${recR}+</span>)</h2>
+      <div class="sgrid">${STAGES.map((st, idx) => `<div class="scard"><h4>S${st.s}. ${st.title} <span style="font-size:10.5px;color:#94a3b8">(×${STAGE_POWER[idx]})</span></h4><div class="dbtns">${['easy', 'normal', 'hard'].map(d => {
         const unl = isUnlocked(st.s, d), clr = isCleared(st.s, d), sel = saved.selStage === idx && saved.selDiff === d;
         return `<button class="dbtn ${sel ? 'sel' : ''} ${clr ? 'cleared' : ''} ${!unl ? 'locked' : ''}" data-s="${idx}" data-d="${d}">${DIFFS[d].name}${clr ? '✓' : ''}</button>`;
       }).join('')}</div></div>`).join('')}</div>
 
-      <h2>🔧 2. 지하 격납고 영구 보강 (보유 샘플: <span style="color:#38bdf8">${saved.samples}</span>)</h2>
-      <div class="grid">${META_DEFS.map(m => `<div class="card r-${m.rarity}" data-meta="${m.k}">
-        <div class="card-head">${UI.iconHtml(m.icon, 34)}<div class="card-head-text">${UI.rarityBadgeHtml(m.rarity, `Rank ${saved[m.k]}/${m.max}`)}<h3>${m.name}</h3></div></div>
-        <p>${m.unit} · ${saved[m.k] >= m.max ? 'CAP 도달' : '샘플 ' + m.cost}</p>
-      </div>`).join('')}</div>
+      <h2>🔧 2. 지하 격납고 영구 보강 (보유 샘플: <span style="color:#38bdf8">${saved.samples}</span> · 누적 보강 Rank: <span style="color:#fde047">${myRank}/130</span>)</h2>
+      <div class="grid">${META_DEFS.map(m => {
+        const lv = saved[m.k] || 0, cost = metaCost(m, lv);
+        return `<div class="card r-${m.rarity}" data-meta="${m.k}">
+          <div class="card-head">${UI.iconHtml(m.icon, 34)}<div class="card-head-text">${UI.rarityBadgeHtml(m.rarity, `Rank ${lv}/${m.max}`)}<h3>${m.name}</h3></div></div>
+          <p>${m.unit} · <b style="color:${saved.samples >= cost ? '#34d399' : '#fbbf24'}">${lv >= m.max ? 'MAX 도달' : '샘플 ' + cost}</b></p>
+        </div>`;
+      }).join('')}</div>
 
       <h2>⭐ 3. 출격 초기 동력 코어</h2>
       <div class="trait-grid">${HANGAR_CORES.map(t => `<button class="trait-card r-${t.rarity} ${saved.trait === t.id ? 'active' : ''}" data-tr="${t.id}">
@@ -259,6 +347,17 @@
         <p>${c.desc}</p>
       </div>`).join('')}</div>`;
 
+    document.getElementById('dailyBtn').onclick = () => {
+      if (!canDaily) { showToast('오늘 일일 작전 보급을 이미 수령했습니다. 내일 다시 수령하세요!', 2.5); return; }
+      const rw = dailyRewardAmount();
+      saved.samples += rw; saved.dailyLast = todayKey(); saved.dailyStreak = (saved.dailyStreak || 0) + 1;
+      saveMeta(); showToast(`🎁 ${saved.dailyStreak}일차 일일 작전 보급 수령! 샘플 +${rw}`, 3.2); showMenu();
+    };
+    document.getElementById('chalBtn').onclick = () => {
+      if (!endgameReady) { showToast('🔒 Stage 10 [어려움] 클리어 후 엔드게임 패널티 챌린지가 해금됩니다! (테스트 전체해금 ON 시 미리 체험 가능)', 3.8); return; }
+      openPenaltyChallenge();
+    };
+    document.getElementById('rankBtn').onclick = openRankingBoard;
     document.getElementById('devBtn').onclick = () => { saved.devAll = !saved.devAll; saveMeta(); showMenu(); };
     panel.querySelectorAll('.dbtn').forEach(b => b.onclick = () => {
       const sIdx = +b.dataset.s, d = b.dataset.d;
@@ -267,10 +366,103 @@
     });
     panel.querySelectorAll('[data-meta]').forEach(el => el.onclick = () => {
       const def = META_DEFS.find(d => d.k === el.dataset.meta);
-      if (saved[def.k] < def.max && saved.samples >= def.cost) { saved.samples -= def.cost; saved[def.k]++; saveMeta(); showMenu(); }
+      const lv = saved[def.k] || 0, cost = metaCost(def, lv);
+      if (lv < def.max && saved.samples >= cost) { saved.samples -= cost; saved[def.k] = lv + 1; saveMeta(); showMenu(); }
     });
     panel.querySelectorAll('[data-tr]').forEach(el => el.onclick = () => { saved.trait = el.dataset.tr; saveMeta(); showMenu(); });
     panel.querySelectorAll('[data-ch]').forEach(el => el.onclick = () => startRun(CHASSIS[+el.dataset.ch], saved.selStage, DIFFS[saved.selDiff]));
+  }
+
+  function openPenaltyChallenge() {
+    state = 'challenge'; overlay.classList.remove('hidden'); bossBar.style.display = 'none';
+    const ps = getPenaltyStats(saved.penalties);
+    const heatMult = 1 + ps.heat * 0.18 + ps.heat * ps.heat * 0.012;
+    panel.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <h1>🔥 엔드게임 극한 패널티 챌린지 (Stage 10 [어려움] · 랭킹전)</h1>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="sec" id="penRankBtn">🏆 랭킹보드</button>
+          <button class="sec" id="penResetBtn">↺ 패널티 초기화</button>
+          <button id="penBackBtn">← 지하 격납고</button>
+        </div>
+      </div>
+      <p class="sub">원하는 패널티를 중첩해 Stage 10 [어려움]에 도전하세요. 패널티 열기(Heat)가 높을수록 최종 랭킹 점수 배율이 기하급수적으로 상승합니다!</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#0f172a;border:1px solid #4c1d95;border-radius:10px;padding:10px 12px;margin-bottom:10px">
+        <span style="font-size:13px;font-weight:700;color:#f472b6">🔥 총 패널티 열기: ${ps.heat} / 45</span>
+        <span style="font-size:13px;font-weight:700;color:#fde047">⭐ 점수 배율: ×${heatMult.toFixed(2)}</span>
+        <span style="font-size:11.5px;color:#cbd5e1">스폰 ×${ps.spawnMult.toFixed(2)} · 적 HP ×${ps.hpMult.toFixed(2)} · 적 화력 ×${ps.dmgMult.toFixed(2)} · 이속 ×${ps.spdMult.toFixed(2)} · 회복 ${Math.round(ps.healMult * 100)}% · 보급 ${Math.round(ps.resMult * 100)}%</span>
+        <div style="margin-left:auto;display:flex;gap:6px;align-items:center">
+          <span style="font-size:11.5px;color:#94a3b8">지휘관명:</span>
+          <input id="csInput" value="${saved.callsign}" maxlength="16" style="background:#020617;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:4px 8px;font-size:12px;width:130px">
+        </div>
+      </div>
+      <h2>⚠ 1. 전투 패널티 조합 (각 최대 5단계)</h2>
+      <div class="pen-grid">${PENALTIES.map(p => {
+        const lv = saved.penalties[p.k] || 0;
+        return `<div class="pen-card ${lv > 0 ? 'on' : ''}">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h4>${p.name}</h4>
+            <span class="badge" style="background:#3b0764;color:#f472b6">열기 +${lv * p.heat}</span>
+          </div>
+          <p>${p.unit}</p>
+          <div class="pen-ctrl">
+            <button class="sec" data-pdec="${p.k}">−</button>
+            <span style="font-size:12.5px;font-weight:800;color:${lv > 0 ? '#fde047' : '#64748b'}">Lv.${lv} / ${p.max}</span>
+            <button class="sec" data-pinc="${p.k}">+</button>
+          </div>
+        </div>`;
+      }).join('')}</div>
+      <h2>🛡 2. 챌린지 출격 차체 선택 (클릭 시 Stage 10 [어려움] + 열기 ${ps.heat} 즉시 출격!)</h2>
+      <div class="grid">${CHASSIS.map((c, i) => `<div class="card r-legendary" data-cch="${i}">
+        <div class="card-head">${UI.iconHtml(c.mode, 36)}<div class="card-head-text"><span class="badge">열기 ${ps.heat} · ×${heatMult.toFixed(2)}</span><h3>${c.name}</h3></div></div>
+        <p>${c.desc}</p>
+      </div>`).join('')}</div>`;
+
+    const csEl = document.getElementById('csInput');
+    csEl.onchange = () => { saved.callsign = (csEl.value.trim() || 'COMMANDER-01').slice(0, 16); saveMeta(); };
+    document.getElementById('penBackBtn').onclick = showMenu;
+    document.getElementById('penRankBtn').onclick = openRankingBoard;
+    document.getElementById('penResetBtn').onclick = () => { saved.penalties = Object.assign({}, defaultPenalties); saveMeta(); openPenaltyChallenge(); };
+    panel.querySelectorAll('[data-pdec]').forEach(b => b.onclick = () => {
+      const k = b.dataset.pdec; saved.penalties[k] = Math.max(0, (saved.penalties[k] || 0) - 1); saveMeta(); openPenaltyChallenge();
+    });
+    panel.querySelectorAll('[data-pinc]').forEach(b => b.onclick = () => {
+      const k = b.dataset.pinc, def = PENALTIES.find(x => x.k === k);
+      saved.penalties[k] = Math.min(def.max, (saved.penalties[k] || 0) + 1); saveMeta(); openPenaltyChallenge();
+    });
+    panel.querySelectorAll('[data-cch]').forEach(el => el.onclick = () => {
+      saved.callsign = (csEl.value.trim() || 'COMMANDER-01').slice(0, 16); saveMeta();
+      startRun(CHASSIS[+el.dataset.cch], 9, DIFFS.hard, true);
+    });
+  }
+
+  function openRankingBoard() {
+    state = 'ranking'; overlay.classList.remove('hidden'); bossBar.style.display = 'none';
+    const allRows = [...SEED_RANKINGS, ...(saved.rankings || [])].sort((a, b) => b.score - a.score).slice(0, 25);
+    const endgameReady = isEndgameUnlocked();
+    panel.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <h1>🏆 엔드게임 패널티 챌린지 랭킹보드 (명예의 전당)</h1>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${endgameReady ? '<button class="challenge" id="rkChalBtn">🔥 패널티 챌린지 출격</button>' : ''}
+          <button id="rkBackBtn">← 지하 격납고</button>
+        </div>
+      </div>
+      <p class="sub">Stage 10 [어려움] 클리어 후 해금되는 극한 패널티 챌린지 점수 기록입니다. 패널티 열기·처치 수·잔여 HP·신화 융합 각성 수로 티어(SSS~C)가 결정됩니다.</p>
+      <table class="rank-table">
+        <thead><tr><th>순위</th><th>티어</th><th>지휘관</th><th>차체</th><th>열기</th><th>적용 패널티</th><th>결과</th><th>점수</th><th>날짜</th></tr></thead>
+        <tbody>${allRows.map((r, idx) => `<tr class="${r.isMe ? 'me' : ''}">
+          <td><b>#${idx + 1}</b></td>
+          <td><span class="tier-pill t-${r.tier}">${r.tier}</span></td>
+          <td>${r.callsign}${r.isMe ? ' <span style="color:#38bdf8;font-size:10px">(ME)</span>' : ''}</td>
+          <td>${r.chassis}</td>
+          <td style="color:#f472b6;font-weight:700">🔥 ${r.heat}</td>
+          <td style="font-size:11px;color:#cbd5e1">${r.penSummary}</td>
+          <td style="color:${r.cleared ? '#34d399' : '#fbbf24'}">${r.cleared ? '완주' : '생존기록'}</td>
+          <td style="color:#fde047;font-weight:800">${r.score.toLocaleString()}</td>
+          <td style="font-size:11px;color:#94a3b8">${r.date}</td>
+        </tr>`).join('')}</tbody>
+      </table>`;
+    document.getElementById('rkBackBtn').onclick = showMenu;
+    const cb = document.getElementById('rkChalBtn'); if (cb) cb.onclick = openPenaltyChallenge;
   }
 
   function recomputeBuild() {
@@ -294,28 +486,30 @@
     while (G.allies.length < targetAllies) G.allies.push({ a: Math.random() * 6.28, cd: Math.random() * 0.5, x: G.x, y: G.y });
   }
 
-  function startRun(ch, stageIdx, diff) {
+  function startRun(ch, stageIdx, diff, isChallenge = false) {
     const tr = saved.trait;
     const bonusHp = (tr === 'fortress' ? 24 : 0) + (tr === 'singularity' ? 20 : 0);
-    const initHp = Math.round(ch.hp * (1 + saved.hp * 0.04)) + bonusHp;
+    const initHp = Math.round(ch.hp * (1 + (saved.hp || 0) * 0.08)) + bonusHp;
     const startX = WORLD_W / 2, startY = WORLD_H / 2;
     const worldData = generateTerrainAndEnv(stageIdx);
     const traitLvs = {};
     if (ch.startTrait) traitLvs[ch.startTrait] = 1;
+    const pen = isChallenge ? getPenaltyStats(saved.penalties) : getPenaltyStats({});
 
     G = {
-      ch, stageIdx, diff, wave: 1, elapsed: 0,
+      ch, stageIdx, diff, wave: 1, elapsed: 0, kills: 0,
+      challenge: !!isChallenge, pen,
       baseMaxHp: initHp, hp: initHp, maxHp: initHp,
       baseSpd: ch.spd + (tr === 'overboost' ? 10 : 0) + (tr === 'overclock' ? 14 : 0),
       x: startX, y: startY, camX: startX - W / 2, camY: startY - H / 2,
       ang: 0, turAng: 0,
-      baseDmgMult: 1 + (tr === 'vanguard' ? 0.14 : 0) + (tr === 'singularity' ? 0.12 : 0),
-      baseDmgReduce: tr === 'fortress' ? 0.08 : 0,
+      baseDmgMult: 1 + (saved.dmg || 0) * 0.09 + (tr === 'vanguard' ? 0.14 : 0) + (tr === 'singularity' ? 0.12 : 0),
+      baseDmgReduce: Math.min(0.45, (saved.repair || 0) * 0.01 + (tr === 'fortress' ? 0.08 : 0)),
       baseCrit: tr === 'singularity' ? 0.15 : 0.05,
-      baseAspd: 1 + saved.aspd * 0.03 + (tr === 'overclock' ? 0.12 : 0),
-      baseMagRad: 100 + saved.scrap * 16 + (tr === 'scavenger' ? 50 : 0),
+      baseAspd: 1 + (saved.aspd || 0) * 0.05 + (tr === 'overclock' ? 0.12 : 0),
+      baseMagRad: 100 + (saved.scrap || 0) * 14 + (tr === 'scavenger' ? 50 : 0),
       dashCharges: 1, maxDash: 1, dashTimer: 0, dashActive: 0,
-      scrap: 20 + saved.scrap * 5 + (tr === 'scavenger' ? 18 : 0), rerolls: ch.reroll,
+      scrap: 20 + (saved.scrap || 0) * 8 + (tr === 'scavenger' ? 18 : 0), rerolls: ch.reroll,
       playerLv: 1, xp: 0, xpNeed: 22,
       traitLvs, fusions: new Set(), build: null,
       bullets: [], eBullets: [], enemies: [], orbs: [], fx: [], sparks: [], treads: [], mines: [], allies: [], props: [],
@@ -379,20 +573,21 @@
 
   function spawnBoss(tier) {
     const st = STAGES[G.stageIdx], alien = st.alien;
-    let name = '', model = 'nemesis', r = 24, scale = 9.5, baseHp = 450, spd = 56;
-    if (tier === 'mid1') { name = alien ? '외계 정찰 지휘체 (5분 중간보스)' : '제국 중기갑 선봉대장 (5분 중간보스)'; model = alien ? 'sentinel' : 'nemesis'; r = 24; scale = alien ? 9.5 : 8.5; baseHp = 460 + G.stageIdx * 120; spd = 58 + G.stageIdx * 1.5; }
-    else if (tier === 'mid2') { name = alien ? '외계 제노 선봉함 (15분 중간보스)' : '제국 친위 중전차 (15분 중간보스)'; model = alien ? 'sentinel' : 'nemesis'; r = 26; scale = alien ? 10.5 : 9.2; baseHp = 780 + G.stageIdx * 180; spd = 62 + G.stageIdx * 1.8; }
-    else if (tier === 'elite') { name = `[10분 엘리트] ${st.elite}`; model = alien ? 'sentinel' : 'nemesis'; r = 30; scale = alien ? 12.2 : 10.6; baseHp = 980 + G.stageIdx * 240; spd = 52 + G.stageIdx * 1.5; }
-    else if (tier === 'final') { name = `[20분 최종보스] ${st.boss}`; model = alien ? 'archon' : 'nemesis'; r = 36; scale = alien ? 13.5 : 12.2; baseHp = 1650 + G.stageIdx * 420; spd = 48 + G.stageIdx * 1.4; }
+    const stPow = STAGE_POWER[G.stageIdx] || 1;
+    let name = '', model = 'nemesis', r = 24, scale = 9.5, baseHp = 680, spd = 58;
+    if (tier === 'mid1') { name = alien ? '외계 정찰 지휘체 (5분 중간보스)' : '제국 중기갑 선봉대장 (5분 중간보스)'; model = alien ? 'sentinel' : 'nemesis'; r = 24; scale = alien ? 9.5 : 8.5; baseHp = 680; spd = 60 + G.stageIdx * 1.6; }
+    else if (tier === 'mid2') { name = alien ? '외계 제노 선봉함 (15분 중간보스)' : '제국 친위 중전차 (15분 중간보스)'; model = alien ? 'sentinel' : 'nemesis'; r = 26; scale = alien ? 10.5 : 9.2; baseHp = 1250; spd = 64 + G.stageIdx * 1.9; }
+    else if (tier === 'elite') { name = `[10분 엘리트] ${st.elite}`; model = alien ? 'sentinel' : 'nemesis'; r = 30; scale = alien ? 12.2 : 10.6; baseHp = 1480; spd = 54 + G.stageIdx * 1.6; }
+    else if (tier === 'final') { name = `[20분 최종보스] ${st.boss}`; model = alien ? 'archon' : 'nemesis'; r = 36; scale = alien ? 13.5 : 12.2; baseHp = 2650; spd = 50 + G.stageIdx * 1.5; }
 
     const bx = Math.max(220, Math.min(WORLD_W - 220, G.x + (Math.random() - 0.5) * 160));
     const by = Math.max(220, Math.min(WORLD_H - 220, G.y - 260));
-    const hp = Math.round(baseHp * G.diff.hpM);
+    const hp = Math.round(baseHp * stPow * G.diff.hpM * G.pen.hpMult);
     const bossId = `boss_${tier}_${Date.now()}`;
     const boss = {
-      id: bossId, x: bx, y: by, r, hp, maxHp: hp, spd, ang: Math.PI / 2, turAng: Math.PI / 2,
+      id: bossId, x: bx, y: by, r, hp, maxHp: hp, spd: spd * G.pen.spdMult, ang: Math.PI / 2, turAng: Math.PI / 2,
       boss: true, bossTier: tier, bossName: name, model, scale,
-      shootCd: 1.3, gimmickCd: 4.5, gimmickState: '', phase: 1, breakTimer: 0, shieldPct: 0,
+      shootCd: 1.3 * G.pen.bossCdMult, gimmickCd: 4.5 * G.pen.bossCdMult, gimmickState: '', phase: 1, breakTimer: 0, shieldPct: 0,
       burn: 0, acid: 0, slow: 0, stun: 0, mark: 0
     };
     G.enemies.push(boss);
@@ -400,21 +595,22 @@
     if (tier === 'elite' || tier === 'final') {
       const count = tier === 'final' ? 4 : 2;
       const orbitR = tier === 'final' ? 92 : 76;
-      const pHp = Math.round((tier === 'final' ? 210 : 140) * (1 + G.stageIdx * 0.22) * G.diff.hpM);
+      const pHp = Math.round((tier === 'final' ? 280 : 185) * stPow * G.diff.hpM * G.pen.hpMult);
       for (let i = 0; i < count; i++) {
         const a = (i / count) * Math.PI * 2;
         G.enemies.push({
           x: boss.x + Math.cos(a) * orbitR, y: boss.y + Math.sin(a) * orbitR,
           r: 15, hp: pHp, maxHp: pHp, spd: 0, ang: 0, turAng: 0,
           boss: false, isPylon: true, ownerId: bossId, orbitAng: a, orbitR,
-          model: 'pylon', scale: 8.8, shootCd: 2.2 + i * 0.4,
+          model: 'pylon', scale: 8.8, shootCd: (2.2 + i * 0.4) * G.pen.bossCdMult,
           burn: 0, acid: 0, slow: 0, stun: 0, mark: 0
         });
       }
-      boss.shieldPct = tier === 'final' ? 0.55 : 0.35;
+      boss.shieldPct = Math.min(0.80, (tier === 'final' ? 0.55 : 0.35) + G.pen.bossShieldAdd);
+      const shPct = Math.round(boss.shieldPct * 100);
       boss.gimmickState = tier === 'final'
-        ? '🛡 궤도 프리즘 파일런 4기 가동 중 (피해 -55% · 파일런 파괴 시 코어 브레이크!)'
-        : '🛡 궤도 방어 파일런 2기 가동 중 (피해 -35% · 파일런 파괴 시 실드 브레이크!)';
+        ? `🛡 궤도 프리즘 파일런 4기 가동 중 (피해 -${shPct}% · 파일런 파괴 시 코어 브레이크!)`
+        : `🛡 궤도 방어 파일런 2기 가동 중 (피해 -${shPct}% · 파일런 파괴 시 실드 브레이크!)`;
     }
     if (tier === 'mid1') showToast(`⚠ [05:00] 1차 중간 보스 출현: ${name}`, 3.8);
     else if (tier === 'elite') showToast(`🟣 [10:00] 엘리트 보스 강림! ${st.elite} — 특수 기믹 활성화!`, 4.4);
@@ -425,13 +621,20 @@
   function finishStageVictory() {
     const st = STAGES[G.stageIdx];
     const newly = unlockOnClear(st.s, G.diff.id);
-    const reward = Math.round((25 + G.stageIdx * 6) * G.diff.rwM);
+    const reward = Math.round((20 + G.stageIdx * 10 + Math.pow(G.stageIdx, 1.45) * 4) * G.diff.rwM * (G.challenge ? (1 + G.pen.heat * 0.05) : 1));
     saved.samples += reward; saveMeta();
+    const rec = G.challenge ? recordRanking(G, true) : null;
+    const unlockedEndgame = st.s === 10 && G.diff.id === 'hard' && !G.challenge;
     bossBar.style.display = 'none';
     state = 'win'; overlay.classList.remove('hidden');
-    panel.innerHTML = `<h1>🎉 STAGE ${st.s} [${G.diff.name}] 20분 작전 완수!</h1>
-      <p class="sub">최종 보스 <b>${st.boss}</b> 격파 완료! 지하 격납고 보강 샘플 <b>+${reward}</b>개를 획득했습니다.<br>${newly.length ? `<b style="color:#34d399">🔓 신규 해금: ${newly.join(' , ')}</b>` : '이미 해금된 작전 구역입니다.'}</p>
-      <div class="row"><button id="backBtn">지하 격납고(스테이지 선택)로 귀환</button></div>`;
+    panel.innerHTML = `<h1>${G.challenge ? '🔥 극한 패널티 챌린지 완주!!' : `🎉 STAGE ${st.s} [${G.diff.name}] 20분 작전 완수!`}</h1>
+      <p class="sub">최종 보스 <b>${st.boss}</b> 격파 완료! 지하 격납고 보강 샘플 <b>+${reward}</b>개를 획득했습니다. (총 처치: <b>${G.kills}</b>기)<br>
+      ${rec ? `<span class="tier-pill t-${rec.tier}">${rec.tier} 티어</span> · 최종 점수 <b style="color:#fde047">${rec.score.toLocaleString()}점</b> · 패널티 열기 <b style="color:#f472b6">🔥 ${rec.heat}</b> (${rec.penSummary}) — 랭킹보드에 자동 등록되었습니다!` : (unlockedEndgame ? '<b style="color:#f472b6">🔥 모든 난이도 정복 완료! [극한 패널티 챌린지 &amp; 랭킹전]이 해금되었습니다!</b>' : (newly.length ? `<b style="color:#34d399">🔓 신규 해금: ${newly.join(' , ')}</b>` : '이미 해금된 작전 구역입니다.'))}</p>
+      <div class="row">
+        ${G.challenge ? '<button class="challenge" id="winRankBtn">🏆 랭킹보드 확인</button>' : ''}
+        <button id="backBtn">지하 격납고(스테이지 선택)로 귀환</button>
+      </div>`;
+    const wr = document.getElementById('winRankBtn'); if (wr) wr.onclick = openRankingBoard;
     document.getElementById('backBtn').onclick = showMenu;
   }
 
@@ -552,7 +755,7 @@
     }));
     const rl = RELICS[Math.floor(Math.random() * RELICS.length)];
     const picks = [...shopTraits, { kind: 'relic', rl, cost: rl.rarity === 'legendary' ? 22 : 16 }];
-    const healAmt = Math.round(50 * (1 + saved.repair * 0.1));
+    const healAmt = Math.round(50 * (1 + (saved.repair || 0) * 0.12) * (G.pen ? G.pen.healMult : 1));
 
     panel.innerHTML = `<h1>🛠 야전 정비소 — Stage ${st.s} [${G.diff.name}] Wave ${G.wave}/${SUBWAVES} 완료 (고철: ${G.scrap})</h1>
       <p class="sub">희귀~전설 등급 특성 모듈을 구매해 Lv.5 및 전설 융합을 노리거나 장갑을 수리하세요.</p>
@@ -713,7 +916,7 @@
         G.fx.push({ t: 'ring', x: e.x, y: e.y, r: 58, life: 0.22, max: 0.22, col: '#67e8f9' });
         G.enemies.forEach(o => { if (Math.hypot(o.x - e.x, o.y - e.y) < 64) o.hp -= b.shatterDmg; });
       }
-      if (src === 'MELEE' && b.meleeLifesteal > 0) G.hp = Math.min(G.maxHp, G.hp + b.meleeLifesteal * 0.5);
+      if (src === 'MELEE' && b.meleeLifesteal > 0) healPlayer(b.meleeLifesteal * 0.5);
     }
 
     const dur = 2.6 + b.debuffDur;
@@ -766,7 +969,7 @@
       if (Math.hypot(e.x - G.x, e.y - G.y) <= reach + e.r) {
         hitEnemy(e, dmg, 'MELEE');
         if (b.meleeExplode > 0) triggerExplosion(e.x, e.y, 48, dmg * (0.45 + b.meleeExplode * 0.4), false, true);
-        if (e.hp <= 0 && b.meleeLifesteal > 0) G.hp = Math.min(G.maxHp, G.hp + b.meleeLifesteal);
+        if (e.hp <= 0 && b.meleeLifesteal > 0) healPlayer(b.meleeLifesteal);
       }
     });
 
@@ -791,6 +994,12 @@
     G.hp -= amount * (1 - red);
   }
 
+  function healPlayer(amount) {
+    if (!G || amount <= 0) return;
+    const mult = (1 + (saved.repair || 0) * 0.12) * (G.pen ? G.pen.healMult : 1);
+    G.hp = Math.min(G.maxHp, G.hp + amount * mult);
+  }
+
   function resolveEnvCollision(ent, entR) {
     for (let i = 0; i < G.envObjs.length; i++) {
       const eo = G.envObjs[i];
@@ -807,10 +1016,13 @@
   }
 
   function updateBossGimmicks(e, dt) {
+    const dmgPow = Math.pow(STAGE_POWER[G.stageIdx] || 1, 0.42);
+    const gDmgM = dmgPow * G.diff.dmgM * G.pen.dmgMult;
+    const bSpdM = G.pen.spdMult;
     if (e.bossTier === 'elite' || e.bossTier === 'final') {
       const pylons = G.enemies.filter(p => p.isPylon && p.ownerId === e.id);
       if (pylons.length > 0) {
-        e.shieldPct = e.bossTier === 'final' ? 0.55 : 0.35;
+        e.shieldPct = Math.min(0.80, (e.bossTier === 'final' ? 0.55 : 0.35) + G.pen.bossShieldAdd);
       } else if (e.shieldPct > 0) {
         e.shieldPct = 0; e.breakTimer = e.bossTier === 'final' ? 5.0 : 4.0; e.stun = 1.4;
         e.gimmickState = `💥 실드 브레이크!! (${e.breakTimer.toFixed(0)}초간 받는 피해 +${e.bossTier === 'final' ? 35 : 30}%)`;
@@ -825,14 +1037,14 @@
       showToast(`🚨 ${e.bossName} PHASE 2 돌입! 특이점 폭주 패턴 시작!`, 4.0);
       for (let k = 0; k < 16; k++) {
         const a = (k / 16) * Math.PI * 2;
-        G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 210, vy: Math.sin(a) * 210 });
+        G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 210 * bSpdM, vy: Math.sin(a) * 210 * bSpdM });
       }
       for (let k = 0; k < 4; k++) {
         G.telegraphs.push({
           t: 'strike',
           x: Math.max(80, Math.min(WORLD_W - 80, G.x + (Math.random() - 0.5) * 340)),
           y: Math.max(80, Math.min(WORLD_H - 80, G.y + (Math.random() - 0.5) * 280)),
-          r: 56, timer: 1.45, max: 1.45, dmg: 24 * G.diff.dmgM
+          r: 56, timer: 1.45 * G.pen.bossCdMult, max: 1.45 * G.pen.bossCdMult, dmg: 24 * gDmgM
         });
       }
     }
@@ -840,34 +1052,34 @@
     e.gimmickCd -= dt;
     if (e.gimmickCd <= 0) {
       if (e.bossTier === 'elite') {
-        e.gimmickCd = 6.2;
+        e.gimmickCd = 6.2 * G.pen.bossCdMult;
         if (Math.random() < 0.5) {
           e.gimmickState = '🌀 [특수 기믹] 중력장 펄스 — 견인 후 충격파! (Space 부스터로 이탈)';
-          G.telegraphs.push({ t: 'vortex', ownerId: e.id, x: e.x, y: e.y, r: 215, timer: 1.6, max: 1.6, dmg: 20 * G.diff.dmgM });
+          G.telegraphs.push({ t: 'vortex', ownerId: e.id, x: e.x, y: e.y, r: 215, timer: 1.6 * G.pen.bossCdMult, max: 1.6 * G.pen.bossCdMult, dmg: 20 * gDmgM });
         } else {
           e.gimmickState = '🎯 [특수 기믹] 표적 조준 폭격 — 붉은 경고 구역 회피!';
           for (let k = 0; k < 3; k++) {
             const tx = k === 0 ? G.x : Math.max(80, Math.min(WORLD_W - 80, G.x + (Math.random() - 0.5) * 280));
             const ty = k === 0 ? G.y : Math.max(80, Math.min(WORLD_H - 80, G.y + (Math.random() - 0.5) * 240));
-            G.telegraphs.push({ t: 'strike', x: tx, y: ty, r: 52, timer: 1.35, max: 1.35, dmg: 22 * G.diff.dmgM });
+            G.telegraphs.push({ t: 'strike', x: tx, y: ty, r: 52, timer: 1.35 * G.pen.bossCdMult, max: 1.35 * G.pen.bossCdMult, dmg: 22 * gDmgM });
           }
         }
       } else if (e.bossTier === 'final') {
-        e.gimmickCd = e.phase === 2 ? 4.8 : 6.0;
+        e.gimmickCd = (e.phase === 2 ? 4.8 : 6.0) * G.pen.bossCdMult;
         if (Math.random() < 0.5) {
           e.gimmickState = '⚡ [특수 기믹] 자이로 4방향 회전 레이저 스위프 — 빔 회전 경로 회피!';
           G.beams.push({
             ownerId: e.id, x: e.x, y: e.y, baseAng: Math.atan2(G.y - e.y, G.x - e.x) + 0.35,
-            warn: 1.5, active: 2.3, rotSpd: e.phase === 2 ? 0.68 : 0.48, len: 560, dmg: 28 * G.diff.dmgM
+            warn: 1.5 * G.pen.bossCdMult, active: 2.3, rotSpd: (e.phase === 2 ? 0.68 : 0.48) * bSpdM, len: 560, dmg: 28 * gDmgM
           });
         } else {
           e.gimmickState = '🌀 [특수 기믹] 특이점 중력 붕괴 + 궤도 폭격 — 부스터로 이탈!';
-          G.telegraphs.push({ t: 'vortex', ownerId: e.id, x: e.x, y: e.y, r: 245, timer: 1.6, max: 1.6, dmg: 24 * G.diff.dmgM });
+          G.telegraphs.push({ t: 'vortex', ownerId: e.id, x: e.x, y: e.y, r: 245, timer: 1.6 * G.pen.bossCdMult, max: 1.6 * G.pen.bossCdMult, dmg: 24 * gDmgM });
           const nStrikes = e.phase === 2 ? 4 : 3;
           for (let k = 0; k < nStrikes; k++) {
             const tx = k === 0 ? G.x : Math.max(80, Math.min(WORLD_W - 80, G.x + (Math.random() - 0.5) * 320));
             const ty = k === 0 ? G.y : Math.max(80, Math.min(WORLD_H - 80, G.y + (Math.random() - 0.5) * 260));
-            G.telegraphs.push({ t: 'strike', x: tx, y: ty, r: 58, timer: 1.4, max: 1.4, dmg: 24 * G.diff.dmgM });
+            G.telegraphs.push({ t: 'strike', x: tx, y: ty, r: 58, timer: 1.4 * G.pen.bossCdMult, max: 1.4 * G.pen.bossCdMult, dmg: 24 * gDmgM });
           }
         }
       }
@@ -898,18 +1110,20 @@
       return;
     }
 
-    const scaleFactor = (1 + G.stageIdx * 0.22) * (0.85 + G.wave * 0.14);
+    const stPow = STAGE_POWER[G.stageIdx] || 1;
+    const dmgPow = Math.pow(stPow, 0.42);
+    const wavePow = 0.88 + G.wave * 0.16;
     const bossCrowdDamp = (activeFinal || activeElite) ? 0.55 : 1.0;
-    G.spawnAcc += dt * 1.25 * G.diff.spM * (0.9 + G.wave * 0.08) * bossCrowdDamp;
+    G.spawnAcc += dt * 1.38 * G.diff.spM * G.pen.spawnMult * (0.92 + G.wave * 0.09) * bossCrowdDamp;
     while (G.spawnAcc >= 1) {
       G.spawnAcc -= 1;
       const sa = Math.random() * Math.PI * 2;
       const sr = 540 + Math.random() * 160;
       const ex = Math.max(60, Math.min(WORLD_W - 60, G.x + Math.cos(sa) * sr));
       const ey = Math.max(60, Math.min(WORLD_H - 60, G.y + Math.sin(sa) * sr));
-      const hp = Math.round(24 * scaleFactor * G.diff.hpM);
+      const hp = Math.round(34 * stPow * wavePow * G.diff.hpM * G.pen.hpMult);
       G.enemies.push({
-        x: ex, y: ey, r: 14, hp, maxHp: hp, spd: 70 + Math.random() * 32 + G.wave * 2.2,
+        x: ex, y: ey, r: 14, hp, maxHp: hp, spd: (72 + Math.random() * 34 + G.wave * 2.4) * G.pen.spdMult,
         ang: 0, turAng: 0, boss: false, model: st.alien ? 'prism' : 'empire', scale: st.alien ? 7.2 : 6.6,
         shootCd: 2.4 + Math.random() * 2, burn: 0, acid: 0, slow: 0, stun: 0, mark: 0
       });
@@ -935,14 +1149,14 @@
 
     if (G.dashCharges < G.maxDash) {
       G.dashTimer += dt;
-      const cd = Math.max(0.65, G.ch.dashCd * (saved.trait === 'overboost' ? 0.80 : 1) * (1 - b.dashCd));
+      const cd = Math.max(0.65, G.ch.dashCd * (saved.trait === 'overboost' ? 0.80 : 1) * (1 - b.dashCd) * G.pen.dashCdMult);
       if (G.dashTimer >= cd) { G.dashTimer = 0; G.dashCharges++; }
     }
     if (G.dashActive > 0) G.dashActive -= dt;
     if (keys.Space && G.dashCharges > 0 && G.dashActive <= 0) {
       G.dashCharges--; G.dashActive = 0.28 + b.dashDur; keys.Space = false;
       spawnSparks(G.x, G.y, '#38bdf8', 10, 140);
-      if (b.dashHeal > 0) G.hp = Math.min(G.maxHp, G.hp + b.dashHeal);
+      if (b.dashHeal > 0) healPlayer(b.dashHeal);
       if (b.dashShock > 0) triggerExplosion(G.x, G.y, 115, b.dashShock, true, true);
       if (b.dashSlash > 0) doMeleeSwing();
       if (b.dashVolley > 0) {
@@ -1122,14 +1336,14 @@
           }
           G.fx.push({ t: 'beam', x: pick.x, y: pick.y, life: 0.38, max: 0.38, col: st.alien ? '#e879f9' : '#facc15' });
         }
-        if (b.supHeal > 0) G.hp = Math.min(G.maxHp, G.hp + b.supHeal);
+        if (b.supHeal > 0) healPlayer(b.supHeal);
         if (b.supScrap > 0) G.scrap += Math.round(b.supScrap);
       }
     }
 
     // 5. SUMMON / Drones & Kamikaze Interceptors
     G.tHeal += dt;
-    if (b.droneHeal > 0 && G.tHeal >= 3.0) { G.tHeal = 0; G.hp = Math.min(G.maxHp, G.hp + b.droneHeal); }
+    if (b.droneHeal > 0 && G.tHeal >= 3.0) { G.tHeal = 0; healPlayer(b.droneHeal); }
     if (b.kamikazeDmg > 0 && target) {
       G.tKami -= dt;
       if (G.tKami <= 0) {
@@ -1206,7 +1420,7 @@
       if (G.props.some(p => p.t === 'wreck' && Math.hypot(p.x - eb.x, p.y - eb.y) < p.r)) { G.eBullets.splice(i, 1); continue; }
       if (G.envObjs.some(eo => Math.hypot(eo.x - eb.x, eo.y - eb.y) < eo.r * 0.65)) { G.eBullets.splice(i, 1); continue; }
       if (Math.hypot(eb.x - G.x, eb.y - G.y) <= 18) {
-        damagePlayer(9 * G.diff.dmgM * (1 - Math.min(0.4, b.enemyWeaken)));
+        damagePlayer(11 * dmgPow * G.diff.dmgM * G.pen.dmgMult * (1 - Math.min(0.4, b.enemyWeaken)));
         G.eBullets.splice(i, 1);
       }
     }
@@ -1233,9 +1447,9 @@
         e.x = own.x + Math.cos(e.orbitAng) * e.orbitR; e.y = own.y + Math.sin(e.orbitAng) * e.orbitR;
         e.shootCd -= dt;
         if (e.shootCd <= 0) {
-          e.shootCd = 2.6;
+          e.shootCd = 2.6 * G.pen.bossCdMult;
           const a = Math.atan2(G.y - e.y, G.x - e.x);
-          G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 215, vy: Math.sin(a) * 215 });
+          G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 215 * G.pen.spdMult, vy: Math.sin(a) * 215 * G.pen.spdMult });
         }
       } else if (e.stun > 0) {
         e.stun -= dt;
@@ -1251,12 +1465,12 @@
         const distToPlayer = Math.hypot(G.x - e.x, G.y - e.y);
         if (e.shootCd <= 0 && distToPlayer < 650 && (e.boss || G.wave >= 3 || G.stageIdx >= 1)) {
           if (e.boss) {
-            e.shootCd = e.bossTier === 'final' ? (e.phase === 2 ? 0.95 : 1.25) : 1.35;
+            e.shootCd = (e.bossTier === 'final' ? (e.phase === 2 ? 0.95 : 1.25) : 1.35) * G.pen.bossCdMult;
             const spread = (e.bossTier === 'mid1' || e.bossTier === 'mid2') ? [-0.22, 0, 0.22] : [-0.32, -0.16, 0, 0.16, 0.32];
-            spread.forEach(off => G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(a + off) * 240, vy: Math.sin(a + off) * 240 }));
+            spread.forEach(off => G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(a + off) * 240 * G.pen.spdMult, vy: Math.sin(a + off) * 240 * G.pen.spdMult }));
           } else {
             e.shootCd = 3.1;
-            G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 225, vy: Math.sin(a) * 225 });
+            G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 225 * G.pen.spdMult, vy: Math.sin(a) * 225 * G.pen.spdMult });
           }
         }
         if (distToPlayer <= e.r + 18) {
@@ -1264,15 +1478,16 @@
             hitEnemy(e, (52 * (1 + b.ramDmg)) * dt * 4, 'MOBILITY');
             e.x -= Math.cos(a) * 18; e.y -= Math.sin(a) * 18;
           }
-          damagePlayer((e.boss ? 24 : 14) * G.diff.dmgM * dt * (1 - Math.min(0.4, b.enemyWeaken)));
+          damagePlayer((e.boss ? 28 : 16) * dmgPow * G.diff.dmgM * G.pen.dmgMult * dt * (1 - Math.min(0.4, b.enemyWeaken)));
         }
       }
 
       if (e.hp <= 0) {
+        G.kills++;
         spawnSparks(e.x, e.y, e.boss ? '#fbbf24' : (st.alien ? '#c084fc' : '#fb923c'), e.boss ? 26 : 10, e.boss ? 220 : 130);
         if (e.lastHitSrc === 'BLAST' && b.blastChain > 0) triggerExplosion(e.x, e.y, 58, 45 * (1 + b.blastChain), true, true);
         if ((e.burn > 0 || e.acid > 0) && b.corpseBlast > 0) triggerExplosion(e.x, e.y, 66, b.corpseBlast, true, true);
-        if ((e.burn > 0 || e.acid > 0) && b.debuffHeal > 0) G.hp = Math.min(G.maxHp, G.hp + b.debuffHeal);
+        if ((e.burn > 0 || e.acid > 0) && b.debuffHeal > 0) healPlayer(b.debuffHeal);
         if (b.acidPool > 0) G.mines.push({ x: e.x, y: e.y, r: 34 + b.acidPool, dmg: 18 + b.burnDps * 0.5, life: 3.0, zone: true });
 
         if (e.boss && e.bossTier === 'final') G.finalBossDead = true;
@@ -1290,7 +1505,7 @@
       const o = G.orbs[i], d = Math.hypot(G.x - o.x, G.y - o.y);
       if (d < magRad) { o.x += (G.x - o.x) * 7.8 * dt; o.y += (G.y - o.y) * 7.8 * dt; }
       if (d < 22) {
-        G.xp += o.xp; G.scrap += o.sc; G.orbs.splice(i, 1);
+        G.xp += o.xp * G.pen.resMult; G.scrap += Math.max(1, Math.round(o.sc * G.pen.resMult)); G.orbs.splice(i, 1);
         if (G.xp >= G.xpNeed) { G.xp -= G.xpNeed; G.playerLv++; G.xpNeed = Math.round(G.xpNeed * 1.24); openCombatLevelUp(); return; }
       }
     }
@@ -1308,10 +1523,18 @@
     if (state === 'gameover_anim') {
       podY -= 260 * rawDt;
       if (podY < -40) {
-        const earned = Math.round((6 + G.wave * 2) * G.diff.rwM);
+        const earned = Math.round((5 + G.wave * 2.2 + G.stageIdx * 2.5) * G.diff.rwM);
         saved.samples += earned; saveMeta();
+        const rec = G.challenge ? recordRanking(G, false) : null;
         state = 'over'; overlay.classList.remove('hidden');
-        panel.innerHTML = `<h1>🚀 T.A.C.-0 블랙박스 비상 사출 완료</h1><p class="sub">Stage ${G.stageIdx + 1} [${G.diff.name}] Wave ${G.wave}/${SUBWAVES}에서 사출 탈출했습니다. (회수 샘플 +${earned})</p><div class="row"><button id="retryBtn">지하 격납고 귀환</button></div>`;
+        panel.innerHTML = `<h1>🚀 T.A.C.-0 블랙박스 비상 사출 완료</h1>
+          <p class="sub">${G.challenge ? `🔥 극한 패널티 챌린지 (열기 ${G.pen.heat})` : `Stage ${G.stageIdx + 1} [${G.diff.name}]`} Wave ${G.wave}/${SUBWAVES}에서 사출 탈출했습니다. (총 처치 ${G.kills}기 · 회수 샘플 <b>+${earned}</b>)<br>
+          ${rec ? `<span class="tier-pill t-${rec.tier}">${rec.tier} 티어</span> · 생존 기록 점수 <b style="color:#fde047">${rec.score.toLocaleString()}점</b> (${rec.penSummary}) — 랭킹보드에 자동 등록되었습니다!` : '지하 격납고 영구 보강으로 차체를 강화한 뒤 재도전하세요!'}</p>
+          <div class="row">
+            ${G.challenge ? '<button class="challenge" id="overRankBtn">🏆 랭킹보드 확인</button>' : ''}
+            <button id="retryBtn">지하 격납고 귀환</button>
+          </div>`;
+        const or = document.getElementById('overRankBtn'); if (or) or.onclick = openRankingBoard;
         document.getElementById('retryBtn').onclick = showMenu;
       }
       return;
@@ -1324,7 +1547,7 @@
     const em = String(Math.floor(G.elapsed / 60)).padStart(2, '0'), es = String(Math.floor(G.elapsed % 60)).padStart(2, '0');
     xpFill.style.width = `${Math.min(100, (G.xp / G.xpNeed) * 100)}%`;
     tlFill.style.width = `${Math.min(100, (G.elapsed / TOTAL_RUN_SEC) * 100)}%`;
-    document.getElementById('hStage').textContent = `S${st.s} [${G.diff.name}] W${G.wave}/${SUBWAVES}`;
+    document.getElementById('hStage').textContent = G.challenge ? `🔥 챌린지(열기${G.pen.heat}) W${G.wave}/${SUBWAVES}` : `S${st.s} [${G.diff.name}] W${G.wave}/${SUBWAVES}`;
     document.getElementById('hChassis').textContent = G.ch.name;
     document.getElementById('hHp').textContent = `HP ${Math.ceil(G.hp)}/${G.maxHp}`;
     document.getElementById('hLv').textContent = `LV.${G.playerLv}`;
