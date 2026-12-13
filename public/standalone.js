@@ -58,11 +58,11 @@
   ];
 
   const CHASSIS = [
-    { id: 'mk1', name: 'MK-I 스탠다드', mode: 'cannon', livery: '올리브 드랩 군용 도색', hp: 145, spd: 205, dashCd: 3.0, aoe: 1.0, reroll: 1, startR: 'BLAST', startTrait: 'BL_01', desc: '360° 자동 주포 · 무료 리롤 +1 · 시작 특성: 확장 고폭 약실' },
-    { id: 'titan', name: '타이탄 시즈', mode: 'siege', livery: '포레스트 위장 · 경계줄', hp: 205, spd: 170, dashCd: 3.5, aoe: 1.35, reroll: 0, startR: 'BLAST', startTrait: 'BL_07', desc: '2연장 광역 시즈포 · 폭발 1.35배 · 시작 특성: 클러스터 자탄' },
-    { id: 'vulcan', name: '벌컨 랩터', mode: 'gatling', livery: '사막 탄 위장 도색', hp: 118, spd: 250, dashCd: 2.1, aoe: 1.0, reroll: 0, startR: 'MG', startTrait: 'MG_09', desc: '쿼드 개틀링 고속 연사 · 시작 특성: 트윈 동축 배럴' },
-    { id: 'durandal', name: '듀란달 블레이드', mode: 'blade', livery: '전술 네이비 · 올리브', hp: 168, spd: 222, dashCd: 2.4, aoe: 1.15, reroll: 0, startR: 'MELEE', startTrait: 'ML_01', desc: '360° 플라즈마 포신대검 · 시작 특성: 고주파 칼날 연장' },
-    { id: 'aegis', name: '이지스 커맨더', mode: 'command', livery: '지휘 올리브 · 카키', hp: 138, spd: 196, dashCd: 2.9, aoe: 1.1, reroll: 0, startR: 'SUMMON', startTrait: 'SM_01', desc: '시작 드론 2기 + 전술 폭격 · 시작 특성: 추가 정찰 드론' }
+    { id: 'mk1', name: 'MK-I 스탠다드', mode: 'cannon', livery: '올리브 드랩 군용 도색', hp: 145, spd: 205, dashCd: 3.0, aoe: 1.0, reroll: 1, startR: 'BLAST', startTrait: 'BL_01', desc: '360° 자동 주포 · 무료 리롤 +1 · 시작 특성: 폭발 범위' },
+    { id: 'titan', name: '타이탄 시즈', mode: 'siege', livery: '포레스트 위장 · 경계줄', hp: 205, spd: 170, dashCd: 3.5, aoe: 1.35, reroll: 0, startR: 'BLAST', startTrait: 'BL_07', desc: '2연장 광역 시즈포 · 폭발 1.35배 · 시작 특성: 분열 자탄' },
+    { id: 'vulcan', name: '벌컨 랩터', mode: 'gatling', livery: '사막 탄 위장 도색', hp: 118, spd: 250, dashCd: 2.1, aoe: 1.0, reroll: 0, startR: 'MG', startTrait: 'MG_09', desc: '쿼드 개틀링 고속 연사 · 시작 특성: 멀티 배럴' },
+    { id: 'durandal', name: '듀란달 블레이드', mode: 'blade', livery: '전술 네이비 · 올리브', hp: 168, spd: 222, dashCd: 2.4, aoe: 1.15, reroll: 0, startR: 'MELEE', startTrait: 'ML_01', desc: '360° 플라즈마 포신대검 · 시작 특성: 긴 칼날' },
+    { id: 'aegis', name: '이지스 커맨더', mode: 'command', livery: '지휘 올리브 · 카키', hp: 138, spd: 196, dashCd: 2.9, aoe: 1.1, reroll: 0, startR: 'SUMMON', startTrait: 'SM_01', desc: '시작 드론 2기 + 전술 폭격 · 시작 특성: 드론 추가' }
   ];
 
   const RELICS = [
