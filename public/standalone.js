@@ -230,6 +230,7 @@
           <a class="btnlink" href="./codex.html" target="_blank">📖 특성 도감 (140종+융합)</a>
           <a class="btnlink sec" href="./3d_viewer/viewer_3d_sgr00.html" target="_blank">🧊 아군 3D 뷰어</a>
           <a class="btnlink sec" href="./3d_viewer/viewer_3d_enemies_and_bosses.html" target="_blank">👾 보스 3D 뷰어</a>
+          <a class="btnlink sec" href="./3d_viewer/viewer_3d_munitions_and_drones.html" target="_blank">🚀 탄약·폭발·드론 3D 뷰어</a>
           <button class="sec" id="devBtn">${saved.devAll ? '🔓 테스트 전체해금 ON' : '🔒 정규 해금 모드'}</button>
         </div>
       </div>
@@ -1134,7 +1135,7 @@
       if (G.tKami <= 0) {
         G.tKami = 2.4;
         const a = Math.atan2(target.y - G.y, target.x - G.x);
-        G.bullets.push({ x: G.x, y: G.y, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, r: 7, dmg: b.kamikazeDmg, aoe: 62, pierce: 0, ric: 0, homing: 4.5, kind: 'shell' });
+        G.bullets.push({ x: G.x, y: G.y, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, r: 7, dmg: b.kamikazeDmg, aoe: 62, pierce: 0, ric: 0, homing: 4.5, kind: 'kamikaze' });
       }
     }
     G.allies.forEach((al, idx) => {
@@ -1610,27 +1611,30 @@
     });
 
     G.mines.forEach(m => {
+      if (!m.zone && glRenderer) return;
       ctx.fillStyle = m.zone ? 'rgba(251,146,60,0.24)' : 'rgba(239,68,68,0.45)';
       ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
     });
 
-    G.orbs.forEach(o => {
-      if (o.x < G.camX - 20 || o.x > G.camX + W + 20 || o.y < G.camY - 20 || o.y > G.camY + H + 20) return;
-      const sz = o.big ? 8 : 5;
-      ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(animTime * 2.2);
-      ctx.fillStyle = o.big ? '#fbbf24' : '#38bdf8';
-      ctx.beginPath(); ctx.moveTo(0, -sz); ctx.lineTo(sz * 0.75, 0); ctx.lineTo(0, sz); ctx.lineTo(-sz * 0.75, 0); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(0, 0, sz * 0.32, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    });
+    if (!glRenderer) {
+      G.orbs.forEach(o => {
+        if (o.x < G.camX - 20 || o.x > G.camX + W + 20 || o.y < G.camY - 20 || o.y > G.camY + H + 20) return;
+        const sz = o.big ? 8 : 5;
+        ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(animTime * 2.2);
+        ctx.fillStyle = o.big ? '#fbbf24' : '#38bdf8';
+        ctx.beginPath(); ctx.moveTo(0, -sz); ctx.lineTo(sz * 0.75, 0); ctx.lineTo(0, sz); ctx.lineTo(-sz * 0.75, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(0, 0, sz * 0.32, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
 
-    G.allies.forEach(al => {
-      ctx.save(); ctx.translate(al.x, al.y); ctx.rotate(G.turAng);
-      ctx.fillStyle = G.build.droneDouble > 0 ? '#38bdf8' : '#10b981';
-      ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-6, -6); ctx.lineTo(-3, 0); ctx.lineTo(-6, 6); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = '#ecfdf5'; ctx.lineWidth = 1; ctx.stroke();
-      ctx.restore();
-    });
+      G.allies.forEach(al => {
+        ctx.save(); ctx.translate(al.x, al.y); ctx.rotate(G.turAng);
+        ctx.fillStyle = G.build.droneDouble > 0 ? '#38bdf8' : '#10b981';
+        ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-6, -6); ctx.lineTo(-3, 0); ctx.lineTo(-6, 6); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#ecfdf5'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.restore();
+      });
+    }
 
     G.enemies.forEach(e => {
       if (e.isPylon) {
@@ -1643,10 +1647,10 @@
 
     if (glRenderer) {
       glRenderer.syncAndRender(G, dt * (saved.speed === 2 ? 2 : 1), animTime, getMasterFlags(), !!alien, G.camX, G.camY);
+    } else {
+      G.bullets.forEach(drawBullet);
+      G.eBullets.forEach(drawEnemyBullet);
     }
-
-    G.bullets.forEach(drawBullet);
-    G.eBullets.forEach(drawEnemyBullet);
 
     G.sparks.forEach(sp => {
       ctx.globalAlpha = Math.max(0, sp.life / sp.max); ctx.fillStyle = sp.col;
@@ -1655,7 +1659,9 @@
     ctx.globalAlpha = 1;
 
     G.fx.forEach(f => {
-      ctx.globalAlpha = Math.max(0, f.life / f.max);
+      const alpha = Math.max(0, f.life / f.max);
+      if (glRenderer && f.t === 'beam') return;
+      ctx.globalAlpha = (glRenderer && f.t === 'ring') ? alpha * 0.24 : alpha;
       ctx.strokeStyle = f.col; ctx.lineWidth = f.t === 'slash' ? 6 : 3;
       if (f.t === 'beam') { ctx.beginPath(); ctx.moveTo(f.x, G.camY); ctx.lineTo(f.x, f.y); ctx.stroke(); }
       else if (f.t === 'arc') { ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(f.x1, f.y1); ctx.lineTo((f.x1 + f.x2) / 2 + (Math.random() - 0.5) * 18, (f.y1 + f.y2) / 2 + (Math.random() - 0.5) * 18); ctx.lineTo(f.x2, f.y2); ctx.stroke(); }

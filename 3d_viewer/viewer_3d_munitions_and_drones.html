@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<title>Steel Gear Rogue — Munitions, Drones &amp; 3D Explosions Studio Viewer</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Pretendard',sans-serif}
+body{background:#090c12;color:#e6edf3;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{padding:12px 20px;background:#131824;border-bottom:1px solid #2b3549;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+h1{font-size:16.5px;color:#fb923c}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+button{background:#1c2436;color:#cbd5e1;border:1px solid #334155;padding:6px 11px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600}
+button.active,button:hover{background:#ea580c;color:#fff;border-color:#fb923c}
+button.exp{background:#059669;border-color:#34d399;color:#fff}
+main{flex:1;position:relative}
+canvas{width:100%;height:100%;display:block;cursor:grab}
+canvas:active{cursor:grabbing}
+#hint{position:absolute;bottom:14px;left:18px;font-size:12px;color:#94a3b8;background:rgba(9,12,18,.86);padding:7px 13px;border-radius:7px;border:1px solid #2b3549}
+</style>
+</head>
+<body>
+<header>
+  <h1>포탄 · 총알 · 검기 · 다층 3D 폭발 · 전술 드론 — WebGL PBR 3D 스튜디오 뷰어</h1>
+  <div class="btns">
+    <button data-m="shell" class="active">고폭 포탄</button>
+    <button data-m="bullet">철갑 예광탄</button>
+    <button data-m="wave">플라즈마 검기</button>
+    <button data-m="enemy_orb">적 플라즈마탄</button>
+    <button data-m="explosion">3D 볼류메트릭 폭발</button>
+    <button data-m="drone_recon">정찰 건십 드론</button>
+    <button data-m="drone_heavy">미사일·수리 중드론</button>
+    <button data-m="drone_kami">자폭 요격 드론</button>
+    <button data-m="mine">대전차 감응 지뢰</button>
+    <button data-m="xp_core">에너지 XP 코어</button>
+    <button id="animBtn" class="active">애니메이션 ON</button>
+    <button id="objBtn" class="exp">⬇ .OBJ 다운로드</button>
+  </div>
+</header>
+<main>
+  <canvas id="cv"></canvas>
+  <div id="hint">컨셉 아트 기반 고품질 WebGL PBR 3D 모델링 · 드래그: 360° 회전 · 휠: 줌 · 게임 내 실제 전투에 100% 실시간 반영</div>
+</main>
+<script src="../public/vendor/three.min.js"></script>
+<script src="../public/models3d_hq.js"></script>
+<script>
+const cv = document.getElementById('cv');
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.28;
+renderer.outputEncoding = THREE.sRGBEncoding;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x090c12);
+scene.fog = new THREE.FogExp2(0x090c12, 0.032);
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+function resize() {
+  const w = cv.clientWidth, h = cv.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize); resize();
+
+scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e2430, 1.0));
+const key = new THREE.DirectionalLight(0xfff4df, 1.9); key.position.set(6, 10, 8); scene.add(key);
+const rim = new THREE.DirectionalLight(0x38bdf8, 1.35); rim.position.set(-7, 5, -6); scene.add(rim);
+const warm = new THREE.PointLight(0xf97316, 1.4, 14); warm.position.set(2, 2.5, 2.5); scene.add(warm);
+
+const grid = new THREE.GridHelper(16, 20, 0xfb923c, 0x1e2538);
+grid.position.y = 0.01;
+scene.add(grid);
+
+let mode = 'shell', anim = true, currentObj = null;
+let yaw = -0.65, pitch = 0.34, dist = 4.6, drag = false, lx = 0, ly = 0, time = 0;
+
+function rebuild() {
+  if (currentObj) scene.remove(currentObj);
+  const HQ = window.SGR3D_HQ;
+  if (mode === 'shell') { currentObj = HQ.createShellProjectile(false); currentObj.position.y = 1.2; dist = 3.8; }
+  else if (mode === 'bullet') { currentObj = HQ.createBulletProjectile('mg', false); currentObj.position.y = 1.2; dist = 3.0; }
+  else if (mode === 'wave') { currentObj = HQ.createWaveProjectile(false); currentObj.position.y = 1.2; dist = 4.2; }
+  else if (mode === 'enemy_orb') { currentObj = HQ.createEnemyOrbProjectile(); currentObj.position.y = 1.2; dist = 3.4; }
+  else if (mode === 'explosion') { currentObj = HQ.createExplosion3D('fire'); currentObj.position.y = 0.2; dist = 5.6; }
+  else if (mode === 'drone_recon') { currentObj = HQ.createAllyDrone('recon'); dist = 4.8; }
+  else if (mode === 'drone_heavy') { currentObj = HQ.createAllyDrone('heavy'); dist = 5.2; }
+  else if (mode === 'drone_kami') { currentObj = HQ.createKamikazeDrone(); currentObj.position.y = 1.3; dist = 4.6; }
+  else if (mode === 'mine') { currentObj = HQ.createTacticalMine(); dist = 3.6; }
+  else { currentObj = HQ.createXpCore(false); dist = 3.4; }
+  scene.add(currentObj);
+}
+rebuild();
+
+cv.onmousedown = e => { drag = true; lx = e.clientX; ly = e.clientY; };
+window.onmouseup = () => drag = false;
+window.onmousemove = e => {
+  if (!drag) return;
+  yaw -= (e.clientX - lx) * 0.008;
+  pitch = Math.max(0.06, Math.min(1.42, pitch + (e.clientY - ly) * 0.008));
+  lx = e.clientX; ly = e.clientY;
+};
+cv.onwheel = e => { dist = Math.max(2.0, Math.min(12, dist + e.deltaY * 0.005)); };
+
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-m]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); mode = b.dataset.m; rebuild();
+});
+document.getElementById('animBtn').onclick = e => {
+  anim = !anim; e.target.classList.toggle('active', anim);
+  e.target.textContent = `애니메이션 ${anim ? 'ON' : 'OFF'}`;
+};
+document.getElementById('objBtn').onclick = () => {
+  const txt = window.SGR3D_HQ.exportGroupToOBJ(currentObj, `SGR_${mode}`);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' }));
+  a.download = `sgr_hq_${mode}.obj`; a.click();
+};
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (anim) time += dt;
+  if (currentObj && anim) {
+    if (mode === 'explosion') {
+      window.SGR3D_HQ.animateExplosion3D(currentObj, (time * 0.72) % 1.0);
+    } else {
+      window.SGR3D_HQ.animateModel(currentObj, dt, time, Math.PI / 2, Math.PI / 2);
+    }
+  }
+  camera.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist + 1.1, Math.cos(yaw) * Math.cos(pitch) * dist);
+  camera.lookAt(0, 1.1, 0);
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

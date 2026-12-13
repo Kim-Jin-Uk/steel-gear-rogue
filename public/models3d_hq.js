@@ -183,7 +183,18 @@
     xenoCeramic: new THREE.MeshStandardMaterial({ color: 0xedf2f7, metalness: 0.28, roughness: 0.22 }),
     xenoIndigo: new THREE.MeshStandardMaterial({ color: 0x252052, metalness: 0.55, roughness: 0.28 }),
     goldCore: new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 2.4, metalness: 0.45, roughness: 0.12 }),
-    violetGlow: new THREE.MeshStandardMaterial({ color: 0xd8b4fe, emissive: 0x9333ea, emissiveIntensity: 1.9, metalness: 0.2, roughness: 0.15 })
+    violetGlow: new THREE.MeshStandardMaterial({ color: 0xd8b4fe, emissive: 0x9333ea, emissiveIntensity: 1.9, metalness: 0.2, roughness: 0.15 }),
+
+    // Munitions, Drones & Volumetric Explosion PBR Materials
+    brassShell: new THREE.MeshStandardMaterial({ color: 0xc99c42, metalness: 0.85, roughness: 0.26 }),
+    tracerGold: new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 2.6, roughness: 0.12 }),
+    emeraldGlow: new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x10b981, emissiveIntensity: 2.2, roughness: 0.14 }),
+    crimsonCore: new THREE.MeshStandardMaterial({ color: 0xfb7185, emissive: 0xe11d48, emissiveIntensity: 2.6, roughness: 0.14 }),
+    whiteHot: new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0xfef08a, emissiveIntensity: 2.9, roughness: 0.08 }),
+    warheadWhite: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.25, roughness: 0.35 }),
+    smokeDark: new THREE.MeshStandardMaterial({ color: 0x27272a, metalness: 0.05, roughness: 0.95, flatShading: true, transparent: true, opacity: 0.78 }),
+    fireOrange: new THREE.MeshStandardMaterial({ color: 0xfb923c, emissive: 0xea580c, emissiveIntensity: 2.2, flatShading: true, transparent: true, opacity: 0.92 }),
+    fireYellow: new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 2.5, flatShading: true, transparent: true, opacity: 0.95 })
   };
 
   function addMesh(parent, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
@@ -683,9 +694,326 @@
     return root;
   }
 
+  // ===========================================================================
+  // 8. 3D Munitions, Projectiles, Tactical Drones, Deployables & Explosions
+  //    (Faithfully Modeled from Concept Art Sheets)
+  // ===========================================================================
+  const GEO = {
+    shellBody: new THREE.CylinderGeometry(0.28, 0.30, 1.05, 12),
+    shellBand: new THREE.CylinderGeometry(0.295, 0.295, 0.20, 12),
+    shellNose: new THREE.ConeGeometry(0.28, 0.62, 12),
+    shellTip: new THREE.CylinderGeometry(0.08, 0.12, 0.14, 10),
+    shellFin: new THREE.BoxGeometry(0.05, 0.36, 0.42),
+    shellFlame: new THREE.ConeGeometry(0.20, 0.85, 8),
+    bulletCase: new THREE.CylinderGeometry(0.11, 0.115, 0.56, 8),
+    bulletNeck: new THREE.CylinderGeometry(0.085, 0.11, 0.14, 8),
+    bulletTip: new THREE.ConeGeometry(0.085, 0.36, 8),
+    bulletTrail: new THREE.ConeGeometry(0.09, 1.15, 6),
+    orbCore: new THREE.IcosahedronGeometry(0.34, 1),
+    orbRing: new THREE.TorusGeometry(0.48, 0.055, 6, 16),
+    orbTail: new THREE.ConeGeometry(0.26, 0.95, 8),
+    expCore: new THREE.IcosahedronGeometry(0.62, 1),
+    expPuff: new THREE.IcosahedronGeometry(0.50, 1),
+    expSmoke: new THREE.DodecahedronGeometry(0.46, 0),
+    expShock: new THREE.TorusGeometry(1.15, 0.085, 8, 24),
+    expSpark: new THREE.BoxGeometry(0.08, 0.08, 0.72),
+    xpOct: new THREE.OctahedronGeometry(0.48, 0),
+    xpRing: new THREE.TorusGeometry(0.68, 0.045, 6, 16),
+    beamCore: new THREE.CylinderGeometry(0.32, 0.38, 18, 12),
+    beamOuter: new THREE.CylinderGeometry(0.75, 0.95, 18, 14),
+    beamRing: new THREE.TorusGeometry(1.45, 0.12, 8, 24)
+  };
+
+  function createCrescentGeo() {
+    const shape = new THREE.Shape();
+    shape.absarc(0, 0, 1.25, -Math.PI * 0.46, Math.PI * 0.46, false);
+    shape.absarc(-0.36, 0, 1.08, Math.PI * 0.41, -Math.PI * 0.41, true);
+    shape.closePath();
+    const g = new THREE.ExtrudeGeometry(shape, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 1 });
+    g.translate(0, 0, -0.07);
+    g.rotateX(Math.PI / 2);
+    g.rotateY(-Math.PI / 2);
+    return g;
+  }
+  GEO.crescent = createCrescentGeo();
+
+  // 8.1 Heavy Military Artillery HE Shell
+  function createShellProjectile(boosted = false) {
+    const root = new THREE.Group();
+    addMesh(root, GEO.shellBody, MATS.brassShell, 0, 0, -0.10, Math.PI / 2);
+    addMesh(root, GEO.shellBand, MATS.hazard, 0, 0, 0.28, Math.PI / 2);
+    addMesh(root, GEO.shellNose, boosted ? MATS.violetGlow : MATS.oliveCamo, 0, 0, 0.72, Math.PI / 2);
+    addMesh(root, GEO.shellTip, MATS.gunmetal, 0, 0, 1.04, Math.PI / 2);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+      addMesh(root, GEO.shellFin, MATS.oliveDark, Math.cos(a) * 0.32, Math.sin(a) * 0.32, -0.52, 0, 0, a);
+    }
+    const flame = addMesh(root, GEO.shellFlame, boosted ? MATS.violetGlow : MATS.flameGlow, 0, 0, -1.04, -Math.PI / 2);
+    root.userData = { flames: [flame] };
+    return root;
+  }
+
+  // 8.2 Armor-Piercing Gatling Tracer Bullet
+  function createBulletProjectile(kind = 'mg', boosted = false) {
+    const root = new THREE.Group();
+    const glowMat = boosted ? MATS.violetGlow : (kind === 'ally' ? MATS.emeraldGlow : MATS.tracerGold);
+    addMesh(root, GEO.bulletCase, MATS.brassShell, 0, 0, -0.08, Math.PI / 2);
+    addMesh(root, GEO.bulletNeck, MATS.copper, 0, 0, 0.26, Math.PI / 2);
+    addMesh(root, GEO.bulletTip, glowMat, 0, 0, 0.50, Math.PI / 2);
+    const flame = addMesh(root, GEO.bulletTrail, glowMat, 0, 0, -0.90, -Math.PI / 2);
+    root.userData = { flames: [flame] };
+    return root;
+  }
+
+  // 8.3 Cyan Plasma Crescent Sword Wave
+  function createWaveProjectile(boosted = false) {
+    const root = new THREE.Group();
+    const outer = addMesh(root, GEO.crescent, boosted ? MATS.violetGlow : MATS.cyanGlow, 0, 0, 0);
+    const inner = addMesh(root, GEO.crescent, MATS.whiteHot, 0, 0.04, 0.08);
+    inner.scale.set(0.76, 0.72, 0.76);
+    root.userData = { outer };
+    return root;
+  }
+
+  // 8.4 Enemy Crimson Plasma Energy Orb
+  function createEnemyOrbProjectile() {
+    const root = new THREE.Group();
+    const core = addMesh(root, GEO.orbCore, MATS.crimsonCore, 0, 0, 0);
+    const ring1 = addMesh(root, GEO.orbRing, MATS.empRedGlow, 0, 0, 0, 0.65, 0.35, 0);
+    addMesh(root, GEO.orbTail, MATS.empRedGlow, 0, 0, -0.58, -Math.PI / 2);
+    root.userData = { spinCore: core, ring1 };
+    return root;
+  }
+
+  // 8.5 Allied Tactical Combat Drones (Recon Gunship / Heavy Missile-Repair Drone)
+  function createAllyDrone(variant = 'recon') {
+    const root = new THREE.Group();
+    addMesh(root, new THREE.CircleGeometry(1.15, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32, depthWrite: false }), 0, 0.03, 0, -Math.PI / 2);
+    const body = new THREE.Group();
+    body.position.set(0, 1.55, 0);
+    root.add(body);
+
+    const rotors = [];
+    const rotorBladeGeo = new THREE.BoxGeometry(0.74, 0.04, 0.11);
+
+    if (variant === 'heavy') {
+      // Heavy Missile & Repair Support Drone
+      addMesh(body, new THREE.BoxGeometry(1.18, 0.42, 1.48), MATS.oliveCamo, 0, 0, 0);
+      addMesh(body, new THREE.BoxGeometry(0.92, 0.14, 1.12), MATS.oliveDark, 0, 0.26, -0.08);
+      addMesh(body, new THREE.BoxGeometry(0.32, 0.10, 0.45), MATS.hazard, 0, 0.24, 0.45);
+      // Emerald repair sensor + underslung emitter
+      addMesh(body, new THREE.BoxGeometry(0.34, 0.24, 0.22), MATS.emeraldGlow, 0, 0.02, 0.78);
+      addMesh(body, new THREE.CylinderGeometry(0.11, 0.14, 0.68, 10), MATS.gunmetal, 0, -0.22, 0.85, Math.PI / 2);
+      addMesh(body, new THREE.SphereGeometry(0.12, 10, 8), MATS.emeraldGlow, 0, -0.22, 1.20);
+      // Dual Side 6-Tube Micro-Missile Pods
+      for (const sx of [-0.94, 0.94]) {
+        addMesh(body, new THREE.BoxGeometry(0.56, 0.50, 0.84), MATS.oliveDark, sx, 0.04, 0.12);
+        for (const mx of [-0.14, 0.14]) {
+          for (const my of [-0.12, 0.04, 0.20]) {
+            addMesh(body, new THREE.ConeGeometry(0.06, 0.18, 8), MATS.warheadWhite, sx + mx, my, 0.58, Math.PI / 2);
+          }
+        }
+      }
+      // Twin Rear Ducted Hover Thrusters
+      for (const sx of [-0.92, 0.92]) {
+        addMesh(body, new THREE.TorusGeometry(0.46, 0.10, 8, 18), MATS.oliveCamo, sx, 0.05, -0.76, Math.PI / 2);
+        const rg = new THREE.Group();
+        rg.position.set(sx, 0.05, -0.76);
+        addMesh(rg, rotorBladeGeo, MATS.gunmetal, 0, 0, 0);
+        addMesh(rg, rotorBladeGeo, MATS.gunmetal, 0, 0, 0, 0, Math.PI / 2);
+        body.add(rg);
+        rotors.push(rg);
+      }
+    } else {
+      // Allied Recon Gunship Drone
+      addMesh(body, new THREE.BoxGeometry(0.76, 0.36, 1.56), MATS.oliveCamo, 0, 0, 0);
+      addMesh(body, new THREE.BoxGeometry(0.52, 0.16, 0.95), MATS.khakiArmor, 0, 0.24, -0.10);
+      // Cyan optical sensor nose
+      addMesh(body, new THREE.BoxGeometry(0.32, 0.22, 0.18), MATS.cyanGlow, 0, -0.02, 0.80);
+      // Twin Chin Coaxial Micro-Cannons
+      for (const sx of [-0.22, 0.22]) {
+        addMesh(body, new THREE.CylinderGeometry(0.05, 0.06, 0.96, 8), MATS.gunmetal, sx, -0.22, 0.88, Math.PI / 2);
+      }
+      // Twin Side Ducted Hover Fans
+      for (const sx of [-0.98, 0.98]) {
+        addMesh(body, new THREE.BoxGeometry(0.52, 0.14, 0.26), MATS.oliveDark, sx * 0.56, 0.02, 0.04);
+        addMesh(body, new THREE.TorusGeometry(0.48, 0.10, 8, 18), MATS.oliveCamo, sx, 0.02, 0.04, Math.PI / 2);
+        const rg = new THREE.Group();
+        rg.position.set(sx, 0.02, 0.04);
+        addMesh(rg, rotorBladeGeo, MATS.steelLight, 0, 0, 0);
+        addMesh(rg, rotorBladeGeo, MATS.steelLight, 0, 0, 0, 0, Math.PI / 2);
+        body.add(rg);
+        rotors.push(rg);
+      }
+      // Twin Vertical Tail Fins
+      for (const sx of [-0.30, 0.30]) {
+        addMesh(body, new THREE.BoxGeometry(0.07, 0.44, 0.36), MATS.oliveDark, sx, 0.26, -0.78, -0.22);
+      }
+    }
+
+    root.userData = { body, rotors, bob: true, baseY: 1.55 };
+    return root;
+  }
+
+  // 8.6 Kamikaze Interceptor Jet Drone
+  function createKamikazeDrone() {
+    const root = new THREE.Group();
+    addMesh(root, new THREE.BoxGeometry(0.46, 0.28, 1.75), MATS.gunmetal, 0, 0, 0);
+    addMesh(root, new THREE.ConeGeometry(0.24, 0.68, 10), MATS.flameGlow, 0, 0, 1.18, Math.PI / 2);
+    // Swept Delta Wings
+    const wShape = new THREE.Shape();
+    wShape.moveTo(0, 0.35); wShape.lineTo(1.38, -0.58); wShape.lineTo(1.22, -0.82); wShape.lineTo(0, -0.52);
+    wShape.lineTo(-1.22, -0.82); wShape.lineTo(-1.38, -0.58); wShape.closePath();
+    const wGeo = new THREE.ExtrudeGeometry(wShape, { depth: 0.07, bevelEnabled: false });
+    wGeo.rotateX(Math.PI / 2);
+    addMesh(root, wGeo, MATS.steelLight, 0, 0.02, -0.05);
+    // Twin Vertical Tail Stabilizers + Twin Jet Afterburners
+    const flames = [];
+    for (const sx of [-0.26, 0.26]) {
+      addMesh(root, new THREE.BoxGeometry(0.06, 0.42, 0.44), MATS.empCrimson, sx, 0.26, -0.68, -0.25, 0, sx > 0 ? -0.22 : 0.22);
+      const fl = addMesh(root, GEO.shellFlame, MATS.flameGlow, sx * 0.72, 0, -1.25, -Math.PI / 2);
+      fl.scale.set(0.65, 0.95, 0.65);
+      flames.push(fl);
+    }
+    root.userData = { flames };
+    return root;
+  }
+
+  // 8.7 Tactical Anti-Tank Proximity Mine
+  function createTacticalMine() {
+    const root = new THREE.Group();
+    addMesh(root, new THREE.CircleGeometry(1.15, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.34, depthWrite: false }), 0, 0.02, 0, -Math.PI / 2);
+    addMesh(root, new THREE.CylinderGeometry(0.76, 0.94, 0.36, 8), MATS.oliveCamo, 0, 0.22, 0, 0, Math.PI / 8);
+    addMesh(root, new THREE.CylinderGeometry(0.56, 0.68, 0.14, 8), MATS.gunmetal, 0, 0.44, 0, 0, Math.PI / 8);
+    const ledCore = addMesh(root, new THREE.OctahedronGeometry(0.24, 0), MATS.cyanGlow, 0, 0.56, 0);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+      addMesh(root, new THREE.BoxGeometry(0.28, 0.22, 0.48), MATS.oliveDark, Math.cos(a) * 0.92, 0.14, Math.sin(a) * 0.92, 0, -a + Math.PI / 2);
+      addMesh(root, new THREE.SphereGeometry(0.08, 8, 6), MATS.empRedGlow, Math.cos(a) * 0.72, 0.34, Math.sin(a) * 0.72);
+    }
+    root.userData = { spinCore: ledCore };
+    return root;
+  }
+
+  // 8.8 Faceted Energy XP Core Crystal
+  function createXpCore(big = false) {
+    const root = new THREE.Group();
+    const body = new THREE.Group();
+    body.position.set(0, 0.85, 0);
+    root.add(body);
+    const core = addMesh(body, GEO.xpOct, big ? MATS.goldCore : MATS.cyanGlow, 0, 0, 0);
+    const ring1 = addMesh(body, GEO.xpRing, big ? MATS.tracerGold : MATS.whiteHot, 0, 0, 0, Math.PI / 2 + 0.35);
+    root.userData = { body, spinCore: core, ring1, bob: true, baseY: 0.85 };
+    return root;
+  }
+
+  // 8.9 Multi-Layered Volumetric 3D Explosion VFX
+  function createExplosion3D(style = 'fire') {
+    const root = new THREE.Group();
+    const isPlasma = style === 'plasma';
+    const isCrimson = style === 'crimson';
+    const isViolet = style === 'violet';
+    const isAcid = style === 'acid';
+
+    const coreCol = isPlasma ? 0xe0f2fe : (isAcid ? 0xdcfce7 : 0xfffbeb);
+    const fireCol = isPlasma ? 0x38bdf8 : (isCrimson ? 0xf43f5e : (isViolet ? 0xc084fc : (isAcid ? 0x4ade80 : 0xfb923c)));
+    const fireEm = isPlasma ? 0x0284c7 : (isCrimson ? 0xbe123c : (isViolet ? 0x9333ea : (isAcid ? 0x16a34a : 0xea580c)));
+    const shockCol = isPlasma ? 0x67e8f9 : (isCrimson ? 0xfb7185 : (isViolet ? 0xe879f9 : (isAcid ? 0x86efac : 0xfde047)));
+
+    const coreMat = new THREE.MeshBasicMaterial({ color: coreCol, transparent: true, opacity: 1.0, depthWrite: false });
+    const fireMat = new THREE.MeshStandardMaterial({ color: fireCol, emissive: fireEm, emissiveIntensity: 2.3, flatShading: true, transparent: true, opacity: 0.95, depthWrite: false });
+    const smokeMat = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.95, flatShading: true, transparent: true, opacity: 0.72, depthWrite: false });
+    const shockMat = new THREE.MeshBasicMaterial({ color: shockCol, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending });
+
+    const core = addMesh(root, GEO.expCore, coreMat, 0, 0.55, 0);
+    const puffs = [];
+    const puffDirs = [
+      [0, 0.85, 0, 1.15], [0.58, 0.55, 0.35, 0.88], [-0.55, 0.62, 0.42, 0.85],
+      [0.32, 0.48, -0.62, 0.90], [-0.46, 0.45, -0.50, 0.82], [0.68, 0.32, -0.22, 0.74], [-0.66, 0.35, -0.15, 0.72]
+    ];
+    puffDirs.forEach(([dx, dy, dz, sc]) => {
+      const m = addMesh(root, GEO.expPuff, fireMat, dx * 0.3, dy * 0.3, dz * 0.3, dx, dy, dz);
+      puffs.push({ mesh: m, dx, dy, dz, sc });
+    });
+
+    const smokes = [];
+    const smokeDirs = [[0.78, 0.68, 0.55], [-0.72, 0.75, 0.45], [0.45, 0.82, -0.72], [-0.55, 0.65, -0.68], [0, 1.12, 0]];
+    smokeDirs.forEach(([dx, dy, dz]) => {
+      const m = addMesh(root, GEO.expSmoke, smokeMat, dx * 0.35, dy * 0.35, dz * 0.35, dx, dz, dy);
+      smokes.push({ mesh: m, dx, dy, dz });
+    });
+
+    const shock = addMesh(root, GEO.expShock, shockMat, 0, 0.14, 0, Math.PI / 2);
+    const sparks = [];
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + 0.3;
+      const sp = addMesh(root, GEO.expSpark, shockMat, Math.cos(a) * 0.4, 0.45, Math.sin(a) * 0.4, 0.25, -a + Math.PI / 2, 0);
+      sparks.push({ mesh: sp, a });
+    }
+
+    root.userData = { isExplosion: true, core, puffs, smokes, shock, sparks, coreMat, fireMat, smokeMat, shockMat };
+    return root;
+  }
+
+  function animateExplosion3D(exp, prog) {
+    const ud = exp.userData;
+    if (!ud || !ud.isExplosion) return;
+    const p = Math.max(0, Math.min(1, prog));
+    const easeOut = 1 - Math.pow(1 - p, 3);
+
+    // Incandescent core flash
+    const coreSc = Math.max(0.01, (1 - p * 1.35) * 1.45);
+    ud.core.scale.setScalar(coreSc);
+    ud.coreMat.opacity = Math.max(0, 1 - p * 1.5);
+
+    // Billowing fireball puffs
+    for (let i = 0; i < ud.puffs.length; i++) {
+      const pf = ud.puffs[i];
+      const dist = 0.25 + easeOut * 1.05;
+      pf.mesh.position.set(pf.dx * dist, pf.dy * (0.35 + easeOut * 1.15), pf.dz * dist);
+      const sc = pf.sc * (0.45 + easeOut * 1.05) * (1 - p * 0.35);
+      pf.mesh.scale.setScalar(Math.max(0.01, sc));
+      pf.mesh.rotation.y += 0.04;
+    }
+    ud.fireMat.opacity = Math.max(0, 1 - Math.pow(p, 1.6));
+
+    // Expanding dark smoke plumes
+    for (let i = 0; i < ud.smokes.length; i++) {
+      const sm = ud.smokes[i];
+      const dist = 0.45 + easeOut * 1.35;
+      sm.mesh.position.set(sm.dx * dist, sm.dy * (0.4 + easeOut * 1.45), sm.dz * dist);
+      sm.mesh.scale.setScalar(0.4 + easeOut * 1.25);
+    }
+    ud.smokeMat.opacity = Math.max(0, 0.72 * Math.sin(p * Math.PI));
+
+    // Horizontal shockwave ring & radial shrapnel
+    const ringSc = 0.35 + easeOut * 1.55;
+    ud.shock.scale.set(ringSc, ringSc, 1);
+    ud.shockMat.opacity = Math.max(0, 0.92 * (1 - p));
+    for (let i = 0; i < ud.sparks.length; i++) {
+      const sp = ud.sparks[i];
+      const d = 0.4 + easeOut * 1.95;
+      sp.mesh.position.set(Math.cos(sp.a) * d, 0.35 + (1 - p) * 0.5, Math.sin(sp.a) * d);
+    }
+  }
+
+  // 8.10 3D Vertical Orbital Laser Strike Pillar
+  function createOrbitalBeam3D(colHex = 0xfacc15) {
+    const root = new THREE.Group();
+    const outerMat = new THREE.MeshBasicMaterial({ color: colHex, transparent: true, opacity: 0.65, depthWrite: false, blending: THREE.AdditiveBlending });
+    const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, depthWrite: false });
+    addMesh(root, GEO.beamCore, coreMat, 0, 9, 0);
+    addMesh(root, GEO.beamOuter, outerMat, 0, 9, 0);
+    const ring = addMesh(root, GEO.beamRing, outerMat, 0, 0.12, 0, Math.PI / 2);
+    root.userData = { isBeam: true, outerMat, coreMat, ring };
+    return root;
+  }
+
   function animateModel(obj, dt, time, hullAng, turAng, opts = {}) {
     const ud = obj.userData || {};
     if (hullAng !== undefined && !ud.bob) {
+      obj.rotation.y = Math.PI / 2 - hullAng;
+    } else if (hullAng !== undefined && ud.rotors) {
       obj.rotation.y = Math.PI / 2 - hullAng;
     }
     if (ud.turret && turAng !== undefined) {
@@ -711,6 +1039,7 @@
       const pulse = (opts.dashActive ? 1.85 : 1.0) * (0.88 + Math.sin(time * 28) * 0.22);
       ud.flames.forEach(fl => { fl.scale.set(1, pulse, 1); });
     }
+    if (ud.rotors) ud.rotors.forEach(r => { r.rotation.y += dt * 26; });
     if (ud.spinners) ud.spinners.forEach(sp => { sp.rotation.z += dt * 12; });
     if (ud.spinCore) { ud.spinCore.rotation.y += dt * 1.6; ud.spinCore.rotation.x += dt * 0.7; }
     if (ud.ring1) { ud.ring1.rotation.z += dt * 1.9; ud.ring1.rotation.y += dt * 1.1; }
@@ -722,7 +1051,7 @@
   }
 
   // ===========================================================================
-  // 8. Open-Field Synchronized WebGL 3D Overlay Renderer (with 3D Environment!)
+  // 9. Open-Field Synchronized WebGL 3D Overlay Renderer (Full 3D World!)
   // ===========================================================================
   class GameRenderer {
     constructor(canvas, width, height) {
@@ -764,16 +1093,31 @@
       this.playerKey = '';
       this.entityMap = new Map();
       this.envMap = new Map();
+      this.allyMap = new Map();
+      this.bulletMap = new Map();
+      this.eBulletMap = new Map();
+      this.mineMap = new Map();
+      this.orbMap = new Map();
+      this.fxMap = new Map();
       this.envStageKey = '';
       this._nextId = 1;
     }
 
+    _clearMap(m) {
+      for (const obj of m.values()) this.scene.remove(obj);
+      m.clear();
+    }
+
     clear() {
       if (this.playerMesh) { this.scene.remove(this.playerMesh); this.playerMesh = null; this.playerKey = ''; }
-      for (const obj of this.entityMap.values()) this.scene.remove(obj);
-      this.entityMap.clear();
-      for (const obj of this.envMap.values()) this.scene.remove(obj);
-      this.envMap.clear();
+      this._clearMap(this.entityMap);
+      this._clearMap(this.envMap);
+      this._clearMap(this.allyMap);
+      this._clearMap(this.bulletMap);
+      this._clearMap(this.eBulletMap);
+      this._clearMap(this.mineMap);
+      this._clearMap(this.orbMap);
+      this._clearMap(this.fxMap);
       this.envStageKey = '';
       this.renderer.clear();
     }
@@ -781,20 +1125,19 @@
     syncAndRender(G, dt, time, masterFlags, alienStage, camX = 0, camY = 0) {
       if (!G) { this.clear(); return; }
       this.rimLight.color.setHex(alienStage ? 0xc084fc : 0x38bdf8);
+      const halfW = this.W / 2, halfH = this.H / 2;
 
       // 0. Sync 3D Stage Environment Objects (Rocks, Ruins, Bunkers, Silos, Monoliths)
       const stageKey = `${G.stageIdx}_${G.envObjs ? G.envObjs.length : 0}`;
       if (this.envStageKey !== stageKey) {
-        for (const obj of this.envMap.values()) this.scene.remove(obj);
-        this.envMap.clear();
+        this._clearMap(this.envMap);
         this.envStageKey = stageKey;
       }
       if (G.envObjs) {
         for (let i = 0; i < G.envObjs.length; i++) {
           const eo = G.envObjs[i];
-          const ex = (eo.x - camX) - this.W / 2;
-          const ez = (eo.y - camY) - this.H / 2;
-          const onScreen = Math.abs(ex) < this.W / 2 + 160 && Math.abs(ez) < this.H / 2 + 160;
+          const ex = (eo.x - camX) - halfW, ez = (eo.y - camY) - halfH;
+          const onScreen = Math.abs(ex) < halfW + 160 && Math.abs(ez) < halfH + 160;
           let mesh = this.envMap.get(eo.id);
           if (onScreen) {
             if (!mesh) {
@@ -824,8 +1167,7 @@
         this.scene.add(this.playerMesh);
         this.playerKey = pKey;
       }
-      const px = (G.x - camX) - this.W / 2;
-      const pz = (G.y - camY) - this.H / 2;
+      const px = (G.x - camX) - halfW, pz = (G.y - camY) - halfH;
       this.playerMesh.position.set(px, 0, pz);
       this.playerGlow.position.set(px, 28, pz);
       this.playerGlow.color.setHex(masterFlags !== 0 ? 0xfbbf24 : 0x22d3ee);
@@ -833,13 +1175,12 @@
       const meleeScale = 1 + ((G.build && G.build.meleeReach) || 0);
       animateModel(this.playerMesh, dt, time, G.ang, tur, { dashActive: G.dashActive > 0, meleeScale });
 
-      // 2. Sync Enemies, Bosses & Pylons with Viewport Culling
-      const seen = new Set();
+      // 2. Sync Enemies, Bosses & Pylons
+      const seenEnemies = new Set();
       for (let i = 0; i < G.enemies.length; i++) {
         const e = G.enemies[i];
         if (!e._gid) e._gid = this._nextId++;
-        seen.add(e._gid);
-
+        seenEnemies.add(e._gid);
         let obj = this.entityMap.get(e._gid);
         if (!obj) {
           const mt = e.model || 'empire';
@@ -853,21 +1194,191 @@
           this.scene.add(obj);
           this.entityMap.set(e._gid, obj);
         }
-        const ex = (e.x - camX) - this.W / 2;
-        const ez = (e.y - camY) - this.H / 2;
-        const onScreen = Math.abs(ex) < this.W / 2 + 130 && Math.abs(ez) < this.H / 2 + 130;
+        const ex = (e.x - camX) - halfW, ez = (e.y - camY) - halfH;
+        const onScreen = Math.abs(ex) < halfW + 130 && Math.abs(ez) < halfH + 130;
         obj.visible = onScreen;
         if (onScreen) {
           obj.position.set(ex, 0, ez);
           animateModel(obj, dt, time, e.ang || 0, e.turAng || 0, { seed: e._gid });
         }
       }
-
       for (const [id, obj] of this.entityMap.entries()) {
-        if (!seen.has(id)) {
-          this.scene.remove(obj);
-          this.entityMap.delete(id);
+        if (!seenEnemies.has(id)) { this.scene.remove(obj); this.entityMap.delete(id); }
+      }
+
+      // 3. Sync Allied Tactical 3D Drones (Recon / Heavy Missile-Repair)
+      const droneVar = (G.build && (G.build.droneDouble > 0 || G.build.droneBlast > 0 || G.build.droneHeal >= 8)) ? 'heavy' : 'recon';
+      const seenAllies = new Set();
+      if (G.allies) {
+        for (let i = 0; i < G.allies.length; i++) {
+          const al = G.allies[i];
+          if (!al._gid) al._gid = this._nextId++;
+          const key = `${al._gid}_${droneVar}`;
+          seenAllies.add(key);
+          let obj = this.allyMap.get(key);
+          if (!obj) {
+            obj = createAllyDrone(droneVar);
+            obj.scale.setScalar(droneVar === 'heavy' ? 8.2 : 7.5);
+            this.scene.add(obj);
+            this.allyMap.set(key, obj);
+          }
+          obj.position.set((al.x - camX) - halfW, 0, (al.y - camY) - halfH);
+          animateModel(obj, dt, time, G.turAng, G.turAng, { seed: i * 2.1 });
         }
+      }
+      for (const [id, obj] of this.allyMap.entries()) {
+        if (!seenAllies.has(id)) { this.scene.remove(obj); this.allyMap.delete(id); }
+      }
+
+      // 4. Sync Player 3D Projectiles (HE Shells, AP Bullets, Crescent Waves, Kamikaze Drones)
+      const seenBullets = new Set();
+      for (let i = 0; i < G.bullets.length; i++) {
+        const bl = G.bullets[i];
+        if (!bl._gid) bl._gid = this._nextId++;
+        const bx = (bl.x - camX) - halfW, bz = (bl.y - camY) - halfH;
+        if (Math.abs(bx) > halfW + 70 || Math.abs(bz) > halfH + 70) continue;
+        seenBullets.add(bl._gid);
+        let obj = this.bulletMap.get(bl._gid);
+        if (!obj) {
+          if (bl.kind === 'kamikaze') {
+            obj = createKamikazeDrone();
+            obj.scale.setScalar(8.4);
+          } else if (bl.wave || bl.kind === 'wave') {
+            obj = createWaveProjectile(!!bl.boosted);
+            obj.scale.setScalar(Math.max(10, (bl.r || 14) * 0.92));
+          } else if (bl.kind === 'shell' || bl.aoe > 0) {
+            obj = createShellProjectile(!!bl.boosted);
+            obj.scale.setScalar(Math.max(7.2, (bl.r || 7) * 1.05));
+          } else {
+            obj = createBulletProjectile(bl.kind || 'mg', !!bl.boosted);
+            obj.scale.setScalar(bl.boosted ? 9.2 : 7.6);
+          }
+          this.scene.add(obj);
+          this.bulletMap.set(bl._gid, obj);
+        }
+        const ang = Math.atan2(bl.vy, bl.vx);
+        obj.position.set(bx, 14, bz);
+        obj.rotation.y = Math.PI / 2 - ang;
+        if (obj.userData && obj.userData.flames) animateModel(obj, dt, time, undefined, undefined, {});
+      }
+      for (const [id, obj] of this.bulletMap.entries()) {
+        if (!seenBullets.has(id)) { this.scene.remove(obj); this.bulletMap.delete(id); }
+      }
+
+      // 5. Sync Enemy 3D Crimson Plasma Orbs
+      const seenEB = new Set();
+      for (let i = 0; i < G.eBullets.length; i++) {
+        const eb = G.eBullets[i];
+        if (!eb._gid) eb._gid = this._nextId++;
+        const bx = (eb.x - camX) - halfW, bz = (eb.y - camY) - halfH;
+        if (Math.abs(bx) > halfW + 50 || Math.abs(bz) > halfH + 50) continue;
+        seenEB.add(eb._gid);
+        let obj = this.eBulletMap.get(eb._gid);
+        if (!obj) {
+          obj = createEnemyOrbProjectile();
+          obj.scale.setScalar(8.5);
+          this.scene.add(obj);
+          this.eBulletMap.set(eb._gid, obj);
+        }
+        const ang = Math.atan2(eb.vy, eb.vx);
+        obj.position.set(bx, 13, bz);
+        obj.rotation.y = Math.PI / 2 - ang;
+        animateModel(obj, dt, time, undefined, undefined, {});
+      }
+      for (const [id, obj] of this.eBulletMap.entries()) {
+        if (!seenEB.has(id)) { this.scene.remove(obj); this.eBulletMap.delete(id); }
+      }
+
+      // 6. Sync 3D Tactical Proximity Mines (Player deployed + Stage mines)
+      const seenMines = new Set();
+      const mineSources = [];
+      if (G.mines) G.mines.forEach(m => { if (!m.zone) mineSources.push(m); });
+      if (G.props) G.props.forEach(p => { if (p.t === 'mine') mineSources.push(p); });
+      for (let i = 0; i < mineSources.length; i++) {
+        const m = mineSources[i];
+        if (!m._gid) m._gid = this._nextId++;
+        const mx = (m.x - camX) - halfW, mz = (m.y - camY) - halfH;
+        if (Math.abs(mx) > halfW + 60 || Math.abs(mz) > halfH + 60) continue;
+        seenMines.add(m._gid);
+        let obj = this.mineMap.get(m._gid);
+        if (!obj) {
+          obj = createTacticalMine();
+          obj.scale.setScalar(8.5);
+          this.scene.add(obj);
+          this.mineMap.set(m._gid, obj);
+        }
+        obj.position.set(mx, 0, mz);
+        animateModel(obj, dt, time, undefined, undefined, {});
+      }
+      for (const [id, obj] of this.mineMap.entries()) {
+        if (!seenMines.has(id)) { this.scene.remove(obj); this.mineMap.delete(id); }
+      }
+
+      // 7. Sync 3D Faceted Energy XP Cores
+      const seenOrbs = new Set();
+      for (let i = 0; i < G.orbs.length; i++) {
+        const o = G.orbs[i];
+        if (!o._gid) o._gid = this._nextId++;
+        const ox = (o.x - camX) - halfW, oz = (o.y - camY) - halfH;
+        if (Math.abs(ox) > halfW + 40 || Math.abs(oz) > halfH + 40) continue;
+        seenOrbs.add(o._gid);
+        let obj = this.orbMap.get(o._gid);
+        if (!obj) {
+          obj = createXpCore(!!o.big);
+          obj.scale.setScalar(o.big ? 11.5 : 7.5);
+          this.scene.add(obj);
+          this.orbMap.set(o._gid, obj);
+        }
+        obj.position.set(ox, 0, oz);
+        animateModel(obj, dt, time, undefined, undefined, { seed: o._gid });
+      }
+      for (const [id, obj] of this.orbMap.entries()) {
+        if (!seenOrbs.has(id)) { this.scene.remove(obj); this.orbMap.delete(id); }
+      }
+
+      // 8. Sync 3D Volumetric Explosions & Orbital Laser Pillars (capped for 60fps)
+      const seenFx = new Set();
+      let expCount = 0;
+      for (let i = 0; i < G.fx.length; i++) {
+        const f = G.fx[i];
+        if (f.t !== 'ring' && f.t !== 'beam') continue;
+        const fx = (f.x - camX) - halfW, fz = (f.y - camY) - halfH;
+        if (Math.abs(fx) > halfW + 180 || Math.abs(fz) > halfH + 180) continue;
+        if (f.t === 'ring' && expCount >= 28) continue;
+        if (!f._gid) f._gid = this._nextId++;
+        seenFx.add(f._gid);
+        let obj = this.fxMap.get(f._gid);
+        if (!obj) {
+          if (f.t === 'beam') {
+            const colHex = f.col === '#e879f9' ? 0xe879f9 : 0xfacc15;
+            obj = createOrbitalBeam3D(colHex);
+            obj.scale.setScalar(18);
+          } else {
+            let style = 'fire';
+            if (f.col === '#38bdf8' || f.col === '#22d3ee' || f.col === '#67e8f9') style = 'plasma';
+            else if (f.col === '#f43f5e' || f.col === '#f472b6') style = 'crimson';
+            else if (f.col === '#4ade80') style = 'acid';
+            else if (f.col === '#c084fc' || f.col === '#e879f9') style = 'violet';
+            obj = createExplosion3D(style);
+            obj.scale.setScalar(Math.max(14, (f.r || 48) * 0.56));
+          }
+          this.scene.add(obj);
+          this.fxMap.set(f._gid, obj);
+        }
+        obj.position.set(fx, 0, fz);
+        const prog = 1 - Math.max(0, f.life / (f.max || 0.32));
+        if (f.t === 'ring') {
+          expCount++;
+          animateExplosion3D(obj, prog);
+        } else if (obj.userData && obj.userData.isBeam) {
+          const fade = Math.max(0, 1 - prog);
+          obj.userData.outerMat.opacity = 0.72 * fade;
+          obj.userData.coreMat.opacity = 0.95 * fade;
+          obj.userData.ring.scale.setScalar(0.6 + prog * 1.4);
+        }
+      }
+      for (const [id, obj] of this.fxMap.entries()) {
+        if (!seenFx.has(id)) { this.scene.remove(obj); this.fxMap.delete(id); }
       }
 
       this.renderer.render(this.scene, this.camera);
@@ -914,6 +1425,17 @@
     createSentinelBoss,
     createArchonBoss,
     createPrismPylon,
+    createShellProjectile,
+    createBulletProjectile,
+    createWaveProjectile,
+    createEnemyOrbProjectile,
+    createAllyDrone,
+    createKamikazeDrone,
+    createTacticalMine,
+    createXpCore,
+    createExplosion3D,
+    animateExplosion3D,
+    createOrbitalBeam3D,
     animateModel,
     exportGroupToOBJ,
     GameRenderer
