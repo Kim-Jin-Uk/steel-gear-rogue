@@ -2,185 +2,127 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<title>SGR-00 Modular Tank — Interactive 3D Model Viewer & OBJ Exporter</title>
+<title>SGR-00 Modular Tank — High-Quality WebGL PBR 3D Studio Viewer</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Pretendard',sans-serif}
-body{background:#0d1117;color:#e6edf3;height:100vh;display:flex;flex-direction:column;overflow:hidden}
-header{padding:12px 20px;background:#161b22;border-bottom:1px solid #30363d;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-h1{font-size:17px;color:#7dd3fc}
-.btns{display:flex;gap:8px;flex-wrap:wrap}
-button{background:#21262d;color:#c9d1d9;border:1px solid #30363d;padding:7px 13px;border-radius:7px;cursor:pointer;font-size:12.5px;font-weight:600}
+body{background:#090d14;color:#e6edf3;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{padding:12px 20px;background:#111722;border-bottom:1px solid #263143;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+h1{font-size:16.5px;color:#7dd3fc}
+.btns{display:flex;gap:7px;flex-wrap:wrap}
+button{background:#1b2434;color:#cbd5e1;border:1px solid #324056;padding:7px 12px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600}
 button.active,button:hover{background:#0284c7;color:#fff;border-color:#38bdf8}
 button.exp{background:#059669;border-color:#34d399;color:#fff}
 main{flex:1;position:relative}
 canvas{width:100%;height:100%;display:block;cursor:grab}
 canvas:active{cursor:grabbing}
-#hint{position:absolute;bottom:14px;left:18px;font-size:12px;color:#8b949e;background:rgba(13,17,23,.8);padding:6px 12px;border-radius:6px;border:1px solid #30363d}
+#hint{position:absolute;bottom:14px;left:18px;font-size:12px;color:#94a3b8;background:rgba(9,13,20,.85);padding:7px 13px;border-radius:7px;border:1px solid #263143}
 </style>
 </head>
 <body>
 <header>
-  <h1>SGR-00 올드 기어 — 컨셉아트 기반 3D 모듈러 모델 뷰어 &amp; OBJ 익스포터</h1>
-  <div class="btns" id="wBtns">
+  <h1>SGR-00 올드 기어 — 고품질 WebGL PBR 3D 스튜디오 뷰어 &amp; OBJ 익스포터</h1>
+  <div class="btns">
     <button data-w="siege" class="active">타이탄 2연장 시즈포</button>
     <button data-w="blade">듀란달 플라즈마 포신대검</button>
-    <button data-w="gatling">벌컨 4연장 개틀링</button>
+    <button data-w="gatling">벌컨 6연장 회전 개틀링</button>
     <button data-w="cannon">MK-I 표준 주포</button>
-    <button data-w="radar">이지스 레이더 지휘탑</button>
-    <button id="wireBtn">와이어프레임 ON</button>
+    <button data-w="radar">이지스 파라볼라 레이더</button>
+    <button id="masterBtn">Lv.5 마스터 변형 OFF</button>
     <button id="spinBtn" class="active">포탑 회전 ON</button>
-    <button id="objBtn" class="exp">⬇ 현재 3D 모델 .OBJ 다운로드</button>
+    <button id="objBtn" class="exp">⬇ 고품질 .OBJ 다운로드</button>
   </div>
 </header>
 <main>
   <canvas id="cv"></canvas>
-  <div id="hint">마우스 드래그: 360° 다각도 회전 · 마우스 휠: 줌 인/아웃 · Unity / Blender 호환 Wavefront .OBJ 즉시 추출 가능</div>
+  <div id="hint">WebGL PBR 금속·범프·발광 셰이딩 · 드래그: 360° 회전 · 휠: 줌 · 6륜 로드휠·경사 장갑·ERA 반응장갑·애프터버너·파라볼라 레이더·회전 개틀링</div>
 </main>
+<script src="../public/vendor/three.min.js"></script>
+<script src="../public/models3d_hq.js"></script>
 <script>
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let W=0, H=0; function resize(){ W=cv.width=cv.clientWidth; H=cv.height=cv.clientHeight; } window.onresize=resize; resize();
-let yaw = -0.62, pitch = 0.44, dist = 8.2, dragging = false, lx = 0, ly = 0, weapon = 'siege', showWire = true, spin = true, turYaw = 0;
-cv.onmousedown = e => { dragging=true; lx=e.clientX; ly=e.clientY; };
-window.onmouseup = () => dragging=false;
-window.onmousemove = e => { if(!dragging)return; yaw += (e.clientX-lx)*0.008; pitch = Math.max(-0.1, Math.min(1.35, pitch+(e.clientY-ly)*0.008)); lx=e.clientX; ly=e.clientY; };
-cv.onwheel = e => { dist = Math.max(4.5, Math.min(15, dist + e.deltaY*0.005)); };
+const cv = document.getElementById('cv');
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
+renderer.outputEncoding = THREE.sRGBEncoding;
 
-function boxMesh(sx, sy, sz, ox, oy, oz, col, part='hull') {
-  const hx=sx/2, hy=sy/2, hz=sz/2;
-  const v = [
-    [-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],
-    [-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]
-  ].map(p => [p[0]+ox, p[1]+oy, p[2]+oz]);
-  const f = [[0,1,2,3],[4,7,6,5],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]];
-  return { v, f, col, part };
-}
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x090d14);
+scene.fog = new THREE.FogExp2(0x090d14, 0.032);
 
-function buildModel(mode) {
-  const M = [];
-  // Hull & Treads
-  M.push(boxMesh(1.75, 0.66, 3.05, 0, 0.56, 0, '#4b5563'));
-  M.push(boxMesh(1.40, 0.26, 2.30, 0, 0.98, -0.10, '#64748b'));
-  for (const sx of [-1.14, 1.14]) {
-    M.push(boxMesh(0.50, 0.50, 3.42, sx, 0.60, 0, '#525d6d'));
-    M.push(boxMesh(0.42, 0.44, 3.30, sx, 0.28, 0, '#1f2937'));
-    M.push(boxMesh(0.08, 0.10, 1.40, sx*0.86, 0.64, 0.2, '#22d3ee'));
-  }
-  // Front 7-Spike Dozer
-  M.push(boxMesh(2.64, 0.46, 0.26, 0, 0.36, 1.88, '#64748b'));
-  for (let i=0; i<7; i++) M.push(boxMesh(0.14, 0.26, 0.38, -1.08+i*0.36, 0.24, 2.12, '#94a3b8'));
-  // Twin Rear Thrusters
-  for (const sx of [-0.52, 0.52]) {
-    M.push(boxMesh(0.42, 0.42, 0.46, sx, 0.66, -1.72, '#1e293b'));
-    M.push(boxMesh(0.28, 0.28, 0.14, sx, 0.66, -1.98, '#fb923c'));
-  }
-  // Turret Base + Cyan Alien Conduits
-  M.push(boxMesh(1.52, 0.54, 1.62, 0, 1.36, -0.05, '#5b6777', 'tur'));
-  M.push(boxMesh(0.54, 0.14, 0.54, 0.18, 1.68, -0.15, '#334155', 'tur'));
-  for (const sx of [-0.82, 0.82]) {
-    M.push(boxMesh(0.10, 0.10, 0.76, sx, 1.44, -0.05, '#22d3ee', 'tur'));
-    M.push(boxMesh(0.10, 0.10, 0.76, sx, 1.26, -0.05, '#22d3ee', 'tur'));
-  }
-  // Modular Turret Weapons
-  if (mode === 'cannon') {
-    M.push(boxMesh(0.22, 0.22, 1.90, 0, 1.36, 1.65, '#94a3b8', 'tur'));
-    M.push(boxMesh(0.30, 0.30, 0.32, 0, 1.36, 2.62, '#334155', 'tur'));
-  } else if (mode === 'siege') {
-    for (const sx of [-0.24, 0.24]) {
-      M.push(boxMesh(0.26, 0.26, 0.64, sx, 1.36, 0.98, '#334155', 'tur'));
-      M.push(boxMesh(0.20, 0.20, 1.95, sx, 1.36, 1.88, '#94a3b8', 'tur'));
-      M.push(boxMesh(0.24, 0.24, 0.10, sx, 1.36, 1.38, '#22d3ee', 'tur'));
-      M.push(boxMesh(0.28, 0.28, 0.34, sx, 1.36, 2.84, '#1e293b', 'tur'));
-    }
-  } else if (mode === 'gatling') {
-    for (const sx of [-0.96, 0.96]) {
-      M.push(boxMesh(0.36, 0.42, 0.74, sx, 1.36, 0.20, '#334155', 'tur'));
-      M.push(boxMesh(0.14, 0.14, 1.32, sx, 1.46, 1.05, '#94a3b8', 'tur'));
-      M.push(boxMesh(0.14, 0.14, 1.32, sx, 1.26, 1.05, '#94a3b8', 'tur'));
-    }
-  } else if (mode === 'blade') {
-    M.push(boxMesh(0.38, 0.34, 0.92, 0, 1.36, 1.05, '#334155', 'tur'));
-    M.push(boxMesh(0.14, 0.20, 2.75, 0, 1.36, 2.65, '#cbd5e1', 'tur'));
-    M.push(boxMesh(0.06, 0.40, 3.15, 0, 1.36, 2.92, '#22d3ee', 'tur'));
-  } else if (mode === 'radar') {
-    M.push(boxMesh(0.50, 0.38, 0.50, -0.18, 1.82, -0.05, '#64748b', 'tur'));
-    M.push(boxMesh(0.76, 0.62, 0.10, 0.32, 2.08, -0.20, '#94a3b8', 'tur'));
-    M.push(boxMesh(0.14, 0.14, 0.14, 0.32, 2.08, -0.08, '#22d3ee', 'tur'));
-  }
-  return M;
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+function resize() {
+  const w = cv.clientWidth, h = cv.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
 }
+window.addEventListener('resize', resize); resize();
 
-function rotPt(p, ty) {
-  let [x,y,z] = p;
-  if (ty) { const c=Math.cos(ty), s=Math.sin(ty); const nx=x*c+z*s, nz=-x*s+z*c; x=nx; z=nz; }
-  const cy=Math.cos(yaw), sy=Math.sin(yaw); let x1=x*cy+z*sy, z1=-x*sy+z*cy;
-  const cp=Math.cos(pitch), sp=Math.sin(pitch); let y2=y*cp-z1*sp, z2=y*sp+z1*cp;
-  return [x1, y2, z2];
-}
+// Studio 3-Point PBR Lighting
+scene.add(new THREE.HemisphereLight(0xcbe9ff, 0x161d2b, 0.9));
+const key = new THREE.DirectionalLight(0xfff1dc, 1.85); key.position.set(6, 10, 7); scene.add(key);
+const rim = new THREE.DirectionalLight(0x38bdf8, 1.35); rim.position.set(-7, 5, -6); scene.add(rim);
+const glow = new THREE.PointLight(0x22d3ee, 1.5, 12); glow.position.set(0, 2.2, 1.5); scene.add(glow);
 
-function shade(hex, k) {
-  if (hex === '#22d3ee' || hex === '#fb923c') return hex;
-  const n = parseInt(hex.slice(1),16);
-  const r = Math.min(255, Math.round(((n>>16)&255)*k)), g = Math.min(255, Math.round(((n>>8)&255)*k)), b = Math.min(255, Math.round((n&255)*k));
-  return `rgb(${r},${g},${b})`;
-}
+// Studio Grid Floor
+const grid = new THREE.GridHelper(18, 24, 0x38bdf8, 0x1e293b);
+grid.position.y = 0.01;
+scene.add(grid);
 
-function render() {
-  if (spin) turYaw += 0.012;
-  ctx.fillStyle = '#0d1117'; ctx.fillRect(0,0,W,H);
-  const fov = Math.min(W,H)*0.92;
-  // Ground Grid
-  ctx.strokeStyle = 'rgba(56,189,248,0.14)'; ctx.lineWidth = 1;
-  for (let g=-4; g<=4; g++) {
-    const a = rotPt([g,0,-4],0), b = rotPt([g,0,4],0), c = rotPt([-4,0,g],0), d = rotPt([4,0,g],0);
-    [[a,b],[c,d]].forEach(([p1,p2]) => {
-      const s1=fov/(dist+p1[2]), s2=fov/(dist+p2[2]);
-      ctx.beginPath(); ctx.moveTo(W/2+p1[0]*s1, H*0.58-p1[1]*s1); ctx.lineTo(W/2+p2[0]*s2, H*0.58-p2[1]*s2); ctx.stroke();
-    });
-  }
-  const faces = [];
-  buildModel(weapon).forEach(m => {
-    const tv = m.v.map(v => rotPt(v, m.part==='tur'?turYaw:0));
-    m.f.forEach(fi => {
-      const pts = fi.map(idx => tv[idx]);
-      const ux=pts[1][0]-pts[0][0], uy=pts[1][1]-pts[0][1], uz=pts[1][2]-pts[0][2];
-      const vx=pts[2][0]-pts[0][0], vy=pts[2][1]-pts[0][1], vz=pts[2][2]-pts[0][2];
-      const nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
-      if (nz >= 0.05) return;
-      const nl = Math.hypot(nx,ny,nz)||1;
-      const light = Math.max(0.42, Math.min(1.28, 0.68 + (-nx*0.35 + ny*0.75 - nz*0.55)/nl * 0.6));
-      const zAvg = (pts[0][2]+pts[1][2]+pts[2][2]+pts[3][2])/4;
-      faces.push({ pts, zAvg, col: shade(m.col, light), glow: m.col==='#22d3ee' });
-    });
-  });
-  faces.sort((a,b) => b.zAvg - a.zAvg);
-  faces.forEach(fc => {
-    ctx.beginPath();
-    fc.pts.forEach((p,i) => { const s=fov/(dist+p[2]); const sx=W/2+p[0]*s, sy=H*0.58-p[1]*s; i?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy); });
-    ctx.closePath(); ctx.fillStyle = fc.col; ctx.fill();
-    if (showWire || fc.glow) { ctx.strokeStyle = fc.glow ? '#67e8f9' : 'rgba(15,23,42,0.75)'; ctx.lineWidth = fc.glow?1.6:1; ctx.stroke(); }
-  });
-  requestAnimationFrame(render);
+let mode = 'siege', masterOn = false, spin = true, currentObj = null;
+let yaw = -0.68, pitch = 0.42, dist = 7.6, drag = false, lx = 0, ly = 0, time = 0, turAng = Math.PI / 2;
+
+function rebuild() {
+  if (currentObj) scene.remove(currentObj);
+  const mMode = mode === 'radar' ? 'command' : mode;
+  const flags = masterOn ? 0x7f : 0;
+  currentObj = window.SGR3D_HQ.createSGR00Tank(mMode, flags);
+  scene.add(currentObj);
 }
+rebuild();
+
+cv.onmousedown = e => { drag = true; lx = e.clientX; ly = e.clientY; };
+window.onmouseup = () => drag = false;
+window.onmousemove = e => {
+  if (!drag) return;
+  yaw -= (e.clientX - lx) * 0.008;
+  pitch = Math.max(0.08, Math.min(1.42, pitch + (e.clientY - ly) * 0.008));
+  lx = e.clientX; ly = e.clientY;
+};
+cv.onwheel = e => { dist = Math.max(4.0, Math.min(14.5, dist + e.deltaY * 0.005)); };
 
 document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
   document.querySelectorAll('[data-w]').forEach(x => x.classList.remove('active'));
-  b.classList.add('active'); weapon = b.dataset.w;
+  b.classList.add('active'); mode = b.dataset.w; rebuild();
 });
-document.getElementById('wireBtn').onclick = e => { showWire=!showWire; e.target.textContent=`와이어프레임 ${showWire?'ON':'OFF'}`; };
-document.getElementById('spinBtn').onclick = e => { spin=!spin; e.target.classList.toggle('active',spin); e.target.textContent=`포탑 회전 ${spin?'ON':'OFF'}`; };
-document.getElementById('objBtn').onclick = () => {
-  let out = '# SGR-00 Modular Tank Wavefront OBJ (' + weapon + ')\n', off = 1;
-  buildModel(weapon).forEach((m, mi) => {
-    out += `o Part_${mi}_${m.part}\n`;
-    m.v.forEach(v => { out += `v ${v[0].toFixed(4)} ${v[1].toFixed(4)} ${v[2].toFixed(4)}\n`; });
-    m.f.forEach(f => { out += `f ${f[0]+off} ${f[1]+off} ${f[2]+off} ${f[3]+off}\n`; });
-    off += m.v.length;
-  });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([out], { type:'text/plain' }));
-  a.download = `sgr00_tank_${weapon}.obj`; a.click();
+document.getElementById('masterBtn').onclick = e => {
+  masterOn = !masterOn; e.target.classList.toggle('active', masterOn);
+  e.target.textContent = `Lv.5 마스터 변형 ${masterOn ? 'ON' : 'OFF'}`;
+  rebuild();
 };
-render();
+document.getElementById('spinBtn').onclick = e => {
+  spin = !spin; e.target.classList.toggle('active', spin);
+  e.target.textContent = `포탑 회전 ${spin ? 'ON' : 'OFF'}`;
+};
+document.getElementById('objBtn').onclick = () => {
+  const txt = window.SGR3D_HQ.exportGroupToOBJ(currentObj, `SGR00_${mode}`);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' }));
+  a.download = `sgr00_hq_${mode}.obj`; a.click();
+};
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
+  if (spin) turAng += dt * 0.75;
+  if (currentObj) window.SGR3D_HQ.animateModel(currentObj, dt, time, Math.PI / 2, turAng, { dashActive: masterOn });
+  camera.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist + 0.9, Math.cos(yaw) * Math.cos(pitch) * dist);
+  camera.lookAt(0, 0.95, 0);
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>

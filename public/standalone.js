@@ -1,13 +1,16 @@
 (() => {
-  if (window.__SGR_V15__) return;
-  window.__SGR_V15__ = true;
+  if (window.__SGR_V16__) return;
+  window.__SGR_V16__ = true;
   const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
+  const glCanvas = document.getElementById('gl3d');
   const overlay = document.getElementById('overlay'), panel = document.getElementById('panel');
   const toastEl = document.getElementById('toast'), xpFill = document.getElementById('xpfill');
   const tlFill = document.getElementById('tlfill'), spdBtn = document.getElementById('spdBtn'), jumpBtn = document.getElementById('jumpBtn');
   const bossBar = document.getElementById('bossBar'), bossNameEl = document.getElementById('bossName');
   const bossStatusEl = document.getElementById('bossStatus'), bossHpFill = document.getElementById('bossHpFill'), bossGimmickEl = document.getElementById('bossGimmick');
   const W = canvas.width, H = canvas.height;
+  let glRenderer = null;
+  try { if (window.SGR3D_HQ && glCanvas) glRenderer = new window.SGR3D_HQ.GameRenderer(glCanvas, W, H); } catch (e) { console.warn('WebGL fallback:', e); }
 
   const defaultSave = { samples: 35, hp: 0, aspd: 0, scrap: 0, repair: 0, trait: 'vanguard', unlocked: ['S1_easy'], cleared: [], selStage: 0, selDiff: 'easy', speed: 1, devAll: false };
   const saved = Object.assign({}, defaultSave, JSON.parse(localStorage.getItem('sgr_meta_v14') || '{}'));
@@ -155,11 +158,12 @@
 
   function showMenu() {
     state = 'menu'; overlay.classList.remove('hidden'); bossBar.style.display = 'none';
+    if (glRenderer) glRenderer.clear();
     jumpBtn.style.display = saved.devAll ? 'inline-block' : 'none';
     if (!isUnlocked(saved.selStage+1, saved.selDiff)) { saved.selStage = 0; saved.selDiff = 'easy'; }
     const curSt = STAGES[saved.selStage];
     panel.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <h1>STEEL GEAR ROGUE v1.5 — 3D 기갑 모델 &amp; 20분 보스 기믹 시스템</h1>
+        <h1>STEEL GEAR ROGUE v1.6 — 고품질 WebGL PBR 3D &amp; 20분 보스 기믹</h1>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <a class="btnlink sec" href="./3d_viewer/viewer_3d_sgr00.html" target="_blank">🧊 아군 3D 뷰어</a>
           <a class="btnlink sec" href="./3d_viewer/viewer_3d_enemies_and_bosses.html" target="_blank">👾 보스 3D 뷰어</a>
@@ -925,13 +929,13 @@
     return f;
   }
 
-  function draw() {
+  function draw(dt) {
     const st = G ? STAGES[G.stageIdx] : STAGES[0], alien = st?.alien;
     ctx.fillStyle = alien ? '#100e1e' : '#141922'; ctx.fillRect(0,0,W,H);
     ctx.strokeStyle = alien ? 'rgba(168,85,247,0.12)' : 'rgba(148,163,184,0.08)';
     for (let x=0;x<W;x+=48){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
     for (let y=0;y<H;y+=48){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
-    if (!G) return;
+    if (!G) { if (glRenderer) glRenderer.clear(); return; }
 
     if (st.gim === 'train') {
       ctx.strokeStyle = '#475569'; ctx.lineWidth = 4;
@@ -993,37 +997,45 @@
     G.orbs.forEach(o => { ctx.fillStyle='#38bdf8'; ctx.beginPath(); ctx.arc(o.x,o.y,4.5,0,6.28); ctx.fill(); });
     G.allies.forEach(al => { ctx.fillStyle=G.masters.has('SUMMON')?'#fde047':'#34d399'; ctx.beginPath(); ctx.arc(al.x,al.y,6,0,6.28); ctx.fill(); });
 
-    // Depth-sort all 3D entities by screen Y so closer units overlap farther units cleanly
-    const renderList = [{ kind: 'player', y: G.y }];
-    G.enemies.forEach(e => renderList.push({ kind: 'enemy', y: e.y, e }));
-    renderList.sort((a, b) => a.y - b.y);
-
-    renderList.forEach(item => {
-      if (item.kind === 'player') {
-        const tur = G.ch.mode === 'blade' ? G.bladeAng : (G.ch.mode === 'command' ? G.radarAng : G.turAng);
-        if (window.SGR3D) {
-          window.SGR3D.drawPlayer(ctx, G.x, G.y, G.ch.mode, G.ang, tur, getMasterFlags(), G.dashActive > 0, animTime);
-        }
-      } else {
-        const e = item.e;
-        if (e.isPylon) {
-          const own = G.enemies.find(o => o.id === e.ownerId);
-          if (own) {
-            ctx.strokeStyle = 'rgba(34,211,238,0.45)'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(own.x, own.y); ctx.lineTo(e.x, e.y); ctx.stroke();
-            ctx.lineWidth = 1;
-          }
-        }
-        if (window.SGR3D) {
-          window.SGR3D.drawEnemy(ctx, e.x, e.y, e.model || 'empire', e.ang || 0, e.turAng || 0, e.scale || 7, animTime, e.burn > 0 || e.acid > 0, e.boss && e.phase === 2);
-        }
-        if (e.boss && e.shieldPct > 0) {
-          ctx.strokeStyle = 'rgba(56,189,248,0.75)'; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 12, 0, Math.PI * 2); ctx.stroke();
+    // Draw Pylon Energy Tethers, Boss Shield Rings & Debuff Auras on 2D ground layer
+    G.enemies.forEach(e => {
+      if (e.isPylon) {
+        const own = G.enemies.find(o => o.id === e.ownerId);
+        if (own) {
+          ctx.strokeStyle = 'rgba(34,211,238,0.55)'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(own.x, own.y); ctx.lineTo(e.x, e.y); ctx.stroke();
           ctx.lineWidth = 1;
         }
       }
+      if (e.boss && e.shieldPct > 0) {
+        ctx.strokeStyle = 'rgba(56,189,248,0.75)'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 14, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 1;
+      }
+      if (e.burn > 0 || e.acid > 0) {
+        ctx.strokeStyle = 'rgba(251,146,60,0.75)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 5, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 1;
+      }
     });
+
+    // High-Quality WebGL PBR 3D Rendering (with 2D Canvas 3D fallback)
+    if (glRenderer) {
+      glRenderer.syncAndRender(G, dt * (saved.speed === 2 ? 2 : 1), animTime, getMasterFlags(), !!alien);
+    } else if (window.SGR3D) {
+      const renderList = [{ kind: 'player', y: G.y }];
+      G.enemies.forEach(e => renderList.push({ kind: 'enemy', y: e.y, e }));
+      renderList.sort((a, b) => a.y - b.y);
+      renderList.forEach(item => {
+        if (item.kind === 'player') {
+          const tur = G.ch.mode === 'blade' ? G.bladeAng : (G.ch.mode === 'command' ? G.radarAng : G.turAng);
+          window.SGR3D.drawPlayer(ctx, G.x, G.y, G.ch.mode, G.ang, tur, getMasterFlags(), G.dashActive > 0, animTime);
+        } else {
+          const e = item.e;
+          window.SGR3D.drawEnemy(ctx, e.x, e.y, e.model || 'empire', e.ang || 0, e.turAng || 0, e.scale || 7, animTime, e.burn > 0 || e.acid > 0, e.boss && e.phase === 2);
+        }
+      });
+    }
 
     G.bullets.forEach(b => { ctx.fillStyle=b.boosted?'#e879f9':'#fde047'; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,6.28); ctx.fill(); });
     ctx.fillStyle = '#fb7185'; G.eBullets.forEach(b => { ctx.beginPath(); ctx.arc(b.x,b.y,4.2,0,6.28); ctx.fill(); });
@@ -1037,6 +1049,6 @@
   }
 
   let last = performance.now();
-  function loop(now) { const dt = Math.min(0.05, (now-last)/1000); last = now; update(dt); draw(); requestAnimationFrame(loop); }
+  function loop(now) { const dt = Math.min(0.05, (now-last)/1000); last = now; update(dt); draw(dt); requestAnimationFrame(loop); }
   showMenu(); requestAnimationFrame(loop);
 })();

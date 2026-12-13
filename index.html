@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Steel Gear Rogue v1.5 — 3D Models &amp; 20m Boss Gimmick System</title>
+<title>Steel Gear Rogue v1.6 — HQ WebGL PBR 3D &amp; 20m Boss Gimmicks</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Segoe UI',sans-serif}
 body{background:#0b0e14;color:#e6edf3;overflow:hidden;display:flex;align-items:center;justify-content:center;height:100vh}
-canvas{background:#141922;border:2px solid #2b3547;border-radius:10px;box-shadow:0 16px 48px rgba(0,0,0,.7)}
+#stageWrap{position:relative;width:980px;height:620px;border-radius:10px;box-shadow:0 16px 48px rgba(0,0,0,.75)}
+#game{display:block;width:980px;height:620px;background:#141922;border:2px solid #2b3547;border-radius:10px}
+#gl3d{position:absolute;inset:0;width:980px;height:620px;pointer-events:none;border-radius:10px}
 #overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,11,17,.88);z-index:10;overflow-y:auto;padding:18px}
 #overlay.hidden{display:none}
 .panel{max-width:1040px;width:96%;max-height:92vh;overflow-y:auto;background:#151b26;border:1px solid #33415c;border-radius:14px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.85)}
@@ -81,10 +83,15 @@ button.trait.active{background:#0369a1;border-color:#7dd3fc}
   <div id="bossGimmick"></div>
 </div>
 <div id="toast"></div>
-<canvas id="game" width="980" height="620"></canvas>
+<div id="stageWrap">
+  <canvas id="game" width="980" height="620"></canvas>
+  <canvas id="gl3d" width="980" height="620"></canvas>
+</div>
 <div id="overlay"><div class="panel" id="panel"></div></div>
 <script type="module" src="./src/main.ts"></script>
 <script>window.addEventListener('error',()=>{},true);</script>
+<script src="./public/vendor/three.min.js"></script>
+<script src="./public/models3d_hq.js"></script>
 <script src="./public/models3d.js"></script>
 <script src="./public/standalone.js"></script>
 </body>
