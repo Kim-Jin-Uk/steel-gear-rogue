@@ -67,6 +67,32 @@ h2{font-size:14px;margin:13px 0 7px;color:#cbd5e1}
 .evo-table th,.evo-table td{border:1px solid #263248;padding:6px 8px;text-align:left}
 .evo-table th{background:#1a2335;color:#7dd3fc}
 .evo-table tr:nth-child(even){background:rgba(255,255,255,.02)}
+.sio-topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(180deg,#192338,#101726);border:1.5px solid #334766;border-radius:12px;padding:8px 12px;margin-bottom:10px}
+.sio-lvbox{display:flex;align-items:center;gap:9px;min-width:230px;flex:1}
+.sio-lvbadge{width:42px;height:42px;border-radius:11px;background:linear-gradient(145deg,#f59e0b,#b45309);border:2px solid #fef08a;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;color:#fff;line-height:1;box-shadow:0 4px 12px rgba(245,158,11,.35)}
+.sio-curbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.sio-pill{display:inline-flex;align-items:center;gap:5px;background:#0b111d;border:1.5px solid #2e3f5c;border-radius:99px;padding:4px 11px;font-size:12px;font-weight:800;color:#f1f5f9}
+.sio-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 12px}
+.sio-navbtn{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:11px;background:#182132;border:1.5px solid #2f3e58;color:#94a3b8;font-size:13px;font-weight:800;cursor:pointer;transition:.14s}
+.sio-navbtn:hover{border-color:#38bdf8;color:#e2e8f0;background:#1e2a40}
+.sio-navbtn.active{background:linear-gradient(180deg,#0284c7,#0369a1);border-color:#7dd3fc;color:#fff;box-shadow:0 4px 16px rgba(2,132,199,.38)}
+.sio-stage-hero{background:linear-gradient(155deg,#131d31,#1b1630);border:2px solid #38bdf8;border-radius:14px;padding:14px 16px;position:relative;margin-bottom:10px;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.sio-carousel{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sio-arrow{width:42px;height:42px;border-radius:50%;background:#1e293b;border:1.5px solid #475569;color:#f8fafc;font-size:17px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0}
+.sio-arrow:hover:not(:disabled){background:#0284c7;border-color:#7dd3fc}
+.sio-diff-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.sio-diff-card{padding:9px 10px;border-radius:10px;background:#161f2f;border:1.5px solid #334155;cursor:pointer;text-align:center;transition:.14s}
+.sio-diff-card.sel{background:linear-gradient(145deg,#0c3559,#14253e);border-color:#38bdf8;box-shadow:0 0 14px rgba(56,189,248,.28)}
+.sio-start-btn{width:100%;padding:13px 20px;font-size:16px;font-weight:900;letter-spacing:.4px;border-radius:12px;background:linear-gradient(180deg,#f59e0b,#d97706);border:2px solid #fef08a;color:#111827;text-shadow:0 1px 0 rgba(255,255,255,.35);box-shadow:0 8px 22px rgba(245,158,11,.42);cursor:pointer}
+.sio-start-btn:hover{background:linear-gradient(180deg,#fbbf24,#b45309);color:#000}
+.sio-equip-layout{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:stretch;margin:8px 0}
+@media(max-width:780px){.sio-equip-layout{grid-template-columns:1fr}.sio-nav{grid-template-columns:repeat(2,1fr)}}
+.sio-hero-box{background:radial-gradient(circle at 50% 38%,#1e3a5f,#0f172a 75%);border:1.5px solid #38bdf8;border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;text-align:center}
+.evo-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:8px;margin-top:8px}
+.evo-perk{background:#172030;border:1.5px solid #334155;border-radius:10px;padding:10px;position:relative}
+.evo-perk.key{border-color:#f59e0b;background:linear-gradient(145deg,#2a1f10,#172030)}
+.evo-perk.unlocked{border-color:#38bdf8;box-shadow:0 0 12px rgba(56,189,248,.18)}
+.evo-perk.key.unlocked{border-color:#fbbf24;box-shadow:0 0 14px rgba(251,191,36,.24)}
 .scard{background:#1a2130;border:1px solid #2e3a52;border-radius:9px;padding:9px}
 .scard h4{font-size:13px;color:#e2e8f0;margin-bottom:5px}
 .dbtns{display:flex;gap:5px}

@@ -175,26 +175,37 @@
     return { x: nx / len, y: ny / len, z: nz / len };
   }
 
-  function getTerrainInfo(x, y, seed = 1337) {
+  function getTerrainInfo(x, y, seed = 1337, stageIdx = 0) {
     const s = seed || 1337;
     const rv = getNearestRiverInfo(x, y, s);
     const h = getTerrainHeight(x, y, s);
     const n = getTerrainNormal(x, y, s);
     const slope = 1 - n.y;
+    const slopePenalty = Math.max(0.74, 1 - Math.max(0, slope - 0.08) * 1.45);
     if (rv.onBridge) {
       return { h: 10, slope: 0, zone: 'bridge', label: '🌉 교량', onBridge: true, inRiver: false, spdMult: 1.06, dmgMult: 1.05 };
     }
     if (rv.inRiver) {
+      const isLava = stageIdx === 3 || stageIdx === 14 || stageIdx === 19;
+      const isCryo = stageIdx === 6 || stageIdx === 13 || stageIdx === 15;
+      if (isLava) {
+        return { h, slope, zone: 'river', isLavaRiver: true, label: '🌋 용암 하천 (이속 -55% · 화상 위험)', onBridge: false, inRiver: true, spdMult: 0.45, dmgMult: 0.72 };
+      }
+      if (isCryo) {
+        return { h, slope, zone: 'river', isCryoRiver: true, label: '🧊 빙하 급류 (이속 -55% · 화력 -25%)', onBridge: false, inRiver: true, spdMult: 0.45, dmgMult: 0.75 };
+      }
       return { h, slope, zone: 'river', label: '🌊 강가 (이속 -50% · 화력 -25%)', onBridge: false, inRiver: true, spdMult: 0.50, dmgMult: 0.75 };
     }
     if (h >= 68) {
-      return { h, slope, zone: 'mountain', label: '🏔 산맥 고지 (+20% 화력)', onBridge: false, inRiver: false, spdMult: 0.84, dmgMult: 1.20 };
+      const mSpd = +(0.54 * slopePenalty).toFixed(3);
+      return { h, slope, zone: 'mountain', label: `🏔 산맥 험지 (이속 -${Math.round((1 - mSpd) * 100)}% · 화력 +20%)`, onBridge: false, inRiver: false, spdMult: mSpd, dmgMult: 1.20 };
     }
     if (h >= 34) {
-      return { h, slope, zone: 'mesa', label: '⛰ 고원 지대 (+12% 화력)', onBridge: false, inRiver: false, spdMult: 0.94, dmgMult: 1.12 };
+      const gSpd = +(0.73 * slopePenalty).toFixed(3);
+      return { h, slope, zone: 'mesa', label: `⛰ 산악 경사지 (이속 -${Math.round((1 - gSpd) * 100)}% · 화력 +12%)`, onBridge: false, inRiver: false, spdMult: gSpd, dmgMult: 1.12 };
     }
     if (h <= -14) {
-      return { h, slope, zone: 'canyon', label: '🏜 협곡 저지대', onBridge: false, inRiver: false, spdMult: 0.95, dmgMult: 0.96 };
+      return { h, slope, zone: 'canyon', label: '🏜 협곡 저지대', onBridge: false, inRiver: false, spdMult: 0.93, dmgMult: 0.96 };
     }
     return { h, slope, zone: 'plain', label: '🌿 평원', onBridge: false, inRiver: false, spdMult: 1.0, dmgMult: 1.0 };
   }
@@ -413,93 +424,69 @@
     return tex;
   }
 
+  // 20 Distinct Stage Biome Color & Fluid Palettes (S1~S20 All Unique!)
+  const STAGE_BIOME_PALETTES = [
+    // S1: 신록 침엽수림 고원 (Lush Emerald Pine Forest)
+    { ramp: [[0.14,0.22,0.17],[0.27,0.38,0.24],[0.21,0.42,0.22],[0.35,0.47,0.27],[0.68,0.74,0.75]], cliff: [0.32,0.31,0.28], waterBase: 0x0b5d8a, waterFlow: 0x7dd3fc, waterSparkle: 0xe0f2fe, skyBg: 0x13221b, rimHex: 0x38bdf8 },
+    // S2: 사막화 모래폭풍 협곡 (Desertification Sandstorm & Quicksand Dunes)
+    { ramp: [[0.28,0.22,0.14],[0.54,0.43,0.26],[0.66,0.52,0.31],[0.75,0.57,0.34],[0.85,0.74,0.55]], cliff: [0.45,0.32,0.21], waterBase: 0x2e584e, waterFlow: 0x6ee7b7, waterSparkle: 0xfef3c7, skyBg: 0x2a1f13, rimHex: 0xfbbf24 },
+    // S3: 산성비 폐허 메트로 (Acid-Rain Ruined Metropolis)
+    { ramp: [[0.15,0.17,0.16],[0.25,0.27,0.28],[0.32,0.34,0.35],[0.41,0.43,0.42],[0.56,0.58,0.56]], cliff: [0.22,0.24,0.22], waterBase: 0x214e22, waterFlow: 0x84cc16, waterSparkle: 0xd9f99d, skyBg: 0x141a18, rimHex: 0xa3e635 },
+    // S4: 용암 화산 제철지대 (Volcanic Lava Foundry)
+    { ramp: [[0.22,0.08,0.05],[0.18,0.15,0.15],[0.25,0.20,0.19],[0.36,0.23,0.18],[0.58,0.30,0.18]], cliff: [0.16,0.12,0.12], waterBase: 0x9a1b08, waterFlow: 0xff6b00, waterSparkle: 0xfef08a, skyBg: 0x240e0a, rimHex: 0xf97316 },
+    // S5: 미래 사이버 네온 요새 (Futuristic Cyber-Grid Fortress)
+    { ramp: [[0.06,0.12,0.22],[0.11,0.17,0.29],[0.15,0.23,0.38],[0.21,0.32,0.50],[0.36,0.58,0.78]], cliff: [0.10,0.22,0.36], waterBase: 0x09386b, waterFlow: 0x22d3ee, waterSparkle: 0xf0abfc, skyBg: 0x0a1324, rimHex: 0x22d3ee },
+    // S6: 원시 쥐라기 거대밀림 (Prehistoric Primeval Jungle)
+    { ramp: [[0.10,0.20,0.14],[0.18,0.34,0.18],[0.14,0.40,0.21],[0.29,0.48,0.20],[0.48,0.58,0.30]], cliff: [0.27,0.24,0.18], waterBase: 0x0d5c54, waterFlow: 0x2dd4bf, waterSparkle: 0xccfbf1, skyBg: 0x102117, rimHex: 0x34d399 },
+    // S7: 극지 만년설 빙하지대 (Arctic Blizzard Glacier)
+    { ramp: [[0.18,0.28,0.40],[0.48,0.60,0.72],[0.66,0.76,0.86],[0.80,0.88,0.95],[0.94,0.97,1.00]], cliff: [0.34,0.44,0.56], waterBase: 0x0c4a6e, waterFlow: 0xbae6fd, waterSparkle: 0xffffff, skyBg: 0x102030, rimHex: 0x7dd3fc },
+    // S8: 적식 중력 단층대 (Blood-Eclipse Gravity Badlands)
+    { ramp: [[0.16,0.07,0.14],[0.30,0.14,0.20],[0.42,0.19,0.25],[0.54,0.26,0.31],[0.70,0.42,0.44]], cliff: [0.24,0.11,0.18], waterBase: 0x4c0519, waterFlow: 0xf43f5e, waterSparkle: 0xfecdd3, skyBg: 0x1f0a14, rimHex: 0xfb7185 },
+    // S9: 황금 성채 고대유적 (Golden Citadel Ancient Sanctuary)
+    { ramp: [[0.22,0.18,0.12],[0.42,0.35,0.22],[0.54,0.45,0.27],[0.68,0.58,0.34],[0.86,0.78,0.54]], cliff: [0.38,0.31,0.20], waterBase: 0x0f5257, waterFlow: 0xfbbf24, waterSparkle: 0xfef9c3, skyBg: 0x211b11, rimHex: 0xfacc15 },
+    // S10: 심연 흑요석 균열왕좌 (Obsidian Rift Abyss Throne)
+    { ramp: [[0.07,0.06,0.13],[0.13,0.11,0.22],[0.19,0.15,0.31],[0.29,0.20,0.45],[0.50,0.34,0.72]], cliff: [0.14,0.10,0.24], waterBase: 0x3b0764, waterFlow: 0xc084fc, waterSparkle: 0xf3e8ff, skyBg: 0x120b20, rimHex: 0xc084fc },
+    // S11: 달 크레이터 회색평원 (Lunar Regolith Sea of Tranquility)
+    { ramp: [[0.11,0.13,0.18],[0.24,0.27,0.32],[0.35,0.38,0.44],[0.48,0.51,0.58],[0.68,0.72,0.79]], cliff: [0.22,0.24,0.30], waterBase: 0x1e293b, waterFlow: 0x60a5fa, waterSparkle: 0xe2e8f0, skyBg: 0x0f141d, rimHex: 0x93c5fd },
+    // S12: 화성 적색 포자사막 (Mars Crimson Spore Dunes)
+    { ramp: [[0.22,0.08,0.09],[0.42,0.16,0.13],[0.55,0.22,0.16],[0.68,0.30,0.20],[0.82,0.46,0.30]], cliff: [0.34,0.13,0.12], waterBase: 0x5c1124, waterFlow: 0xfb7185, waterSparkle: 0xffe4e6, skyBg: 0x220e12, rimHex: 0xf97316 },
+    // S13: 소행성 금속 파편대 (Metallic Asteroid Belt Deck)
+    { ramp: [[0.12,0.14,0.16],[0.20,0.23,0.27],[0.29,0.33,0.38],[0.40,0.45,0.52],[0.58,0.64,0.72]], cliff: [0.18,0.21,0.26], waterBase: 0x172554, waterFlow: 0x38bdf8, waterSparkle: 0xbae6fd, skyBg: 0x0d131c, rimHex: 0x38bdf8 },
+    // S14: 유로파 심해 청빙원 (Europa Deep Cryo-Ocean)
+    { ramp: [[0.05,0.18,0.32],[0.12,0.32,0.48],[0.19,0.44,0.62],[0.34,0.60,0.78],[0.70,0.88,0.98]], cliff: [0.12,0.28,0.44], waterBase: 0x074e6e, waterFlow: 0x67e8f9, waterSparkle: 0xecfeff, skyBg: 0x091929, rimHex: 0x22d3ee },
+    // S15: 타이탄 황산·용암 제련소 (Titan Sulfur-Lava Forge)
+    { ramp: [[0.18,0.14,0.06],[0.32,0.26,0.12],[0.45,0.35,0.14],[0.58,0.44,0.16],[0.76,0.62,0.24]], cliff: [0.28,0.21,0.10], waterBase: 0x7c2d12, waterFlow: 0xfbbf24, waterSparkle: 0xfef3c7, skyBg: 0x1e160a, rimHex: 0xf59e0b },
+    // S16: 명왕성 암흑빙하 관문 (Pluto Dark-Nitrogen Glacier)
+    { ramp: [[0.07,0.10,0.22],[0.14,0.20,0.36],[0.22,0.29,0.48],[0.35,0.44,0.66],[0.62,0.72,0.90]], cliff: [0.15,0.18,0.32], waterBase: 0x1e1b4b, waterFlow: 0x818cf8, waterSparkle: 0xe0e7ff, skyBg: 0x0b0f22, rimHex: 0x818cf8 },
+    // S17: 제노 생체 혈육모성 (Xeno Bio-Flesh Broodworld)
+    { ramp: [[0.18,0.05,0.11],[0.32,0.09,0.18],[0.45,0.13,0.24],[0.58,0.19,0.31],[0.75,0.34,0.46]], cliff: [0.26,0.07,0.15], waterBase: 0x650924, waterFlow: 0xf43f5e, waterSparkle: 0xfecdd3, skyBg: 0x1d0812, rimHex: 0xf43f5e },
+    // S18: 자수정 성운 결정원 (Amethyst Crystal Nebula)
+    { ramp: [[0.14,0.09,0.28],[0.25,0.17,0.44],[0.36,0.24,0.58],[0.50,0.35,0.75],[0.76,0.60,0.95]], cliff: [0.22,0.14,0.38], waterBase: 0x3b0764, waterFlow: 0xe879f9, waterSparkle: 0xfae8ff, skyBg: 0x160d29, rimHex: 0xe879f9 },
+    // S19: 암흑성운 공허 성채 (Dark-Matter Void Citadel)
+    { ramp: [[0.05,0.07,0.12],[0.09,0.13,0.20],[0.14,0.20,0.29],[0.20,0.30,0.42],[0.34,0.52,0.66]], cliff: [0.08,0.12,0.18], waterBase: 0x0f172a, waterFlow: 0x2dd4bf, waterSparkle: 0x99f6e4, skyBg: 0x070b12, rimHex: 0x2dd4bf },
+    // S20: 항성 초신성 오메가 코어 (Supernova Omega Core)
+    { ramp: [[0.20,0.06,0.14],[0.34,0.11,0.20],[0.48,0.18,0.24],[0.66,0.32,0.24],[0.92,0.68,0.32]], cliff: [0.30,0.12,0.18], waterBase: 0x7f1d1d, waterFlow: 0xfb923c, waterSparkle: 0xfef08a, skyBg: 0x1f0914, rimHex: 0xfbbf24 }
+  ];
+
   function sampleBiomeColor(h, slope, stageIdx, alienStage, targetColor, wx = 0, wz = 0, seed = 1337) {
-    let r, g, b;
-    if (alienStage) {
-      // Distinct Alien War Planetary Biomes (S6~S10 Rift Earth, S11~S15 Solar System, S16~S20 Xenoverse)
-      const theme = stageIdx === 10 ? 'lunar'
-        : (stageIdx === 11 || stageIdx === 16) ? 'mars_hive'
-        : (stageIdx === 13 || stageIdx === 15) ? 'cryo_moon'
-        : stageIdx === 14 ? 'titan_forge'
-        : stageIdx === 17 ? 'crystal_nebula'
-        : stageIdx === 19 ? 'cosmic_core'
-        : 'xeno_rift';
-      if (theme === 'lunar') {
-        if (h < -12) { r = 0.11; g = 0.14; b = 0.20; }
-        else if (h < 4) { r = 0.24; g = 0.27; b = 0.33; }
-        else if (h < 32) { r = 0.33; g = 0.36; b = 0.43; }
-        else if (h < 64) { r = 0.45; g = 0.48; b = 0.56; }
-        else { r = 0.64; g = 0.68; b = 0.76; }
-      } else if (theme === 'mars_hive') {
-        if (h < -12) { r = 0.20; g = 0.08; b = 0.10; }
-        else if (h < 4) { r = 0.38; g = 0.16; b = 0.14; }
-        else if (h < 32) { r = 0.48; g = 0.20; b = 0.16; }
-        else if (h < 64) { r = 0.60; g = 0.26; b = 0.20; }
-        else { r = 0.74; g = 0.40; b = 0.28; }
-      } else if (theme === 'cryo_moon') {
-        if (h < -12) { r = 0.06; g = 0.18; b = 0.30; }
-        else if (h < 4) { r = 0.14; g = 0.30; b = 0.44; }
-        else if (h < 32) { r = 0.20; g = 0.40; b = 0.56; }
-        else if (h < 64) { r = 0.34; g = 0.56; b = 0.72; }
-        else { r = 0.68; g = 0.84; b = 0.94; }
-      } else if (theme === 'titan_forge') {
-        if (h < -12) { r = 0.16; g = 0.15; b = 0.10; }
-        else if (h < 4) { r = 0.28; g = 0.26; b = 0.16; }
-        else if (h < 32) { r = 0.38; g = 0.32; b = 0.18; }
-        else if (h < 64) { r = 0.50; g = 0.40; b = 0.20; }
-        else { r = 0.68; g = 0.56; b = 0.28; }
-      } else if (theme === 'crystal_nebula') {
-        if (h < -12) { r = 0.14; g = 0.10; b = 0.28; }
-        else if (h < 4) { r = 0.24; g = 0.18; b = 0.42; }
-        else if (h < 32) { r = 0.34; g = 0.24; b = 0.56; }
-        else if (h < 64) { r = 0.48; g = 0.34; b = 0.72; }
-        else { r = 0.72; g = 0.58; b = 0.92; }
-      } else if (theme === 'cosmic_core') {
-        if (h < -12) { r = 0.16; g = 0.06; b = 0.18; }
-        else if (h < 4) { r = 0.24; g = 0.10; b = 0.26; }
-        else if (h < 32) { r = 0.32; g = 0.14; b = 0.32; }
-        else if (h < 64) { r = 0.48; g = 0.22; b = 0.36; }
-        else { r = 0.76; g = 0.54; b = 0.34; }
-      } else {
-        if (h < -12) { r = 0.08; g = 0.14; b = 0.26; }
-        else if (h < 4) { r = 0.16; g = 0.22; b = 0.34; }
-        else if (h < 32) { r = 0.22; g = 0.18; b = 0.38; }
-        else if (h < 64) { r = 0.36; g = 0.24; b = 0.54; }
-        else { r = 0.58; g = 0.44; b = 0.78; }
-      }
-    } else {
-      // Smooth infinite open-world regional biome shift (temperate <-> arid mesa <-> alpine)
-      const baseDry = (stageIdx % 3 === 1) ? 0.82 : 0.08;
-      const regional = valueNoise2D(wx, wz, 2800, seed + 311);
-      const dryMix = smoothstep((regional - 0.38 + (baseDry - 0.2)) / 0.48);
-      let tr, tg, tb;
-      if (h < -12) { tr = 0.17; tg = 0.22; tb = 0.19; }
-      else if (h < 3) { tr = 0.36; tg = 0.38; tb = 0.28; }
-      else if (h < 30) { tr = 0.26; tg = 0.40; tb = 0.23; }
-      else if (h < 60) { tr = 0.40; tg = 0.46; tb = 0.28; }
-      else if (h < 84) { tr = 0.46; tg = 0.45; tb = 0.42; }
-      else { tr = 0.76; tg = 0.79; tb = 0.82; }
+    const pal = STAGE_BIOME_PALETTES[Math.max(0, Math.min(STAGE_BIOME_PALETTES.length - 1, stageIdx || 0))];
+    const ramp = pal.ramp;
+    const regional = valueNoise2D(wx, wz, 2400, seed + 311) * 6 - 3;
+    const hh = h + regional;
+    let c;
+    if (hh < -12) c = ramp[0];
+    else if (hh < 4) c = ramp[1];
+    else if (hh < 32) c = ramp[2];
+    else if (hh < 64) c = ramp[3];
+    else c = ramp[4];
+    let r = c[0], g = c[1], b = c[2];
 
-      let dr, dg, db;
-      if (h < -12) { dr = 0.24; dg = 0.21; db = 0.17; }
-      else if (h < 4) { dr = 0.48; dg = 0.41; db = 0.29; }
-      else if (h < 32) { dr = 0.58; dg = 0.48; db = 0.33; }
-      else if (h < 64) { dr = 0.68; dg = 0.52; db = 0.34; }
-      else { dr = 0.78; dg = 0.70; db = 0.58; }
-
-      r = tr * (1 - dryMix) + dr * dryMix;
-      g = tg * (1 - dryMix) + dg * dryMix;
-      b = tb * (1 - dryMix) + db * dryMix;
-    }
     // Exposed rocky cliff strata on steep slopes
     if (slope > 0.11) {
-      const rockMix = Math.min(0.75, (slope - 0.11) * 4.2);
-      const rr = alienStage ? 0.24 : 0.34;
-      const rg = alienStage ? 0.20 : 0.32;
-      const rb = alienStage ? 0.34 : 0.29;
-      r = r * (1 - rockMix) + rr * rockMix;
-      g = g * (1 - rockMix) + rg * rockMix;
-      b = b * (1 - rockMix) + rb * rockMix;
+      const rockMix = Math.min(0.76, (slope - 0.11) * 4.2);
+      r = r * (1 - rockMix) + pal.cliff[0] * rockMix;
+      g = g * (1 - rockMix) + pal.cliff[1] * rockMix;
+      b = b * (1 - rockMix) + pal.cliff[2] * rockMix;
     }
     // Crisp subtle contour bands every 18 units so elevation reads at a glance
     const band = Math.abs(((h % 18) + 18) % 18 - 9);
@@ -1441,23 +1428,26 @@
         if (isEvo) addMesh(g, new THREE.CylinderGeometry(0.19, 0.19, 0.26, 12), P.sub, sx, 0.78, 0.85, Math.PI / 2);
       }
     } else if (weaponId === 'blade') {
-      // Tier 1: Prow Blade | Tier 2: Extended Twin-Edge | Tier 3 (EVO): Winged Excalibur Greatsword + Swept Crossguard + Floating Side Fang-Blades
-      addMesh(g, new THREE.BoxGeometry(isEvo ? 1.24 : 0.72, 0.24, 0.40), P.sub, 0, 0.62, 1.76);
-      const bLen = isEvo ? 2.95 : (isMax ? 2.30 : 1.65);
-      addMesh(g, new THREE.BoxGeometry(isEvo ? 0.24 : 0.14, 0.10, bLen), P.glow, 0, 0.62, 1.86 + bLen * 0.5);
-      addMesh(g, new THREE.BoxGeometry(0.10, 0.14, bLen * 0.78), P.metal, 0, 0.62, 1.86 + bLen * 0.39);
+      // Turret-Barrel Mounted Plasma Greatsword: physically swings with the main cannon barrel!
+      addMesh(g, new THREE.CylinderGeometry(0.28, 0.32, 0.56, 12), P.sub, 0, 0.34, 1.35, Math.PI / 2);
+      addMesh(g, new THREE.BoxGeometry(isEvo ? 1.38 : 0.82, 0.22, 0.38), P.accent, 0, 0.34, 1.56);
+      const bLen = isEvo ? 3.45 : (isMax ? 2.75 : 2.05);
+      addMesh(g, new THREE.BoxGeometry(isEvo ? 0.34 : 0.22, 0.11, bLen), P.glow, 0, 0.34, 1.68 + bLen * 0.5);
+      addMesh(g, new THREE.BoxGeometry(0.12, 0.16, bLen * 0.82), P.metal, 0, 0.34, 1.68 + bLen * 0.41);
+      addMesh(g, new THREE.ConeGeometry(isEvo ? 0.24 : 0.16, 0.68, 4), P.glow, 0, 0.34, 1.68 + bLen + 0.28, Math.PI / 2);
       if (isMax) {
-        for (const sx of [-0.28, 0.28]) {
-          addMesh(g, new THREE.BoxGeometry(0.08, 0.08, bLen * 0.72), P.secondaryGlow, sx, 0.66, 1.86 + bLen * 0.38);
+        for (const sx of [-0.30, 0.30]) {
+          addMesh(g, new THREE.BoxGeometry(0.09, 0.09, bLen * 0.76), P.secondaryGlow, sx, 0.36, 1.72 + bLen * 0.38);
         }
       }
       if (isEvo) {
-        // Excalibur Swept Cross-Guard Wings & Twin Outrigger Floating Energy Blades
+        // Excalibur Swept Cross-Guard Wings & Twin Outrigger Floating Energy Blades on the Cannon Barrel
         for (const sx of [-1, 1]) {
-          addMesh(g, new THREE.BoxGeometry(0.78, 0.14, 0.24), P.accent, sx * 0.74, 0.64, 1.84, 0, sx * -0.38, sx * 0.12);
-          addMesh(g, new THREE.ConeGeometry(0.14, 1.65, 4), P.glow, sx * 0.64, 0.64, 2.75, Math.PI / 2, 0, sx * -0.14);
+          addMesh(g, new THREE.BoxGeometry(0.86, 0.14, 0.26), P.accent, sx * 0.76, 0.36, 1.64, 0, sx * -0.38, sx * 0.12);
+          addMesh(g, new THREE.ConeGeometry(0.16, 1.95, 4), P.glow, sx * 0.62, 0.36, 2.75, Math.PI / 2, 0, sx * -0.10);
         }
       }
+      g.userData.isBarrelBlade = true;
     } else if (weaponId === 'orbital_saw') {
       // Tier 1: Side Pylons | Tier 2: Wide Ring Pylons | Tier 3 (EVO): Elevated Twin-Gyro Magnetic Towers with Saw-Guard Arms
       for (const sx of [-1.44, 1.44]) {
@@ -1592,7 +1582,7 @@
     return g;
   }
 
-  const TURRET_MOUNTED_PARTS = new Set(['he_cannon', 'missile', 'gatling', 'lightning', 'drill', 'boomerang', 'forcefield', 'laser']);
+  const TURRET_MOUNTED_PARTS = new Set(['he_cannon', 'missile', 'gatling', 'lightning', 'drill', 'boomerang', 'forcefield', 'laser', 'blade']);
 
   function attachWeaponParts(tankGroup, atkTraits, evos, skinId = null) {
     if (!tankGroup || !atkTraits) return;
@@ -1722,6 +1712,67 @@
       addMesh(root, new THREE.TorusGeometry(1.42, 0.10, 8, 18), MATS.goldCore, 0, 2.55, 0, Math.PI / 2);
       const core = addMesh(root, new THREE.OctahedronGeometry(0.68, 0), MATS.goldCore, 0, 3.35, 0);
       root.userData = { spinCore: core };
+    } else if (type === 'pine_tree') {
+      addMesh(root, new THREE.CircleGeometry(2.7, 16), shMat, 0, 0.03, 0, -Math.PI / 2);
+      const barkMat = new THREE.MeshStandardMaterial({ color: 0x4a321f, roughness: 0.9 });
+      const leafDark = new THREE.MeshStandardMaterial({ color: 0x1b4d2e, roughness: 0.78, flatShading: true });
+      const leafMid = new THREE.MeshStandardMaterial({ color: 0x266b3c, roughness: 0.75, flatShading: true });
+      for (const [tx, tz, sc] of [[0, 0, 1.0], [-1.05, 0.65, 0.72], [0.95, -0.55, 0.64]]) {
+        addMesh(root, new THREE.CylinderGeometry(0.18 * sc, 0.28 * sc, 1.5 * sc, 7), barkMat, tx, 0.75 * sc, tz);
+        addMesh(root, new THREE.ConeGeometry(1.35 * sc, 1.85 * sc, 7), leafDark, tx, 1.85 * sc, tz);
+        addMesh(root, new THREE.ConeGeometry(1.05 * sc, 1.65 * sc, 7), leafMid, tx, 2.85 * sc, tz);
+        addMesh(root, new THREE.ConeGeometry(0.72 * sc, 1.35 * sc, 7), leafMid, tx, 3.75 * sc, tz);
+      }
+    } else if (type === 'cactus') {
+      addMesh(root, new THREE.CircleGeometry(2.2, 14), shMat, 0, 0.03, 0, -Math.PI / 2);
+      const cacMat = new THREE.MeshStandardMaterial({ color: 0x2e6f40, roughness: 0.72, flatShading: true });
+      addMesh(root, new THREE.CylinderGeometry(0.36, 0.44, 3.5, 8), cacMat, 0, 1.75, 0);
+      addMesh(root, new THREE.SphereGeometry(0.36, 8, 6), cacMat, 0, 3.5, 0);
+      addMesh(root, new THREE.CylinderGeometry(0.24, 0.26, 0.95, 7), cacMat, 0.62, 1.85, 0, 0, 0, Math.PI / 2);
+      addMesh(root, new THREE.CylinderGeometry(0.22, 0.24, 1.25, 7), cacMat, 1.02, 2.45, 0);
+      addMesh(root, new THREE.CylinderGeometry(0.22, 0.24, 0.85, 7), cacMat, -0.58, 1.45, 0.1, 0, 0, Math.PI / 2);
+      addMesh(root, new THREE.CylinderGeometry(0.20, 0.22, 1.05, 7), cacMat, -0.95, 1.95, 0.1);
+      addMesh(root, new THREE.DodecahedronGeometry(0.65, 0), MATS.sandbag, 0.75, 0.35, 0.65);
+    } else if (type === 'dead_tree') {
+      addMesh(root, new THREE.CircleGeometry(2.3, 14), shMat, 0, 0.03, 0, -Math.PI / 2);
+      const dryWood = new THREE.MeshStandardMaterial({ color: 0x6b533b, roughness: 0.92, flatShading: true });
+      addMesh(root, new THREE.CylinderGeometry(0.22, 0.45, 2.6, 6), dryWood, 0, 1.3, 0, 0.08, 0, -0.06);
+      addMesh(root, new THREE.CylinderGeometry(0.10, 0.20, 1.75, 5), dryWood, 0.55, 2.75, 0.15, 0.2, 0, -0.58);
+      addMesh(root, new THREE.CylinderGeometry(0.09, 0.18, 1.55, 5), dryWood, -0.52, 2.45, -0.2, -0.25, 0, 0.62);
+      addMesh(root, new THREE.CylinderGeometry(0.07, 0.14, 1.15, 5), dryWood, 0.12, 2.95, -0.45, -0.55, 0, 0.12);
+    } else if (type === 'jungle_tree') {
+      addMesh(root, new THREE.CircleGeometry(3.2, 16), shMat, 0, 0.03, 0, -Math.PI / 2);
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.88 });
+      const frondMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.65, flatShading: true });
+      addMesh(root, new THREE.CylinderGeometry(0.32, 0.62, 3.6, 8), trunkMat, 0, 1.8, 0, 0.06, 0, 0.08);
+      for (let f = 0; f < 7; f++) {
+        const fa = (f / 7) * Math.PI * 2;
+        addMesh(root, new THREE.ConeGeometry(0.55, 2.45, 4), frondMat, Math.cos(fa) * 1.15, 3.55, Math.sin(fa) * 1.15, Math.sin(fa) * 1.05, 0, -Math.cos(fa) * 1.05);
+      }
+      addMesh(root, new THREE.SphereGeometry(0.42, 8, 8), MATS.goldCore, 0.25, 3.35, 0.15);
+      addMesh(root, new THREE.SphereGeometry(0.35, 8, 8), MATS.emeraldGlow, -0.75, 0.42, 0.65);
+    } else if (type === 'dino_fossil') {
+      addMesh(root, new THREE.CircleGeometry(3.3, 16), shMat, 0, 0.03, 0, -Math.PI / 2);
+      const boneMat = new THREE.MeshStandardMaterial({ color: 0xe7e0d0, roughness: 0.68, metalness: 0.05 });
+      addMesh(root, new THREE.BoxGeometry(0.35, 0.35, 3.8), boneMat, 0, 1.85, 0);
+      for (let r = -2; r <= 2; r++) {
+        addMesh(root, new THREE.TorusGeometry(1.35 - Math.abs(r) * 0.12, 0.13, 6, 14, Math.PI), boneMat, 0, 0.45, r * 0.72);
+      }
+      addMesh(root, new THREE.ConeGeometry(0.68, 1.55, 5), boneMat, 0, 0.85, 2.35, Math.PI * 0.42, 0, 0);
+    } else if (type === 'cyber_tower') {
+      addMesh(root, new THREE.CircleGeometry(2.6, 16), shMat, 0, 0.03, 0, -Math.PI / 2);
+      addMesh(root, new THREE.CylinderGeometry(0.75, 1.18, 4.2, 6), MATS.navyCamo, 0, 2.1, 0);
+      addMesh(root, new THREE.BoxGeometry(0.18, 3.8, 1.32), MATS.cyanGlow, 0, 2.1, 0);
+      const ring = addMesh(root, new THREE.TorusGeometry(1.35, 0.07, 8, 20), MATS.violetGlow, 0, 3.2, 0, Math.PI / 2);
+      const core = addMesh(root, new THREE.OctahedronGeometry(0.48, 0), MATS.cyanGlow, 0, 4.55, 0);
+      root.userData = { spinCore: core, ring1: ring };
+    } else if (type === 'lava_vent') {
+      addMesh(root, new THREE.CircleGeometry(2.9, 18), shMat, 0, 0.03, 0, -Math.PI / 2);
+      addMesh(root, new THREE.CylinderGeometry(1.05, 2.15, 2.1, 9), MATS.rockDark, 0, 1.05, 0);
+      addMesh(root, new THREE.CircleGeometry(0.95, 14), MATS.moltenGlow, 0, 2.12, 0, -Math.PI / 2);
+      addMesh(root, new THREE.TorusGeometry(1.02, 0.14, 8, 16), MATS.fireOrange, 0, 2.10, 0, Math.PI / 2);
+      const core = addMesh(root, new THREE.OctahedronGeometry(0.46, 0), MATS.fireYellow, 0, 2.65, 0);
+      root.userData = { spinCore: core, bob: true };
     } else {
       // Alien energy conduit arch
       addMesh(root, new THREE.CircleGeometry(2.8, 16), shMat, 0, 0.03, 0, -Math.PI / 2);
@@ -2472,9 +2523,155 @@
     return root;
   }
 
+  // ===========================================================================
+  // 7.9 New Biome & Era Enemy Archetypes (8 Distinct 3D Models)
+  // ===========================================================================
+  function createSandWorm() {
+    const root = new THREE.Group();
+    addMesh(root, new THREE.CircleGeometry(1.85, 18), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.38, depthWrite: false }), 0, 0.03, 0, -Math.PI / 2);
+    const sandMat = new THREE.MeshStandardMaterial({ color: 0xc29552, roughness: 0.85, flatShading: true });
+    const chitinMat = new THREE.MeshStandardMaterial({ color: 0x7c4a21, roughness: 0.55, metalness: 0.25, flatShading: true });
+    addMesh(root, new THREE.TorusGeometry(1.35, 0.28, 7, 16), sandMat, 0, 0.18, 0, Math.PI / 2);
+    const body = new THREE.Group();
+    root.add(body);
+    for (let s = 0; s < 4; s++) {
+      const r = 1.02 - s * 0.10;
+      addMesh(body, new THREE.CylinderGeometry(r * 0.92, r, 0.65, 10), s % 2 === 0 ? chitinMat : sandMat, 0, 0.45 + s * 0.52, s * 0.18, 0.28, 0, 0);
+    }
+    const maw = addMesh(body, new THREE.SphereGeometry(0.62, 10, 8), MATS.moltenGlow, 0, 2.45, 0.72);
+    for (let j = 0; j < 4; j++) {
+      const ja = (j / 4) * Math.PI * 2 + Math.PI / 4;
+      addMesh(body, new THREE.ConeGeometry(0.22, 0.82, 4), MATS.boneWhite || MATS.steelLight, Math.cos(ja) * 0.55, 2.65 + Math.sin(ja) * 0.35, 1.05, Math.PI * 0.42, 0, -ja);
+    }
+    root.userData = { body, spinCore: maw, bob: true };
+    return root;
+  }
+
+  function createMagmaGolem() {
+    const root = new THREE.Group();
+    addMesh(root, new THREE.CircleGeometry(1.95, 18), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.42, depthWrite: false }), 0, 0.03, 0, -Math.PI / 2);
+    const body = new THREE.Group();
+    root.add(body);
+    addMesh(body, new THREE.DodecahedronGeometry(1.18, 0), MATS.rockDark, 0, 1.55, 0);
+    const core = addMesh(body, new THREE.OctahedronGeometry(0.68, 0), MATS.moltenGlow, 0, 1.58, 0.52);
+    addMesh(body, new THREE.DodecahedronGeometry(0.58, 0), MATS.rockDark, 0, 2.62, 0.18);
+    addMesh(body, new THREE.BoxGeometry(0.62, 0.16, 0.22), MATS.fireYellow, 0, 2.66, 0.66);
+    for (const sx of [-1, 1]) {
+      addMesh(body, new THREE.BoxGeometry(0.56, 0.95, 0.56), MATS.rockDark, sx * 0.62, 0.55, 0);
+      addMesh(body, new THREE.DodecahedronGeometry(0.62, 0), MATS.rockDark, sx * 1.42, 1.85, 0.15);
+      addMesh(body, new THREE.DodecahedronGeometry(0.58, 0), MATS.moltenGlow, sx * 1.52, 1.05, 0.55);
+    }
+    root.userData = { body, spinCore: core };
+    return root;
+  }
+
+  function createFrostMammoth() {
+    const root = new THREE.Group();
+    addMesh(root, new THREE.CircleGeometry(2.15, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.42, depthWrite: false }), 0, 0.03, 0, -Math.PI / 2);
+    const frostArmor = new THREE.MeshStandardMaterial({ color: 0x476a8a, roughness: 0.42, metalness: 0.48, flatShading: true });
+    addMesh(root, new THREE.BoxGeometry(1.95, 1.25, 2.75), frostArmor, 0, 0.95, 0);
+    addMesh(root, new THREE.BoxGeometry(1.55, 1.05, 1.25), MATS.steelLight, 0, 1.35, 1.25);
+    for (const sx of [-1.05, 1.05]) {
+      addMesh(root, new THREE.BoxGeometry(0.45, 0.52, 2.85), MATS.rubber, sx, 0.34, 0);
+      addMesh(root, new THREE.TorusGeometry(0.95, 0.14, 7, 14, Math.PI * 0.68), MATS.cyanGlow, sx * 0.68, 1.05, 1.85, 0, Math.PI / 2, -0.35);
+    }
+    addMesh(root, new THREE.CylinderGeometry(0.32, 0.42, 1.45, 10), MATS.gunmetal, 0, 1.05, 2.15, Math.PI * 0.35);
+    const core = addMesh(root, new THREE.OctahedronGeometry(0.52, 0), MATS.cyanGlow, 0, 1.95, -0.45);
+    root.userData = { spinCore: core };
+    return root;
+  }
+
+  function createRaptorOid() {
+    const root = new THREE.Group();
+    addMesh(root, new THREE.CircleGeometry(1.55, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.34, depthWrite: false }), 0, 0.03, 0, -Math.PI / 2);
+    const scaleMat = new THREE.MeshStandardMaterial({ color: 0x2f6b3c, roughness: 0.52, metalness: 0.32, flatShading: true });
+    const body = new THREE.Group();
+    root.add(body);
+    addMesh(body, new THREE.ConeGeometry(0.65, 2.15, 6), scaleMat, 0, 1.15, 0.15, Math.PI * 0.42);
+    addMesh(body, new THREE.ConeGeometry(0.42, 1.35, 5), scaleMat, 0, 1.75, 1.18, Math.PI * 0.48);
+    addMesh(body, new THREE.BoxGeometry(0.14, 0.48, 0.95), MATS.empRedGlow, 0, 2.05, 0.95, 0.25);
+    addMesh(body, new THREE.ConeGeometry(0.28, 1.95, 5), scaleMat, 0, 1.18, -1.55, -Math.PI * 0.48);
+    for (const sx of [-0.56, 0.56]) {
+      addMesh(body, new THREE.BoxGeometry(0.24, 1.05, 0.34), MATS.gunmetal, sx, 0.58, -0.1);
+      addMesh(body, new THREE.ConeGeometry(0.12, 0.65, 4), MATS.empRedGlow, sx, 0.95, 0.92, Math.PI * 0.35);
+    }
+    root.userData = { body };
+    return root;
+  }
+
+  function createStealthDrone() {
+    const root = new THREE.Group();
+    addMesh(root, new THREE.CircleGeometry(1.65, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.30, depthWrite: false }), 0, 0.03, 0, -Math.PI / 2);
+    const body = new THREE.Group();
+    body.position.set(0, 1.65, 0);
+    root.add(body);
+    addMesh(body, new THREE.ConeGeometry(1.55, 2.55, 3), MATS.alienObsidian, 0, 0, 0.15, Math.PI / 2);
+    addMesh(body, new THREE.BoxGeometry(2.65, 0.10, 0.62), MATS.navyCamo, 0, 0.05, -0.35);
+    addMesh(body, new THREE.BoxGeometry(0.46, 0.16, 0.72), MATS.empRedGlow, 0, 0.18, 0.55);
+    for (const sx of [-0.65, 0.65]) {
+      addMesh(body, new THREE.CylinderGeometry(0.14, 0.18, 0.72, 8), MATS.cyanGlow, sx, -0.05, -1.15, Math.PI / 2);
+    }
+    root.userData = { body, bob: true };
+    return root;
+  }
+
+  function createTreantMech() {
+    const root = new THREE.Group();
+    addMesh(root, new THREE.CircleGeometry(1.9, 18), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.40, depthWrite: false }), 0, 0.03, 0, -Math.PI / 2);
+    const woodArmor = new THREE.MeshStandardMaterial({ color: 0x543822, roughness: 0.88, flatShading: true });
+    const canopyMat = new THREE.MeshStandardMaterial({ color: 0x1e6b38, roughness: 0.74, flatShading: true });
+    addMesh(root, new THREE.CylinderGeometry(0.85, 1.12, 2.2, 7), woodArmor, 0, 1.25, 0);
+    addMesh(root, new THREE.DodecahedronGeometry(1.15, 0), canopyMat, 0, 2.65, -0.15);
+    const core = addMesh(root, new THREE.SphereGeometry(0.42, 8, 8), MATS.empRedGlow, 0, 1.55, 0.82);
+    for (const sx of [-1.15, 1.15]) {
+      addMesh(root, new THREE.CylinderGeometry(0.24, 0.30, 1.65, 6), woodArmor, sx, 1.35, 0.35, 0.45);
+    }
+    root.userData = { spinCore: core };
+    return root;
+  }
+
+  function createRailSpider() {
+    const root = new THREE.Group();
+    addMesh(root, new THREE.CircleGeometry(1.85, 18), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.38, depthWrite: false }), 0, 0.03, 0, -Math.PI / 2);
+    addMesh(root, new THREE.CylinderGeometry(0.82, 0.96, 0.62, 8), MATS.empPanzer, 0, 1.05, 0);
+    for (let l = 0; l < 4; l++) {
+      const la = (l / 4) * Math.PI * 2 + Math.PI / 4;
+      addMesh(root, new THREE.BoxGeometry(0.20, 1.25, 0.24), MATS.gunmetal, Math.cos(la) * 1.18, 0.65, Math.sin(la) * 1.18, Math.sin(la) * -0.45, 0, Math.cos(la) * 0.45);
+    }
+    for (const sx of [-0.28, 0.28]) {
+      addMesh(root, new THREE.BoxGeometry(0.16, 0.22, 2.65), MATS.steelLight, sx, 1.48, 0.72);
+    }
+    const core = addMesh(root, new THREE.SphereGeometry(0.28, 8, 8), MATS.empRedGlow, 0, 1.48, 0.85);
+    root.userData = { spinCore: core };
+    return root;
+  }
+
+  function createXenoBehemoth() {
+    const root = new THREE.Group();
+    addMesh(root, new THREE.CircleGeometry(2.25, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.44, depthWrite: false }), 0, 0.03, 0, -Math.PI / 2);
+    addMesh(root, new THREE.DodecahedronGeometry(1.32, 0), MATS.xenoChitin, 0, 1.35, 0).scale.set(1.05, 0.88, 1.35);
+    const sac = addMesh(root, new THREE.SphereGeometry(0.88, 10, 10), MATS.xenoBioRed, 0, 2.05, -0.25);
+    for (const sx of [-1, 1]) {
+      addMesh(root, new THREE.ConeGeometry(0.28, 1.55, 5), MATS.alienCrystal, sx * 0.78, 1.35, 1.75, Math.PI * 0.40, 0, sx * -0.22);
+      for (const sz of [-0.95, 0.95]) {
+        addMesh(root, new THREE.CylinderGeometry(0.26, 0.18, 1.15, 6), MATS.xenoChitin, sx * 1.18, 0.58, sz);
+      }
+    }
+    root.userData = { spinCore: sac };
+    return root;
+  }
+
   function createEnemyOrBossModel(mt, tint) {
     let obj;
-    if (mt === 'scout_buggy') obj = createScoutBuggy();
+    if (mt === 'sand_worm') obj = createSandWorm();
+    else if (mt === 'magma_golem') obj = createMagmaGolem();
+    else if (mt === 'frost_mammoth') obj = createFrostMammoth();
+    else if (mt === 'raptor_oid') obj = createRaptorOid();
+    else if (mt === 'stealth_drone') obj = createStealthDrone();
+    else if (mt === 'treant_mech') obj = createTreantMech();
+    else if (mt === 'rail_spider') obj = createRailSpider();
+    else if (mt === 'xeno_behemoth') obj = createXenoBehemoth();
+    else if (mt === 'scout_buggy') obj = createScoutBuggy();
     else if (mt === 'mortar_crawler') obj = createMortarCrawler();
     else if (mt === 'shield_walker') obj = createShieldWalker();
     else if (mt === 'bomber_drone') obj = createBomberDrone();
@@ -2602,33 +2799,81 @@
     return g;
   }
 
-  // All Enemy Attack Zones use High-Visibility Red/Crimson Palette
+  // All Enemy Attack Zones use High-Visibility Red/Crimson Palette with Rich 3D Layering
   function createEnemyZone3D(colHex = 0xff1e42, kind = 'mortar') {
     const g = new THREE.Group();
     const isHeal = kind === 'heal';
     const cHex = isHeal ? 0xfb7185 : 0xff1e42;
     const innerHex = isHeal ? 0xf43f5e : 0xdc2626;
-    const ringMat = new THREE.MeshBasicMaterial({ color: cHex, transparent: true, opacity: 0.88, side: THREE.DoubleSide, depthWrite: false });
-    const fillMat = new THREE.MeshBasicMaterial({ color: innerHex, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false });
-    const ring = addMesh(g, new THREE.TorusGeometry(1.0, 0.055, 8, 28), ringMat, 0, 0.08, 0, Math.PI / 2);
-    addMesh(g, new THREE.TorusGeometry(0.65, 0.025, 6, 24), ringMat, 0, 0.07, 0, Math.PI / 2);
-    const disc = addMesh(g, new THREE.CircleGeometry(1.0, 24), fillMat, 0, 0.04, 0, -Math.PI / 2);
+    const ringMat = new THREE.MeshBasicMaterial({ color: cHex, transparent: true, opacity: 0.90, side: THREE.DoubleSide, depthWrite: false });
+    const fillMat = new THREE.MeshBasicMaterial({ color: innerHex, transparent: true, opacity: 0.30, side: THREE.DoubleSide, depthWrite: false });
+    const ring = addMesh(g, new THREE.TorusGeometry(1.0, 0.055, 8, 32), ringMat, 0, 0.08, 0, Math.PI / 2);
+    const innerRing = addMesh(g, new THREE.TorusGeometry(0.65, 0.032, 8, 28), ringMat, 0, 0.09, 0, Math.PI / 2);
+    const disc = addMesh(g, new THREE.CircleGeometry(1.0, 28), fillMat, 0, 0.04, 0, -Math.PI / 2);
     let dome = null;
+    let beam = null;
+    const bubbles = [];
     if (kind === 'emp' || kind === 'gravity' || kind === 'heal') {
-      dome = addMesh(g, new THREE.SphereGeometry(1.0, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.45), fillMat, 0, 0.04, 0);
+      dome = addMesh(g, new THREE.SphereGeometry(1.0, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.46), fillMat, 0, 0.04, 0);
     }
     if (kind === 'mortar') {
-      // Red crosshair bars for artillery impact telegraph
-      addMesh(g, new THREE.BoxGeometry(1.8, 0.02, 0.05), ringMat, 0, 0.09, 0);
-      addMesh(g, new THREE.BoxGeometry(0.05, 0.02, 1.8), ringMat, 0, 0.09, 0);
+      addMesh(g, new THREE.BoxGeometry(1.86, 0.025, 0.055), ringMat, 0, 0.10, 0);
+      addMesh(g, new THREE.BoxGeometry(0.055, 0.025, 1.86), ringMat, 0, 0.10, 0);
+      beam = addMesh(g, new THREE.CylinderGeometry(0.035, 0.11, 2.2, 8), ringMat, 0, 1.15, 0);
     } else if (kind === 'acid') {
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * Math.PI * 2;
+        const r = i === 0 ? 0 : (0.35 + (i % 2) * 0.32);
+        const bMesh = addMesh(g, new THREE.SphereGeometry(0.14, 8, 8), ringMat, Math.cos(a) * r, 0.16, Math.sin(a) * r);
+        bubbles.push({ mesh: bMesh, phase: i * 1.1 });
+      }
+    } else if (kind === 'gravity') {
+      addMesh(g, new THREE.TorusGeometry(0.42, 0.04, 8, 24), ringMat, 0, 0.22, 0, Math.PI / 2 + 0.22);
+    }
+    g.userData = { ring, innerRing, disc, dome, beam, bubbles, ringMat, fillMat };
+    return g;
+  }
+
+  // Interactive 3D Biome Field Hazards (Quicksand Whirlpool, Molten Lava Pool, Glacial Ice Patch)
+  function createFieldHazard3D(kind = 'quicksand') {
+    const g = new THREE.Group();
+    if (kind === 'lava_pool') {
+      const poolMat = new THREE.MeshBasicMaterial({ color: 0xff4500, transparent: true, opacity: 0.78, side: THREE.DoubleSide, depthWrite: false });
+      const glowMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+      addMesh(g, new THREE.CircleGeometry(1.0, 28), poolMat, 0, 0.04, 0, -Math.PI / 2);
+      addMesh(g, new THREE.TorusGeometry(0.98, 0.075, 8, 28), MATS.rockDark, 0, 0.09, 0, Math.PI / 2);
+      const swirl = addMesh(g, new THREE.RingGeometry(0.32, 0.78, 24), glowMat, 0, 0.07, 0, -Math.PI / 2);
+      const blisters = [];
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * Math.PI * 2;
-        const r = i === 0 ? 0 : 0.55;
-        addMesh(g, new THREE.ConeGeometry(0.12, 0.48, 5), ringMat, Math.cos(a) * r, 0.24, Math.sin(a) * r);
+        const bl = addMesh(g, new THREE.SphereGeometry(0.13, 8, 6), glowMat, Math.cos(a) * 0.52, 0.10, Math.sin(a) * 0.52);
+        blisters.push({ mesh: bl, phase: i * 1.3 });
       }
+      g.userData = { swirl, blisters, kind };
+    } else if (kind === 'ice_patch') {
+      const iceMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.50, side: THREE.DoubleSide, depthWrite: false });
+      const rimMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.82, side: THREE.DoubleSide, depthWrite: false });
+      addMesh(g, new THREE.CircleGeometry(1.0, 24), iceMat, 0, 0.04, 0, -Math.PI / 2);
+      const swirl = addMesh(g, new THREE.RingGeometry(0.76, 1.0, 18), rimMat, 0, 0.06, 0, -Math.PI / 2);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        addMesh(g, new THREE.ConeGeometry(0.09, 0.36, 5), rimMat, Math.cos(a) * 0.92, 0.18, Math.sin(a) * 0.92);
+      }
+      g.userData = { swirl, kind };
+    } else {
+      // Quicksand Sinkhole Vortex (모래지옥)
+      const outerMat = new THREE.MeshBasicMaterial({ color: 0xb47b38, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false });
+      const pitMat = new THREE.MeshBasicMaterial({ color: 0x45270d, transparent: true, opacity: 0.82, side: THREE.DoubleSide, depthWrite: false });
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0xfcd34d, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false });
+      addMesh(g, new THREE.CircleGeometry(1.0, 28), outerMat, 0, 0.03, 0, -Math.PI / 2);
+      addMesh(g, new THREE.CircleGeometry(0.46, 22), pitMat, 0, 0.05, 0, -Math.PI / 2);
+      const swirl = new THREE.Group();
+      g.add(swirl);
+      addMesh(swirl, new THREE.TorusGeometry(0.78, 0.035, 6, 24, Math.PI * 1.55), ringMat, 0, 0.07, 0, Math.PI / 2);
+      addMesh(swirl, new THREE.TorusGeometry(0.50, 0.030, 6, 20, Math.PI * 1.45), ringMat, 0, 0.08, 0, Math.PI / 2, 0, 1.8);
+      addMesh(swirl, new THREE.TorusGeometry(0.25, 0.025, 6, 16, Math.PI * 1.35), ringMat, 0, 0.09, 0, Math.PI / 2, 0, 3.4);
+      g.userData = { swirl, kind };
     }
-    g.userData = { ring, disc, dome, ringMat, fillMat };
     return g;
   }
 
@@ -2866,29 +3111,42 @@
   function createEnemyOrbProjectile(isSlow = false) {
     const root = new THREE.Group();
     const shadow = addMesh(root, GEO.projShadow, PROJ_SHADOW_MAT, 0, -1.5, 0, -Math.PI / 2);
-    shadow.scale.set(1.15, 1.15, 1);
+    shadow.scale.set(0.95, 0.95, 1);
     const primaryHex = isSlow ? 0xff3b30 : 0xff1744;
-    const haloHex = isSlow ? 0xff7043 : 0xff5252;
-    const outlineMat = new THREE.MeshBasicMaterial({ color: 0x160509, side: THREE.DoubleSide });
-    const whiteCoreMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    const auraMat = new THREE.MeshBasicMaterial({ color: primaryHex, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false });
-    const haloRingMat = new THREE.MeshBasicMaterial({ color: haloHex, transparent: true, opacity: 0.96, side: THREE.DoubleSide, depthWrite: false });
-    addMesh(root, new THREE.RingGeometry(0.70, 1.04, 16), outlineMat, 0, 0.02, 0, -Math.PI / 2);
-    addMesh(root, new THREE.RingGeometry(0.54, 0.80, 16), haloRingMat, 0, 0.05, 0, -Math.PI / 2);
-    const core = addMesh(root, new THREE.SphereGeometry(0.48, 10, 10), whiteCoreMat, 0, 0, 0);
-    addMesh(root, new THREE.SphereGeometry(0.80, 12, 12), auraMat, 0, 0, 0);
-    const ring1 = addMesh(root, GEO.orbRing, MATS.empRedGlow, 0, 0, 0, 0.65, 0.35, 0);
-    ring1.scale.setScalar(1.38);
-    const ring2 = addMesh(root, GEO.orbRing, MATS.fireOrange, 0, 0, 0, -0.55, 0, 0.65);
-    ring2.scale.setScalar(1.22);
-    if (isSlow) {
-      for (let i = 0; i < 4; i++) {
-        const a = (i / 4) * Math.PI * 2;
-        addMesh(root, new THREE.ConeGeometry(0.14, 0.42, 4), haloRingMat, Math.cos(a) * 0.92, 0.04, Math.sin(a) * 0.92, 0, -a, -Math.PI / 2);
-      }
-    }
-    const tail = addMesh(root, new THREE.ConeGeometry(0.46, 2.15, 8), auraMat, 0, 0, -1.10, -Math.PI / 2);
+    const whiteCoreMat = new THREE.MeshBasicMaterial({ color: 0xfff1f2 });
+    const shellMat = new THREE.MeshBasicMaterial({ color: primaryHex, transparent: true, opacity: 0.92 });
+    const auraMat = new THREE.MeshBasicMaterial({ color: isSlow ? 0xfb7185 : 0xff4d6d, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
+    const core = addMesh(root, new THREE.OctahedronGeometry(0.44, 1), whiteCoreMat, 0, 0, 0);
+    addMesh(root, new THREE.SphereGeometry(0.64, 12, 12), shellMat, 0, 0, 0);
+    addMesh(root, new THREE.SphereGeometry(0.86, 12, 12), auraMat, 0, 0, 0);
+    const ring1 = addMesh(root, GEO.orbRing, MATS.empRedGlow, 0, 0, 0, 0.85, 0.45, 0);
+    ring1.scale.setScalar(0.96);
+    const ring2 = addMesh(root, GEO.orbRing, MATS.fireOrange, 0, 0, 0, -0.75, 0, 0.85);
+    ring2.scale.setScalar(0.88);
+    const tail = addMesh(root, new THREE.ConeGeometry(0.42, 2.10, 8), auraMat, 0, 0, -1.05, -Math.PI / 2);
     root.userData = { spinCore: core, ring1, ring2, shadow, tail };
+    return root;
+  }
+
+  // Volumetric 3D Roaring Flamethrower Fireball Jet (for Foundry Juggernaut & Flame Enemies — zero flat discs!)
+  function createEnemyFlameProjectile3D() {
+    const root = new THREE.Group();
+    const shadow = addMesh(root, GEO.projShadow, PROJ_SHADOW_MAT, 0, -1.4, 0, -Math.PI / 2);
+    shadow.scale.set(1.05, 1.05, 1);
+    const hotMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+    const flameMidMat = new THREE.MeshBasicMaterial({ color: 0xff5a1f, transparent: true, opacity: 0.90, blending: THREE.AdditiveBlending, depthWrite: false });
+    const flameOuterMat = new THREE.MeshBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false });
+    const smokeMat = new THREE.MeshBasicMaterial({ color: 0x291714, transparent: true, opacity: 0.52, depthWrite: false });
+
+    const plume = new THREE.Group();
+    root.add(plume);
+    const core = addMesh(plume, new THREE.DodecahedronGeometry(0.52, 0), hotMat, 0, 0, 0.22);
+    addMesh(plume, new THREE.DodecahedronGeometry(0.76, 0), flameMidMat, 0, 0.04, 0.05);
+    addMesh(plume, new THREE.ConeGeometry(0.68, 2.25, 7), flameMidMat, 0, 0, -0.72, -Math.PI / 2);
+    addMesh(plume, new THREE.ConeGeometry(0.88, 2.65, 7), flameOuterMat, 0.08, 0.06, -0.95, -Math.PI / 2 + 0.08, 0.12, 0.4);
+    addMesh(plume, new THREE.ConeGeometry(0.52, 1.65, 6), hotMat, -0.06, -0.04, -0.38, -Math.PI / 2 - 0.06);
+    const smoke = addMesh(root, new THREE.DodecahedronGeometry(0.56, 0), smokeMat, 0, 0.14, -1.85);
+    root.userData = { spinCore: core, plume, smoke, shadow, isFlameJet: true };
     return root;
   }
 
@@ -3153,39 +3411,100 @@
   }
 
   // 8.12 3D Volumetric Napalm / Blue-Hellfire Zone (High-Visibility DoubleSide + 3D Flame Pillars)
+  // Parabolic 3D Lobbed Napalm Canister / Fuel Drum Projectile
+  function createNapalmCanister3D(evo = false) {
+    const root = new THREE.Group();
+    const drumGroup = new THREE.Group();
+    root.add(drumGroup);
+    const bodyMat = evo ? MATS.navyCamo : MATS.empCrimson;
+    const bandMat = evo ? MATS.cyanGlow : MATS.hazard;
+    const flameMat = evo ? MATS.cyanGlow : MATS.fireOrange;
+    const coreMat = evo ? MATS.whiteHot : MATS.fireYellow;
+
+    addMesh(drumGroup, new THREE.CylinderGeometry(0.36, 0.36, 0.92, 12), bodyMat, 0, 0, 0, Math.PI / 2);
+    addMesh(drumGroup, new THREE.CylinderGeometry(0.38, 0.38, 0.16, 12), bandMat, 0, 0, 0.22, Math.PI / 2);
+    addMesh(drumGroup, new THREE.CylinderGeometry(0.38, 0.38, 0.16, 12), bandMat, 0, 0, -0.22, Math.PI / 2);
+    addMesh(drumGroup, new THREE.CylinderGeometry(0.12, 0.16, 0.26, 8), MATS.gunmetal, 0, 0.22, 0.48, Math.PI / 4);
+    const fuseFlame = addMesh(drumGroup, new THREE.ConeGeometry(0.28, 1.15, 7), flameMat, 0, 0.38, 0.85, Math.PI / 3);
+    addMesh(drumGroup, new THREE.SphereGeometry(0.24, 8, 8), coreMat, 0, 0.28, 0.62);
+    const trail = addMesh(root, new THREE.ConeGeometry(0.42, 1.85, 8), flameMat, 0, 0, -0.95, -Math.PI / 2);
+    root.userData = { drumGroup, fuseFlame, trail };
+    return root;
+  }
+
   function createMolotovZone3D(evo = false) {
     const root = new THREE.Group();
+    const scorchMat = new THREE.MeshBasicMaterial({
+      color: evo ? 0x081a2c : 0x1f1109, transparent: true, opacity: 0.72,
+      side: THREE.DoubleSide, depthWrite: false,
+      polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1
+    });
     const baseMat = new THREE.MeshBasicMaterial({
-      color: evo ? 0x0369a1 : 0xb45309, transparent: true, opacity: 0.56,
+      color: evo ? 0x0284c7 : 0xd9480f, transparent: true, opacity: 0.64,
       side: THREE.DoubleSide, depthWrite: false,
       polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
     });
     const ringMat = new THREE.MeshBasicMaterial({
-      color: evo ? 0x38bdf8 : 0xf97316, transparent: true, opacity: 0.92,
+      color: evo ? 0x38bdf8 : 0xff7b00, transparent: true, opacity: 0.94,
+      side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
+    });
+    const fissureMat = new THREE.MeshBasicMaterial({
+      color: evo ? 0xe0f2fe : 0xfef08a, transparent: true, opacity: 0.90,
       side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
     });
     const flameMat = evo ? MATS.cyanGlow : MATS.fireOrange;
     const tipMat = evo ? MATS.whiteHot : MATS.fireYellow;
-    addMesh(root, new THREE.CircleGeometry(1.0, 24), baseMat, 0, 0.04, 0, -Math.PI / 2);
-    addMesh(root, new THREE.RingGeometry(0.80, 1.02, 28), ringMat, 0, 0.08, 0, -Math.PI / 2);
-    addMesh(root, new THREE.TorusGeometry(0.95, 0.045, 8, 28), ringMat, 0, 0.12, 0, Math.PI / 2);
+
+    // Charred scorch crater + molten napalm pool + glowing outer firewall torus
+    addMesh(root, new THREE.CircleGeometry(1.08, 28), scorchMat, 0, 0.02, 0, -Math.PI / 2);
+    addMesh(root, new THREE.CircleGeometry(0.96, 28), baseMat, 0, 0.04, 0, -Math.PI / 2);
+    addMesh(root, new THREE.RingGeometry(0.76, 1.02, 32), ringMat, 0, 0.07, 0, -Math.PI / 2);
+    addMesh(root, new THREE.TorusGeometry(0.95, 0.055, 8, 32), ringMat, 0, 0.11, 0, Math.PI / 2);
+
+    // Crossed glowing magma fissure cracks + jagged charred rim rocks
+    for (let k = 0; k < 3; k++) {
+      addMesh(root, new THREE.BoxGeometry(1.56, 0.02, 0.065), fissureMat, 0, 0.06, 0, 0, (k / 3) * Math.PI, 0);
+    }
+    for (let r = 0; r < 8; r++) {
+      const ra = (r / 8) * Math.PI * 2;
+      addMesh(root, new THREE.DodecahedronGeometry(0.09, 0), MATS.rockDark, Math.cos(ra) * 0.97, 0.07, Math.sin(ra) * 0.97);
+    }
+
+    // Swirling inner flame vortex + bubbling napalm blisters
+    const vortex = addMesh(root, new THREE.TorusGeometry(0.52, 0.042, 8, 24, Math.PI * 1.65), fissureMat, 0, 0.14, 0, Math.PI / 2);
+    const blisters = [];
+    for (let b = 0; b < 5; b++) {
+      const ba = (b / 5) * Math.PI * 2 + 0.3;
+      const rad = 0.30 + (b % 2) * 0.32;
+      const bm = addMesh(root, new THREE.SphereGeometry(0.11, 8, 6), fissureMat, Math.cos(ba) * rad, 0.08, Math.sin(ba) * rad);
+      blisters.push({ mesh: bm, phase: b * 1.25 });
+    }
+
+    // Multi-height 3D flickering flame pillars + rising ember sparks
     const tongues = [];
     const offsets = evo
-      ? [[0, 0], [0.46, 0.28], [-0.44, 0.32], [0.36, -0.45], [-0.42, -0.36], [0.68, -0.05], [-0.66, 0.06], [0.05, 0.68], [-0.08, -0.66]]
-      : [[0, 0], [0.46, 0.28], [-0.44, 0.32], [0.36, -0.45], [-0.42, -0.36], [0.64, -0.05], [-0.62, 0.06]];
+      ? [[0, 0], [0.44, 0.26], [-0.42, 0.30], [0.34, -0.44], [-0.40, -0.34], [0.72, -0.05], [-0.70, 0.06], [0.05, 0.72], [-0.08, -0.70], [0.54, 0.52], [-0.52, -0.52]]
+      : [[0, 0], [0.44, 0.26], [-0.42, 0.30], [0.34, -0.44], [-0.40, -0.34], [0.68, -0.05], [-0.66, 0.06], [0.06, 0.66], [-0.06, -0.64]];
     offsets.forEach(([ox, oz], idx) => {
-      const h = (evo ? 0.85 : 0.62) + (idx % 3) * 0.22;
-      const m = addMesh(root, GEO.flameCone, idx % 2 === 0 ? flameMat : tipMat, ox, h * 0.48 + 0.08, oz);
-      m.scale.set(evo ? 0.34 : 0.28, h, evo ? 0.34 : 0.28);
+      const h = (evo ? 0.95 : 0.70) + (idx % 3) * 0.26;
+      const m = addMesh(root, GEO.flameCone, idx % 2 === 0 ? flameMat : tipMat, ox, h * 0.46 + 0.08, oz);
+      m.scale.set(evo ? 0.36 : 0.30, h, evo ? 0.36 : 0.30);
       tongues.push({ mesh: m, phase: idx * 1.15, baseScaleY: h });
     });
-    if (evo) {
-      // Awakened Fuel-Barrel Hellfire: Central burning barrel core + outer blue-plasma vortex ring
-      addMesh(root, new THREE.CylinderGeometry(0.18, 0.20, 0.45, 10), MATS.gunmetal, 0, 0.24, 0);
-      addMesh(root, new THREE.TorusGeometry(0.55, 0.04, 8, 24), MATS.whiteHot, 0, 0.22, 0, Math.PI / 2);
-      addMesh(root, new THREE.TorusGeometry(1.12, 0.035, 8, 28), ringMat, 0, 0.16, 0, Math.PI / 2);
+
+    const sparks = [];
+    for (let s = 0; s < 6; s++) {
+      const sa = (s / 6) * Math.PI * 2;
+      const sm = addMesh(root, new THREE.OctahedronGeometry(0.055, 0), tipMat, Math.cos(sa) * 0.48, 0.25, Math.sin(sa) * 0.48);
+      sparks.push({ mesh: sm, phase: s / 6, rad: 0.32 + (s % 3) * 0.20, ang: sa });
     }
-    root.userData = { tongues, baseMat, ringMat };
+
+    if (evo) {
+      // Awakened Shattered Napalm Drum Core + Double Blue-Plasma Hellfire Ring
+      addMesh(root, new THREE.CylinderGeometry(0.18, 0.20, 0.48, 10), MATS.gunmetal, 0, 0.24, 0, 0.35, 0.2, 0.45);
+      addMesh(root, new THREE.TorusGeometry(1.12, 0.04, 8, 28), ringMat, 0, 0.16, 0, Math.PI / 2);
+    }
+    root.userData = { tongues, blisters, sparks, vortex, scorchMat, baseMat, ringMat, fissureMat };
     return root;
   }
 
@@ -3438,6 +3757,8 @@
       this.fxMap = new Map();
       this.sawMap = new Map();
       this.molotovMap = new Map();
+      this.lobMap = new Map();
+      this.hazardMap = new Map();
       this.boltMap = new Map();
       this.treadMap = new Map();
       this.bladeArcMap = new Map();
@@ -3473,6 +3794,8 @@
       this._clearMap(this.fxMap);
       this._clearMap(this.sawMap);
       this._clearMap(this.molotovMap);
+      this._clearMap(this.lobMap);
+      this._clearMap(this.hazardMap);
       this._clearMap(this.boltMap);
       this._clearMap(this.treadMap);
       this._clearMap(this.bladeArcMap);
@@ -3514,21 +3837,12 @@
       this.waterBump.offset.set(centerX * 12 * uvScaleX - time * 0.14, -centerZ * 9 * uvScaleZ + Math.sin(time * 0.65) * 0.025);
       this.waterCurrent.offset.set(centerX * 8 * uvScaleX - time * 0.28, -centerZ * 6 * uvScaleZ + Math.cos(time * 0.85) * 0.02);
       this.waterSparkle.offset.set(centerX * 10 * uvScaleX - time * 0.44, -centerZ * 7.5 * uvScaleZ + Math.sin(time * 1.35) * 0.025);
-      if (alienStage) {
-        const isMarsHive = stageIdx === 11 || stageIdx === 16;
-        const isCryo = stageIdx === 13 || stageIdx === 15;
-        const isTitan = stageIdx === 14;
-        const isCore = stageIdx === 19;
-        this.waterBaseMat.color.setHex(isMarsHive ? 0x5c1124 : isCryo ? 0x074e6e : isTitan ? 0x5c3d0c : isCore ? 0x450a2e : 0x341a66);
-        this.waterFlowMat.color.setHex(isMarsHive ? 0xfb7185 : isCryo ? 0x67e8f9 : isTitan ? 0xfbbf24 : isCore ? 0xf43f5e : 0xc084fc);
-        this.waterSparkleMat.color.setHex(isMarsHive ? 0xffe4e6 : isCryo ? 0xecfeff : isTitan ? 0xfef3c7 : 0xf5d0fe);
-        this.scene.background.setHex(isMarsHive ? 0x1f0d14 : isCryo ? 0x0b1929 : isTitan ? 0x1c170d : isCore ? 0x1a081d : 0x151026);
-      } else {
-        this.waterBaseMat.color.setHex(0x0b5d8a);
-        this.waterFlowMat.color.setHex(0x7dd3fc);
-        this.waterSparkleMat.color.setHex(0xe0f2fe);
-        this.scene.background.setHex(stageIdx % 3 === 1 ? 0x241d15 : 0x14201c);
-      }
+      const pal = STAGE_BIOME_PALETTES[Math.max(0, Math.min(STAGE_BIOME_PALETTES.length - 1, stageIdx || 0))];
+      this.waterBaseMat.color.setHex(pal.waterBase);
+      this.waterFlowMat.color.setHex(pal.waterFlow);
+      this.waterSparkleMat.color.setHex(pal.waterSparkle);
+      this.scene.background.setHex(pal.skyBg);
+      this.rimLight.color.setHex(pal.rimHex || (alienStage ? 0xc084fc : 0x38bdf8));
 
       if (snapX !== this._lastSnapX || snapZ !== this._lastSnapZ || tKey !== this._lastTerrainKey) {
         this._lastSnapX = snapX;
@@ -3671,13 +3985,24 @@
         this.playerGlow.color.setHex(masterFlags !== 0 ? 0xfbbf24 : 0x22d3ee);
         this.playerGlow.intensity = 1.35;
       }
-      const tur = mode === 'blade' ? (G.bladeAng || 0) : (mode === 'command' ? (G.radarAng || 0) : (G.turAng || 0));
+      const bladeSwinging = (G.bladeSwingT || 0) > 0;
+      const tur = (bladeSwinging || mode === 'blade') ? (G.bladeAng || 0) : (mode === 'command' ? (G.radarAng || 0) : (G.turAng || 0));
       const meleeScale = 1 + ((G.build && G.build.meleeReach) || 0);
       animateModel(this.playerMesh, dt, time, G.ang || 0, tur, { dashActive: G.dashActive > 0, meleeScale });
       this._alignGroundUnit(this.playerMesh, G.x, G.y, seed, Math.PI / 2 - (G.ang || 0), 0.72);
       if (this.playerMesh.userData && this.playerMesh.userData.turret) {
         this.playerMesh.userData.turret.rotation.y = (Math.PI / 2 - tur) - (Math.PI / 2 - (G.ang || 0));
+        if (this.playerMesh.userData.turretParts) {
+          const children = this.playerMesh.userData.turretParts.children;
+          for (let ci = 0; ci < children.length; ci++) {
+            if (children[ci].userData && children[ci].userData.isBarrelBlade) {
+              const bScale = bladeSwinging ? (1.22 * meleeScale) : (0.94 * meleeScale);
+              children[ci].scale.set(bScale, bScale, bScale);
+            }
+          }
+        }
       }
+      this.playerMesh.visible = !(G.ejectAnim && G.ejectAnim.active);
 
       // 2. Sync Enemies, Bosses & Pylons
       const seenEnemies = new Set();
@@ -3796,17 +4121,22 @@
         seenEB.add(eb._gid);
         let obj = this.eBulletMap.get(eb._gid);
         if (!obj) {
-          obj = createEnemyOrbProjectile(!!eb.slow);
+          obj = eb.kind === 'flame' ? createEnemyFlameProjectile3D() : createEnemyOrbProjectile(!!eb.slow);
           this.scene.add(obj);
           this.eBulletMap.set(eb._gid, obj);
         }
-        const baseScale = (eb.r && eb.r >= 8) ? 14.5 : 12.5;
-        const pulse = 1 + Math.sin(time * 22 + eb._gid) * 0.11;
+        const isFlame = eb.kind === 'flame';
+        const ageGrow = isFlame ? (1.0 + Math.max(0, 1 - (eb.life || 0.8) / 1.15) * 0.72) : 1.0;
+        const baseScale = isFlame ? (13.0 * ageGrow) : ((eb.r && eb.r >= 8) ? 14.0 : 12.0);
+        const pulse = 1 + Math.sin(time * 22 + eb._gid) * (isFlame ? 0.16 : 0.10);
         obj.scale.setScalar(baseScale * pulse);
         const bh = getEntityHeight(eb.x, eb.y, seed);
         const ang = Math.atan2(eb.vy, eb.vx);
-        obj.position.set(bx, bh + 18, bz);
+        obj.position.set(bx, bh + (isFlame ? 16 : 18), bz);
         obj.rotation.y = Math.PI / 2 - ang;
+        if (isFlame && obj.userData && obj.userData.plume) {
+          obj.userData.plume.rotation.z = time * 11 + eb._gid;
+        }
         animateModel(obj, dt, time, undefined, undefined, {});
       }
       for (const [id, obj] of this.eBulletMap.entries()) {
@@ -4013,18 +4343,100 @@
           const fade = Math.min(1, z.life / 0.65);
           const ud = obj.userData;
           if (ud) {
-            ud.baseMat.opacity = 0.56 * fade;
-            ud.ringMat.opacity = (0.82 + Math.sin(time * 10 + i) * 0.16) * fade;
+            if (ud.scorchMat) ud.scorchMat.opacity = 0.72 * fade;
+            ud.baseMat.opacity = 0.64 * fade;
+            ud.ringMat.opacity = (0.84 + Math.sin(time * 11 + i) * 0.16) * fade;
+            if (ud.fissureMat) ud.fissureMat.opacity = (0.76 + Math.sin(time * 15 + i) * 0.22) * fade;
+            if (ud.vortex) ud.vortex.rotation.z = time * 3.6 + i;
+            if (ud.blisters) {
+              for (const bl of ud.blisters) {
+                const pop = 0.65 + Math.abs(Math.sin(time * 7.5 + bl.phase)) * 0.85;
+                bl.mesh.scale.setScalar(pop * fade);
+              }
+            }
+            if (ud.sparks) {
+              for (const sp of ud.sparks) {
+                const cyc = (time * 1.45 + sp.phase) % 1;
+                sp.mesh.position.y = 0.12 + cyc * 1.35;
+                sp.mesh.position.x = Math.cos(sp.ang + time * 1.8) * sp.rad * (1 - cyc * 0.35);
+                sp.mesh.position.z = Math.sin(sp.ang + time * 1.8) * sp.rad * (1 - cyc * 0.35);
+                sp.mesh.scale.setScalar((1 - cyc * 0.7) * fade);
+              }
+            }
             for (const tg of ud.tongues) {
-              const flick = 0.78 + Math.sin(time * 16 + tg.phase) * 0.34;
+              const flick = 0.78 + Math.sin(time * 17 + tg.phase) * 0.36;
               tg.mesh.scale.y = tg.baseScaleY * flick * fade;
-              tg.mesh.rotation.y += dt * 3.5;
+              tg.mesh.rotation.y += dt * 3.8;
             }
           }
         }
       }
       for (const [k, obj] of this.molotovMap.entries()) {
         if (!seenZones.has(k)) { this.scene.remove(obj); this.molotovMap.delete(k); }
+      }
+
+      // Sync Parabolic 3D Lobbed Napalm Canisters
+      const seenLobs = new Set();
+      if (G.lobProjectiles && G.lobProjectiles.length) {
+        for (let i = 0; i < G.lobProjectiles.length; i++) {
+          const lp = G.lobProjectiles[i];
+          if (!lp._gid) lp._gid = this._nextId++;
+          seenLobs.add(lp._gid);
+          let obj = this.lobMap.get(lp._gid);
+          if (!obj) {
+            obj = createNapalmCanister3D(!!lp.evo);
+            obj.scale.setScalar(lp.evo ? 13.5 : 11.5);
+            this.scene.add(obj);
+            this.lobMap.set(lp._gid, obj);
+          }
+          const lx = (lp.x - cX) - halfW, lz = (lp.y - cY) - halfH;
+          const lh = getEntityHeight(lp.x, lp.y, seed);
+          obj.position.set(lx, lh + 15 + (lp.arcZ || 0), lz);
+          obj.rotation.y = Math.PI / 2 - (lp.ang || 0);
+          if (obj.userData && obj.userData.drumGroup) {
+            obj.userData.drumGroup.rotation.x = time * 14 + lp._gid;
+            obj.userData.drumGroup.rotation.z = time * 7;
+          }
+        }
+      }
+      for (const [k, obj] of this.lobMap.entries()) {
+        if (!seenLobs.has(k)) { this.scene.remove(obj); this.lobMap.delete(k); }
+      }
+
+      // Sync Interactive 3D Biome Field Hazards (Quicksand, Lava Pools, Ice Patches)
+      const seenHaz = new Set();
+      if (G.fieldHazards && G.fieldHazards.length) {
+        for (let i = 0; i < G.fieldHazards.length; i++) {
+          const hz = G.fieldHazards[i];
+          if (!hz._gid) hz._gid = this._nextId++;
+          const hx = (hz.x - cX) - halfW, hzz = (hz.y - cY) - halfH;
+          if (Math.abs(hx) > halfW + hz.r + 80 || Math.abs(hzz) > halfH + hz.r + 80) continue;
+          seenHaz.add(hz._gid);
+          let obj = this.hazardMap.get(hz._gid);
+          if (!obj) {
+            obj = createFieldHazard3D(hz.kind);
+            this.scene.add(obj);
+            this.hazardMap.set(hz._gid, obj);
+          }
+          const hh = getEntityHeight(hz.x, hz.y, seed);
+          obj.position.set(hx, hh + 2.2, hzz);
+          this._alignGroundUnit(obj, hz.x, hz.y, seed, 0, 0.85);
+          obj.scale.set(hz.r, Math.max(18, hz.r * 0.35), hz.r);
+          if (obj.userData) {
+            if (obj.userData.swirl) {
+              if (hz.kind === 'quicksand') obj.userData.swirl.rotation.y = -time * 2.4;
+              else obj.userData.swirl.rotation.z = time * 0.8;
+            }
+            if (obj.userData.blisters) {
+              for (const bl of obj.userData.blisters) {
+                bl.mesh.scale.setScalar(0.65 + Math.abs(Math.sin(time * 5.5 + bl.phase)) * 0.75);
+              }
+            }
+          }
+        }
+      }
+      for (const [k, obj] of this.hazardMap.entries()) {
+        if (!seenHaz.has(k)) { this.scene.remove(obj); this.hazardMap.delete(k); }
       }
 
       if (G._ffRadius > 0) {
@@ -4157,8 +4569,16 @@
           obj.scale.set(r, Math.min(48, r * 0.45), r);
           const prog = 1 - Math.max(0, ez.life / (ez.max || 1));
           if (obj.userData) {
-            obj.userData.ringMat.opacity = 0.55 + Math.sin(time * 14) * 0.25;
-            obj.userData.fillMat.opacity = ez.kind === 'mortar' ? (0.14 + prog * 0.34) : (0.28 * (1 - prog * 0.6));
+            obj.userData.ringMat.opacity = 0.58 + Math.sin(time * 14) * 0.26;
+            obj.userData.fillMat.opacity = ez.kind === 'mortar' ? (0.16 + prog * 0.36) : (0.30 * (1 - prog * 0.55));
+            if (obj.userData.innerRing && ez.kind === 'mortar') {
+              obj.userData.innerRing.scale.setScalar(Math.max(0.15, 1.0 - prog * 0.85));
+            }
+            if (obj.userData.bubbles) {
+              for (const bb of obj.userData.bubbles) {
+                bb.mesh.position.y = 0.12 + ((time * 1.1 + bb.phase) % 1) * 0.55;
+              }
+            }
           }
         }
       }
@@ -4226,7 +4646,11 @@
     createRailDrill3D,
     createGyroBoomerang3D,
     createWaveProjectile,
+    STAGE_BIOME_PALETTES,
     createEnemyOrbProjectile,
+    createEnemyFlameProjectile3D,
+    createNapalmCanister3D,
+    createFieldHazard3D,
     createAllyDrone,
     createKamikazeDrone,
     createTacticalMine,

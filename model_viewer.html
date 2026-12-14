@@ -363,6 +363,14 @@
     { id: 'e_mirror', cat: 'enemy', name: '[외계 S18] 미러 리플렉터 (Mirror Prism)', code: "createEnemyOrBossModel('mirror_prism')", desc: '반사 거울 장갑과 회전 십자 레이저를 구사하는 수정 성역 수호자.', build: () => M.createEnemyOrBossModel('mirror_prism', 0xe0f2fe), anim: 'standard' },
     { id: 'e_siphon', cat: 'enemy', name: '[외계 S19] 공허 흡수체 (Void Siphon)', code: "createEnemyOrBossModel('void_siphon')", desc: '초승달 암흑 고리로 중력 흡인장과 추적탄을 발사하는 정예체.', build: () => M.createEnemyOrBossModel('void_siphon', 0xa855f7), anim: 'standard' },
     { id: 'e_praetor', cat: 'enemy', name: '[외계 S20] 오메가 집행관 (Omega Praetor)', code: "createEnemyOrBossModel('omega_praetor')", desc: '외계 모성 코어를 지키는 황실 친위 기갑병. 차원 도약과 5연장 창격을 가한다.', build: () => M.createEnemyOrBossModel('omega_praetor', 0xfde047), anim: 'standard' },
+    { id: 'e_treant', cat: 'enemy', name: '[삼림 S1] 고목 수호기병 (Treant Mech)', code: "createEnemyOrBossModel('treant_mech')", desc: '고목 장갑과 수관 위장을 두른 삼림 방어 중기병.', build: () => M.createEnemyOrBossModel('treant_mech'), anim: 'standard' },
+    { id: 'e_sandworm', cat: 'enemy', name: '[사막 S2] 사막 모래지렁이 (Sand Worm)', code: "createEnemyOrBossModel('sand_worm')", desc: '모래지옥 분화구에서 솟구치는 4턱 거대 사막 괴수.', build: () => M.createEnemyOrBossModel('sand_worm'), anim: 'standard' },
+    { id: 'e_magma', cat: 'enemy', name: '[용암 S4] 용암 거신병 (Magma Golem)', code: "createEnemyOrBossModel('magma_golem')", desc: '현무암 거구와 마그마 코어 주먹으로 화염을 뿜는 거신.', build: () => M.createEnemyOrBossModel('magma_golem'), anim: 'standard' },
+    { id: 'e_stealth', cat: 'enemy', name: '[미래 S5] 네온 스텔스기 (Stealth Drone)', code: "createEnemyOrBossModel('stealth_drone')", desc: '초음속 회피 기동과 쌍발 전자기 레일건을 탑재한 미래형 델타익 드론.', build: () => M.createEnemyOrBossModel('stealth_drone'), anim: 'standard' },
+    { id: 'e_raptor', cat: 'enemy', name: '[원시 S6] 원시 사이버랩터 (Raptor-oid)', code: "createEnemyOrBossModel('raptor_oid')", desc: '원시 밀림을 누비며 도약 덮치기를 가하는 생체기계 랩터.', build: () => M.createEnemyOrBossModel('raptor_oid'), anim: 'standard' },
+    { id: 'e_mammoth', cat: 'enemy', name: '[빙하 S7] 빙하 맘모스전차 (Frost Mammoth)', code: "createEnemyOrBossModel('frost_mammoth')", desc: '쌍발 냉기 상아와 혹한 박격포를 탑재한 설원 중전차.', build: () => M.createEnemyOrBossModel('frost_mammoth'), anim: 'standard' },
+    { id: 'e_rspider', cat: 'enemy', name: '[소행성 S13] 소행성 레일거미 (Rail Spider)', code: "createEnemyOrBossModel('rail_spider')", desc: '4족 다리와 장포신 트윈 레일건을 갖춘 우주 저격 병기.', build: () => M.createEnemyOrBossModel('rail_spider'), anim: 'standard' },
+    { id: 'e_behemoth', cat: 'enemy', name: '[외계 S17] 제노 공성거수 (Xeno Behemoth)', code: "createEnemyOrBossModel('xeno_behemoth')", desc: '거대 생체 산성낭과 수정 돌격뿔을 지닌 4족 외계 공성 괴수.', build: () => M.createEnemyOrBossModel('xeno_behemoth', 0xf43f5e), anim: 'standard' },
 
     // 3. 보스 & 파일런 16종
     { id: 'b_nemesis', cat: 'boss', name: '보스: 뱅가드 네메시스', code: "createEnemyOrBossModel('nemesis')", desc: '중장갑 쌍포 지휘 전차.', build: () => M.createEnemyOrBossModel('nemesis', 0xef4444), anim: 'standard' },
@@ -399,6 +407,9 @@
     { id: 'w_wave_1', cat: 'proj', name: '충격파 웨이브 (각성)', code: 'createWaveProjectile(true)', desc: '다중 에너지 리본이 겹쳐진 각성 충격파.', build: () => M.createWaveProjectile(true), anim: 'bob' },
     { id: 'w_eorb_0', cat: 'proj', name: '적 에너지 탄환 (일반)', code: 'createEnemyOrbProjectile(false)', desc: '고시인성 백색 코어와 진홍 외곽 링이 결합된 적 탄환.', build: () => M.createEnemyOrbProjectile(false), anim: 'standard' },
     { id: 'w_eorb_1', cat: 'proj', name: '적 에너지 탄환 (보스/강화)', code: 'createEnemyOrbProjectile(true)', desc: '대형 스파이크 링과 발광 코어를 갖춘 강화 적 탄환.', build: () => M.createEnemyOrbProjectile(true), anim: 'standard' },
+    { id: 'w_eflame', cat: 'proj', name: '🔥 적 입체 화염방사 탄체 (강철 화염차·거신병)', code: 'createEnemyFlameProjectile3D()', desc: '평면 원반을 완전히 제거하고 마그마 코어와 다중 회전 화염 원뿔·연기로 구현한 입체 화염 탄체.', build: () => M.createEnemyFlameProjectile3D(), anim: 'spinSlow' },
+    { id: 'w_napalm_0', cat: 'proj', name: '🧨 네이팜 곡사 연료통 (일반)', code: 'createNapalmCanister3D(false)', desc: '포물선으로 회전 투척되어 착탄 시 화염 크레이터로 폭발하는 소이 연료 드럼.', build: () => M.createNapalmCanister3D(false), anim: 'spinSlow' },
+    { id: 'w_napalm_1', cat: 'proj', name: '🔥 네이팜 곡사 연료통 (각성 청염)', code: 'createNapalmCanister3D(true)', desc: '초고온 블루 플라즈마 도화선이 점화된 각성 네이팜 드럼.', build: () => M.createNapalmCanister3D(true), anim: 'spinSlow' },
 
     // 5. 드론 · 소환 · 설치물 6종
     { id: 'd_recon', cat: 'drone', name: '아군 정찰 드론 (Recon)', code: "createAllyDrone('recon')", desc: '플레이어 주위를 선회하며 속사 지원하는 경량 드론.', build: () => M.createAllyDrone('recon'), anim: 'standard' },
@@ -453,7 +464,17 @@
     { id: 'env_hive_pod', cat: 'env', name: '🛸 외계 환경: 하이브 포자낭 (hive_pod)', code: "createEnvObject('hive_pod')", desc: '화성·하이브 모성의 생체 포자 부화 구조물.', build: () => M.createEnvObject('hive_pod'), anim: 'none' },
     { id: 'env_ice_crys', cat: 'env', name: '🛸 외계 환경: 극저온 빙결정 (ice_crystal)', code: "createEnvObject('ice_crystal')", desc: '달 크레이터·유로파 심해 빙하의 결정 기둥.', build: () => M.createEnvObject('ice_crystal'), anim: 'none' },
     { id: 'env_warp_gate', cat: 'env', name: '🛸 외계 환경: 차원 워프 관문 (warp_gate)', code: "createEnvObject('warp_gate')", desc: '소행성대·명왕성 웜홀의 외계 공간 도약 아치.', build: () => M.createEnvObject('warp_gate'), anim: 'standard' },
-    { id: 'env_dyson', cat: 'env', name: '🛸 외계 환경: 다이슨 에너지 노드 (dyson_node)', code: "createEnvObject('dyson_node')", desc: '타이탄 제련소·외계 모성 코어의 항성 에너지 수집탑.', build: () => M.createEnvObject('dyson_node'), anim: 'standard' }
+    { id: 'env_dyson', cat: 'env', name: '🛸 외계 환경: 다이슨 에너지 노드 (dyson_node)', code: "createEnvObject('dyson_node')", desc: '타이탄 제련소·외계 모성 코어의 항성 에너지 수집탑.', build: () => M.createEnvObject('dyson_node'), anim: 'standard' },
+    { id: 'env_pine', cat: 'env', name: '🌲 바이옴 식생: 침엽수 삼림 (pine_tree)', code: "createEnvObject('pine_tree')", desc: 'S1 신록 삼림 및 S7 설원 고원의 다층 침엽수 군락.', build: () => M.createEnvObject('pine_tree'), anim: 'none' },
+    { id: 'env_cactus', cat: 'env', name: '🌵 바이옴 식생: 사막 선인장 (cactus)', code: "createEnvObject('cactus')", desc: 'S2 사막화 협곡 및 S9 황금 사막의 대형 사구아로 선인장.', build: () => M.createEnvObject('cactus'), anim: 'none' },
+    { id: 'env_deadtree', cat: 'env', name: '🪵 바이옴 식생: 사막화 고사목 (dead_tree)', code: "createEnvObject('dead_tree')", desc: '사막화 지대와 산성비 폐허에 선 뒤틀린 고사목.', build: () => M.createEnvObject('dead_tree'), anim: 'none' },
+    { id: 'env_jungle', cat: 'env', name: '🌴 원시시대 식생: 거대 야자·소철 (jungle_tree)', code: "createEnvObject('jungle_tree')", desc: 'S6 원시 쥐라기 거대밀림과 생체 모성의 발광 원시림.', build: () => M.createEnvObject('jungle_tree'), anim: 'none' },
+    { id: 'env_fossil', cat: 'env', name: '🦴 원시시대 지형: 거대 공룡 화석 (dino_fossil)', code: "createEnvObject('dino_fossil')", desc: '대지에 반쯤 묻힌 거대 공룡 흉곽 및 두개골 화석.', build: () => M.createEnvObject('dino_fossil'), anim: 'none' },
+    { id: 'env_cyber', cat: 'env', name: '🌃 미래시대 구조물: 사이버 네온 타워 (cyber_tower)', code: "createEnvObject('cyber_tower')", desc: 'S5 미래 사이버 요새의 홀로그램 링 송신 파일런.', build: () => M.createEnvObject('cyber_tower'), anim: 'standard' },
+    { id: 'env_lavavent', cat: 'env', name: '🌋 화산 지형: 용암 분화구 (lava_vent)', code: "createEnvObject('lava_vent')", desc: 'S4 화산 공창 및 S15 타이탄의 마그마 분출 화구.', build: () => M.createEnvObject('lava_vent'), anim: 'standard' },
+    { id: 'hz_quicksand', cat: 'fx', name: '⚠ 필드 기믹 장판: 모래지옥 (quicksand)', code: "createFieldHazard3D('quicksand')", desc: '전차를 중심으로 빨아들이고 감속시키는 회전 유사 소용돌이.', build: () => M.createFieldHazard3D('quicksand'), anim: 'spinY' },
+    { id: 'hz_lavapool', cat: 'fx', name: '🌋 필드 기믹 장판: 용암지대 (lava_pool)', code: "createFieldHazard3D('lava_pool')", desc: '기포가 끓어오르며 화상 피해를 입히는 용암 웅덩이.', build: () => M.createFieldHazard3D('lava_pool'), anim: 'spinY' },
+    { id: 'hz_icepatch', cat: 'fx', name: '🧊 필드 기믹 장판: 빙판 지대 (ice_patch)', code: "createFieldHazard3D('ice_patch')", desc: '서리 결정 테두리를 지닌 미끄러운 빙하 빙판.', build: () => M.createFieldHazard3D('ice_patch'), anim: 'none' }
   ];
 
   document.getElementById('catalogSummary').textContent =

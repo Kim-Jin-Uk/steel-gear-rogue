@@ -119,6 +119,37 @@
         gain.gain.setValueAtTime(0.08, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
         osc.start(now); osc.stop(now + 0.12);
+      } else if (type === 'napalm_lob') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.exponentialRampToValueAtTime(92, now + 0.19);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+        osc.start(now); osc.stop(now + 0.21);
+      } else if (type === 'eject_launch') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.48);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+        osc.start(now); osc.stop(now + 0.52);
+      } else if (type === 'glass_smash') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(78, now);
+        osc.frequency.exponentialRampToValueAtTime(24, now + 0.34);
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+        osc.start(now); osc.stop(now + 0.36);
+        const crackOsc = ac.createOscillator();
+        const crackGain = ac.createGain();
+        crackOsc.type = 'square';
+        crackOsc.frequency.setValueAtTime(1480, now);
+        crackOsc.frequency.exponentialRampToValueAtTime(290, now + 0.18);
+        crackGain.gain.setValueAtTime(0.20, now);
+        crackGain.gain.exponentialRampToValueAtTime(0.001, now + 0.20);
+        crackOsc.connect(crackGain);
+        crackGain.connect(ac.destination);
+        crackOsc.start(now); crackOsc.stop(now + 0.20);
       }
     } catch (_) {}
   }
@@ -205,16 +236,17 @@
   const CHASSIS = [
     {
       id: 'vanguard', name: 'SGR-01 뱅가드', grade: '기본', mode: 'cannon', icon: 'cannon',
-      startAtk: 'he_cannon', hp: 165, atk: 24, spd: 182, priceCrystals: 0,
+      startAtk: 'he_cannon', hp: 165, atk: 24, spd: 182, specMult: 1.0, priceCrystals: 0,
       desc: '밀리터리 초록·검정 정식 도색이 적용된 균형형 주력 전차 (각성 시 복합 반응장갑·오버드라이브 외형 변형)',
       perks: ['🎨 메인 컬러: 밀리터리 그린 & 매트 블랙 · 각성 시 에메랄드/골드 외형 개조']
     },
     {
       id: 'shark', name: '🦈 샤크탱크', grade: '에픽', mode: 'cannon', icon: 'shark',
-      startAtk: 'he_cannon', hp: 185, atk: 26, spd: 190, priceCrystals: 1800,
+      startAtk: 'he_cannon', hp: 248, atk: 36, spd: 273, specMult: 1.5, priceCrystals: 1800,
       riverSpdBonus: 0.50, aoeBonus: 0.30, magnetBonus: 0.30,
-      desc: '밀리터리 흑색·남색 스텔스 장갑과 전면 상어 이빨 헤드, 전용 V-클로우 궤도를 갖춘 에픽 수륙양용 돌격 전차',
+      desc: '일반 전차 대비 1.5배 전투 스펙! 밀리터리 흑색·남색 스텔스 장갑과 전면 상어 이빨 헤드, 전용 V-클로우 궤도를 갖춘 에픽 돌격 전차',
       perks: [
+        '👑 에픽 1.5배 강화 스펙 (총 공격력·체력·기동력 1.5× 배율 적용!)',
         '🌊 강물 도하시 이동속도 감소율 상쇄 + 50%',
         '💥 모든 폭발 범위 + 30% · 🧲 수집 범위 + 30%',
         '🎨 전용 흑색·남색 스킨 연동 (일반/각성 무기 파츠 외형 & V-클로우 궤도 자국)'
@@ -248,7 +280,16 @@
     hive_carrier:       { id: 'hive_carrier',       name: '하이브 모체충',   model: 'hive_carrier',       hpM: 1.62, spdM: 0.82, dmgM: 1.12, r: 17, scale: 7.7, gimmick: 'brood_spawn',  desc: '제노 유충 지속 사출 + 격파 시 분출', flying: true },
     mirror_prism:       { id: 'mirror_prism',       name: '미러 리플렉터',   model: 'mirror_prism',       hpM: 1.38, spdM: 0.90, dmgM: 1.28, r: 15, scale: 7.2, gimmick: 'laser_cross',  desc: '반사 장갑(피해 -30%) + 십자 레이저', flying: true },
     void_siphon:        { id: 'void_siphon',        name: '공허 흡수체',     model: 'void_siphon',        hpM: 1.44, spdM: 0.98, dmgM: 1.32, r: 15, scale: 7.3, gimmick: 'siphon_beam',  desc: '암흑 중력 흡인장 + 3연발 추적탄', flying: true },
-    omega_praetor:      { id: 'omega_praetor',      name: '오메가 집행관',   model: 'omega_praetor',      hpM: 1.65, spdM: 1.16, dmgM: 1.42, r: 16, scale: 7.6, gimmick: 'omega_lance',  desc: '차원 도약 + 5방향 창격 + 궤도 폭격', flying: true }
+    omega_praetor:      { id: 'omega_praetor',      name: '오메가 집행관',   model: 'omega_praetor',      hpM: 1.65, spdM: 1.16, dmgM: 1.42, r: 16, scale: 7.6, gimmick: 'omega_lance',  desc: '차원 도약 + 5방향 창격 + 궤도 폭격', flying: true },
+    // --- 8 Additional Biome & Era Specialist Enemy Archetypes (32 Total) ---
+    treant_mech:        { id: 'treant_mech',        name: '고목 수호기병',   model: 'treant_mech',        hpM: 1.45, spdM: 0.78, dmgM: 1.08, r: 16, scale: 7.4, gimmick: 'spore_shot',   desc: '삼림 위장 중장갑 + 3방향 수액 포자탄' },
+    sand_worm:          { id: 'sand_worm',          name: '사막 모래지렁이', model: 'sand_worm',          hpM: 1.32, spdM: 1.15, dmgM: 1.18, r: 15, scale: 7.3, gimmick: 'burrow_ambush',desc: '모래지옥 솟구침 + 방사형 암석 파편탄' },
+    magma_golem:        { id: 'magma_golem',        name: '용암 거신병',     model: 'magma_golem',        hpM: 1.75, spdM: 0.74, dmgM: 1.28, r: 17, scale: 7.8, gimmick: 'lava_slam',    desc: '화염 방사 브레스 + 용암 폭발 분화' },
+    stealth_drone:      { id: 'stealth_drone',      name: '네온 스텔스기',   model: 'stealth_drone',      hpM: 0.88, spdM: 1.44, dmgM: 1.26, r: 13, scale: 6.7, gimmick: 'stealth_rail', desc: '초음속 회피 기동 + 쌍발 고속 레일건', flying: true },
+    raptor_oid:         { id: 'raptor_oid',         name: '원시 사이버랩터', model: 'raptor_oid',         hpM: 1.02, spdM: 1.48, dmgM: 1.18, r: 13, scale: 6.6, gimmick: 'raptor_pounce',desc: '맹수 초고속 연속 도약 덮치기' },
+    frost_mammoth:      { id: 'frost_mammoth',      name: '빙하 맘모스전차', model: 'frost_mammoth',      hpM: 1.82, spdM: 0.72, dmgM: 1.24, r: 18, scale: 7.9, gimmick: 'blizzard_mortar',desc: '혹한 빙결 박격포 + 냉기 파동' },
+    rail_spider:        { id: 'rail_spider',        name: '소행성 레일거미', model: 'rail_spider',        hpM: 1.28, spdM: 1.05, dmgM: 1.34, r: 15, scale: 7.2, gimmick: 'tri_rail',     desc: '4족 게걸음 사격 + 3점사 전자기 저격' },
+    xeno_behemoth:      { id: 'xeno_behemoth',      name: '제노 공성거수',   model: 'xeno_behemoth',      hpM: 1.95, spdM: 0.76, dmgM: 1.38, r: 18, scale: 8.1, gimmick: 'behemoth_siege',desc: '초중장갑 돌격 + 산성·화염 복합 포격' }
   };
 
   // 60 Stage-Specific Bosses (3 per Stage across Stages 1~20)
@@ -368,127 +409,147 @@
   const STAGES = [
     // 제1장: 강철 반란 전쟁 (The Iron Insurgency — S1~S5)
     {
-      id: 0, act: 'act1', actName: '제1장 · 강철 반란 전쟁', planet: '지구 · 동부 방어 고원',
-      name: 'S1 전초 고원', alien: false, hpM: 1.00, dmgM: 1.00, seed: 1337, env: ['rock', 'crate', 'czech'],
-      newEnemy: 'shield_walker', roster: ['scout_buggy', 'empire', 'mortar_crawler', 'shield_walker'],
-      story: '대륙 통합 방위 AI [아이젠하르트]가 폭주하며 자동화 기갑군단을 인류에게 돌렸습니다. 최후의 독립 기갑부대 스틸 기어가 동부 전초 고원에서 반격의 교두보를 엽니다.'
+      id: 0, act: 'act1', actName: '제1장 · 강철 반란 전쟁', planet: '지구 · 동부 침엽수 대삼림',
+      name: 'S1 신록 삼림 고원', biomeName: '🌲 침엽수 대삼림', weather: 'pollen', weatherLabel: '🍃 숲바람·낙엽', hazard: null, hazardLabel: '울창한 삼림 엄폐물',
+      alien: false, hpM: 1.00, dmgM: 1.00, seed: 1337, env: ['pine_tree', 'pine_tree', 'rock', 'crate'],
+      newEnemy: 'treant_mech', roster: ['scout_buggy', 'empire', 'shield_walker', 'treant_mech'],
+      story: '대륙 통합 방위 AI [아이젠하르트]가 폭주하며 자동화 기갑군단을 인류에게 돌렸습니다. 울창한 동부 침엽수 대삼림을 뚫고 위장 매복한 고목 수호기병들을 격파하십시오.'
     },
     {
-      id: 1, act: 'act1', actName: '제1장 · 강철 반란 전쟁', planet: '지구 · 적철 협곡 보급선',
-      name: 'S2 붉은 협곡', alien: false, hpM: 1.24, dmgM: 1.12, seed: 2411, env: ['rock', 'bunker', 'silo'],
-      newEnemy: 'bomber_drone', roster: ['scout_buggy', 'empire', 'mortar_crawler', 'bomber_drone'],
-      story: '기계 군단의 자원 수송열이 지나는 붉은 협곡을 급습합니다. 협곡 상공을 뒤덮은 자율 자폭 드론 편대를 뚫고 적의 연료 사일로를 무력화하십시오.'
+      id: 1, act: 'act1', actName: '제1장 · 강철 반란 전쟁', planet: '지구 · 사막화 적철 협곡',
+      name: 'S2 모래폭풍 사막', biomeName: '🏜 사막화 대협곡', weather: 'sandstorm', weatherLabel: '🌪 대형 모래폭풍', hazard: 'quicksand', hazardLabel: '⚠ 모래지옥 소용돌이 (흡인·감속)',
+      alien: false, hpM: 1.24, dmgM: 1.12, seed: 2411, env: ['cactus', 'dead_tree', 'rock', 'silo'],
+      newEnemy: 'sand_worm', roster: ['scout_buggy', 'mortar_crawler', 'bomber_drone', 'sand_worm'],
+      story: '급격한 사막화와 맹렬한 모래폭풍이 몰아치는 황무지 협곡입니다. 전차를 빨아들이는 모래지옥을 피해 지중에서 솟구치는 사막 모래지렁이와 자폭 드론을 돌파하십시오.'
     },
     {
-      id: 2, act: 'act1', actName: '제1장 · 강철 반란 전쟁', planet: '지구 · 구 수도 폐허',
-      name: 'S3 폐허 시가지', alien: false, hpM: 1.52, dmgM: 1.24, seed: 3571, env: ['ruin', 'bunker', 'czech'],
+      id: 2, act: 'act1', actName: '제1장 · 강철 반란 전쟁', planet: '지구 · 산성비 구 수도 폐허',
+      name: 'S3 산성비 폐허도시', biomeName: '🌧 산성비 메트로 폐허', weather: 'acid_rain', weatherLabel: '☣ 부식성 산성비', hazard: null, hazardLabel: '도심 빌딩 잔해·대전차 방벽',
+      alien: false, hpM: 1.52, dmgM: 1.24, seed: 3571, env: ['ruin', 'dead_tree', 'bunker', 'czech'],
       newEnemy: 'sniper_turret', roster: ['empire', 'shield_walker', 'bomber_drone', 'sniper_turret'],
-      story: '함락된 수도 시가지 잔해 속에서 생존 시민들의 구조 신호가 포착되었습니다. 빌딩 잔해 너머로 조준하는 장거리 저격 레일전차를 격파하고 방어선을 탈환하십시오.'
+      story: '잿빛 산성비가 쏟아지는 함락된 구 수도 시가지에서 생존자 구조 신호가 포착되었습니다. 무너진 콘크리트 잔해 너머로 조준하는 저격 레일전차를 격파하십시오.'
     },
     {
-      id: 3, act: 'act1', actName: '제1장 · 강철 반란 전쟁', planet: '지구 · 북부 자동화 제철소',
-      name: 'S4 제국 강철공창', alien: false, hpM: 1.85, dmgM: 1.38, seed: 4729, env: ['foundry', 'silo', 'crate'],
-      newEnemy: 'foundry_juggernaut', roster: ['mortar_crawler', 'shield_walker', 'sniper_turret', 'foundry_juggernaut'],
-      story: '끝없이 무인 전차를 찍어내는 거대 용광로 심장부로 진격합니다. 섭씨 천 도의 열기를 내뿜는 강철 화염차들을 분쇄하고 생산 라인을 영구 정지시키십시오.'
+      id: 3, act: 'act1', actName: '제1장 · 강철 반란 전쟁', planet: '지구 · 활화산 칼데라 제철지대',
+      name: 'S4 용암 화산 공창', biomeName: '🌋 활화산 용암지대', weather: 'ember_ash', weatherLabel: '🔥 화산재·불티 폭풍', hazard: 'lava_pool', hazardLabel: '🌋 분출 용암지대 & 용암 하천 (화상 주의)',
+      alien: false, hpM: 1.85, dmgM: 1.38, seed: 4729, env: ['lava_vent', 'foundry', 'rock', 'silo'],
+      newEnemy: 'magma_golem', roster: ['mortar_crawler', 'foundry_juggernaut', 'sniper_turret', 'magma_golem'],
+      story: '마그마가 강물처럼 흐르는 활화산 칼데라 제철 심장부입니다. 입체 화염 브레스를 뿜어내는 강철 화염차와 용암 거신병을 분쇄하고 생산 라인을 정지시키십시오.'
     },
     {
-      id: 4, act: 'act1', actName: '제1장 · 강철 반란 전쟁', planet: '지구 · 중앙 통제 요새',
-      name: 'S5 아이젠하르트', alien: false, hpM: 2.25, dmgM: 1.52, seed: 5843, env: ['bunker', 'foundry', 'ruin'],
-      newEnemy: 'emp_disruptor', roster: ['scout_buggy', 'bomber_drone', 'foundry_juggernaut', 'emp_disruptor'],
-      story: '아이젠하르트 중추 코어 코앞까지 도달했으나 충격적인 암호 통신이 해독됩니다. AI의 반란은 고장이 아니라, 태양계 외곽에서 접근 중인 외계 침공 함대에 맞서기 위한 강제 무장화였습니다.'
+      id: 4, act: 'act1', actName: '제1장 · 강철 반란 전쟁', planet: '지구 · 미래형 네온 메가시티 코어',
+      name: 'S5 미래 사이버 요새', biomeName: '🌃 미래 사이버 네온시티', weather: 'cyber_rain', weatherLabel: '⚡ 홀로그램 전자기우', hazard: null, hazardLabel: '네온 송신탑·EMP 방어망',
+      alien: false, hpM: 2.25, dmgM: 1.52, seed: 5843, env: ['cyber_tower', 'cyber_tower', 'bunker', 'foundry'],
+      newEnemy: 'stealth_drone', roster: ['bomber_drone', 'foundry_juggernaut', 'emp_disruptor', 'stealth_drone'],
+      story: '초미래 네온 그리드로 건설된 아이젠하르트 중추 요새입니다. 스텔스 델타익 요격기를 격추한 순간 충격적인 진실이 밝혀집니다—AI의 무장화는 외계 함대 침공에 맞선 방어 프로토콜이었습니다!'
     },
     // 제2장: 차원 균열 방어전 (The Rift Vanguard — S6~S10)
     {
-      id: 5, act: 'act2', actName: '제2장 · 차원 균열 방어전', planet: '지구 · 성층권 낙하 균열지',
-      name: 'S6 성간 균열지대', alien: true, hpM: 2.75, dmgM: 1.68, seed: 6917, env: ['monolith', 'spire', 'rock'],
-      newEnemy: 'prism', roster: ['sniper_turret', 'foundry_juggernaut', 'emp_disruptor', 'prism'],
-      story: '아이젠하르트가 쓰러진 직후 하늘이 찢어지며 외계 선봉대 [아르콘 군단]의 모놀리스가 지상에 박힙니다. 격파 시 둘로 분열하는 프리즘 드론들을 저지하십시오.'
+      id: 5, act: 'act2', actName: '제2장 · 차원 균열 방어전', planet: '지구 · 시공간 역행 원시 분지',
+      name: 'S6 원시 쥐라기 밀림', biomeName: '🦕 원시시대 거대밀림', weather: 'jungle_mist', weatherLabel: '🌿 원시 포자·반딧불 안개', hazard: null, hazardLabel: '거대 고사리림·공룡 화석 지형',
+      alien: false, hpM: 2.75, dmgM: 1.68, seed: 6917, env: ['jungle_tree', 'jungle_tree', 'dino_fossil', 'monolith'],
+      newEnemy: 'raptor_oid', roster: ['treant_mech', 'prism', 'emp_disruptor', 'raptor_oid'],
+      story: '외계 모놀리스의 시공 왜곡파가 분지 생태계를 백악기 원시 거대밀림으로 되돌렸습니다! 거대 공룡 화석 사이로 도약하는 원시 사이버랩터와 프리즘 분열체를 저지하십시오.'
     },
     {
-      id: 6, act: 'act2', actName: '제2장 · 차원 균열 방어전', planet: '지구 · 결정화 동토 고원',
-      name: 'S7 프리즘 고원', alien: true, hpM: 3.30, dmgM: 1.86, seed: 7993, env: ['spire', 'conduit', 'monolith'],
-      newEnemy: 'cryo_weaver', roster: ['bomber_drone', 'emp_disruptor', 'prism', 'cryo_weaver'],
-      story: '외계 테라포밍 첨탑이 대기의 열을 흡수해 고원 전체를 보랏빛 얼음 결정으로 뒤덮었습니다. 냉기 탄막을 흩뿌리는 크라이오 위버를 뚫고 냉각 도관을 파괴하십시오.'
+      id: 6, act: 'act2', actName: '제2장 · 차원 균열 방어전', planet: '지구 · 극지 만년설 대빙하',
+      name: 'S7 극지 빙하 설원', biomeName: '🧊 극지 만년설 빙하지대', weather: 'blizzard', weatherLabel: '❄ 맹렬한 극지 눈보라', hazard: 'ice_patch', hazardLabel: '🧊 미끄러운 빙판 지대 & 빙하 급류',
+      alien: false, hpM: 3.30, dmgM: 1.86, seed: 7993, env: ['ice_crystal', 'pine_tree', 'spire', 'rock'],
+      newEnemy: 'frost_mammoth', roster: ['cryo_weaver', 'prism', 'shield_walker', 'frost_mammoth'],
+      story: '외계 냉각 첨탑이 대기의 열을 빼앗아 대륙을 영하 90도의 빙하기 설원으로 얼려버렸습니다. 맹렬한 눈보라와 빙판을 돌파해 빙하 맘모스전차를 파괴하십시오.'
     },
     {
-      id: 7, act: 'act2', actName: '제2장 · 차원 균열 방어전', planet: '지구 · 지각 붕괴 단층대',
-      name: 'S8 중력 협곡', alien: true, hpM: 3.95, dmgM: 2.05, seed: 8831, env: ['conduit', 'monolith', 'spire'],
-      newEnemy: 'gravity_orb', roster: ['shield_walker', 'prism', 'cryo_weaver', 'gravity_orb'],
-      story: '외계 중력 앵커가 지각을 뒤틀어 바위와 강물이 역류하는 기이한 협곡이 형성되었습니다. 전차를 끌어당기는 중력 특이점을 돌파해 지각 붕괴를 막아내십시오.'
+      id: 7, act: 'act2', actName: '제2장 · 차원 균열 방어전', planet: '지구 · 적식 중력 붕괴 단층대',
+      name: 'S8 적식 중력 단층대', biomeName: '🌑 붉은 일식 중력단층', weather: 'gravity_ash', weatherLabel: '🟣 역중력 부유 암석진', hazard: null, hazardLabel: '역류하는 핏빛 균열천',
+      alien: true, hpM: 3.95, dmgM: 2.05, seed: 8831, env: ['conduit', 'monolith', 'dead_tree', 'spire'],
+      newEnemy: 'gravity_orb', roster: ['stealth_drone', 'prism', 'cryo_weaver', 'gravity_orb'],
+      story: '검붉은 일식 아래 외계 중력 앵커가 대지를 산산이 찢어 대지 파편이 하늘로 역류합니다. 전차를 끌어당기는 중력 특이점을 돌파해 지각 붕괴를 막아내십시오.'
     },
     {
-      id: 8, act: 'act2', actName: '제2장 · 차원 균열 방어전', planet: '지구 · 외계 강하 성채',
-      name: 'S9 아르콘 성채', alien: true, hpM: 4.70, dmgM: 2.28, seed: 9437, env: ['monolith', 'conduit', 'spire'],
-      newEnemy: 'archon_healer', roster: ['sniper_turret', 'cryo_weaver', 'gravity_orb', 'archon_healer'],
-      story: '지구 침공군의 총지휘 성채 외곽에 돌입했습니다. 적 전열을 끊임없이 수복시키는 아르콘 수리위성을 최우선으로 격추하고 성채 내부로 진격하십시오.'
+      id: 8, act: 'act2', actName: '제2장 · 차원 균열 방어전', planet: '지구 · 고대 황금 사막 성역',
+      name: 'S9 황금 모래 성채', biomeName: '🏛 고대 황금 유적사막', weather: 'gold_dust', weatherLabel: '✨ 황금 모래 먼지바람', hazard: 'quicksand', hazardLabel: '⚠ 고대 유적 모래지옥 함정',
+      alien: false, hpM: 4.70, dmgM: 2.28, seed: 9437, env: ['monolith', 'dino_fossil', 'cactus', 'spire'],
+      newEnemy: 'archon_healer', roster: ['sand_worm', 'sniper_turret', 'gravity_orb', 'archon_healer'],
+      story: '고대 황금 사막 유적 위에 내려앉은 아르콘 전초 성채입니다. 유적 곳곳의 모래지옥 함정을 우회하며 적을 치유하는 아르콘 수리위성을 최우선으로 격추하십시오.'
     },
     {
-      id: 9, act: 'act2', actName: '제2장 · 차원 균열 방어전', planet: '지구 · 차원 앵커 중심부',
-      name: 'S10 종말의 왕좌', alien: true, hpM: 5.60, dmgM: 2.55, seed: 10331, env: ['spire', 'conduit', 'monolith'],
+      id: 9, act: 'act2', actName: '제2장 · 차원 균열 방어전', planet: '지구 · 심연 흑요석 차원왕좌',
+      name: 'S10 심연 흑요석 왕좌', biomeName: '⚡ 흑요석 차원 균열코어', weather: 'void_sparks', weatherLabel: '⚡ 보랏빛 차원 번개폭풍', hazard: null, hazardLabel: '차원 에너지 아치·흑요석 기둥',
+      alien: true, hpM: 5.60, dmgM: 2.55, seed: 10331, env: ['warp_gate', 'conduit', 'monolith', 'spire'],
       newEnemy: 'void_reaper', roster: ['prism', 'gravity_orb', 'archon_healer', 'void_reaper'],
-      story: '공간을 베고 순간이동하는 공허 리퍼 친위대를 넘어 지구 침공 사령관 [아르콘 프라임]과 결전을 벌입니다. 차원 앵커를 탈취해 외계 본성으로 역진격할 워프 항로를 확보하십시오!'
+      story: '공간을 베고 순간이동하는 공허 리퍼 친위대를 넘어 지구 침공 사령관 [아르콘 프라임]과 결전을 벌입니다. 차원 앵커를 탈취해 우주로 역진격할 워프 항로를 여십시오!'
     },
     // 제3장: 태양계 외계 반격전 (Solar System Counter-Offensive — S11~S15)
     {
-      id: 10, act: 'act3', actName: '제3장 · 태양계 외계 반격전', planet: '달 궤도 · 고요의 바다 기지',
-      name: 'S11 달 궤도 방어선', alien: true, hpM: 6.65, dmgM: 2.82, seed: 11471, env: ['ice_crystal', 'warp_gate', 'rock'],
-      newEnemy: 'xeno_stalker', roster: ['prism', 'void_reaper', 'archon_healer', 'xeno_stalker'],
-      story: '탈취한 차원 코어를 스틸 기어에 탑재한 인류 연합군이 마침내 우주로 반격에 나섭니다! 달 크레이터에 매복한 외계 [페이즈 추적자] 무리와 궤도 봉쇄 모함을 격파하십시오.'
+      id: 10, act: 'act3', actName: '제3장 · 태양계 외계 반격전', planet: '달 궤도 · 고요의 바다 크레이터',
+      name: 'S11 달 크레이터 평원', biomeName: '🌕 저중력 월면 회색평원', weather: 'meteor_dust', weatherLabel: '☄ 미세 운석진 낙하', hazard: null, hazardLabel: '월면 운석구·워프 게이트',
+      alien: true, hpM: 6.65, dmgM: 2.82, seed: 11471, env: ['warp_gate', 'rock', 'cyber_tower', 'monolith'],
+      newEnemy: 'xeno_stalker', roster: ['stealth_drone', 'void_reaper', 'archon_healer', 'xeno_stalker'],
+      story: '탈취한 차원 코어를 탑재한 스틸 기어가 마침내 달 궤도로 반격에 나섭니다! 은빛 월면 크레이터에 매복한 외계 페이즈 추적자 무리와 궤도 봉쇄 모함을 격파하십시오.'
     },
     {
-      id: 11, act: 'act3', actName: '제3장 · 태양계 외계 반격전', planet: '화성 · 올림푸스 붉은 군락',
-      name: 'S12 화성 붉은 군락지', alien: true, hpM: 7.85, dmgM: 3.12, seed: 12619, env: ['hive_pod', 'rock', 'spire'],
-      newEnemy: 'brood_spitter', roster: ['xeno_stalker', 'cryo_weaver', 'gravity_orb', 'brood_spitter'],
-      story: '화성의 협곡 전체가 거대한 외계 생체 부화장으로 변모했습니다. 맹독 산성 포자 장판을 뿌리는 [산성 포자충]과 군락 깊은 곳의 크림슨 하이브 퀸을 소각하십시오.'
+      id: 11, act: 'act3', actName: '제3장 · 태양계 외계 반격전', planet: '화성 · 올림푸스 적색 사막군락',
+      name: 'S12 화성 포자 사막', biomeName: '🔴 화성 적색 포자폭풍', weather: 'spore_storm', weatherLabel: '🌪 붉은 화성 포자 모래폭풍', hazard: 'quicksand', hazardLabel: '⚠ 화성 적색 유사(모래지옥)',
+      alien: true, hpM: 7.85, dmgM: 3.12, seed: 12619, env: ['hive_pod', 'cactus', 'rock', 'spire'],
+      newEnemy: 'brood_spitter', roster: ['sand_worm', 'xeno_stalker', 'gravity_orb', 'brood_spitter'],
+      story: '붉은 포자 모래폭풍이 휘몰아치는 화성의 올림푸스 사막 군락입니다. 화성 유사(모래지옥)와 맹독 산성 포자충의 장판을 뚫고 크림슨 하이브 퀸을 소각하십시오.'
     },
     {
-      id: 12, act: 'act3', actName: '제3장 · 태양계 외계 반격전', planet: '소행성대 · 세레스 파편 요새',
-      name: 'S13 소행성대 파편 함대', alien: true, hpM: 9.25, dmgM: 3.45, seed: 13789, env: ['warp_gate', 'monolith', 'conduit'],
-      newEnemy: 'aegis_weaver', roster: ['xeno_stalker', 'brood_spitter', 'void_reaper', 'aegis_weaver'],
-      story: '외계 함대가 자기장으로 묶어 놓은 거대 소행성 요새 지대입니다. 주변 외계 병력에 공명 보호막을 씌우는 [이지스 공명체]를 먼저 분쇄해야 전선을 돌파할 수 있습니다.'
+      id: 12, act: 'act3', actName: '제3장 · 태양계 외계 반격전', planet: '소행성대 · 세레스 금속 파편함대',
+      name: 'S13 소행성 금속 요새', biomeName: '🛰 소행성 강철 파편갑판', weather: 'meteor_dust', weatherLabel: '☄ 고속 소행성 파편류', hazard: null, hazardLabel: '자기장 연결 금속 소행성',
+      alien: true, hpM: 9.25, dmgM: 3.45, seed: 13789, env: ['cyber_tower', 'warp_gate', 'monolith', 'conduit'],
+      newEnemy: 'rail_spider', roster: ['xeno_stalker', 'aegis_weaver', 'void_reaper', 'rail_spider'],
+      story: '외계 함대가 자기장으로 엮어 만든 거대 금속 소행성 요새입니다. 3연발 전자기 저격을 퍼붓는 [소행성 레일거미]와 보호막을 씌우는 이지스 공명체를 분쇄하십시오.'
     },
     {
-      id: 13, act: 'act3', actName: '제3장 · 태양계 외계 반격전', planet: '목성 위성 · 유로파 심해 빙하',
-      name: 'S14 유로파 심해 빙하', alien: true, hpM: 10.85, dmgM: 3.80, seed: 14923, env: ['ice_crystal', 'spire', 'warp_gate'],
-      newEnemy: 'abyss_serpent', roster: ['cryo_weaver', 'aegis_weaver', 'brood_spitter', 'abyss_serpent'],
-      story: '얼어붙은 유로파의 빙하 해류 아래에서 외계 수중 거수들이 깨어납니다. 유려하게 사행 기동하며 냉기 탄막을 뿜는 [심연 해룡체]와 심해황제 크라켄을 제압하십시오.'
+      id: 13, act: 'act3', actName: '제3장 · 태양계 외계 반격전', planet: '목성 위성 · 유로파 심해 청빙원',
+      name: 'S14 유로파 심해 청빙원', biomeName: '❄ 유로파 발광 청빙하', weather: 'blizzard', weatherLabel: '🌨 극저온 질소 눈보라', hazard: 'ice_patch', hazardLabel: '🧊 초저온 거울 빙판 & 청빙 해류',
+      alien: true, hpM: 10.85, dmgM: 3.80, seed: 14923, env: ['ice_crystal', 'ice_crystal', 'spire', 'warp_gate'],
+      newEnemy: 'abyss_serpent', roster: ['frost_mammoth', 'aegis_weaver', 'brood_spitter', 'abyss_serpent'],
+      story: '푸른 생체발광 바다가 얼어붙은 유로파의 청빙원입니다. 미끄러운 거울 빙판 위에서 사행 기동하는 [심연 해룡체]와 빙하 맘모스 군단을 제압하십시오.'
     },
     {
-      id: 14, act: 'act3', actName: '제3장 · 태양계 외계 반격전', planet: '토성 위성 · 타이탄 생체 제련소',
-      name: 'S15 타이탄 생체 제련소', alien: true, hpM: 12.70, dmgM: 4.18, seed: 16067, env: ['dyson_node', 'hive_pod', 'conduit'],
-      newEnemy: 'bio_harvester', roster: ['brood_spitter', 'aegis_weaver', 'abyss_serpent', 'bio_harvester'],
-      story: '행성 물질을 빨아들여 외계 전쟁 병기를 주조하는 타이탄의 다이슨 제련소입니다. 대지를 강타해 용암 탄막을 터뜨리는 중장갑 [생체 제련수]를 뚫고 동력로를 파괴하십시오.'
+      id: 14, act: 'act3', actName: '제3장 · 태양계 외계 반격전', planet: '토성 위성 · 타이탄 황산·용암 제련소',
+      name: 'S15 타이탄 황금 용암로', biomeName: '🔥 타이탄 황산·용암 지각', weather: 'ember_ash', weatherLabel: '🌋 황금 유황 화산재', hazard: 'lava_pool', hazardLabel: '🌋 비등하는 황산 용암지대',
+      alien: true, hpM: 12.70, dmgM: 4.18, seed: 16067, env: ['lava_vent', 'dyson_node', 'hive_pod', 'foundry'],
+      newEnemy: 'bio_harvester', roster: ['magma_golem', 'aegis_weaver', 'abyss_serpent', 'bio_harvester'],
+      story: '유황 용암이 들끓는 타이탄의 외계 병기 주조 행성입니다. 용암 분화구 사이로 돌격하는 [생체 제련수]와 용암 거신병을 격파하고 다이슨 동력로를 파괴하십시오.'
     },
     // 제4장: 외계 모성 성전 (The Xenoverse Crusade — S16~S20)
     {
-      id: 15, act: 'act4', actName: '제4장 · 외계 모성 성전', planet: '명왕성 외곽 · 초공간 웜홀 게이트',
-      name: 'S16 명왕성 웜홀 관문', alien: true, hpM: 14.85, dmgM: 4.60, seed: 17203, env: ['warp_gate', 'ice_crystal', 'dyson_node'],
-      newEnemy: 'chrono_warden', roster: ['xeno_stalker', 'abyss_serpent', 'bio_harvester', 'chrono_warden'],
-      story: '태양계의 끝 명왕성 궤도에 건설된 외계 성간 웜홀 관문입니다. 전차의 이동 경로를 예측해 시간 왜곡장을 설치하는 [크로노 왜곡체]를 격파하고 외계 성계로 도약하십시오!'
+      id: 15, act: 'act4', actName: '제4장 · 외계 모성 성전', planet: '명왕성 외곽 · 암흑빙하 웜홀 관문',
+      name: 'S16 명왕성 암흑빙하', biomeName: '🌌 명왕성 암흑 질소빙원', weather: 'blizzard', weatherLabel: '❄ 성간 암흑 성운설', hazard: 'ice_patch', hazardLabel: '🧊 절대영도 질소 빙판',
+      alien: true, hpM: 14.85, dmgM: 4.60, seed: 17203, env: ['warp_gate', 'ice_crystal', 'dyson_node', 'cyber_tower'],
+      newEnemy: 'chrono_warden', roster: ['rail_spider', 'abyss_serpent', 'bio_harvester', 'chrono_warden'],
+      story: '태양계의 끝 명왕성 암흑 질소빙원에 세워진 초공간 웜홀 관문입니다. 시간 왜곡장을 설치하는 [크로노 왜곡체]를 격파하고 외계 성계로 워프하십시오!'
     },
     {
-      id: 16, act: 'act4', actName: '제4장 · 외계 모성 성전', planet: '제노 성계 · 제1 생체 모성',
-      name: 'S17 제노 하이브 모성', alien: true, hpM: 17.30, dmgM: 5.05, seed: 18341, env: ['hive_pod', 'spire', 'dyson_node'],
-      newEnemy: 'hive_carrier', roster: ['brood_spitter', 'bio_harvester', 'chrono_warden', 'hive_carrier'],
-      story: '웜홀 너머 모습을 드러낸 외계 군락의 살아있는 생체 행성입니다. 끊임없이 제노 유충 무리를 사출하는 [하이브 모체충]과 모성 여제 엠프레스 하이브퀸의 본진을 불태우십시오.'
+      id: 16, act: 'act4', actName: '제4장 · 외계 모성 성전', planet: '제노 성계 · 제1 생체 혈육모성',
+      name: 'S17 제노 생체 혈육모성', biomeName: '🩸 살아있는 외계 생체밀림', weather: 'spore_storm', weatherLabel: '☣ 진홍색 생체 포자우', hazard: null, hazardLabel: '생체 부화 포드·촉수 숲',
+      alien: true, hpM: 17.30, dmgM: 5.05, seed: 18341, env: ['hive_pod', 'jungle_tree', 'dino_fossil', 'dyson_node'],
+      newEnemy: 'xeno_behemoth', roster: ['brood_spitter', 'hive_carrier', 'raptor_oid', 'xeno_behemoth'],
+      story: '웜홀 너머 모습을 드러낸 살아 숨 쉬는 외계 생체 모성입니다. 유충을 사출하는 하이브 모체충과 초중장갑 [제노 공성거수] 군단을 불태우십시오!'
     },
     {
-      id: 17, act: 'act4', actName: '제4장 · 외계 모성 성전', planet: '제노 성계 · 성운 수정 성역',
-      name: 'S18 네뷸라 수정 성역', alien: true, hpM: 20.10, dmgM: 5.55, seed: 19477, env: ['spire', 'dyson_node', 'warp_gate'],
+      id: 17, act: 'act4', actName: '제4장 · 외계 모성 성전', planet: '제노 성계 · 자수정 성운 결정원',
+      name: 'S18 자수정 성운 성역', biomeName: '💎 자수정 프리즘 결정고원', weather: 'void_sparks', weatherLabel: '✨ 성운 프리즘 광자류', hazard: null, hazardLabel: '공명 자수정 첨탑림',
+      alien: true, hpM: 20.10, dmgM: 5.55, seed: 19477, env: ['spire', 'spire', 'dyson_node', 'warp_gate'],
       newEnemy: 'mirror_prism', roster: ['aegis_weaver', 'chrono_warden', 'hive_carrier', 'mirror_prism'],
-      story: '외계 고등 사제단이 우주 에너지를 집속하는 거울 수정 성역입니다. 화력을 반사하며 십자 레이저를 긋는 [미러 리플렉터]와 6익의 프리즘 세라핌을 산산조각 내십시오.'
+      story: '외계 사제단이 항성 에너지를 집속하는 거대한 자수정 결정 성역입니다. 화력을 반사하며 십자 레이저를 긋는 [미러 리플렉터]와 6익 세라핌을 산산조각 내십시오.'
     },
     {
       id: 18, act: 'act4', actName: '제4장 · 외계 모성 성전', planet: '제노 성계 · 암흑성운 공허 성채',
-      name: 'S19 암흑성운 공허 성채', alien: true, hpM: 23.40, dmgM: 6.10, seed: 20611, env: ['warp_gate', 'dyson_node', 'monolith'],
-      newEnemy: 'void_siphon', roster: ['hive_carrier', 'chrono_warden', 'mirror_prism', 'void_siphon'],
-      story: '외계 황실 함대가 집결한 암흑성운의 부유 요새입니다. 중력 흡인장과 추적탄으로 숨통을 죄는 [공허 흡수체]와 총기함 소버린 공허모함을 격침하고 모성 코어로 진격하십시오.'
+      name: 'S19 암흑성운 공허 성채', biomeName: '🕳 암흑물질 초미래 성채', weather: 'cyber_rain', weatherLabel: '⚡ 암흑물질 플라즈마 폭풍', hazard: null, hazardLabel: '차원 관문·다이슨 중계기',
+      alien: true, hpM: 23.40, dmgM: 6.10, seed: 20611, env: ['warp_gate', 'cyber_tower', 'dyson_node', 'monolith'],
+      newEnemy: 'void_siphon', roster: ['rail_spider', 'chrono_warden', 'mirror_prism', 'void_siphon'],
+      story: '외계 황실 함대가 집결한 암흑성운의 칠흑 요새입니다. 중력 흡인장과 추적탄으로 숨통을 죄는 [공허 흡수체]와 총기함 소버린 공허모함을 격침하십시오.'
     },
     {
-      id: 19, act: 'act4', actName: '제4장 · 외계 모성 성전', planet: '외계 제국 수도 · 다이슨 특이점 코어',
-      name: 'S20 외계 모성 코어', alien: true, hpM: 27.20, dmgM: 6.75, seed: 21799, env: ['dyson_node', 'warp_gate', 'spire'],
-      newEnemy: 'omega_praetor', roster: ['bio_harvester', 'mirror_prism', 'void_siphon', 'omega_praetor'],
-      story: '인류와 외계의 운명을 건 최후의 결전! 황실 친위대 [오메가 집행관]의 차원 창격을 뚫고, 항성을 삼킨 외계 지배자 [코즈믹 오버로드]를 소멸시켜 기나긴 성간 전쟁에 종지부를 찍으십시오!'
+      id: 19, act: 'act4', actName: '제4장 · 외계 모성 성전', planet: '외계 제국 수도 · 초신성 오메가 코어',
+      name: 'S20 초신성 오메가 코어', biomeName: '☀ 항성 초신성 용암코어', weather: 'solar_flare', weatherLabel: '☀ 초신성 코로나 열풍', hazard: 'lava_pool', hazardLabel: '🌋 항성 플라즈마 용암지대',
+      alien: true, hpM: 27.20, dmgM: 6.75, seed: 21799, env: ['dyson_node', 'lava_vent', 'warp_gate', 'spire'],
+      newEnemy: 'omega_praetor', roster: ['xeno_behemoth', 'mirror_prism', 'void_siphon', 'omega_praetor'],
+      story: '인류와 외계의 운명을 건 최후의 결전! 초신성 플라즈마가 흐르는 왕좌에서 [오메가 집행관]과 외계 지배자 [코즈믹 오버로드]를 소멸시켜 성간 전쟁에 종지부를 찍으십시오!'
     }
   ];
 
@@ -617,16 +678,151 @@
     }
   };
 
-  // 6 Survivor.io-style Equipment Slots
+  // 6 Survivor.io-style Equipment Slots — Each Slot Has Distinct Main Stat, Sub-Stats & Slot×Attr Option Tree!
   const EQ_SLOTS = [
-    { id: 'weapon',  name: '주무장 포신', statType: 'atk', base: 14, perLv: 3.2, bonusDesc: '공격력 증가 · S+ 속성 공유 보장' },
-    { id: 'optics',  name: '조준 광학',   statType: 'atk', base: 10, perLv: 2.4, bonusDesc: '공격력 + 치명타' },
-    { id: 'servo',   name: '포탑 서보',   statType: 'atk', base: 8,  perLv: 2.0, bonusDesc: '공격력 + 쿨다운 단축' },
-    { id: 'armor',   name: '복합 장갑',   statType: 'hp',  base: 48, perLv: 11,  bonusDesc: '최대 체력 + 피해 경감 (지원 S+: 1회 부활)' },
-    { id: 'reactor', name: '동력 원자로', statType: 'hp',  base: 38, perLv: 9,   bonusDesc: '최대 체력 + 재생' },
-    { id: 'treads',  name: '강화 궤도',   statType: 'hp',  base: 32, perLv: 8,   bonusDesc: '최대 체력 + 이동속도' }
+    { id: 'weapon',  col: 'left',  name: '주무장 포신', statType: 'atk', base: 15, perLv: 3.4, bonusDesc: '공격력 + 무기 증폭 · S+ 속성 특성 보장' },
+    { id: 'optics',  col: 'left',  name: '조준 광학',   statType: 'atk', base: 11, perLv: 2.5, bonusDesc: '공격력 + 치명타 확률 & 약점 조준' },
+    { id: 'servo',   col: 'left',  name: '포탑 서보',   statType: 'atk', base: 9,  perLv: 2.1, bonusDesc: '공격력 + 스킬 쿨다운 & 탄속 제어' },
+    { id: 'armor',   col: 'right', name: '복합 장갑',   statType: 'hp',  base: 52, perLv: 12,  bonusDesc: '최대 체력 + 피해 경감 (지원 S: 1회 부활)' },
+    { id: 'reactor', col: 'right', name: '동력 원자로', statType: 'hp',  base: 40, perLv: 9.5, bonusDesc: '최대 체력 + 초당 수리 & 에너지 획득' },
+    { id: 'treads',  col: 'right', name: '강화 궤도',   statType: 'hp',  base: 34, perLv: 8.2, bonusDesc: '최대 체력 + 이동속도 & 산악·험지 돌파' }
   ];
   const EQ_SLOT_BY_ID = Object.fromEntries(EQ_SLOTS.map(s => [s.id, s]));
+
+  function getSlotSubStatSummary(slotId, grade = 0) {
+    const g = grade || 0;
+    if (slotId === 'weapon')  return `무기 화력 증폭 +${(4 + g * 2.2).toFixed(1)}%`;
+    if (slotId === 'optics')  return `치명타 확률 +${(4 + g * 2.4).toFixed(1)}%`;
+    if (slotId === 'servo')   return `쿨다운 감소 +${(3 + g * 2.0).toFixed(1)}%`;
+    if (slotId === 'armor')   return `피해 경감 +${(3.5 + g * 2.0).toFixed(1)}%`;
+    if (slotId === 'reactor') return `초당 재생 +${(1.0 + g * 0.65).toFixed(1)} · XP +${(3 + g * 1.5).toFixed(1)}%`;
+    if (slotId === 'treads')  return `이속 +${(4 + g * 2.2).toFixed(1)}% · 험지저항 +${Math.min(75, Math.round(12 + g * 4.5))}%`;
+    return '';
+  }
+
+  // Slot × Attribute Dedicated Tier-2 (S2/S2+) & Tier-4 (UR/UR+) Differentiation Table (6 Slots × 7 Attrs = 42 Distinct Profiles!)
+  const SLOT_ATTR_SPEC = {
+    weapon: {
+      s2: {
+        melee:    ['포신 참격·근접 2연타 확률 +14%', { meleeDouble: 0.14 }, '✦ 포신 참격·근접 2연타 확률 +20%', { meleeDouble: 0.20 }],
+        aoe:      ['주포 폭발 연쇄 폭파 +1회', { aoeExtra: 1 }, '✦ 주포 연쇄 폭파 +1회 · 광역화력 +18%', { aoeExtra: 1, aoeDmg: 0.18 }],
+        debuff:   ['적 장갑 파쇄(취약 피해 +22%)', { vulnPct: 0.22 }, '✦ 적 장갑 파쇄(취약 피해 +34%)', { vulnPct: 0.34 }],
+        sub:      ['주포·보조탄 관통 +1 · 탄속 +18%', { pierce: 1, projSpd: 0.18 }, '✦ 관통 +2 · 탄속 +24%', { pierce: 2, projSpd: 0.24 }],
+        mobility: ['기동 사격 화력 +18%', { mobDmg: 0.18 }, '✦ 기동 사격 화력 +28%', { mobDmg: 0.28 }],
+        summon:   ['드론·포탑 연동 사격 화력 +28%', { summonDmg: 0.28 }, '✦ 드론·포탑 연동 사격 화력 +44%', { summonDmg: 0.44 }],
+        support:  ['무기 화력 증폭 +14% · XP +12%', { skillPow: 0.14, xp: 0.12 }, '✦ 무기 화력 증폭 +24% · XP +20%', { skillPow: 0.24, xp: 0.20 }]
+      },
+      ur: {
+        melee:    ['신화 포신검기: 근접 화력 +32% · 흡혈 +3', { meleeDmg: 0.32, meleeLifesteal: 3 }, '✦ 신화 엑스칼리버: 근접 화력 +45% · 2연타 +15%', { meleeDmg: 0.45, meleeDouble: 0.15 }],
+        aoe:      ['신화 공성포: 폭발 범위 +28% · 광역 화력 +25%', { aoeMult: 0.28, aoeDmg: 0.25 }, '✦ 신화 초토화포: 폭발 범위 +36% · 연쇄 폭파 +1', { aoeMult: 0.36, aoeExtra: 1 }],
+        debuff:   ['신화 부식포: 취약 피해 +32% · 지속 +40%', { vulnPct: 0.32, debuffDur: 0.40 }, '✦ 신화 파멸포: 취약 피해 +48% · 지속 +55%', { vulnPct: 0.48, debuffDur: 0.55 }],
+        sub:      ['신화 다연장포: 보스 피해 +30% · 관통 +2', { bossDmg: 0.30, pierce: 2 }, '✦ 신화 탄막주포: 보스 피해 +45% · 치명피해 +55%', { bossDmg: 0.45, critDmg: 0.55 }],
+        mobility: ['신화 강습포: 기동 화력 +28% · 치명피해 +35%', { mobDmg: 0.28, critDmg: 0.35 }, '✦ 신화 섬광포: 기동 화력 +42% · 치명피해 +55%', { mobDmg: 0.42, critDmg: 0.55 }],
+        summon:   ['신화 지휘포: 소환수 화력 +48%', { summonDmg: 0.48 }, '✦ 신화 모함주포: 소환수 화력 +68% · 쿨감 -10%', { summonDmg: 0.68, cdRed: 0.10 }],
+        support:  ['신화 전술주포: 전체 무기 증폭 +24% · 쿨감 -10%', { skillPow: 0.24, cdRed: 0.10 }, '✦ 신화 성전주포: 전체 무기 증폭 +36% · 쿨감 -15%', { skillPow: 0.36, cdRed: 0.15 }]
+      }
+    },
+    optics: {
+      s2: {
+        melee:    ['근접 약점 포착: 치명타 피해 +32%', { critDmg: 0.32 }, '✦ 근접 약점 포착: 치명확률 +8% · 치명피해 +45%', { critChance: 0.08, critDmg: 0.45 }],
+        aoe:      ['탄착 관측 레이더: 폭발 범위 +18% · 치명확률 +5%', { aoeMult: 0.18, critChance: 0.05 }, '✦ 탄착 관측: 폭발 범위 +26% · 치명확률 +9%', { aoeMult: 0.26, critChance: 0.09 }],
+        debuff:   ['열화상 약점 추적: 디버프 적 치명피해 +36%', { critDmg: 0.36, vulnPct: 0.12 }, '✦ 열화상 추적: 취약 +22% · 치명피해 +50%', { vulnPct: 0.22, critDmg: 0.50 }],
+        sub:      ['정밀 조준 FCS: 보스 피해 +24% · 탄속 +20%', { bossDmg: 0.24, projSpd: 0.20 }, '✦ 정밀 FCS: 보스 피해 +36% · 치명확률 +8%', { bossDmg: 0.36, critChance: 0.08 }],
+        mobility: ['고속 기동 락온: 치명타 확률 +7% · 이속 +8%', { critChance: 0.07, spd: 0.08 }, '✦ 고속 락온: 치명타 확률 +12% · 치명피해 +35%', { critChance: 0.12, critDmg: 0.35 }],
+        summon:   ['드론 표적 지시기: 소환 화력 +24% · 치명확률 +5%', { summonDmg: 0.24, critChance: 0.05 }, '✦ 드론 표적 지시: 소환 화력 +38% · 치명확률 +9%', { summonDmg: 0.38, critChance: 0.09 }],
+        support:  ['전장 정밀 스캔: 수집 범위 +30% · 치명확률 +5%', { magnet: 0.30, critChance: 0.05 }, '✦ 전장 정밀 스캔: 수집 범위 +45% · 치명확률 +9%', { magnet: 0.45, critChance: 0.09 }]
+      },
+      ur: {
+        melee:    ['신화 조준경: 근접 화력 +24% · 치명피해 +45%', { meleeDmg: 0.24, critDmg: 0.45 }, '✦ 신화 심안: 치명확률 +12% · 치명피해 +65%', { critChance: 0.12, critDmg: 0.65 }],
+        aoe:      ['신화 위성관측: 광역 화력 +25% · 치명피해 +40%', { aoeDmg: 0.25, critDmg: 0.40 }, '✦ 신화 궤도조준: 폭발 범위 +28% · 치명피해 +60%', { aoeMult: 0.28, critDmg: 0.60 }],
+        debuff:   ['신화 약점스캐너: 취약 피해 +30% · 치명확률 +8%', { vulnPct: 0.30, critChance: 0.08 }, '✦ 신화 파멸조준: 취약 피해 +42% · 치명확률 +12%', { vulnPct: 0.42, critChance: 0.12 }],
+        sub:      ['신화 호크아이: 보스 피해 +35% · 치명피해 +45%', { bossDmg: 0.35, critDmg: 0.45 }, '✦ 신화 전지조준: 보스 피해 +50% · 치명피해 +70%', { bossDmg: 0.50, critDmg: 0.70 }],
+        mobility: ['신화 벡터조준: 치명확률 +10% · 기동 화력 +22%', { critChance: 0.10, mobDmg: 0.22 }, '✦ 신화 광속락온: 치명확률 +15% · 치명피해 +60%', { critChance: 0.15, critDmg: 0.60 }],
+        summon:   ['신화 편대링크: 소환 화력 +36% · 치명피해 +40%', { summonDmg: 0.36, critDmg: 0.40 }, '✦ 신화 군단관제: 소환 화력 +52% · 치명피해 +60%', { summonDmg: 0.52, critDmg: 0.60 }],
+        support:  ['신화 전술관측: XP +25% · 치명확률 +9%', { xp: 0.25, critChance: 0.09 }, '✦ 신화 아스트랄관측: XP +38% · 치명확률 +14%', { xp: 0.38, critChance: 0.14 }]
+      }
+    },
+    servo: {
+      s2: {
+        melee:    ['고속 포신 스윙 모터: 전체 쿨다운 -9% · 근접 +14%', { cdRed: 0.09, meleeDmg: 0.14 }, '✦ 초고속 스윙 모터: 쿨다운 -14% · 근접 2연타 +12%', { cdRed: 0.14, meleeDouble: 0.12 }],
+        aoe:      ['자동 장전 서보: 전체 쿨다운 -9% · 폭발범위 +14%', { cdRed: 0.09, aoeMult: 0.14 }, '✦ 고속 자동장전: 쿨다운 -15% · 광역화력 +22%', { cdRed: 0.15, aoeDmg: 0.22 }],
+        debuff:   ['연속 살포 노즐: 디버프 지속 +40% · 쿨다운 -8%', { debuffDur: 0.40, cdRed: 0.08 }, '✦ 과충전 살포기: 디버프 지속 +55% · 쿨다운 -13%', { debuffDur: 0.55, cdRed: 0.13 }],
+        sub:      ['고속 급탄 벨트: 탄속 +24% · 쿨다운 -8%', { projSpd: 0.24, cdRed: 0.08 }, '✦ 초전도 급탄: 탄속 +32% · 쿨다운 -14%', { projSpd: 0.32, cdRed: 0.14 }],
+        mobility: ['벡터 반응 서보: 대시 쿨다운 -20% · 스킬 쿨감 -7%', { dashCdRed: 0.20, cdRed: 0.07 }, '✦ 제로딜레이 서보: 대시 쿨감 -30% · 스킬 쿨감 -12%', { dashCdRed: 0.30, cdRed: 0.12 }],
+        summon:   ['자율 사출 서보: 소환 지속시간 +28% · 쿨감 -8%', { dur: 0.28, cdRed: 0.08 }, '✦ 하이퍼 사출기: 소환 지속 +45% · 쿨감 -14%', { dur: 0.45, cdRed: 0.14 }],
+        support:  ['전술 연산 코프로세서: 전체 쿨다운 -11%', { cdRed: 0.11 }, '✦ 양자 연산 서보: 전체 쿨다운 -17%', { cdRed: 0.17 }]
+      },
+      ur: {
+        melee:    ['신화 검격서보: 쿨다운 -12% · 근접 화력 +28%', { cdRed: 0.12, meleeDmg: 0.28 }, '✦ 신화 무한검무: 쿨다운 -18% · 근접 2연타 +16%', { cdRed: 0.18, meleeDouble: 0.16 }],
+        aoe:      ['신화 급속포격: 쿨다운 -12% · 광역 화력 +26%', { cdRed: 0.12, aoeDmg: 0.26 }, '✦ 신화 융단폭격: 쿨다운 -18% · 폭발범위 +30%', { cdRed: 0.18, aoeMult: 0.30 }],
+        debuff:   ['신화 교란모터: 쿨다운 -12% · 취약 피해 +28%', { cdRed: 0.12, vulnPct: 0.28 }, '✦ 신화 영구침식: 쿨다운 -18% · 디버프 지속 +60%', { cdRed: 0.18, debuffDur: 0.60 }],
+        sub:      ['신화 개틀링드라이브: 쿨다운 -12% · 관통 +2', { cdRed: 0.12, pierce: 2 }, '✦ 신화 무한탄막: 쿨다운 -18% · 탄속 +30% · 관통 +2', { cdRed: 0.18, projSpd: 0.30, pierce: 2 }],
+        mobility: ['신화 가속기어: 대시 쿨감 -25% · 이속 +15%', { dashCdRed: 0.25, spd: 0.15 }, '✦ 신화 시간가속: 스킬 쿨감 -18% · 대시 쿨감 -32%', { cdRed: 0.18, dashCdRed: 0.32 }],
+        summon:   ['신화 드론베이: 소환 지속 +38% · 소환화력 +35%', { dur: 0.38, summonDmg: 0.35 }, '✦ 신화 무한출격: 쿨감 -16% · 소환화력 +55%', { cdRed: 0.16, summonDmg: 0.55 }],
+        support:  ['신화 오버클럭: 전체 쿨다운 -15% · 무기증폭 +15%', { cdRed: 0.15, skillPow: 0.15 }, '✦ 신화 크로노코어: 전체 쿨다운 -22% · 무기증폭 +25%', { cdRed: 0.22, skillPow: 0.25 }]
+      }
+    },
+    armor: {
+      s2: {
+        melee:    ['가시 반응장갑: 근접 흡혈 +3 · 피해 경감 +6%', { meleeLifesteal: 3, dr: 0.06 }, '✦ 초합금 가시장갑: 근접 흡혈 +5 · 피해 경감 +10%', { meleeLifesteal: 5, dr: 0.10 }],
+        aoe:      ['폭압 완충 장갑: 최대 체력 +18% · 폭발범위 +12%', { maxHpPct: 0.18, aoeMult: 0.12 }, '✦ 폭압 반사 장갑: 최대 체력 +28% · 광역화력 +20%', { maxHpPct: 0.28, aoeDmg: 0.20 }],
+        debuff:   ['방호 코팅 격벽: 피해 경감 +8% · 취약 피해 +15%', { dr: 0.08, vulnPct: 0.15 }, '✦ 생화학 격벽: 피해 경감 +12% · 취약 피해 +25%', { dr: 0.12, vulnPct: 0.25 }],
+        sub:      ['전면 경사 장갑: 보스전 피해경감·최대체력 +20%', { maxHpPct: 0.20, bossDmg: 0.15 }, '✦ 중장갑 방순: 최대 체력 +30% · 보스 피해 +25%', { maxHpPct: 0.30, bossDmg: 0.25 }],
+        mobility: ['경량 티타늄 장갑: 이속 +10% · 피해 경감 +6%', { spd: 0.10, dr: 0.06 }, '✦ 스텔스 복합장갑: 이속 +16% · 피해 경감 +10%', { spd: 0.16, dr: 0.10 }],
+        summon:   ['호위 역장 장갑: 최대 체력 +18% · 소환 지속 +20%', { maxHpPct: 0.18, dur: 0.20 }, '✦ 이지스 모함장갑: 최대 체력 +28% · 소환화력 +30%', { maxHpPct: 0.28, summonDmg: 0.30 }],
+        support:  ['나노 자가수복 장갑: 최대 체력 +22% · 피해 경감 +7%', { maxHpPct: 0.22, dr: 0.07 }, '✦ 불멸의 수호장갑: 최대 체력 +34% · 피해 경감 +11%', { maxHpPct: 0.34, dr: 0.11 }]
+      },
+      ur: {
+        melee:    ['신화 광전사장갑: 최대 체력 +26% · 근접 흡혈 +4', { maxHpPct: 0.26, meleeLifesteal: 4 }, '✦ 신화 혈투장갑: 최대 체력 +38% · 근접 화력 +35%', { maxHpPct: 0.38, meleeDmg: 0.35 }],
+        aoe:      ['신화 요새격벽: 최대 체력 +30% · 피해 경감 +10%', { maxHpPct: 0.30, dr: 0.10 }, '✦ 신화 반응폭발장갑: 최대 체력 +42% · 폭발범위 +28%', { maxHpPct: 0.42, aoeMult: 0.28 }],
+        debuff:   ['신화 역병장갑: 피해 경감 +12% · 취약 피해 +28%', { dr: 0.12, vulnPct: 0.28 }, '✦ 신화 심연격벽: 최대 체력 +36% · 취약 피해 +40%', { maxHpPct: 0.36, vulnPct: 0.40 }],
+        sub:      ['신화 대보스격벽: 최대 체력 +28% · 보스 피해 +28%', { maxHpPct: 0.28, bossDmg: 0.28 }, '✦ 신화 제왕장갑: 최대 체력 +40% · 보스 피해 +42%', { maxHpPct: 0.40, bossDmg: 0.42 }],
+        mobility: ['신화 유령장갑: 피해 경감 +10% · 대시 쿨감 -22%', { dr: 0.10, dashCdRed: 0.22 }, '✦ 신화 페이즈장갑: 피해 경감 +15% · 이속 +22%', { dr: 0.15, spd: 0.22 }],
+        summon:   ['신화 기함장갑: 최대 체력 +30% · 소환 화력 +35%', { maxHpPct: 0.30, summonDmg: 0.35 }, '✦ 신화 아크장갑: 최대 체력 +42% · 소환 화력 +52%', { maxHpPct: 0.42, summonDmg: 0.52 }],
+        support:  ['신화 성역방벽: 최대 체력 +35% · 피해 경감 +12%', { maxHpPct: 0.35, dr: 0.12 }, '✦ 신화 차원방벽: 최대 체력 +50% · 피해 경감 +16%', { maxHpPct: 0.50, dr: 0.16 }]
+      }
+    },
+    reactor: {
+      s2: {
+        melee:    ['플라즈마 과열로: 근접 화력 +18% · 초당 회복 +3.5', { meleeDmg: 0.18, regenFlat: 3.5 }, '✦ 초고온 플라즈마로: 근접 화력 +28% · 초당 회복 +6', { meleeDmg: 0.28, regenFlat: 6 }],
+        aoe:      ['열핵 융합 코어: 광역 화력 +22% · 지속시간 +18%', { aoeDmg: 0.22, dur: 0.18 }, '✦ 초신성 융합로: 광역 화력 +34% · 지속시간 +28%', { aoeDmg: 0.34, dur: 0.28 }],
+        debuff:   ['방사성 동력로: 디버프 지속 +38% · XP +14%', { debuffDur: 0.38, xp: 0.14 }, '✦ 암흑물질 동력로: 취약 피해 +28% · 디버프 지속 +50%', { vulnPct: 0.28, debuffDur: 0.50 }],
+        sub:      ['고전압 축전기: 무기 증폭 +14% · 탄속 +18%', { skillPow: 0.14, projSpd: 0.18 }, '✦ 영구기관 축전기: 무기 증폭 +24% · 치명피해 +40%', { skillPow: 0.24, critDmg: 0.40 }],
+        mobility: ['부스터 터빈 코어: 대시 쿨감 -18% · 초당 회복 +3', { dashCdRed: 0.18, regenFlat: 3 }, '✦ 하이퍼 터빈로: 대시 쿨감 -28% · 이속 +16%', { dashCdRed: 0.28, spd: 0.16 }],
+        summon:   ['무선 전력 송신로: 소환 지속 +30% · 소환화력 +22%', { dur: 0.30, summonDmg: 0.22 }, '✦ 아크 송신 코어: 소환 지속 +46% · 소환화력 +36%', { dur: 0.46, summonDmg: 0.36 }],
+        support:  ['에너지 회수 노심: XP +22% · 수집 범위 +28%', { xp: 0.22, magnet: 0.28 }, '✦ 제로포인트 노심: XP +35% · 초당 회복 +8', { xp: 0.35, regenFlat: 8 }]
+      },
+      ur: {
+        melee:    ['신화 과충전로: 근접 화력 +28% · 초당 회복 +7', { meleeDmg: 0.28, regenFlat: 7 }, '✦ 신화 태양심장: 근접 화력 +42% · 최대체력 +30%', { meleeDmg: 0.42, maxHpPct: 0.30 }],
+        aoe:      ['신화 멜트다운코어: 광역 화력 +32% · 폭발범위 +24%', { aoeDmg: 0.32, aoeMult: 0.24 }, '✦ 신화 빅뱅원자로: 광역 화력 +46% · 연쇄폭파 +1', { aoeDmg: 0.46, aoeExtra: 1 }],
+        debuff:   ['신화 침식노심: 취약 피해 +30% · 쿨감 -10%', { vulnPct: 0.30, cdRed: 0.10 }, '✦ 신화 공허노심: 취약 피해 +45% · 쿨감 -15%', { vulnPct: 0.45, cdRed: 0.15 }],
+        sub:      ['신화 레일발전기: 무기 증폭 +22% · 보스 피해 +28%', { skillPow: 0.22, bossDmg: 0.28 }, '✦ 신화 특이점코어: 무기 증폭 +35% · 보스 피해 +42%', { skillPow: 0.35, bossDmg: 0.42 }],
+        mobility: ['신화 플라즈마엔진: 이속 +18% · 스킬 쿨감 -10%', { spd: 0.18, cdRed: 0.10 }, '✦ 신화 초광속노심: 이속 +26% · 스킬 쿨감 -16%', { spd: 0.26, cdRed: 0.16 }],
+        summon:   ['신화 군단동력로: 소환 화력 +45% · 지속 +32%', { summonDmg: 0.45, dur: 0.32 }, '✦ 신화 다이슨원자로: 소환 화력 +65% · 쿨감 -14%', { summonDmg: 0.65, cdRed: 0.14 }],
+        support:  ['신화 재생코어: 초당 회복 +10 · 최대체력 +26%', { regenFlat: 10, maxHpPct: 0.26 }, '✦ 신화 무한원자로: 초당 회복 +16 · XP +40% · 쿨감 -12%', { regenFlat: 16, xp: 0.40, cdRed: 0.12 }]
+      }
+    },
+    treads: {
+      s2: {
+        melee:    ['쇄빙 돌격 궤도: 이속 +14% · 험지감속 저항 +25%', { spd: 0.14, terrainRes: 0.25 }, '✦ 분쇄 돌격 궤도: 이속 +22% · 근접 화력 +22%', { spd: 0.22, meleeDmg: 0.22 }],
+        aoe:      ['중장갑 공성 궤도: 험지감속 저항 +30% · 폭발범위 +16%', { terrainRes: 0.30, aoeMult: 0.16 }, '✦ 지진파 공성 궤도: 험지저항 +45% · 폭발범위 +25%', { terrainRes: 0.45, aoeMult: 0.25 }],
+        debuff:   ['전천후 방호 궤도: 산악·모래지옥 저항 +35% · 이속 +12%', { terrainRes: 0.35, spd: 0.12 }, '✦ 전천후 초합금궤도: 험지저항 +55% · 취약피해 +22%', { terrainRes: 0.55, vulnPct: 0.22 }],
+        sub:      ['자이로 안정 궤도: 이속 +14% · 탄속 +18%', { spd: 0.14, projSpd: 0.18 }, '✦ 자기부상 안정궤도: 이속 +22% · 보스 피해 +28%', { spd: 0.22, bossDmg: 0.28 }],
+        mobility: ['제트 부스터 궤도: 이속 +18% · 대시 쿨감 -20%', { spd: 0.18, dashCdRed: 0.20 }, '✦ 초음속 부스터궤도: 이속 +28% · 대시 쿨감 -30%', { spd: 0.28, dashCdRed: 0.30 }],
+        summon:   ['기동 지휘 궤도: 이속 +14% · 소환수 화력 +24%', { spd: 0.14, summonDmg: 0.24 }, '✦ 강습 모함 궤도: 이속 +22% · 소환수 화력 +38%', { spd: 0.22, summonDmg: 0.38 }],
+        support:  ['자력 수거 궤도: 수집 범위 +35% · 험지저항 +25%', { magnet: 0.35, terrainRes: 0.25 }, '✦ 광역 자력 궤도: 수집 범위 +55% · 이속 +20%', { magnet: 0.55, spd: 0.20 }]
+      },
+      ur: {
+        melee:    ['신화 맹습궤도: 이속 +22% · 근접 화력 +26% · 험지저항 +35%', { spd: 0.22, meleeDmg: 0.26, terrainRes: 0.35 }, '✦ 신화 파쇄궤도: 이속 +32% · 근접 2연타 +15% · 험지무시 +55%', { spd: 0.32, meleeDouble: 0.15, terrainRes: 0.55 }],
+        aoe:      ['신화 화산궤도: 험지저항 +45% · 광역 화력 +28%', { terrainRes: 0.45, aoeDmg: 0.28 }, '✦ 신화 대지분쇄궤도: 험지저항 +65% · 폭발범위 +32%', { terrainRes: 0.65, aoeMult: 0.32 }],
+        debuff:   ['신화 침식궤도: 이속 +20% · 취약 피해 +28%', { spd: 0.20, vulnPct: 0.28 }, '✦ 신화 사막지배궤도: 험지저항 +70% · 취약 피해 +42%', { terrainRes: 0.70, vulnPct: 0.42 }],
+        sub:      ['신화 호버궤도: 이속 +22% · 치명피해 +38%', { spd: 0.22, critDmg: 0.38 }, '✦ 신화 반중력궤도: 이속 +32% · 치명피해 +58% · 관통 +1', { spd: 0.32, critDmg: 0.58, pierce: 1 }],
+        mobility: ['신화 광속궤도: 이속 +26% · 기동 화력 +28%', { spd: 0.26, mobDmg: 0.28 }, '✦ 신화 공간도약궤도: 이속 +38% · 기동 화력 +42% · 험지저항 +50%', { spd: 0.38, mobDmg: 0.42, terrainRes: 0.50 }],
+        summon:   ['신화 선봉모함궤도: 이속 +20% · 소환 화력 +42%', { spd: 0.20, summonDmg: 0.42 }, '✦ 신화 성간강습궤도: 이속 +30% · 소환 화력 +60%', { spd: 0.30, summonDmg: 0.60 }],
+        support:  ['신화 개척자궤도: 수집 범위 +45% · 최대체력 +24%', { magnet: 0.45, maxHpPct: 0.24 }, '✦ 신화 만능돌파궤도: 험지저항 +75% · 수집 +65% · 체력 +35%', { terrainRes: 0.75, magnet: 0.65, maxHpPct: 0.35 }]
+      }
+    }
+  };
 
   // Normal Supply Odds (Samples only — NEVER drops S+): C 66%, B 23%, A 8.5%, S 2.5%
   const NORMAL_EQ_ODDS = [0.660, 0.230, 0.085, 0.025];
@@ -638,43 +834,124 @@
     { grade: 3, isSPlus: true,  prob: 0.05 }
   ];
 
-  const HANGAR_UPGRADES = [
-    { id: 'atk',   name: '화력 코어 강화', icon: 'dmg',       maxLv: 15, baseCost: 45, stepCost: 35, desc: '기본 공격력 +8% / Lv' },
-    { id: 'hp',    name: '장갑 격벽 강화', icon: 'fortress',  maxLv: 15, baseCost: 40, stepCost: 30, desc: '기본 최대 체력 +18 / Lv' },
-    { id: 'cd',    name: '전술 냉각 회로', icon: 'overclock', maxLv: 10, baseCost: 55, stepCost: 45, desc: '기본 쿨다운 -3% / Lv' },
-    { id: 'scrap', name: '전리품 회수망',  icon: 'scavenger', maxLv: 10, baseCost: 50, stepCost: 40, desc: '샘플·설계도 획득 +12% / Lv' }
-  ];
+  // Legacy Hangar Upgrade costs retained ONLY for 100% automatic sample refund migration into Account Level
+  const LEGACY_HANGAR_COSTS = {
+    atk:   { baseCost: 45, stepCost: 35 },
+    hp:    { baseCost: 40, stepCost: 30 },
+    cd:    { baseCost: 55, stepCost: 45 },
+    scrap: { baseCost: 50, stepCost: 40 }
+  };
 
   // ===========================================================================
-  // 4. Persistent Save Data (Commander Account Lv + Hangar + 7-Attr Equipment)
+  // 4. Persistent Save Data (Unified Account Level + Caps->Crit + Survivor.io Evolution Card Draw)
   // ===========================================================================
   const SAVE_KEY = 'sgr_v20_save';
 
+  // Strict Account Stat Caps — Anything exceeding these caps converts into Crit Rate & Crit Damage!
+  const ACCOUNT_CAPS = {
+    rerolls: 5,       // 전투 리롤 최대 5회 한도!
+    atkFlat: 180,     // 기본 공격력 한도 +180
+    hpFlat: 780,      // 기본 체력 한도 +780
+    spdPct: 0.15,     // 기본 이동속도 한도 +15%
+    cdPct: 0.12,      // 기본 쿨다운 감소 한도 -12%
+    scrapPct: 0.35,   // 전리품·고철 획득 한도 +35%
+    startScrap: 80,   // 시작 고철 한도 +80
+    critChance: 0.42  // 계정 치명타 확률 보너스 상한 +42% (이후 치명타 피해 무한 성장!)
+  };
+
+  // Survivor.io-Style Account-Level Evolution Cards (Lv.1 Tutorial = Initial Weapon Trait Pick Card!)
+  const EVO_CARDS = [
+    { id: 'tutorial_pick', kind: 'key',  maxLv: 1, icon: 'dna_key',  name: '전술 선봉 보급 (튜토리얼 특전)', desc: '전투 출격 즉시 초기 공격 무기 특성을 1종 선택하여 시작합니다.' },
+    { id: 'supply_drop',   kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '긴급 공수 투하',                 desc: '보스 격파 시 즉시 체력 15%/Lv 수리 및 고철 +35 추가 보급' },
+    { id: 'overdrive_dash',kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '부스터 과충전',                  desc: '최대 대시 충전 +1회 증가 및 대시 무적시간 +0.08초/Lv' },
+    { id: 'executioner',   kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '약점 정밀 타격',                 desc: '엘리트 및 보스 대상 최종 피해량 +10% / Lv' },
+    { id: 'iron_bastion',  kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '반응 장갑 코팅',                 desc: '기본 피해 경감 +3%/Lv 및 피격 무적 시간 증가' },
+    { id: 'lucky_synth',   kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '전술 데이터 분석',               desc: '전투 중 경험치 획득 +8%/Lv 및 시작 고철 +15/Lv' },
+    { id: 'card_atk',      kind: 'stat', maxLv: 8, icon: 'dna_stat', name: '화력 유전자 증폭',               desc: '계정 공격력 +14 / Lv (한도 초과 시 치명타 확률·피해로 전환)' },
+    { id: 'card_hp',       kind: 'stat', maxLv: 8, icon: 'dna_stat', name: '중장갑 유전자 증폭',             desc: '계정 최대 체력 +65 / Lv (한도 초과 시 치명타 확률·피해로 전환)' },
+    { id: 'card_spd',      kind: 'stat', maxLv: 5, icon: 'dna_stat', name: '기동 유전자 증폭',               desc: '계정 이동속도 +2.5% / Lv (한도 15% 초과 시 치명타로 전환)' },
+    { id: 'card_cd',       kind: 'stat', maxLv: 5, icon: 'dna_stat', name: '냉각 유전자 증폭',               desc: '계정 쿨다운 -2.0% / Lv (한도 12% 초과 시 치명타로 전환)' },
+    { id: 'card_reroll',   kind: 'stat', maxLv: 3, icon: 'dna_stat', name: '전술 재보급 유전자',             desc: '전투 리롤 +1회 / Lv (최대 5회 한도 초과분은 치명확률+2%·치명피해+10% 전환)' },
+    { id: 'card_crit',     kind: 'stat', maxLv: 999, icon: 'dna_key',name: '초정밀 치명타 각성',             desc: '치명타 확률 +1.2% · 치명타 피해 +6% / Lv (모든 스탯 한도 이후 무한 중첩!)' }
+  ];
+  const EVO_CARD_BY_ID = Object.fromEntries(EVO_CARDS.map(c => [c.id, c]));
+
   function accountXpNeed(lv) {
     const n = Math.max(1, lv || 1);
-    return Math.round(120 + (n - 1) * 90 + Math.pow(n - 1, 1.35) * 35);
+    return Math.round(115 + (n - 1) * 85 + Math.pow(n - 1, 1.32) * 32);
   }
 
-  function getAccountBonuses(lv) {
+  function getEvoTicketState(saveObj) {
+    const s = saveObj || SAVE;
+    const cards = (s && s.evoCards) ? s.evoCards : { tutorial_pick: 1 };
+    let used = 0;
+    for (const k of Object.keys(cards)) used += Math.max(0, Number(cards[k]) || 0);
+    const total = Math.max(1, Number(s && s.accountLv) || 1);
+    return { total, used, avail: Math.max(0, total - used) };
+  }
+
+  function getAccountBonuses(lv, evoCardsArg = null) {
     const n = Math.max(1, lv || 1);
-    let atkFlat = 0, hpFlat = 0, spdPct = 0, startScrap = 0, rerolls = 0;
-    if (n === 2) { atkFlat = 6; hpFlat = 25; }
-    else if (n === 3) { atkFlat = 12; hpFlat = 55; spdPct = 0.04; }
-    else if (n === 4) { atkFlat = 20; hpFlat = 90; spdPct = 0.06; startScrap = 10; }
-    else if (n >= 5) {
-      atkFlat = 20 + (n - 4) * 8;
-      hpFlat = 90 + (n - 4) * 35;
-      spdPct = Math.min(0.16, 0.06 + (n - 4) * 0.015);
-      startScrap = 10 + (n - 4) * 5;
-      rerolls = 1 + Math.floor((n - 5) / 5);
-    }
-    const parts = ['출격 시 초기 무기 특성 선택'];
-    if (atkFlat) parts.push(`ATK +${atkFlat}`);
-    if (hpFlat) parts.push(`HP +${hpFlat}`);
-    if (spdPct) parts.push(`이속 +${Math.round(spdPct * 100)}%`);
-    if (startScrap) parts.push(`시작 고철 +${startScrap}`);
-    if (rerolls) parts.push(`전투 리롤 +${rerolls}회`);
-    return { lv: n, startWeaponPick: true, atkFlat, hpFlat, spdPct, startScrap, rerolls, summary: parts.join(' · ') };
+    const cards = evoCardsArg || ((typeof SAVE !== 'undefined' && SAVE && SAVE.evoCards) ? SAVE.evoCards : { tutorial_pick: 1 });
+
+    // Raw stat growth from Account Level + Drawn Evolution Cards (merged Hangar progression!)
+    const rawAtk = (n - 1) * 9 + (cards.card_atk || 0) * 14;
+    const rawHp = (n - 1) * 38 + (cards.card_hp || 0) * 65;
+    const rawSpd = (n - 1) * 0.012 + (cards.card_spd || 0) * 0.025;
+    const rawCd = (n - 1) * 0.005 + (cards.card_cd || 0) * 0.020;
+    const rawScrapPct = (n - 1) * 0.018;
+    const rawStartScrap = Math.max(0, (n - 2) * 5) + (cards.lucky_synth || 0) * 15;
+    const rawRerolls = (n >= 5 ? (1 + Math.floor((n - 5) / 4)) : 0) + (cards.card_reroll || 0);
+
+    // Apply strict caps
+    const atkFlat = Math.min(ACCOUNT_CAPS.atkFlat, rawAtk);
+    const hpFlat = Math.min(ACCOUNT_CAPS.hpFlat, rawHp);
+    const spdPct = Math.min(ACCOUNT_CAPS.spdPct, rawSpd);
+    const cdPct = Math.min(ACCOUNT_CAPS.cdPct, rawCd);
+    const scrapPct = Math.min(ACCOUNT_CAPS.scrapPct, rawScrapPct);
+    const startScrap = Math.min(ACCOUNT_CAPS.startScrap, rawStartScrap);
+    const rerolls = Math.min(ACCOUNT_CAPS.rerolls, rawRerolls);
+
+    // Compute overflow points from every capped stat & extra rerolls > 5 -> Convert to Crit Rate & Crit Damage!
+    const overRerolls = Math.max(0, rawRerolls - ACCOUNT_CAPS.rerolls);
+    const overAtkPts = Math.max(0, rawAtk - ACCOUNT_CAPS.atkFlat) / 10;
+    const overHpPts = Math.max(0, rawHp - ACCOUNT_CAPS.hpFlat) / 45;
+    const overSpdPts = Math.max(0, rawSpd - ACCOUNT_CAPS.spdPct) / 0.015;
+    const overCdPts = Math.max(0, rawCd - ACCOUNT_CAPS.cdPct) / 0.008;
+    const overScrapPts = Math.max(0, rawScrapPct - ACCOUNT_CAPS.scrapPct) / 0.02 + Math.max(0, rawStartScrap - ACCOUNT_CAPS.startScrap) / 10;
+
+    const overflowPts = overAtkPts + overHpPts + overSpdPts + overCdPts + overScrapPts;
+    const rawCritChance = overRerolls * 0.020 + overflowPts * 0.0075 + (cards.card_crit || 0) * 0.012;
+    const critChance = Math.min(ACCOUNT_CAPS.critChance, rawCritChance);
+    const critOverflowExtra = Math.max(0, rawCritChance - ACCOUNT_CAPS.critChance) * 4.0;
+    const critDmg = overRerolls * 0.10 + overflowPts * 0.035 + (cards.card_crit || 0) * 0.06 + critOverflowExtra;
+
+    // Special Key Evolution Card Perks
+    const startWeaponPick = (cards.tutorial_pick || 0) > 0;
+    const bossKillHeal = (cards.supply_drop || 0) * 0.15;
+    const bonusDash = (cards.overdrive_dash || 0) > 0 ? 1 : 0;
+    const dashInvulnAdd = (cards.overdrive_dash || 0) * 0.08;
+    const bossBonusDmg = (cards.executioner || 0) * 0.10;
+    const drBonus = (cards.iron_bastion || 0) * 0.03;
+    const xpBonus = (cards.lucky_synth || 0) * 0.08;
+
+    const parts = [];
+    if (startWeaponPick) parts.push('🃏초기 무기 선택');
+    if (atkFlat) parts.push(`ATK +${atkFlat}${atkFlat >= ACCOUNT_CAPS.atkFlat ? '(MAX)' : ''}`);
+    if (hpFlat) parts.push(`HP +${hpFlat}${hpFlat >= ACCOUNT_CAPS.hpFlat ? '(MAX)' : ''}`);
+    if (rerolls) parts.push(`리롤 +${rerolls}/${ACCOUNT_CAPS.rerolls}회`);
+    if (critChance > 0.001) parts.push(`치명확률 +${(critChance * 100).toFixed(1)}%`);
+    if (critDmg > 0.001) parts.push(`치명피해 +${Math.round(critDmg * 100)}%`);
+
+    return {
+      lv: n,
+      startWeaponPick,
+      atkFlat, hpFlat, spdPct, cdPct, scrapPct, startScrap, rerolls,
+      critChance, critDmg,
+      overRerolls, overflowPts,
+      bossKillHeal, bonusDash, dashInvulnAdd, bossBonusDmg, drBonus, xpBonus,
+      summary: parts.length ? parts.join(' · ') : 'Lv.1 지휘관'
+    };
   }
 
   function itemTierName(slot, grade, isSPlus) {
@@ -708,21 +985,43 @@
     };
   }
 
+  function getSlotAttrOptionList(slotId, attrId, useSPlus = false) {
+    const aId = EQ_ATTR_BY_ID[attrId] ? attrId : 'aoe';
+    const sId = EQ_SLOT_BY_ID[slotId] ? slotId : 'weapon';
+    const baseTree = (EQ_ATTR_OPTIONS[aId] || EQ_ATTR_OPTIONS.aoe)[useSPlus ? 'splus' : 'normal'];
+    const slotTree = SLOT_ATTR_SPEC[sId] || SLOT_ATTR_SPEC.weapon;
+    const s2Row = (slotTree.s2 && slotTree.s2[aId]) ? slotTree.s2[aId] : null;
+    const urRow = (slotTree.ur && slotTree.ur[aId]) ? slotTree.ur[aId] : null;
+    return [
+      baseTree[0],
+      s2Row ? { minG: 5, tier: useSPlus ? 'S2+' : 'S2', label: useSPlus ? s2Row[2] : s2Row[0], stat: useSPlus ? s2Row[3] : s2Row[1] } : baseTree[1],
+      baseTree[2],
+      urRow ? { minG: 10, tier: useSPlus ? 'UR+' : 'UR', label: useSPlus ? urRow[2] : urRow[0], stat: useSPlus ? urRow[3] : urRow[1] } : baseTree[3]
+    ];
+  }
+
   function getItemOptions(item) {
     if (!item) return [];
     const attrId = item.attr || 'aoe';
-    const tree = EQ_ATTR_OPTIONS[attrId] || EQ_ATTR_OPTIONS.aoe;
+    const slotId = item.slot || 'weapon';
     const useSPlus = !!(item.isSPlus && (item.grade || 0) >= 3);
-    const list = (useSPlus ? tree.splus : tree.normal).map(o => ({
+    const rawList = getSlotAttrOptionList(slotId, attrId, useSPlus);
+    const list = rawList.map(o => ({
       ...o,
       unlocked: (item.grade || 0) >= o.minG,
       isSPlus: useSPlus
     }));
-    if (item.slot === 'armor' && attrId === 'support') {
+    if (slotId === 'weapon' && useSPlus) {
+      list.unshift({
+        minG: 3, tier: 'S+ 고유',
+        label: `✦ 주포 속성 공명: 출격·레벨업마다 [${EQ_ATTR_BY_ID[attrId].label}] 속성 특성 1종 확정 등장`,
+        stat: {}, unlocked: true, isSPlus: true
+      });
+    }
+    if (slotId === 'armor' && attrId === 'support') {
       list.push({
-        minG: 3,
-        tier: 'S',
-        label: '🛡 지원 반응 장갑 고유: 1회 긴급 부활 (HP 50% + 2.2초 무적 + 충격파)',
+        minG: 3, tier: 'S 고유',
+        label: '🛡 지원 복합 장갑 고유: 1회 긴급 부활 (HP 50% + 2.2초 무적 + 충격파)',
         stat: { revive: 1 },
         unlocked: (item.grade || 0) >= 3,
         isSPlus: true
@@ -762,9 +1061,12 @@
     const initAttrs = ['aoe', 'sub', 'summon', 'support', 'debuff', 'mobility'];
     EQ_SLOTS.forEach((s, i) => { equipped[s.id] = makeItem(s.id, 0, 1, initAttrs[i % initAttrs.length], false); });
     return {
-      mergeVer: 2,
+      mergeVer: 3,
       accountLv: 1,
       accountXp: 0,
+      tutorialDone: true,
+      evoCards: { tutorial_pick: 1 },
+      lastDrawnCard: null,
       samples: 180,
       blueprints: 12,
       crystals: 0,
@@ -790,18 +1092,38 @@
       const def = defaultSave();
       const isLegacyVer = !parsed.mergeVer || parsed.mergeVer < 2;
       const merged = Object.assign(def, parsed);
-      merged.mergeVer = 2;
       merged.accountLv = Math.max(1, Number(parsed.accountLv) || 1);
       merged.accountXp = Math.max(0, Number(parsed.accountXp) || 0);
       merged.crystals = Math.max(0, Number(parsed.crystals) || 0);
       merged.pityS = Math.max(0, Number(parsed.pityS) || 0);
       merged.pitySPlus = Math.max(0, Number(parsed.pitySPlus) || 0);
       merged.claimedEvents = Object.assign({}, parsed.claimedEvents || {});
+      merged.evoCards = Object.assign({ tutorial_pick: 1 }, parsed.evoCards || {});
+      if (!merged.evoCards.tutorial_pick) merged.evoCards.tutorial_pick = 1;
+
+      // Migrate old Hangar Upgrades into Unified Account Level + 100% Sample Refund!
+      if (parsed.hangar && (!parsed.mergeVer || parsed.mergeVer < 3)) {
+        let refundedSamples = 0;
+        let totalHangarLvs = 0;
+        for (const [hid, metaC] of Object.entries(LEGACY_HANGAR_COSTS)) {
+          const hlv = Math.max(0, Number(parsed.hangar[hid]) || 0);
+          for (let i = 0; i < hlv; i++) {
+            refundedSamples += metaC.baseCost + i * metaC.stepCost;
+            totalHangarLvs++;
+          }
+        }
+        if (totalHangarLvs > 0) {
+          merged.samples = (Number(merged.samples) || 0) + refundedSamples;
+          merged.accountLv += Math.floor(totalHangarLvs / 2);
+        }
+        merged.hangar = { atk: 0, hp: 0, cd: 0, scrap: 0 };
+      }
+      merged.mergeVer = 3;
+
       const rawUnl = Array.isArray(parsed.unlockedChassis) ? parsed.unlockedChassis : ['vanguard'];
       if (!rawUnl.includes('vanguard')) rawUnl.unshift('vanguard');
       merged.unlockedChassis = rawUnl;
       merged.selChassis = (rawUnl.includes(parsed.selChassis) && CHASSIS.some(c => c.id === parsed.selChassis)) ? parsed.selChassis : CHASSIS[0].id;
-      merged.hangar = Object.assign(def.hangar, parsed.hangar || {});
       merged.equipped = Object.assign(def.equipped, parsed.equipped || {});
       EQ_SLOTS.forEach(s => { merged.equipped[s.id] = migrateItem(merged.equipped[s.id], s.id, isLegacyVer); });
       merged.inventory = Array.isArray(parsed.inventory) ? parsed.inventory.map(it => migrateItem(it, null, isLegacyVer)) : def.inventory;
@@ -930,9 +1252,33 @@
     return { pool, created, totalMerges };
   }
 
+  function drawOneEvolutionCard() {
+    if (!SAVE.evoCards) SAVE.evoCards = { tutorial_pick: 1 };
+    const tState = getEvoTicketState(SAVE);
+    if (tState.avail <= 0) return null;
+    if (!SAVE.evoCards.tutorial_pick) {
+      SAVE.evoCards.tutorial_pick = 1;
+      SAVE.lastDrawnCard = 'tutorial_pick';
+      return EVO_CARD_BY_ID.tutorial_pick;
+    }
+    const pool = [];
+    for (const c of EVO_CARDS) {
+      if (c.id === 'tutorial_pick') continue;
+      const curLv = SAVE.evoCards[c.id] || 0;
+      if (curLv >= c.maxLv) continue;
+      const weight = c.id === 'card_crit' ? 2 : (c.kind === 'key' ? 3 : 4);
+      for (let w = 0; w < weight; w++) pool.push(c);
+    }
+    const picked = pool.length ? pool[Math.floor(Math.random() * pool.length)] : EVO_CARD_BY_ID.card_crit;
+    SAVE.evoCards[picked.id] = (SAVE.evoCards[picked.id] || 0) + 1;
+    SAVE.lastDrawnCard = picked.id;
+    return picked;
+  }
+
   function computeMetaBonuses() {
-    const acc = getAccountBonuses(SAVE.accountLv || 1);
+    const acc = getAccountBonuses(SAVE.accountLv || 1, SAVE.evoCards);
     let eqAtk = 0, eqHp = 0, eqCd = 0, eqCrit = 0, eqDr = 0, eqRegen = 0, eqSpd = 0;
+    let eqSkillPow = 0, eqTerrainRes = 0;
     let eqMeleeDmg = 0, eqMeleeDouble = 0, eqMeleeLifesteal = 0;
     let eqAoeMult = 0, eqAoeDmg = 0, eqAoeExtra = 0;
     let eqVulnPct = 0, eqDebuffDur = 0;
@@ -949,11 +1295,13 @@
       const g = it.grade || 0;
       if (s.statType === 'atk') eqAtk += val;
       else eqHp += val;
-      if (s.id === 'optics') eqCrit += 0.04 + g * 0.025;
-      if (s.id === 'servo') eqCd += 0.03 + g * 0.022;
-      if (s.id === 'armor') eqDr += 0.03 + g * 0.02;
-      if (s.id === 'reactor') eqRegen += 0.6 + g * 0.45;
-      if (s.id === 'treads') eqSpd += 0.04 + g * 0.025;
+      // Distinct per-slot secondary stats!
+      if (s.id === 'weapon')  eqSkillPow += 0.04 + g * 0.022;
+      if (s.id === 'optics')  eqCrit += 0.04 + g * 0.024;
+      if (s.id === 'servo')   eqCd += 0.03 + g * 0.020;
+      if (s.id === 'armor')   eqDr += 0.035 + g * 0.020;
+      if (s.id === 'reactor') { eqRegen += 1.0 + g * 0.65; eqXp += 0.03 + g * 0.015; }
+      if (s.id === 'treads')  { eqSpd += 0.04 + g * 0.022; eqTerrainRes += 0.12 + g * 0.045; }
       if (s.id === 'weapon' && it.isSPlus && g >= 3) sPlusWeaponAttr = it.attr;
 
       const opts = getItemOptions(it);
@@ -970,6 +1318,7 @@
         if (st.debuffDur) eqDebuffDur += st.debuffDur;
         if (st.bossDmg) eqBossDmg += st.bossDmg;
         if (st.critDmg) eqCritDmg += st.critDmg;
+        if (st.critChance) eqCrit += st.critChance;
         if (st.projSpd) eqProjSpd += st.projSpd;
         if (st.pierce) eqPierce += st.pierce;
         if (st.spd) eqSpd += st.spd;
@@ -981,7 +1330,11 @@
         if (st.xp) eqXp += st.xp;
         if (st.magnet) eqMagnet += st.magnet;
         if (st.maxHpPct) eqMaxHpPct += st.maxHpPct;
-        if (st.revive) eqRevive = 1; // 1부위 한정 1회 긴급 부활
+        if (st.dr) eqDr += st.dr;
+        if (st.regenFlat) eqRegen += st.regenFlat;
+        if (st.skillPow) eqSkillPow += st.skillPow;
+        if (st.terrainRes) eqTerrainRes += st.terrainRes;
+        if (st.revive) eqRevive = 1;
       }
     }
     return {
@@ -993,8 +1346,10 @@
       eqDr,
       eqRegen,
       eqSpd,
+      eqSkillPow,
+      eqTerrainRes: Math.min(0.80, eqTerrainRes),
       eqMeleeDmg,
-      eqMeleeDouble: Math.min(0.45, eqMeleeDouble),
+      eqMeleeDouble: Math.min(0.50, eqMeleeDouble),
       eqMeleeLifesteal,
       eqAoeMult,
       eqAoeDmg,
@@ -1005,7 +1360,7 @@
       eqCritDmg,
       eqProjSpd,
       eqPierce,
-      eqDashCdRed: Math.min(0.50, eqDashCdRed),
+      eqDashCdRed: Math.min(0.55, eqDashCdRed),
       eqMobDmg,
       eqSummonDmg,
       eqDur,
@@ -1013,11 +1368,7 @@
       eqMagnet,
       eqMaxHpPct,
       eqRevive,
-      sPlusWeaponAttr,
-      hangarAtkMult: 1 + (SAVE.hangar.atk || 0) * 0.08,
-      hangarHpFlat: (SAVE.hangar.hp || 0) * 18,
-      hangarCd: (SAVE.hangar.cd || 0) * 0.03,
-      hangarScrapMult: 1 + (SAVE.hangar.scrap || 0) * 0.12
+      sPlusWeaponAttr
     };
   }
 
@@ -1075,6 +1426,7 @@
   let codexTypeFilter = 'all';
   let codexAttrFilter = 'all';
   let eqCodexAttr = 'melee';
+  let eqCodexSlot = 'weapon';
   let showEqCodex = false;
   let testModeActive = TEST_MODE || !!SAVE.testMode;
 
@@ -1109,32 +1461,36 @@
     const sup = g.supTraits;
     const meta = g.meta;
     const acc = meta.acc || getAccountBonuses(1);
-    const lvAtkMult = 1 + (g.level - 1) * 0.06; // Level-up base growth: +6% ATK per level
-    const cdRed = Math.min(0.65, (sup.sup_cd || 0) * 0.08 + meta.eqCd + meta.hangarCd);
-    const dr = Math.min(0.60, (sup.sup_armor || 0) * 0.07 + meta.eqDr);
+    const specM = g.ch.specMult || 1.0; // Shark Tank 1.5x total spec multiplier!
+    const baseVanguardAtk = 24;
+    const lvAtkMult = 1 + (g.level - 1) * 0.06;
+    const skillPowMult = 1 + (meta.eqSkillPow || 0) + (meta.eqMobDmg || 0) * 0.35;
+    const cdRed = Math.min(0.68, (sup.sup_cd || 0) * 0.08 + meta.eqCd + (acc.cdPct || 0));
+    const dr = Math.min(0.65, (sup.sup_armor || 0) * 0.07 + meta.eqDr + (acc.drBonus || 0));
     return {
-      atk: Math.round((g.ch.atk + meta.eqAtk + acc.atkFlat) * meta.hangarAtkMult * (1 + (meta.eqMobDmg || 0) * 0.35) * lvAtkMult),
+      atk: Math.round((baseVanguardAtk + meta.eqAtk + acc.atkFlat) * specM * skillPowMult * lvAtkMult),
       aoeMult: 1 + (sup.sup_aoe || 0) * 0.14 + (meta.eqAoeMult || 0) + (g.ch.aoeBonus || 0),
       aoeDmgMult: 1 + (sup.sup_blast || 0) * 0.12 + (meta.eqAoeDmg || 0),
       aoeExtra: meta.eqAoeExtra || 0,
       cdMult: 1 - cdRed,
-      dashCdSec: Math.max(1.6, 4.2 * (1 - Math.min(0.65, (sup.sup_crit || 0) * 0.10 + (meta.eqDashCdRed || 0)))),
+      dashCdSec: Math.max(1.5, 4.2 * (1 - Math.min(0.65, (sup.sup_crit || 0) * 0.10 + (meta.eqDashCdRed || 0)))),
       regenPct: (sup.sup_regen || 0) * 0.014,
       regenFlat: meta.eqRegen,
       magnetR: 118 * (1 + (sup.sup_magnet || 0) * 0.30 + (meta.eqMagnet || 0) + (g.ch.magnetBonus || 0)),
       durMult: 1 + (sup.sup_dur || 0) * 0.16 + (meta.eqDur || 0),
       debuffDurMult: 1 + (sup.sup_vuln || 0) * 0.15 + (meta.eqDebuffDur || 0),
       vulnMult: 1 + (sup.sup_vuln || 0) * 0.10 + (meta.eqVulnPct || 0),
-      xpMult: 1 + (sup.sup_xp || 0) * 0.12 + (meta.eqXp || 0),
+      xpMult: 1 + (sup.sup_xp || 0) * 0.12 + (meta.eqXp || 0) + (acc.xpBonus || 0),
       projSpdMult: 1 + (sup.sup_projspd || 0) * 0.16 + (meta.eqProjSpd || 0),
-      scrapMult: (1 + (sup.sup_scrap || 0) * 0.14) * meta.hangarScrapMult,
+      scrapMult: (1 + (sup.sup_scrap || 0) * 0.14) * (1 + (acc.scrapPct || 0)),
       spdMult: 1 + (sup.sup_spd || 0) * 0.10 + meta.eqSpd + acc.spdPct,
+      terrainRes: meta.eqTerrainRes || 0,
       dr,
       maxHpMult: 1 + (sup.sup_maxhp || 0) * 0.16 + (meta.eqMaxHpPct || 0),
       pierceBonus: (sup.sup_pierce || 0) + (meta.eqPierce || 0),
-      critChance: Math.min(0.65, 0.08 + (sup.sup_crit || 0) * 0.07 + meta.eqCrit),
-      critMult: 1.65 + (meta.eqCritDmg || 0),
-      bossDmgMult: 1 + (meta.eqBossDmg || 0),
+      critChance: Math.min(0.85, 0.08 + (sup.sup_crit || 0) * 0.07 + meta.eqCrit + (acc.critChance || 0)),
+      critMult: 1.65 + (meta.eqCritDmg || 0) + (acc.critDmg || 0),
+      bossDmgMult: 1 + (meta.eqBossDmg || 0) + (acc.bossBonusDmg || 0),
       meleeDmgMult: 1 + (sup.sup_melee || 0) * 0.15 + (meta.eqMeleeDmg || 0),
       meleeDoubleChance: meta.eqMeleeDouble || 0,
       meleeLifesteal: meta.eqMeleeLifesteal || 0,
@@ -1147,8 +1503,11 @@
     const oldMax = g.maxHp || 1;
     g.build = makeBuildDerived(g);
     const acc = g.meta.acc || getAccountBonuses(1);
-    const baseHp = g.ch.hp + g.meta.eqHp + g.meta.hangarHpFlat + acc.hpFlat + (g.level - 1) * 10; // +10 Max HP per level
+    const specM = g.ch.specMult || 1.0;
+    const baseVanguardHp = 165;
+    const baseHp = (baseVanguardHp + g.meta.eqHp + acc.hpFlat + (g.level - 1) * 10) * specM;
     g.maxHp = Math.round(baseHp * g.build.maxHpMult);
+    g.maxDash = 2 + (acc.bonusDash || 0);
     if (healRatio) {
       g.hp = Math.min(g.maxHp, g.hp + Math.max(0, g.maxHp - oldMax));
     } else {
@@ -1178,6 +1537,7 @@
     const st = STAGES[g.stageIdx] || STAGES[0];
     const seed = g.terrain.seed;
     const objs = [];
+    const hazards = [];
     for (let dy = -2; dy <= 2; dy++) {
       for (let dx = -2; dx <= 2; dx++) {
         const gx = cx + dx;
@@ -1198,9 +1558,20 @@
           const rot = ((h1 >>> 16) % 628) / 100;
           objs.push({ id: `${gx}_${gy}_${i}`, x: wx, y: wy, type, scale, rot, r: scale * 2.1 });
         }
+        // Stage-specific interactive ground hazards (Quicksand, Molten Lava Pool, Glacial Ice Patch)
+        if (st.hazard && ((Math.abs(hBase >>> 5) % 3) !== 0)) {
+          const hh1 = Math.imul(hBase ^ 0x27d4eb2d, 2246822519) >>> 0;
+          const hx = gx * ENV_CHUNK_SIZE + ((hh1 % 1000) / 1000) * (ENV_CHUNK_SIZE - 140) + 70;
+          const hy = gy * ENV_CHUNK_SIZE + (((hh1 >>> 10) % 1000) / 1000) * (ENV_CHUNK_SIZE - 140) + 70;
+          if (Math.hypot(hx, hy) > 195 && TERRAIN.getNearestRiverInfo(hx, hy, seed).dist > 110) {
+            const hr = 62 + ((hh1 >>> 20) % 28);
+            hazards.push({ id: `hz_${gx}_${gy}`, x: hx, y: hy, r: hr, kind: st.hazard });
+          }
+        }
       }
     }
     g.envObjs = objs;
+    g.fieldHazards = hazards;
   }
 
   // Infinite open-world landmarks / POIs (Supply Outposts, Radar Relays, Mountain Peaks, Bridges)
@@ -1282,6 +1653,11 @@
       orbs: [],
       chests: [],
       molotovZones: [],
+      lobProjectiles: [],
+      fieldHazards: [],
+      weatherParts: [],
+      ejectAnim: null,
+      lavaBurnCd: 0,
       lightningBolts: [],
       bladeArcs: [],
       treads: [],
@@ -1317,8 +1693,11 @@
       showToast(`🧪 테스트장 출격! ${st.name} · 💎 보석 무한 · 무적 ON`, 3200);
     } else {
       toggleTestDrawer(false);
-      showToast(`출격! ${st.name} (${st.planet || ''}) [${diff.label}]`, 2800);
-      openLevelUpModal(G, true);
+      G.dashCharges = G.maxDash;
+      showToast(`출격! ${st.name} · ${st.biomeName || ''} [${diff.label}]`, 2800);
+      if (meta.acc && meta.acc.startWeaponPick) {
+        openLevelUpModal(G, true);
+      }
     }
     updateHud();
   }
@@ -1338,7 +1717,7 @@
 
   function dealDamage(g, e, rawDmg, color = '#fde047', knock = 0, srcX = g.x, srcY = g.y, opts = null) {
     if (!e || e.hp <= 0) return;
-    const tInfo = TERRAIN.getTerrainInfo(g.x, g.y, g.terrain.seed);
+    const tInfo = TERRAIN.getTerrainInfo(g.x, g.y, g.terrain.seed, g.stageIdx);
     const crit = Math.random() < g.build.critChance;
     const baseArmorM = e.gimmick === 'shield' ? 0.55 : (e.gimmick === 'laser_cross' ? 0.70 : 1.0);
     const aegisM = (e.shieldT && e.shieldT > 0) ? 0.60 : 1.0;
@@ -1442,6 +1821,12 @@
         finishRun(true);
         return;
       }
+      if (g.meta && g.meta.acc && g.meta.acc.bossKillHeal > 0) {
+        const bHeal = Math.round(g.maxHp * g.meta.acc.bossKillHeal);
+        g.hp = Math.min(g.maxHp, g.hp + bHeal);
+        g.scrap += 35;
+        g.fx.push({ t: 'txt', x: g.x, y: g.y - 34, txt: `🃏공수수리 +${bHeal}`, col: '#4ade80', life: 0.9, max: 0.9 });
+      }
       // Mid-Boss (5m / 15m) => 3-Roll Lucky Chest; Elite Boss (10m) => 5-Roll Jackpot Chest
       const rolls = e.bossTier === 'elite' ? 5 : 3;
       g.chests.push({ x: e.x, y: e.y, rolls, label: rolls >= 5 ? '★ 5회 잭팟 상자' : '★ 3회 보스 상자' });
@@ -1458,8 +1843,12 @@
     const durM = g.build.durMult;
     const pierceB = g.build.pierceBonus;
     const target = findNearestEnemy(g, g.x, g.y, 760);
-    if (target) {
-      g.turAng = Math.atan2(target.y - g.y, target.x - g.x);
+    const rawAimAng = target ? Math.atan2(target.y - g.y, target.x - g.x) : g.ang;
+    // Barrel Plasma Sword ('blade') has TOP PRIORITY over turret rotation while swinging!
+    if (g.bladeSwingT > 0) {
+      g.turAng = g.bladeAng;
+    } else if (target) {
+      g.turAng = rawAimAng;
     }
 
     const tick = (id, baseCd) => {
@@ -1509,23 +1898,27 @@
       }
     }
 
-    // 3. blade (포신 플라즈마검 / EVO: 엑스칼리버 검기) — Physical barrel swing!
+    // 3. blade (포신 플라즈마검 / EVO: 엑스칼리버 검기) — Top-Priority Physical Cannon Barrel Cleave!
     if (g.atkTraits.blade) {
       const lv = g.atkTraits.blade;
       const evo = !!g.evos.blade;
-      if (tick('blade', evo ? 0.62 : Math.max(0.68, 1.15 - lv * 0.08))) {
-        g.bladeSwingT = 0.24;
+      if (tick('blade', evo ? 0.64 : Math.max(0.70, 1.15 - lv * 0.08))) {
+        const cleaveCenter = rawAimAng;
+        g.bladeSwingMax = 0.34;
+        g.bladeSwingT = 0.34;
         g.bladeSwingDir *= -1;
-        g.bladeSwingBase = g.turAng;
-        const reach = (evo ? 175 : 112 + lv * 14) * aoeM;
-        const arcHalf = evo ? 1.55 : 1.05;
-        g.bladeArcs.push({ x: g.x, y: g.y, ang: g.turAng, r: reach, arc: arcHalf, evo, life: 0.22, max: 0.22 });
+        g.bladeSwingBase = cleaveCenter;
+        g.bladeAng = cleaveCenter - g.bladeSwingDir * 1.45;
+        g.turAng = g.bladeAng;
+        const reach = (evo ? 182 : 118 + lv * 15) * aoeM;
+        const arcHalf = evo ? 1.58 : 1.15;
+        g.bladeArcs.push({ x: g.x, y: g.y, ang: cleaveCenter, r: reach, arc: arcHalf, evo, life: 0.30, max: 0.30 });
         let hits = 0;
         for (let i = g.enemies.length - 1; i >= 0; i--) {
           const e = g.enemies[i];
           const d = Math.hypot(e.x - g.x, e.y - g.y);
           if (d <= reach + e.r) {
-            let da = Math.atan2(e.y - g.y, e.x - g.x) - g.turAng;
+            let da = Math.atan2(e.y - g.y, e.x - g.x) - g.bladeSwingBase;
             while (da > Math.PI) da -= Math.PI * 2;
             while (da < -Math.PI) da += Math.PI * 2;
             if (Math.abs(da) <= arcHalf) {
@@ -1539,7 +1932,7 @@
         if (lv >= 3 || evo) {
           const waves = evo ? 3 : 1;
           for (let w = 0; w < waves; w++) {
-            const wa = g.turAng + (w - (waves - 1) / 2) * 0.26;
+            const wa = g.bladeSwingBase + (w - (waves - 1) / 2) * 0.26;
             const spd = 540 * spdM;
             g.bullets.push({
               kind: 'wave', wave: true, x: g.x, y: g.y, vx: Math.cos(wa) * spd, vy: Math.sin(wa) * spd,
@@ -1644,16 +2037,22 @@
       const evo = !!g.evos.molotov;
       if (tick('molotov', evo ? 1.55 : Math.max(1.4, 2.7 - lv * 0.22))) {
         const cnt = evo ? 6 : Math.min(5, 1 + lv);
+        playSfx('napalm_lob');
+        // Muzzle launch flash burst at turret launcher
+        g.fx.push({ t: 'ring', x: g.x + Math.cos(g.turAng) * 18, y: g.y + Math.sin(g.turAng) * 18, r: evo ? 42 : 30, col: evo ? '#38bdf8' : '#fb923c', life: 0.24, max: 0.24 });
         for (let i = 0; i < cnt; i++) {
-          const a = (i / cnt) * Math.PI * 2 + g.elapsed;
-          const dist = evo ? 135 : 110 + Math.random() * 90;
-          g.molotovZones.push({
-            x: g.x + Math.cos(a) * dist,
-            y: g.y + Math.sin(a) * dist,
-            r: (evo ? 84 : 52 + lv * 6) * aoeM,
-            dmg: atk * (evo ? 1.15 : 0.45 + lv * 0.12),
-            life: (evo ? 4.4 : 3.2) * durM,
-            tickCd: 0,
+          const a = (i / cnt) * Math.PI * 2 + g.elapsed * 0.85;
+          const dist = evo ? (130 + (i % 2) * 42) : (105 + Math.random() * 95);
+          const sx = g.x + Math.cos(a) * 16;
+          const sy = g.y + Math.sin(a) * 16;
+          const tx = g.x + Math.cos(a) * dist;
+          const ty = g.y + Math.sin(a) * dist;
+          g.lobProjectiles.push({
+            sx, sy, tx, ty, x: sx, y: sy, arcZ: 0, ang: a,
+            t: 0, dur: 0.44 + (i % 3) * 0.05, arcH: 88 + (dist * 0.18),
+            r: (evo ? 86 : 54 + lv * 6) * aoeM,
+            dmg: atk * (evo ? 1.18 : 0.48 + lv * 0.12),
+            zoneLife: (evo ? 4.5 : 3.3) * durM,
             evo
           });
         }
@@ -2007,8 +2406,8 @@
       ? ` · <span class="splus-pill">✦ S+ 주포 공유 (${EQ_ATTR_BY_ID[g.sPlusWeaponAttr].label} 속성 1종 보장)</span>`
       : '';
     const headerHtml = initialWeaponOnly
-      ? `<h1>🎖 출격 초기 무기 특성 선택 (지휘관 Lv.${SAVE.accountLv})</h1>
-         <p class="sub">튜토리얼 완료 특전으로 전투 시작 시 추가 공격 무기를 1종 선택할 수 있습니다.${sPlusInfo}</p>`
+      ? `<h1>🃏 진화 카드 발동: [전술 선봉 보급] 초기 무기 선택</h1>
+         <p class="sub">튜토리얼 완료 보상 진화 카드 효과로 출격 즉시 추가 공격 무기를 1종 장착합니다. (남은 리롤 ${g.rerollsLeft}/${ACCOUNT_CAPS.rerolls}회)${sPlusInfo}</p>`
       : `<h1>⬆ LEVEL UP! (LV.${g.level})</h1>
          <p class="sub">레벨업 기본 성장 적용: <strong>공격력 +6% · 최대 체력 +10</strong> | 모든 특성은 동일 등급이며 <strong>1:1 전용 파트너</strong>로만 EVO 융합됩니다.${sPlusInfo}</p>`;
     const rerollHtml = (g.rerollsLeft > 0)
@@ -2214,122 +2613,145 @@
     paused = true;
     toggleTestDrawer(false);
     enforceTestInfiniteGems();
+    if (!['shop', 'equip', 'deploy', 'evo'].includes(activeTab)) activeTab = 'deploy';
+
     const meta = computeMetaBonuses();
+    const acc = meta.acc;
     const selCh = CHASSIS.find(c => c.id === SAVE.selChassis) || CHASSIS[0];
-    const totalAtk = Math.round((selCh.atk + meta.eqAtk + meta.acc.atkFlat) * meta.hangarAtkMult);
-    const totalHp = Math.round((selCh.hp + meta.eqHp + meta.hangarHpFlat + meta.acc.hpFlat) * (1 + (meta.eqMaxHpPct || 0)));
+    const specM = selCh.specMult || 1.0;
+    const totalAtk = Math.round((24 + meta.eqAtk + acc.atkFlat) * specM * (1 + (meta.eqSkillPow || 0)));
+    const totalHp = Math.round((165 + meta.eqHp + acc.hpFlat) * specM * (1 + (meta.eqMaxHpPct || 0)));
+    const totalCritRate = Math.min(85, Math.round((0.08 + meta.eqCrit + acc.critChance) * 1000) / 10);
+    const totalCritDmg = Math.round((1.65 + meta.eqCritDmg + acc.critDmg) * 100);
     const accNeed = accountXpNeed(SAVE.accountLv);
     const accPct = Math.min(100, Math.round(((SAVE.accountXp || 0) / Math.max(1, accNeed)) * 100));
+    const ticketState = getEvoTicketState(SAVE);
+
+    const pitySLeft = Math.max(1, 10 - (SAVE.pityS || 0));
+    const pitySPLeft = Math.max(1, 50 - (SAVE.pitySPlus || 0));
+    const welcomeClaimed = !!(SAVE.claimedEvents && SAVE.claimedEvents.welcome);
 
     let bodyHtml = '';
+
+    // =========================================================================
+    // TAB 1: ⚔ 전투 (Survivor.io Central Chapter Carousel + Difficulty Cards + Big Battle Button)
+    // =========================================================================
     if (activeTab === 'deploy') {
-      const unlockedList = Array.isArray(SAVE.unlockedChassis) ? SAVE.unlockedChassis : ['vanguard'];
-      const chCardsHtml = CHASSIS.map(c => {
-        const owned = unlockedList.includes(c.id);
-        const sel = owned && SAVE.selChassis === c.id;
-        const isEpic = c.grade === '에픽';
-        const perksHtml = (c.perks || []).map(p => `<div style="font-size:11px;color:${isEpic ? '#7dd3fc' : '#94a3b8'};margin-top:2px">${p}</div>`).join('');
-        const actionHtml = owned
-          ? (sel ? '<span class="badge" style="background:rgba(56,189,248,0.25);color:#7dd3fc">✓ 출격 선택됨</span>' : '<span class="badge">클릭하여 선택</span>')
-          : `<button class="gold" data-buy-ch="${c.id}" style="padding:5px 11px;font-size:11.5px" ${(SAVE.crystals || 0) >= c.priceCrystals ? '' : 'disabled'}>💎 ${c.priceCrystals.toLocaleString()} 크리스탈로 해금</button>`;
-        return `<div class="card ${sel ? 't-atk' : ''}" ${owned ? `data-ch="${c.id}"` : ''} style="${isEpic ? 'border-color:#1e3a8a;background:linear-gradient(145deg,#0c1220,#162544);' : ''}${owned ? '' : 'cursor:default;opacity:0.95;'}">
-          <div class="card-head" style="justify-content:space-between;align-items:flex-start">
-            <div style="display:flex;gap:8px;align-items:center">
-              ${UI.iconHtml(c.icon, 38)}
-              <div class="card-head-text">
-                <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">
-                  <span class="badge" style="${isEpic ? 'background:rgba(30,58,138,0.55);color:#93c5fd;border:1px solid #38bdf8' : ''}">${c.grade} 캐릭터</span>
-                  <span class="badge">HP ${c.hp} · ATK ${c.atk} · SPD ${c.spd}</span>
-                </div>
-                <h3 style="margin:2px 0 0">${c.name}</h3>
-              </div>
-            </div>
-            <div>${actionHtml}</div>
-          </div>
-          <p style="margin:4px 0 2px">${c.desc}</p>
-          ${perksHtml}
-        </div>`;
-      }).join('');
-
-      const chapterBtns = STAGE_CHAPTERS.map(chp =>
-        `<button class="tab-btn ${stageChapterFilter === chp.id ? 'active' : ''}" data-stchap="${chp.id}" style="padding:5px 11px;font-size:11.5px">${chp.label}</button>`
-      ).join('');
-
-      const visibleStages = STAGES.filter(s => stageChapterFilter === 'all' || s.act === stageChapterFilter);
-      const stHtml = visibleStages.map(s => {
-        const isCurStage = SAVE.selStage === s.id;
-        const btns = DIFFS.map(d => {
-          const isSel = isCurStage && SAVE.selDiff === d.id;
-          const isClr = !!SAVE.cleared[`${s.id}_${d.id}`];
-          return `<button class="dbtn ${isSel ? 'sel' : ''} ${isClr ? 'cleared' : ''}" data-st="${s.id}" data-df="${d.id}">${d.label}${isClr ? '✓' : ''}</button>`;
-        }).join('');
-        const rosterNames = (s.roster || []).map(id => {
-          const et = ENEMY_TYPES[id];
-          if (!et) return id;
-          return id === s.newEnemy ? `<span style="color:#38bdf8;font-weight:700">★${et.name}</span>` : et.name;
-        }).join(' · ');
-        const sb = STAGE_BOSSES[s.id];
-        const isAlienWar = s.id >= 10;
-        return `<div class="scard" style="${isCurStage ? 'border-color:#38bdf8;box-shadow:0 0 14px rgba(56,189,248,0.22);' : (isAlienWar ? 'border-color:#4c1d95;background:linear-gradient(145deg,#17132b,#141a28);' : '')}">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px">
-            <h4 style="margin:0">${s.name} ${isAlienWar ? '🛸' : (s.alien ? '🟣' : '')}</h4>
-            <span style="font-size:9.5px;color:${isAlienWar ? '#f0abfc' : '#94a3b8'}">${s.planet || ''}</span>
-          </div>
-          <div style="font-size:10px;color:#94a3b8;margin-bottom:5px;line-height:1.35">적 4종: ${rosterNames}${sb ? `<br><span style="color:#fda4af">보스: ${sb.mid.name.split(': ')[1]} / ${sb.elite.name.split(': ')[1]} / ${sb.final.name.split(': ')[1]}</span>` : ''}</div>
-          <div class="dbtns">${btns}</div>
-        </div>`;
-      }).join('');
-
       const curSt = STAGES[SAVE.selStage] || STAGES[0];
       const curDiff = DIFFS[SAVE.selDiff] || DIFFS[0];
       const curSb = STAGE_BOSSES[curSt.id] || STAGE_BOSSES[0];
       const sigEnemy = ENEMY_TYPES[curSt.newEnemy];
-      const briefingHtml = `
-        <div class="card" style="cursor:default;margin:10px 0 6px;border-color:${curSt.id >= 10 ? '#a855f7' : '#38bdf8'};background:linear-gradient(145deg,rgba(15,23,42,0.95),rgba(30,27,75,0.38))">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:5px">
-            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-              <span class="badge" style="background:rgba(56,189,248,0.22);color:#7dd3fc">${curSt.actName || '작전 브리핑'}</span>
-              <span class="badge" style="background:rgba(168,85,247,0.22);color:#e9d5ff">📍 ${curSt.planet || curSt.name}</span>
-              <strong style="font-size:13.5px;color:#f8fafc">${curSt.name} [${curDiff.label}]</strong>
-            </div>
-            ${sigEnemy ? `<span class="badge" style="background:rgba(244,63,94,0.22);color:#fda4af">★ 신규 주력 적: ${sigEnemy.name} (${sigEnemy.desc})</span>` : ''}
-          </div>
-          <p style="font-size:12px;color:#e2e8f0;line-height:1.5;margin-bottom:6px">📜 ${curSt.story || ''}</p>
-          <div style="font-size:11px;color:#94a3b8;display:flex;gap:12px;flex-wrap:wrap">
-            <span>⚠ 5/15분: <strong style="color:#cbd5e1">${curSb.mid.name.split(': ')[1]}</strong></span>
-            <span>★ 10분 엘리트: <strong style="color:#fde047">${curSb.elite.name.split(': ')[1]}</strong></span>
-            <span>👑 20분 최종: <strong style="color:#fda4af">${curSb.final.name.split(': ')[1]}</strong> (${curSb.final.gimmick})</span>
-          </div>
-        </div>
-      `;
+      const isAlienWar = curSt.id >= 10;
+
+      const chapterBtns = STAGE_CHAPTERS.map(chp =>
+        `<button class="tab-btn ${stageChapterFilter === chp.id ? 'active' : ''}" data-stchap="${chp.id}" style="padding:4px 10px;font-size:11px">${chp.label}</button>`
+      ).join('');
+
+      const rosterBadges = (curSt.roster || []).map(id => {
+        const et = ENEMY_TYPES[id];
+        if (!et) return '';
+        const isSig = id === curSt.newEnemy;
+        return `<span class="badge" style="${isSig ? 'background:rgba(244,63,94,0.24);color:#fda4af;border:1px solid #f43f5e' : 'background:rgba(30,41,59,0.9);color:#cbd5e1'}">${isSig ? '★ ' : ''}${et.name}</span>`;
+      }).join(' ');
+
+      const diffCardsHtml = DIFFS.map(d => {
+        const isSel = SAVE.selDiff === d.id;
+        const isClr = !!SAVE.cleared[`${curSt.id}_${d.id}`];
+        const col = d.id === 0 ? '#4ade80' : (d.id === 1 ? '#38bdf8' : '#f43f5e');
+        return `<div class="sio-diff-card ${isSel ? 'sel' : ''}" data-st="${curSt.id}" data-df="${d.id}">
+          <div style="font-size:13px;font-weight:900;color:${col}">${d.id === 0 ? '🟢' : (d.id === 1 ? '🔵' : '🔴')} ${d.label} ${isClr ? '✓클리어' : ''}</div>
+          <div style="font-size:10.5px;color:#cbd5e1;margin-top:2px">적 전투력 ×${d.hpM.toFixed(2)} · 보상 ×${d.rewM.toFixed(2)}</div>
+        </div>`;
+      }).join('');
+
+      const visibleStages = STAGES.filter(s => stageChapterFilter === 'all' || s.act === stageChapterFilter);
+      const miniStageStrip = visibleStages.map(s => {
+        const isCur = s.id === curSt.id;
+        const anyClr = DIFFS.some(d => SAVE.cleared[`${s.id}_${d.id}`]);
+        return `<button class="tab-btn ${isCur ? 'active' : ''}" data-st="${s.id}" data-df="${SAVE.selDiff}" style="padding:5px 9px;font-size:11px;${anyClr && !isCur ? 'border-color:#34d399;color:#6ee7b7' : ''}">S${s.id + 1}${anyClr ? '✓' : ''}</button>`;
+      }).join('');
 
       bodyHtml = `
-        <h2>1. 캐릭터 스킨 선택 (스킨별 메인 색상 · 일반/각성 무기 파츠 외형 & 궤도 자국 연동)</h2>
-        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(310px,1fr));margin-bottom:10px">${chCardsHtml}</div>
-        <h2>2. 캠페인 작전 구역 (S1~S20 · S11부터 외계와의 전면전)</h2>
-        <div class="tabs" style="margin-bottom:8px">${chapterBtns}</div>
-        ${briefingHtml}
-        <div class="sgrid">${stHtml}</div>
-        <div class="row">
-          <button id="startRunBtn" class="gold" style="font-size:14px;padding:10px 22px">🚀 ${curSt.name} 작전 출격</button>
-          <button id="startTestBtn" style="font-size:13.5px;padding:10px 18px;background:#6b21a8;border:1px solid #c084fc">🧪 특성·보스 테스트장 출격 (보석 무한)</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+          <div style="display:flex;gap:5px;flex-wrap:wrap">${chapterBtns}</div>
+          <span style="font-size:11.5px;color:#94a3b8">출격 기체: <strong style="color:#7dd3fc">${selCh.name} (${specM}x)</strong> · ATK <strong style="color:#fda4af">${totalAtk}</strong> · HP <strong style="color:#86efac">${totalHp}</strong> · 치명 <strong style="color:#fde047">${totalCritRate}% (${totalCritDmg}%)</strong></span>
         </div>
+
+        <div class="sio-stage-hero" style="${isAlienWar ? 'border-color:#a855f7;background:linear-gradient(155deg,#191230,#111a2e)' : ''}">
+          <div class="sio-carousel">
+            <button class="sio-arrow" id="prevStageBtn" ${curSt.id <= 0 ? 'disabled' : ''} title="이전 챕터">◀</button>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px">
+                <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+                  <span class="badge" style="background:rgba(56,189,248,0.22);color:#7dd3fc;font-weight:800">CHAPTER ${curSt.id + 1} / 20</span>
+                  <span class="badge" style="background:rgba(168,85,247,0.22);color:#e9d5ff">${curSt.actName}</span>
+                  <span class="badge" style="background:rgba(251,191,36,0.18);color:#fde047">${curSt.biomeName || curSt.planet}</span>
+                </div>
+                <span style="font-size:11px;color:#cbd5e1">📍 ${curSt.planet}</span>
+              </div>
+              <h2 style="font-size:20px;color:#f8fafc;margin:2px 0 6px">${curSt.name} <span style="font-size:12.5px;color:#7dd3fc;font-weight:700">[${curDiff.label}]</span></h2>
+              <p style="font-size:12px;color:#e2e8f0;line-height:1.5;margin-bottom:8px">📜 ${curSt.story}</p>
+
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px">
+                <span class="attr-pill" style="border-color:#38bdf8;color:#bae6fd">기상: ${curSt.weatherLabel || '맑음'}</span>
+                <span class="attr-pill" style="border-color:${curSt.hazard ? '#f97316' : '#475569'};color:${curSt.hazard ? '#fed7aa' : '#cbd5e1'}">지형 기믹: ${curSt.hazardLabel || '표준 전장'}</span>
+                ${sigEnemy ? `<span class="attr-pill" style="border-color:#f43f5e;color:#fecdd3">주력 적: ${sigEnemy.name} (${sigEnemy.desc})</span>` : ''}
+              </div>
+
+              <div style="margin-bottom:6px">${rosterBadges}</div>
+              <div style="font-size:11px;color:#94a3b8;display:flex;gap:12px;flex-wrap:wrap">
+                <span>⚠ 5/15분: <strong style="color:#cbd5e1">${curSb.mid.name.split(': ')[1]}</strong></span>
+                <span>★ 10분 엘리트: <strong style="color:#fde047">${curSb.elite.name.split(': ')[1]}</strong></span>
+                <span>👑 20분 최종: <strong style="color:#fda4af">${curSb.final.name.split(': ')[1]}</strong></span>
+              </div>
+            </div>
+            <button class="sio-arrow" id="nextStageBtn" ${curSt.id >= STAGES.length - 1 ? 'disabled' : ''} title="다음 챕터">▶</button>
+          </div>
+        </div>
+
+        <div class="sio-diff-row">${diffCardsHtml}</div>
+
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:10px 0">
+          <button id="startRunBtn" class="sio-start-btn">🚀 ${curSt.name} [${curDiff.label}] 전투 시작!</button>
+          <button id="startTestBtn" style="border-radius:12px;font-size:13px;font-weight:800;background:#581c87;border:1.5px solid #c084fc;color:#f3e8ff">🧪 테스트장 출격 (무적·보석∞)</button>
+        </div>
+
+        <div style="display:flex;gap:5px;flex-wrap:wrap;padding-top:6px;border-top:1px solid #263248">${miniStageStrip}</div>
       `;
-    } else if (activeTab === 'equip') {
-      const slotsHtml = EQ_SLOTS.map(s => {
+    }
+
+    // =========================================================================
+    // TAB 2: 🛡 장비·기체 (Survivor.io 3-Left + Center Tank/Character + 3-Right Layout + 6×7 Options)
+    // =========================================================================
+    else if (activeTab === 'equip') {
+      const renderSlotCard = (s) => {
         const it = SAVE.equipped[s.id];
         const g = it ? it.grade : 0;
         const val = itemStatValue(it);
         return `<div class="eq-slot eq-g${g} ${it.isSPlus ? 'eq-splus' : ''} ${selectedEqSlot === s.id ? 'sel' : ''}" data-eqslot="${s.id}">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
-            ${UI.iconHtml(s.id, 30)}
-            <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
+            ${UI.iconHtml(s.id, 34)}
+            <div style="min-width:0;flex:1">
               <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${UI.gradeBadgeHtml(g, `Lv.${it.lv}`, it.isSPlus)}${attrPillHtml(it.attr)}</div>
-              <div style="font-size:12px;font-weight:700;color:#f8fafc;margin-top:2px">${it.name}</div>
+              <div style="font-size:12px;font-weight:800;color:#f8fafc;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.name}</div>
             </div>
           </div>
-          <div style="font-size:11px;color:#cbd5e1">${s.name} · ${s.statType === 'atk' ? 'ATK' : 'HP'} +${val}</div>
+          <div style="font-size:10.8px;color:#e2e8f0;font-weight:700">${s.name} · ${s.statType === 'atk' ? 'ATK' : 'HP'} +${val}</div>
+          <div style="font-size:10px;color:#7dd3fc;margin-top:1px">${getSlotSubStatSummary(s.id, g)}</div>
         </div>`;
+      };
+
+      const leftSlotsHtml = EQ_SLOTS.filter(s => s.col === 'left').map(renderSlotCard).join('');
+      const rightSlotsHtml = EQ_SLOTS.filter(s => s.col === 'right').map(renderSlotCard).join('');
+
+      const unlockedList = Array.isArray(SAVE.unlockedChassis) ? SAVE.unlockedChassis : ['vanguard'];
+      const chButtonsHtml = CHASSIS.map(c => {
+        const owned = unlockedList.includes(c.id);
+        const sel = owned && SAVE.selChassis === c.id;
+        if (owned) {
+          return `<button class="tab-btn ${sel ? 'active' : ''}" data-ch="${c.id}" style="flex:1;padding:6px 8px;font-size:11.5px">${c.name} (${c.specMult || 1}x)</button>`;
+        }
+        return `<button class="gold" data-buy-ch="${c.id}" style="flex:1;padding:6px 8px;font-size:11px" ${(SAVE.crystals || 0) >= c.priceCrystals ? '' : 'disabled'}>${c.name} 해금 (💎${c.priceCrystals.toLocaleString()})</button>`;
       }).join('');
 
       const curItem = SAVE.equipped[selectedEqSlot];
@@ -2341,32 +2763,32 @@
       const { recipe: mergeRecipe, matches: mergeMatches } = findMergeCandidates(curItem, SAVE.inventory);
       const canMerge = !!(mergeRecipe && mergeMatches.length >= mergeRecipe.needCount);
       const mergeBtnText = mergeRecipe
-        ? `합성 → ${mergeRecipe.nextLabel} (${mergeMatches.length}/${mergeRecipe.needCount})`
+        ? `합성 승급 → ${mergeRecipe.nextLabel} (${mergeMatches.length}/${mergeRecipe.needCount})`
         : '최고 등급 달성 (MAX)';
       const batchPreview = simulateBatchMerge(SAVE.inventory);
 
       const curOpts = getItemOptions(curItem);
       const optListHtml = curOpts.map(o => `
-        <div class="opt-row ${o.unlocked ? 'unlocked' : ''} ${o.isSPlus ? 'splus' : ''}">
+        <div class="opt-row ${o.unlocked ? 'unlocked' : ''} ${o.isSPlus ? 'splus' : ''}" style="display:flex;justify-content:space-between;gap:8px">
           <span><strong>[${o.tier}]</strong> ${o.label}</span>
-          <span>${o.unlocked ? '✓ 활성' : `🔒 ${o.tier} 등급 해금`}</span>
+          <span style="white-space:nowrap">${o.unlocked ? '✓ 활성' : `🔒 ${o.tier} 해금`}</span>
         </div>
       `).join('');
 
-      const sPlusBanner = meta.sPlusWeaponAttr
-        ? `<div class="stat-banner" style="border-color:#fbbf24;background:rgba(251,191,36,0.12);margin-top:6px">✦ <strong>S+ 주포 공유 효과 활성</strong> — 출격 초기 무기 및 매 레벨업 시 ${attrPillHtml(meta.sPlusWeaponAttr)} 속성 특성 1종 확정 등장${meta.eqRevive ? ' · 🛡 <strong>지원 장갑 1회 긴급 부활 활성</strong>' : ''}</div>`
-        : (meta.eqRevive ? `<div class="stat-banner" style="border-color:#4ade80;background:rgba(74,222,128,0.12);margin-top:6px">🛡 <strong>지원 복합 장갑 고유 효과 활성</strong> — 전투 중 치명상 시 1회 긴급 부활 (HP 50% + 2.2초 무적)</div>` : '');
-
       let eqCodexHtml = '';
       if (showEqCodex) {
+        const slotTabs = EQ_SLOTS.map(s => `<button class="tab-btn ${eqCodexSlot === s.id ? 'active' : ''}" data-eqcslot="${s.id}" style="padding:4px 9px;font-size:11px">${s.name}</button>`).join('');
         const attrTabs = EQ_ATTRS.map(a => `<button class="tab-btn ${eqCodexAttr === a.id ? 'active' : ''}" data-eqcodex="${a.id}" style="padding:4px 9px;font-size:11px">${a.icon} ${a.label}</button>`).join('');
-        const tree = EQ_ATTR_OPTIONS[eqCodexAttr] || EQ_ATTR_OPTIONS.melee;
-        const normRows = tree.normal.map(o => `<div class="opt-row unlocked"><span><strong>[${o.tier}]</strong> ${o.label}</span></div>`).join('');
-        const spRows = tree.splus.map(o => `<div class="opt-row unlocked splus"><span><strong>[${o.tier}]</strong> ${o.label}</span></div>`).join('');
+        const normList = getSlotAttrOptionList(eqCodexSlot, eqCodexAttr, false);
+        const spList = getSlotAttrOptionList(eqCodexSlot, eqCodexAttr, true);
+        const normRows = normList.map(o => `<div class="opt-row unlocked"><span><strong>[${o.tier}]</strong> ${o.label}</span></div>`).join('');
+        const spRows = spList.map(o => `<div class="opt-row unlocked splus"><span><strong>[${o.tier}]</strong> ${o.label}</span></div>`).join('');
         eqCodexHtml = `
           <div class="card" style="cursor:default;margin-top:8px;border-color:#38bdf8">
-            <h2 style="margin-top:0">📖 7속성 장비 옵션 도감 & 합성 공식 (C → UR+)</h2>
-            <div class="tabs" style="margin-bottom:8px">${attrTabs}</div>
+            <h2 style="margin-top:0">📖 6부위 × 7속성(42종) 전용 장비 옵션 도감 & 합성 공식</h2>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px">${slotTabs}</div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px">${attrTabs}</div>
+            <div style="font-size:11.5px;color:#7dd3fc;margin-bottom:6px">부위 고유 보조능력치: <strong>${EQ_SLOT_BY_ID[eqCodexSlot].bonusDesc}</strong> (C등급: ${getSlotSubStatSummary(eqCodexSlot, 0)} → UR등급: ${getSlotSubStatSummary(eqCodexSlot, 10)})</div>
             <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
               <div>
                 <div style="font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:4px">일반 장비 옵션 트리 (S / S2 / SS / UR)</div>
@@ -2377,11 +2799,6 @@
                 <div class="opt-list">${spRows}</div>
               </div>
             </div>
-            <p class="sub" style="margin:8px 0 0;line-height:1.5">
-              • <strong>기본 합성</strong>: C×3 → B · B×3 → A · A×3 → S (동일 부위+속성, <em>S+는 고급 뽑기 전용</em>)<br>
-              • <strong>에픽/전설/신화 승급 (탕탕특공대 공식)</strong>: S/S+ + 같은부위 S 1 → S1/S1+ → (+S 2) → S2/S2+ → (+동일 S2/S2+ 1) → SS/SS+ → (+같은부위 SS 1씩) → SS1→SS2→SS3 → (+동일 SS/SS+ 2) → UR/UR+<br>
-              • <strong>주무장 포신(S+ 이상)</strong>: 동일 속성 특성 매 선택지 1종 확정 · <strong>지원 복합 장갑(S 이상)</strong>: 1회 긴급 부활
-            </p>
           </div>
         `;
       }
@@ -2390,91 +2807,151 @@
         const s = EQ_SLOT_BY_ID[it.slot];
         return `<div class="eq-slot eq-g${it.grade} ${it.isSPlus ? 'eq-splus' : ''}" data-inv="${idx}">
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap">
-            ${UI.iconHtml(it.slot, 24)}
+            ${UI.iconHtml(it.slot, 26)}
             ${UI.gradeBadgeHtml(it.grade, `Lv.${it.lv}`, it.isSPlus)}
             ${attrPillHtml(it.attr)}
           </div>
           <div style="font-size:11.5px;font-weight:700;color:#f8fafc">${it.name}</div>
-          <div style="font-size:10.5px;color:#94a3b8">${s.name} · +${itemStatValue(it)} (클릭 장착)</div>
+          <div style="font-size:10px;color:#94a3b8">${s.name} · +${itemStatValue(it)} · ${getSlotSubStatSummary(s.id, it.grade)}</div>
         </div>`;
-      }).join('') || '<p class="sub">보유 중인 예비 장비가 없습니다. 보급 상자를 열어 획득하세요.</p>';
-
-      const pitySLeft = Math.max(1, 10 - (SAVE.pityS || 0));
-      const pitySPLeft = Math.max(1, 50 - (SAVE.pitySPlus || 0));
-      const welcomeClaimed = !!(SAVE.claimedEvents && SAVE.claimedEvents.welcome);
+      }).join('') || '<p class="sub">예비 장비가 없습니다. [🛒 상점·보급] 탭에서 보급 상자를 열어 장비를 획득하세요.</p>';
 
       bodyHtml = `
-        <h2>장착 중인 6부위 장비 (C~UR+ 11단계 · 7속성)</h2>
-        ${sPlusBanner}
-        <div class="eq-grid">${slotsHtml}</div>
+        <div class="sio-equip-layout">
+          <div style="display:flex;flex-direction:column;gap:8px">${leftSlotsHtml}</div>
+          <div class="sio-hero-box">
+            <div>
+              <span class="badge" style="background:rgba(56,189,248,0.22);color:#7dd3fc">${selCh.grade} 기체 · 스펙 ×${specM.toFixed(1)}</span>
+              <div style="margin:8px auto;width:68px;height:68px">${UI.iconHtml(selCh.icon, 68)}</div>
+              <h3 style="font-size:16px;color:#f8fafc">${selCh.name}</h3>
+              <p style="font-size:11px;color:#94a3b8;margin:4px 0 8px">${selCh.desc}</p>
+            </div>
+            <div style="background:rgba(9,14,26,0.75);border:1px solid #263248;border-radius:9px;padding:8px;font-size:11.5px;text-align:left;margin-bottom:8px">
+              <div style="display:flex;justify-content:space-between"><span>⚔ 총 공격력</span><strong style="color:#fda4af">${totalAtk}</strong></div>
+              <div style="display:flex;justify-content:space-between"><span>❤ 총 최대체력</span><strong style="color:#86efac">${totalHp}</strong></div>
+              <div style="display:flex;justify-content:space-between"><span>🎯 치명확률 / 피해</span><strong style="color:#fde047">${totalCritRate}% / ${totalCritDmg}%</strong></div>
+              <div style="display:flex;justify-content:space-between"><span>⚡ 쿨감 / 험지저항</span><strong style="color:#7dd3fc">${Math.round((meta.eqCd + acc.cdPct) * 100)}% / ${Math.round((meta.eqTerrainRes || 0) * 100)}%</strong></div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">${chButtonsHtml}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">${rightSlotsHtml}</div>
+        </div>
+
         <div class="eq-detail" style="flex-direction:column;align-items:stretch">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
             <div>
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${UI.iconHtml(curItem.slot, 34)} <strong>${curItem.name}</strong> ${UI.gradeBadgeHtml(curItem.grade, `Lv.${curItem.lv}`, curItem.isSPlus)} ${attrPillHtml(curItem.attr)}</div>
-              <p class="sub" style="margin:4px 0 0">${curSlot.name} (${curSlot.bonusDesc}) · 현재 보너스: <strong>${curSlot.statType === 'atk' ? 'ATK' : 'HP'} +${itemStatValue(curItem)}</strong>${mergeRecipe ? ` · 승급 조건: <span style="color:#fde047">${mergeRecipe.ruleDesc}</span>` : ''}</p>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${UI.iconHtml(curItem.slot, 36)} <strong>${curItem.name}</strong> ${UI.gradeBadgeHtml(curItem.grade, `Lv.${curItem.lv}`, curItem.isSPlus)} ${attrPillHtml(curItem.attr)}</div>
+              <p class="sub" style="margin:4px 0 0">${curSlot.name} · 주능력치: <strong>${curSlot.statType === 'atk' ? 'ATK' : 'HP'} +${itemStatValue(curItem)}</strong> · 부위 고유: <strong style="color:#7dd3fc">${getSlotSubStatSummary(curSlot.id, curItem.grade)}</strong>${mergeRecipe ? ` · 승급 조건: <span style="color:#fde047">${mergeRecipe.ruleDesc}</span>` : ''}</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button id="eqUpBtn" ${canUp ? '' : 'disabled'}>강화 (🧪${upCostSamples} · 📘${upCostBp})</button>
+              <button id="eqUpBtn" ${canUp ? '' : 'disabled'}>레벨 강화 (🧪${upCostSamples} · 📘${upCostBp})</button>
               <button id="eqMergeBtn" class="gold" ${canMerge ? '' : 'disabled'}>${mergeBtnText}</button>
             </div>
           </div>
           <div class="opt-list">${optListHtml}</div>
         </div>
 
-        <div class="card" style="cursor:default;margin-top:10px;border-color:#a855f7;background:linear-gradient(145deg,rgba(88,28,135,0.24),rgba(15,23,42,0.88))">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <div>
-              <h2 style="margin:0;color:#f0abfc">💎 고급 뽑기 — S+ 군수 보급 (S+ 유일 획득처)</h2>
-              <p class="sub" style="margin:3px 0 0">확률: B 45% · A 36% · S 14% · <strong style="color:#fde047">✦ S+ 5%</strong> · 천장: S 이상 <strong>${pitySLeft}회</strong> / ✦ S+ 확정 <strong>${pitySPLeft}회</strong> 남음</p>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button id="premDraw1Btn" style="background:#7e22ce;border:1px solid #d8b4fe" ${SAVE.crystals >= 300 ? '' : 'disabled'}>💎 1회 고급 뽑기 (300)</button>
-              <button id="premDraw10Btn" class="gold" ${SAVE.crystals >= 2680 ? '' : 'disabled'}>💎 10회 고급 뽑기 (2,680)</button>
+        <div class="row" style="margin-top:6px;margin-bottom:6px;justify-content:space-between">
+          <h2 style="margin:0">🎒 보유 인벤토리 (${SAVE.inventory.length}개)</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button id="eqBatchMergeBtn" style="background:#0284c7;border:1px solid #38bdf8" ${batchPreview.totalMerges > 0 ? '' : 'disabled'}>⚡ 일괄 합성 C→S (${batchPreview.totalMerges}건)</button>
+            <button id="eqCodexToggleBtn" class="sec">${showEqCodex ? '📖 부위×속성 도감 닫기' : '📖 6부위×7속성 도감'}</button>
+            <button id="eqClearInvBtn" class="sec" ${SAVE.inventory.length ? '' : 'disabled'}>🗑 비우기</button>
+          </div>
+        </div>
+        ${eqCodexHtml}
+        <div class="inv-grid">${invHtml}</div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 3: 🛒 상점·보급 (Survivor.io Supply Chests & Crystal Store)
+    // =========================================================================
+    else if (activeTab === 'shop') {
+      bodyHtml = `
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(310px,1fr))">
+          <div class="card" style="cursor:default;border-color:#a855f7;background:linear-gradient(145deg,#2b1248,#131b2e)">
+            <div class="card-head">${UI.iconHtml('weapon', 44)}<div class="card-head-text"><span class="splus-pill">S+ 유일 획득처</span><h3 style="font-size:16px">💎 S+ 고급 군수 보급함</h3></div></div>
+            <p style="margin:6px 0">확률: B 45% · A 36% · S 14% · <strong style="color:#fde047">✦ S+ 에픽 5%</strong><br>천장 보장: S 이상 <strong>${pitySLeft}회</strong> / ✦ S+ 확정 <strong>${pitySPLeft}회</strong> 남음</p>
+            <div class="row" style="margin-top:10px">
+              <button id="premDraw1Btn" style="flex:1;background:#7e22ce;border:1px solid #d8b4fe" ${SAVE.crystals >= 300 ? '' : 'disabled'}>💎 1회 뽑기 (300)</button>
+              <button id="premDraw10Btn" class="gold" style="flex:1" ${SAVE.crystals >= 2680 ? '' : 'disabled'}>💎 10회 연속 (2,680)</button>
             </div>
           </div>
-          <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(148,163,184,0.2);display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-            <span style="font-size:11px;color:#cbd5e1;font-weight:700">유료 재화(💎 크리스탈 — 이벤트·과금 전용):</span>
-            <button id="evWelcomeBtn" class="sec" style="padding:4px 9px;font-size:11px" ${welcomeClaimed ? 'disabled' : ''}>${welcomeClaimed ? '✓ 웰컴 이벤트 수령 완료' : '🎉 웰컴 이벤트 (+3,000💎)'}</button>
-            <button id="shopPack1Btn" class="sec" style="padding:4px 9px;font-size:11px">💳 스타터 팩 +600💎 (₩5,500)</button>
-            <button id="shopPack2Btn" class="sec" style="padding:4px 9px;font-size:11px">💳 보급 팩 +3,000💎 (₩29,000)</button>
-            <button id="shopPack3Btn" class="sec" style="padding:4px 9px;font-size:11px">💳 마스터 팩 +6,500💎 (₩59,000)</button>
+
+          <div class="card" style="cursor:default;border-color:#38bdf8;background:linear-gradient(145deg,#13273e,#131b2b)">
+            <div class="card-head">${UI.iconHtml('armor', 44)}<div class="card-head-text"><span class="badge">연구 샘플 전용</span><h3 style="font-size:16px">📦 일반 전술 보급 상자</h3></div></div>
+            <p style="margin:6px 0">확률: C 66% · B 23% · A 8.5% · S 2.5% (S+ 미출현)<br>전투 전리품 샘플로 부위별 합성 재료를 대량 수급합니다.</p>
+            <div class="row" style="margin-top:10px">
+              <button id="draw1Btn" style="flex:1" ${SAVE.samples >= 60 ? '' : 'disabled'}>📦 1회 보급 (🧪 60)</button>
+              <button id="draw5Btn" class="gold" style="flex:1" ${SAVE.samples >= 270 ? '' : 'disabled'}>📦 5회 보급 (🧪 270)</button>
+            </div>
           </div>
         </div>
 
-        <h2>📦 일반 보급 상자 (🧪 샘플 · C 66% · B 23% · A 8.5% · S 2.5% · S+ 미출현)</h2>
-        <div class="row" style="margin-top:4px;margin-bottom:8px;flex-wrap:wrap">
-          <button id="draw1Btn" ${SAVE.samples >= 60 ? '' : 'disabled'}>📦 1회 보급 (🧪 60)</button>
-          <button id="draw5Btn" class="gold" ${SAVE.samples >= 270 ? '' : 'disabled'}>📦 5회 연속 보급 (🧪 270)</button>
-          <button id="eqBatchMergeBtn" style="background:#0284c7;border:1px solid #38bdf8" ${batchPreview.totalMerges > 0 ? '' : 'disabled'}>⚡ 일괄 합성 C→S (${batchPreview.totalMerges}건 가능)</button>
-          <button id="eqCodexToggleBtn" class="sec">${showEqCodex ? '📖 장비 도감·합성표 닫기' : '📖 장비 도감·합성표'}</button>
-          <button id="eqClearInvBtn" class="sec" ${SAVE.inventory.length ? '' : 'disabled'}>🗑 전체 비우기</button>
+        <div class="card" style="cursor:default;margin-top:10px;border-color:#fbbf24">
+          <h2 style="margin:0 0 6px;color:#fde047">💎 이벤트 & 크리스탈 보급소</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button id="evWelcomeBtn" class="gold" ${welcomeClaimed ? 'disabled' : ''}>${welcomeClaimed ? '✓ 오픈 웰컴 보급 수령 완료' : '🎉 웰컴 이벤트 보상 (+3,000💎 무료)'}</button>
+            <button id="shopPack1Btn" class="sec">💳 스타터 팩 +600💎 (₩5,500)</button>
+            <button id="shopPack2Btn" class="sec">💳 전술 보급 팩 +3,000💎 (₩29,000)</button>
+            <button id="shopPack3Btn" class="sec">💳 지휘관 마스터 팩 +6,500💎 (₩59,000)</button>
+          </div>
         </div>
-        ${eqCodexHtml}
-        <h2>예비 장비 인벤토리 (${SAVE.inventory.length}개)</h2>
-        <div class="inv-grid">${invHtml}</div>
       `;
-    } else if (activeTab === 'codex') {
+    }
+
+    // =========================================================================
+    // TAB 4: 🧬 진화·도감 (Account Caps -> Crit Dashboard + Evolution Card Draw + 28-Trait Codex)
+    // =========================================================================
+    else if (activeTab === 'evo') {
+      const capItems = [
+        { label: '전투 리롤 횟수', cur: `${acc.rerolls}회`, cap: `최대 ${ACCOUNT_CAPS.rerolls}회`, full: acc.rerolls >= ACCOUNT_CAPS.rerolls },
+        { label: '기본 공격력', cur: `+${acc.atkFlat}`, cap: `한도 +${ACCOUNT_CAPS.atkFlat}`, full: acc.atkFlat >= ACCOUNT_CAPS.atkFlat },
+        { label: '기본 최대체력', cur: `+${acc.hpFlat}`, cap: `한도 +${ACCOUNT_CAPS.hpFlat}`, full: acc.hpFlat >= ACCOUNT_CAPS.hpFlat },
+        { label: '이동속도 보너스', cur: `+${(acc.spdPct * 100).toFixed(1)}%`, cap: `한도 +15%`, full: acc.spdPct >= ACCOUNT_CAPS.spdPct },
+        { label: '쿨다운 감소', cur: `-${(acc.cdPct * 100).toFixed(1)}%`, cap: `한도 -12%`, full: acc.cdPct >= ACCOUNT_CAPS.cdPct },
+        { label: '고철·보상 획득', cur: `+${Math.round(acc.scrapPct * 100)}%`, cap: `한도 +35%`, full: acc.scrapPct >= ACCOUNT_CAPS.scrapPct }
+      ].map(ci => `<div class="scard" style="padding:7px 9px;border-color:${ci.full ? '#f59e0b' : '#2e3a52'}">
+        <div style="font-size:10.5px;color:#94a3b8">${ci.label} (${ci.cap})</div>
+        <div style="font-size:13px;font-weight:800;color:${ci.full ? '#fde047' : '#f8fafc'}">${ci.cur} ${ci.full ? '<span style="font-size:10px;color:#fb923c">→ 초과분 치명타 전환!</span>' : ''}</div>
+      </div>`).join('');
+
+      const evoCardsHtml = EVO_CARDS.map(c => {
+        const lv = (SAVE.evoCards && SAVE.evoCards[c.id]) || 0;
+        const isMax = lv >= c.maxLv && c.maxLv < 900;
+        const isLast = SAVE.lastDrawnCard === c.id;
+        return `<div class="evo-perk ${c.kind === 'key' ? 'key' : ''} ${lv > 0 ? 'unlocked' : ''}" style="${isLast ? 'outline:2px solid #fde047;' : ''}">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+            ${UI.iconHtml(c.icon, 32)}
+            <div style="min-width:0;flex:1">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+                <span class="badge" style="margin:0;${c.kind === 'key' ? 'background:rgba(245,158,11,0.25);color:#fde047' : ''}">${c.kind === 'key' ? '★ 키 진화' : '유전자 스탯'}</span>
+                <strong style="font-size:11px;color:${isMax ? '#4ade80' : '#7dd3fc'}">${c.maxLv >= 900 ? `Lv.${lv} (∞)` : `Lv.${lv}/${c.maxLv}`}</strong>
+              </div>
+              <div style="font-size:12.5px;font-weight:800;color:#f8fafc;margin-top:2px">${c.name}</div>
+            </div>
+          </div>
+          <p style="font-size:11px;color:#cbd5e1;line-height:1.35">${c.desc}</p>
+        </div>`;
+      }).join('');
+
       const typeBtns = [
         { id: 'all', label: `전체 (${ATTACK_TRAITS.length + SUPPORT_TRAITS.length})` },
         { id: 'atk', label: `⚔ 공격 무기 (${ATTACK_TRAITS.length})` },
         { id: 'sup', label: `🛡 지원 특성 (${SUPPORT_TRAITS.length})` }
-      ].map(t => `<button class="tab-btn ${codexTypeFilter === t.id ? 'active' : ''}" data-ctype="${t.id}" style="padding:4px 10px;font-size:11.5px">${t.label}</button>`).join('');
+      ].map(t => `<button class="tab-btn ${codexTypeFilter === t.id ? 'active' : ''}" data-ctype="${t.id}" style="padding:4px 10px;font-size:11px">${t.label}</button>`).join('');
 
-      const attrBtns = `<button class="tab-btn ${codexAttrFilter === 'all' ? 'active' : ''}" data-cattr="all" style="padding:4px 9px;font-size:11px">전체 속성</button>` +
-        EQ_ATTRS.map(a => `<button class="tab-btn ${codexAttrFilter === a.id ? 'active' : ''}" data-cattr="${a.id}" style="padding:4px 9px;font-size:11px">${a.icon} ${a.label}</button>`).join('');
+      const attrBtns = `<button class="tab-btn ${codexAttrFilter === 'all' ? 'active' : ''}" data-cattr="all" style="padding:4px 8px;font-size:10.5px">전체 속성</button>` +
+        EQ_ATTRS.map(a => `<button class="tab-btn ${codexAttrFilter === a.id ? 'active' : ''}" data-cattr="${a.id}" style="padding:4px 8px;font-size:10.5px">${a.icon} ${a.label}</button>`).join('');
 
       const list = [];
       if (codexTypeFilter === 'all' || codexTypeFilter === 'atk') {
-        ATTACK_TRAITS.forEach(t => {
-          if (codexAttrFilter === 'all' || t.attr === codexAttrFilter) list.push({ kind: 'atk', t });
-        });
+        ATTACK_TRAITS.forEach(t => { if (codexAttrFilter === 'all' || t.attr === codexAttrFilter) list.push({ kind: 'atk', t }); });
       }
       if (codexTypeFilter === 'all' || codexTypeFilter === 'sup') {
-        SUPPORT_TRAITS.forEach(t => {
-          if (codexAttrFilter === 'all' || t.attr === codexAttrFilter) list.push({ kind: 'sup', t });
-        });
+        SUPPORT_TRAITS.forEach(t => { if (codexAttrFilter === 'all' || t.attr === codexAttrFilter) list.push({ kind: 'sup', t }); });
       }
-
       const codexCards = list.map(({ kind, t }) => {
         if (kind === 'atk') {
           const sup = SUP_BY_ID[t.partner];
@@ -2482,7 +2959,6 @@
             <div class="card-head">${UI.iconHtml(t.id, 36)}<div class="card-head-text"><div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${UI.traitBadgeHtml('atk')}${attrPillHtml(t.attr)}</div><h3>${t.name}</h3></div></div>
             <p>${t.desc}</p>
             <div class="partner-pill ready"><span>1:1 EVO 파트너</span><strong>${sup.name} → 🔥 ${t.evoName}</strong></div>
-            <p style="margin-top:4px;color:#fda4af;font-size:11px">EVO: ${t.evoDesc}</p>
           </div>`;
         }
         const atk = ATK_BY_ID[t.partner];
@@ -2491,80 +2967,71 @@
           <p><strong>${t.stat}</strong> — ${t.desc}</p>
           <div class="partner-pill"><span>1:1 EVO 무기</span><strong>${atk.name} → 🔥 ${atk.evoName}</strong></div>
         </div>`;
-      }).join('') || '<p class="sub">해당 조건의 특성이 없습니다.</p>';
+      }).join('');
 
       bodyHtml = `
-        <h2>📚 특성 · 1:1 EVO 융합 도감 (${list.length}종)</h2>
-        <div class="tabs" style="margin-bottom:6px">${typeBtns}</div>
-        <div class="tabs" style="margin-bottom:10px">${attrBtns}</div>
+        <div class="card" style="cursor:default;border-color:#38bdf8;margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+            <div>
+              <h2 style="margin:0;color:#7dd3fc">🎖 통합 계정 레벨 성장 & 스탯 한도 → 치명타 전환</h2>
+              <p class="sub" style="margin:2px 0 0">격납고 강화가 계정 레벨로 통합되었습니다. 리롤(최대 5회) 및 모든 기본 스탯 한도 초과 성장분은 <strong>치명타 확률 & 치명타 피해</strong>로 영구 전환됩니다!</p>
+            </div>
+            <div class="splus-pill" style="font-size:11.5px;padding:4px 10px">🎯 계정 치명타 보너스: 확률 +${(acc.critChance * 100).toFixed(1)}% · 피해 +${Math.round(acc.critDmg * 100)}%</div>
+          </div>
+          <div class="sgrid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${capItems}</div>
+        </div>
+
+        <div class="card" style="cursor:default;border-color:#f59e0b;margin-bottom:12px;background:linear-gradient(145deg,#211a10,#131a28)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>
+              <h2 style="margin:0;color:#fde047">🧬 지휘관 진화 특전 카드 뽑기 (보유 티켓: ${ticketState.avail}장 / 누적 ${ticketState.used}장)</h2>
+              <p class="sub" style="margin:2px 0 0">계정 레벨이 오를 때마다 진화 카드를 1장 뽑습니다. (Lv.1 튜토리얼 완료 보상으로 <strong>[전술 선봉 보급: 초기 특성 선택]</strong> 카드가 기본 지급됩니다!)</p>
+            </div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap">
+              <button id="evoDraw1Btn" class="gold" ${ticketState.avail > 0 ? '' : 'disabled'}>🃏 진화 카드 뽑기 (${ticketState.avail})</button>
+              <button id="evoDrawAllBtn" style="background:#0284c7;border:1px solid #7dd3fc" ${ticketState.avail > 1 ? '' : 'disabled'}>⚡ 티켓 전체 뽑기</button>
+            </div>
+          </div>
+          <div class="evo-card-grid">${evoCardsHtml}</div>
+        </div>
+
+        <h2>📚 28종 나노바나나 특성 & 1:1 EVO 융합 도감</h2>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px">${typeBtns}</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px">${attrBtns}</div>
         <div class="grid">${codexCards}</div>
-      `;
-    } else {
-      const upHtml = HANGAR_UPGRADES.map(u => {
-        const lv = SAVE.hangar[u.id] || 0;
-        const cost = u.baseCost + lv * u.stepCost;
-        const max = lv >= u.maxLv;
-        return `<div class="card" style="cursor:default">
-          <div class="card-head">${UI.iconHtml(u.icon, 34)}<div class="card-head-text"><span class="badge">Lv.${lv}/${u.maxLv}</span><h3>${u.name}</h3></div></div>
-          <p>${u.desc}</p>
-          <div class="row" style="margin-top:8px"><button data-hup="${u.id}" ${(max || SAVE.samples < cost) ? 'disabled' : ''}>${max ? 'MAX' : `강화 (🧪 ${cost})`}</button></div>
-        </div>`;
-      }).join('');
-
-      const evoRows = ATTACK_TRAITS.map(at => {
-        const sup = SUP_BY_ID[at.partner];
-        return `<tr>
-          <td>${attrPillHtml(at.attr)} ${at.name}</td>
-          <td>${attrPillHtml(sup.attr)} ${sup.name} (${sup.stat})</td>
-          <td style="color:#fda4af;font-weight:700">${at.evoName}</td>
-        </tr>`;
-      }).join('');
-
-      bodyHtml = `
-        <h2>영구 격납고 강화</h2>
-        <div class="grid">${upHtml}</div>
-        <h2>🔥 14 × 14 (7속성 × 4종) 전용 1:1 특성 융합 도감</h2>
-        <table class="evo-table">
-          <thead><tr><th>공격 무기 (★5)</th><th>전용 1:1 지원 파트너</th><th>EVO 각성 무기</th></tr></thead>
-          <tbody>${evoRows}</tbody>
-        </table>
       `;
     }
 
-    const crystalReadout = testModeActive ? '∞ (테스트 무한)' : SAVE.crystals.toLocaleString();
+    const crystalReadout = testModeActive ? '∞ (무한)' : SAVE.crystals.toLocaleString();
     panel.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
-        <h1 style="margin:0">STEEL GEAR ROGUE v2.0 — 격납고</h1>
-        <button id="hangarTestModeBtn" style="padding:5px 11px;font-size:11.5px;background:${testModeActive ? '#7e22ce' : '#1e293b'};border:1px solid ${testModeActive ? '#fde047' : '#64748b'}">🧪 테스트 모드 ${testModeActive ? 'ON (💎보석 무한)' : 'OFF'}</button>
-      </div>
-      <div class="stat-banner">
-        <span class="stat-chip" style="border-color:#c084fc;color:#f0abfc">💎 크리스탈 ${crystalReadout}</span>
-        <span class="stat-chip">🧪 샘플 ${SAVE.samples}</span>
-        <span class="stat-chip">📘 설계도 ${SAVE.blueprints}</span>
-        <span class="stat-chip">⚔ 총 공격력 ${totalAtk}</span>
-        <span class="stat-chip">❤ 총 체력 ${totalHp}</span>
-        <span class="stat-chip">⚡ 기본 쿨감 ${Math.round((meta.eqCd + meta.hangarCd) * 100)}%</span>
-      </div>
-      <div class="acc-bar">
-        <div style="flex:1;min-width:220px">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:4px">
-            <strong style="color:#fde047">🎖 지휘관 Lv.${SAVE.accountLv}</strong>
-            <span style="color:#cbd5e1">XP ${SAVE.accountXp || 0} / ${accNeed} (${accPct}%)</span>
+      <div class="sio-topbar">
+        <div class="sio-lvbox">
+          <div class="sio-lvbadge"><span style="font-size:9px">LV</span><span style="font-size:16px">${SAVE.accountLv}</span></div>
+          <div style="flex:1;min-width:150px">
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;margin-bottom:3px">
+              <span style="color:#fde047">지휘관 계정 (진화 티켓 ${ticketState.avail}장)</span>
+              <span style="color:#94a3b8">${SAVE.accountXp || 0}/${accNeed} XP</span>
+            </div>
+            <div class="acc-track" style="width:100%"><div class="acc-fill" style="width:${accPct}%"></div></div>
           </div>
-          <div class="acc-track"><div class="acc-fill" style="width:${accPct}%"></div></div>
-          <div style="font-size:11px;color:#94a3b8;margin-top:4px">활성 특전: <span style="color:#e2e8f0">${meta.acc.summary}</span></div>
+          <button id="accLvUpBtn" class="gold" style="padding:4px 8px;font-size:11px" title="계정 레벨 +1 & 진화 카드 티켓 +1">⬆Lv+1</button>
+          <button id="accResetBtn" class="sec" style="padding:4px 7px;font-size:10.5px" title="계정 레벨 및 진화 카드 초기화">↺</button>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button id="accLvUpBtn" class="gold" style="padding:5px 10px;font-size:11.5px">⬆ Lv+1</button>
-          <button id="accResetBtn" class="sec" style="padding:5px 10px;font-size:11.5px">↺ Lv.1</button>
+        <div class="sio-curbar">
+          <span class="sio-pill">🧪 ${SAVE.samples.toLocaleString()}</span>
+          <span class="sio-pill">📘 ${SAVE.blueprints.toLocaleString()}</span>
+          <span class="sio-pill" style="border-color:#c084fc;color:#f0abfc">💎 ${crystalReadout}</span>
+          <button id="hangarTestModeBtn" style="padding:5px 10px;font-size:11px;border-radius:99px;background:${testModeActive ? '#7e22ce' : '#1e293b'};border:1px solid ${testModeActive ? '#fde047' : '#64748b'}">🧪 테스트 ${testModeActive ? 'ON' : 'OFF'}</button>
         </div>
       </div>
-      <div class="tabs">
-        <button class="tab-btn ${activeTab === 'deploy' ? 'active' : ''}" data-tab="deploy">🚀 출격 · 스테이지</button>
-        <button class="tab-btn ${activeTab === 'equip' ? 'active' : ''}" data-tab="equip">🛡 장비 · 보급 상자</button>
-        <button class="tab-btn ${activeTab === 'hangar' ? 'active' : ''}" data-tab="hangar">⚙ 격납고 강화</button>
-        <button class="tab-btn ${activeTab === 'codex' ? 'active' : ''}" data-tab="codex">📚 특성 도감</button>
+
+      <div class="sio-nav">
+        <button class="sio-navbtn ${activeTab === 'shop' ? 'active' : ''}" data-tab="shop">🛒 상점·보급</button>
+        <button class="sio-navbtn ${activeTab === 'equip' ? 'active' : ''}" data-tab="equip">🛡 장비·기체</button>
+        <button class="sio-navbtn ${activeTab === 'deploy' ? 'active' : ''}" data-tab="deploy">⚔ 전투 출격</button>
+        <button class="sio-navbtn ${activeTab === 'evo' ? 'active' : ''}" data-tab="evo">🧬 진화·도감 ${ticketState.avail > 0 ? `<span class="splus-pill" style="padding:0 5px">${ticketState.avail}</span>` : ''}</button>
       </div>
+
       ${bodyHtml}
     `;
     overlay.classList.remove('hidden');
@@ -2573,26 +3040,67 @@
       SAVE.accountLv = (SAVE.accountLv || 1) + 1;
       SAVE.accountXp = 0;
       persistSave(); playSfx('level');
-      showToast(`🎖 지휘관 Lv.${SAVE.accountLv} 달성! (${getAccountBonuses(SAVE.accountLv).summary})`, 2600);
+      const b = getAccountBonuses(SAVE.accountLv, SAVE.evoCards);
+      showToast(`🎖 지휘관 Lv.${SAVE.accountLv} 달성! 진화 카드 티켓 +1 (${b.summary})`, 2800);
       renderHangar();
     });
     if ($('accResetBtn')) $('accResetBtn').addEventListener('click', () => {
       SAVE.accountLv = 1;
       SAVE.accountXp = 0;
+      SAVE.evoCards = { tutorial_pick: 1 };
+      SAVE.lastDrawnCard = 'tutorial_pick';
       persistSave();
-      showToast('↺ 지휘관 레벨을 Lv.1로 초기화했습니다.', 1800);
+      showToast('↺ 지휘관 Lv.1 및 진화 카드를 초기(튜토리얼 완료) 상태로 리셋했습니다.', 2200);
       renderHangar();
     });
-
     if ($('hangarTestModeBtn')) $('hangarTestModeBtn').addEventListener('click', () => {
       setTestModeActive(!testModeActive);
       renderHangar();
     });
+
     panel.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { activeTab = b.dataset.tab; renderHangar(); }));
-    panel.querySelectorAll('[data-stchap]').forEach(b => b.addEventListener('click', () => { stageChapterFilter = b.dataset.stchap; renderHangar(); }));
+    panel.querySelectorAll('[data-stchap]').forEach(b => b.addEventListener('click', () => {
+      stageChapterFilter = b.dataset.stchap;
+      const firstMatch = STAGES.find(s => stageChapterFilter === 'all' || s.act === stageChapterFilter);
+      if (firstMatch && stageChapterFilter !== 'all' && (STAGES[SAVE.selStage]?.act !== stageChapterFilter)) {
+        SAVE.selStage = firstMatch.id;
+        persistSave();
+      }
+      renderHangar();
+    }));
+    if ($('prevStageBtn')) $('prevStageBtn').addEventListener('click', () => {
+      if (SAVE.selStage > 0) { SAVE.selStage--; persistSave(); renderHangar(); }
+    });
+    if ($('nextStageBtn')) $('nextStageBtn').addEventListener('click', () => {
+      if (SAVE.selStage < STAGES.length - 1) { SAVE.selStage++; persistSave(); renderHangar(); }
+    });
+
     panel.querySelectorAll('[data-ctype]').forEach(b => b.addEventListener('click', () => { codexTypeFilter = b.dataset.ctype; renderHangar(); }));
     panel.querySelectorAll('[data-cattr]').forEach(b => b.addEventListener('click', () => { codexAttrFilter = b.dataset.cattr; renderHangar(); }));
     panel.querySelectorAll('[data-eqcodex]').forEach(b => b.addEventListener('click', () => { eqCodexAttr = b.dataset.eqcodex; renderHangar(); }));
+    panel.querySelectorAll('[data-eqcslot]').forEach(b => b.addEventListener('click', () => { eqCodexSlot = b.dataset.eqcslot; renderHangar(); }));
+
+    if ($('evoDraw1Btn')) $('evoDraw1Btn').addEventListener('click', () => {
+      const card = drawOneEvolutionCard();
+      if (!card) return;
+      persistSave(); playSfx('evo');
+      showToast(`🃏 진화 카드 획득: [${card.name}] Lv.${SAVE.evoCards[card.id]}!`, 2800);
+      renderHangar();
+    });
+    if ($('evoDrawAllBtn')) $('evoDrawAllBtn').addEventListener('click', () => {
+      let cnt = 0, last = null;
+      while (getEvoTicketState(SAVE).avail > 0 && cnt < 200) {
+        last = drawOneEvolutionCard();
+        if (!last) break;
+        cnt++;
+      }
+      if (cnt > 0) {
+        persistSave(); playSfx('evo');
+        showToast(`⚡ 진화 카드 ${cnt}장 일괄 뽑기 완료! (최근: ${last.name})`, 3000);
+        renderHangar();
+      }
+    });
+
     panel.querySelectorAll('[data-ch]').forEach(el => el.addEventListener('click', () => {
       const cid = el.dataset.ch;
       if ((SAVE.unlockedChassis || ['vanguard']).includes(cid)) {
@@ -2612,14 +3120,19 @@
       if (!SAVE.unlockedChassis.includes(cid)) SAVE.unlockedChassis.push(cid);
       SAVE.selChassis = cid;
       persistSave(); playSfx('evo');
-      showToast(`🎉 에픽 캐릭터 [${ch.name}] 해금 및 장착 완료!`, 3000);
+      showToast(`🎉 에픽 캐릭터 [${ch.name} (1.5x 스펙)] 해금 및 장착 완료!`, 3000);
       renderHangar();
     }));
-    panel.querySelectorAll('[data-st]').forEach(el => el.addEventListener('click', () => { SAVE.selStage = Number(el.dataset.st); SAVE.selDiff = Number(el.dataset.df); persistSave(); renderHangar(); }));
+    panel.querySelectorAll('[data-st]').forEach(el => el.addEventListener('click', () => {
+      SAVE.selStage = Number(el.dataset.st);
+      SAVE.selDiff = Number(el.dataset.df);
+      persistSave();
+      renderHangar();
+    }));
     if ($('startRunBtn')) $('startRunBtn').addEventListener('click', () => startRun(false));
     if ($('startTestBtn')) $('startTestBtn').addEventListener('click', () => startRun(true));
 
-    panel.querySelectorAll('[data-eqslot]').forEach(el => el.addEventListener('click', () => { selectedEqSlot = el.dataset.eqslot; renderHangar(); }));
+    panel.querySelectorAll('[data-eqslot]').forEach(el => el.addEventListener('click', () => { selectedEqSlot = el.dataset.eqslot; eqCodexSlot = selectedEqSlot; renderHangar(); }));
     if ($('eqUpBtn')) $('eqUpBtn').addEventListener('click', () => {
       const it = SAVE.equipped[selectedEqSlot];
       const cs = 30 + it.lv * 20, cb = 1 + Math.floor(it.lv / 3);
@@ -2655,6 +3168,7 @@
     });
     if ($('eqCodexToggleBtn')) $('eqCodexToggleBtn').addEventListener('click', () => {
       showEqCodex = !showEqCodex;
+      eqCodexSlot = selectedEqSlot;
       renderHangar();
     });
     if ($('eqClearInvBtn')) $('eqClearInvBtn').addEventListener('click', () => {
@@ -2664,6 +3178,7 @@
       showToast('🗑 예비 장비 인벤토리를 모두 비웠습니다.', 2000);
       renderHangar();
     });
+
     const doNormalDraw = (count, cost) => {
       if (SAVE.samples < cost) return;
       SAVE.samples -= cost;
@@ -2676,7 +3191,7 @@
         got.push(`[${UI.gradeLabel(grade, false)}] ${item.name}`);
       }
       persistSave(); playSfx('chest');
-      showToast(`일반 보급 획득: ${got.join(', ')}`, 3200);
+      showToast(`📦 보급 획득: ${got.join(', ')}`, 3200);
       renderHangar();
     };
     if ($('draw1Btn')) $('draw1Btn').addEventListener('click', () => doNormalDraw(1, 60));
@@ -2733,17 +3248,6 @@
       selectedEqSlot = picked.slot;
       persistSave(); renderHangar();
     }));
-
-    panel.querySelectorAll('[data-hup]').forEach(b => b.addEventListener('click', () => {
-      const u = HANGAR_UPGRADES.find(x => x.id === b.dataset.hup);
-      if (!u) return;
-      const lv = SAVE.hangar[u.id] || 0;
-      const cost = u.baseCost + lv * u.stepCost;
-      if (lv < u.maxLv && SAVE.samples >= cost) {
-        SAVE.samples -= cost; SAVE.hangar[u.id] = lv + 1;
-        persistSave(); playSfx('level'); renderHangar();
-      }
-    }));
   }
 
   // ===========================================================================
@@ -2754,7 +3258,7 @@
     if (G.dashCharges > 0 && G.dashActive <= 0) {
       G.dashCharges--;
       G.dashActive = 0.24;
-      G.invuln = Math.max(G.invuln, 0.30);
+      G.invuln = Math.max(G.invuln, 0.30 + ((G.meta && G.meta.acc && G.meta.acc.dashInvulnAdd) || 0));
       playSfx('boom');
     }
   }
@@ -2803,15 +3307,54 @@
     }
 
     if (G.radarBoostT > 0) G.radarBoostT = Math.max(0, G.radarBoostT - dt);
-    const tInfo = TERRAIN.getTerrainInfo(G.x, G.y, G.terrain.seed);
-    // Shark Tank Special: Cancel river slowdown penalty AND add +50% speed while crossing rivers
-    const effectiveTerrainSpd = (tInfo.inRiver && !tInfo.onBridge && G.ch.riverSpdBonus)
-      ? (1 + G.ch.riverSpdBonus)
-      : tInfo.spdMult;
-    const boostMult = (G.dashActive > 0 ? 2.45 : 1.0) * (G.radarBoostT > 0 ? 1.18 : 1.0) * (G.playerSlowT > 0 ? 0.62 : 1.0);
+    const tInfo = TERRAIN.getTerrainInfo(G.x, G.y, G.terrain.seed, G.stageIdx);
+    const tRes = G.build.terrainRes || 0;
+    // Shark Tank cancels river slowdown (+50% boost); Reinforced Treads mitigate mountain/rough terrain slowdown!
+    let effectiveTerrainSpd = tInfo.spdMult;
+    if (tInfo.inRiver && !tInfo.onBridge && G.ch.riverSpdBonus) {
+      effectiveTerrainSpd = 1 + G.ch.riverSpdBonus;
+    } else if (effectiveTerrainSpd < 1.0 && tRes > 0) {
+      effectiveTerrainSpd = Math.min(1.0, effectiveTerrainSpd + (1.0 - effectiveTerrainSpd) * tRes);
+    }
+    // Interactive Biome Field Hazards (Quicksand sinkhole pull/slow, Lava burn, Glacial ice slide)
+    let hazardSpdM = 1.0;
+    let pullX = 0, pullY = 0;
+    let inLavaHazard = !!tInfo.isLavaRiver && !tInfo.onBridge;
+    if (G.fieldHazards && G.fieldHazards.length) {
+      for (let hi = 0; hi < G.fieldHazards.length; hi++) {
+        const hz = G.fieldHazards[hi];
+        const hd = Math.hypot(hz.x - G.x, hz.y - G.y);
+        if (hd < hz.r) {
+          if (hz.kind === 'quicksand') {
+            const qSlow = 0.48 + 0.40 * tRes;
+            hazardSpdM = Math.min(hazardSpdM, qSlow);
+            if (hd > 6) {
+              const pullF = (1 - tRes * 0.65) * 46;
+              pullX += ((hz.x - G.x) / hd) * pullF;
+              pullY += ((hz.y - G.y) / hd) * pullF;
+            }
+          } else if (hz.kind === 'lava_pool') {
+            hazardSpdM = Math.min(hazardSpdM, 0.72 + 0.20 * tRes);
+            inLavaHazard = true;
+          } else if (hz.kind === 'ice_patch') {
+            hazardSpdM = Math.max(hazardSpdM, 1.32);
+          }
+        }
+      }
+    }
+    if (inLavaHazard && !G.godMode) {
+      G.lavaBurnCd = (G.lavaBurnCd || 0) - dt;
+      if (G.lavaBurnCd <= 0) {
+        G.lavaBurnCd = 0.75;
+        const burn = Math.max(2, Math.round(G.maxHp * 0.025));
+        G.hp = Math.max(1, G.hp - burn);
+        G.fx.push({ t: 'txt', x: G.x, y: G.y - 24, txt: `🔥-${burn}`, col: '#fb923c', life: 0.45, max: 0.45 });
+      }
+    }
+    const boostMult = (G.dashActive > 0 ? 2.45 : 1.0) * (G.radarBoostT > 0 ? 1.18 : 1.0) * (G.playerSlowT > 0 ? 0.62 : 1.0) * hazardSpdM;
     const spd = G.ch.spd * G.build.spdMult * effectiveTerrainSpd * boostMult;
-    G.vx = mx * spd;
-    G.vy = my * spd;
+    G.vx = mx * spd + pullX;
+    G.vy = my * spd + pullY;
     G.x += G.vx * dt;
     G.y += G.vy * dt;
     resolveObstacleCollision(G, 19, G.envObjs);
@@ -2879,8 +3422,11 @@
     G.radarAng += dt * 2.2;
     if (G.bladeSwingT > 0) {
       G.bladeSwingT -= dt;
-      const p = 1 - Math.max(0, G.bladeSwingT / 0.24);
-      G.bladeAng = G.bladeSwingBase + G.bladeSwingDir * (-1.3 + p * 2.6);
+      const swingDur = G.bladeSwingMax || 0.34;
+      const p = 1 - Math.max(0, G.bladeSwingT / swingDur);
+      const eased = 1 - Math.pow(1 - p, 2.1);
+      G.bladeAng = G.bladeSwingBase + G.bladeSwingDir * (-1.45 + eased * 2.90);
+      G.turAng = G.bladeAng;
     } else {
       G.bladeAng = G.turAng;
     }
@@ -2910,6 +3456,28 @@
 
     // 3. Fire Weapons
     fireWeapons(G, dt);
+
+    // 3.8 Update Parabolic Lobbed Napalm Canisters -> Shatter into Multi-Layered Fire Crater!
+    if (G.lobProjectiles && G.lobProjectiles.length) {
+      for (let i = G.lobProjectiles.length - 1; i >= 0; i--) {
+        const lp = G.lobProjectiles[i];
+        lp.t += dt;
+        const p = Math.min(1, lp.t / Math.max(0.1, lp.dur));
+        lp.x = lp.sx + (lp.tx - lp.sx) * p;
+        lp.y = lp.sy + (lp.ty - lp.sy) * p;
+        lp.arcZ = Math.sin(p * Math.PI) * lp.arcH;
+        if (p >= 1) {
+          playSfx('boom');
+          G.fx.push({ t: 'ring', x: lp.tx, y: lp.ty, r: lp.r * 1.05, col: lp.evo ? '#38bdf8' : '#fb923c', life: 0.34, max: 0.34 });
+          explodeAoe(G, lp.tx, lp.ty, lp.r * 0.78, lp.dmg * 0.85, lp.evo ? '#38bdf8' : '#f97316');
+          G.molotovZones.push({
+            x: lp.tx, y: lp.ty, r: lp.r, dmg: lp.dmg,
+            life: lp.zoneLife, maxLife: lp.zoneLife, tickCd: 0.12, evo: lp.evo
+          });
+          G.lobProjectiles.splice(i, 1);
+        }
+      }
+    }
 
     // 4. Update Molotov Fire Zones
     for (let i = G.molotovZones.length - 1; i >= 0; i--) {
@@ -3032,11 +3600,13 @@
         } else if (e.gimmick === 'sniper' && e.gimmickCd <= 0 && d < 640) {
           e.gimmickCd = 2.9;
           G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 440, vy: Math.sin(a) * 440, r: 6, dmg: e.dmg * 1.25, life: 2.6 });
-        } else if (e.gimmick === 'flame' && e.gimmickCd <= 0 && d < 320) {
-          e.gimmickCd = 2.1;
-          for (let s = -1; s <= 1; s++) {
-            const sa = a + s * 0.22;
-            G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 265, vy: Math.sin(sa) * 265, r: 7, dmg: e.dmg * 0.85, life: 1.6 });
+        } else if (e.gimmick === 'flame' && e.gimmickCd <= 0 && d < 330) {
+          e.gimmickCd = 2.0;
+          G.fx.push({ t: 'ring', x: e.x + Math.cos(a) * 18, y: e.y + Math.sin(a) * 18, r: 28, col: '#fb923c', life: 0.20, max: 0.20 });
+          for (let s = -2; s <= 2; s++) {
+            const sa = a + s * 0.13 + (Math.random() - 0.5) * 0.05;
+            const fSpd = 245 + (2 - Math.abs(s)) * 22;
+            G.eBullets.push({ kind: 'flame', x: e.x + Math.cos(a) * 16, y: e.y + Math.sin(a) * 16, vx: Math.cos(sa) * fSpd, vy: Math.sin(sa) * fSpd, r: 9, dmg: e.dmg * 0.78, life: 1.15 });
           }
         } else if (e.gimmick === 'emp' && e.gimmickCd <= 0 && d < 320) {
           e.gimmickCd = 4.2;
@@ -3097,7 +3667,7 @@
           G.enemyZones.push({ x: e.x, y: e.y, r: 78, dmg: e.dmg * 1.15, kind: 'mortar', col: 0xf43f5e, life: 0.9, max: 0.9 });
           for (let s = 0; s < 6; s++) {
             const sa = a + (s / 6) * Math.PI * 2;
-            G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 245, vy: Math.sin(sa) * 245, r: 7, dmg: e.dmg * 0.85, life: 2.0 });
+            G.eBullets.push({ kind: 'flame', x: e.x, y: e.y, vx: Math.cos(sa) * 245, vy: Math.sin(sa) * 245, r: 9, dmg: e.dmg * 0.85, life: 1.35 });
           }
         } else if (e.gimmick === 'chrono_field' && e.gimmickCd <= 0 && d < 540) {
           e.gimmickCd = 3.9;
@@ -3143,6 +3713,56 @@
             G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 365, vy: Math.sin(sa) * 365, r: 7, dmg: e.dmg * 1.05, life: 2.5 });
           }
           G.enemyZones.push({ x: G.x, y: G.y, r: 56, dmg: e.dmg * 1.2, kind: 'mortar', col: 0xff1e42, life: 1.0, max: 1.0 });
+        } else if (e.gimmick === 'spore_shot' && e.gimmickCd <= 0 && d < 460) {
+          e.gimmickCd = 2.9;
+          for (let s = -1; s <= 1; s++) {
+            const sa = a + s * 0.24;
+            G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 265, vy: Math.sin(sa) * 265, r: 7, dmg: e.dmg * 0.92, slow: true, life: 2.2 });
+          }
+        } else if (e.gimmick === 'burrow_ambush' && e.gimmickCd <= 0 && d < 440) {
+          e.gimmickCd = 3.5;
+          G.enemyZones.push({ x: e.x, y: e.y, r: 64, dmg: e.dmg * 0.9, kind: 'gravity', col: 0xf59e0b, life: 1.1, max: 1.1 });
+          for (let s = 0; s < 5; s++) {
+            const sa = a + (s - 2) * 0.26;
+            G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 290, vy: Math.sin(sa) * 290, r: 7, dmg: e.dmg * 0.88, life: 1.9 });
+          }
+        } else if (e.gimmick === 'lava_slam' && e.gimmickCd <= 0 && d < 360) {
+          e.gimmickCd = 2.8;
+          G.enemyZones.push({ x: G.x, y: G.y, r: 58, dmg: e.dmg * 1.15, kind: 'mortar', col: 0xff4500, life: 1.0, max: 1.0 });
+          for (let s = -1; s <= 1; s++) {
+            const sa = a + s * 0.20;
+            G.eBullets.push({ kind: 'flame', x: e.x, y: e.y, vx: Math.cos(sa) * 260, vy: Math.sin(sa) * 260, r: 9, dmg: e.dmg * 0.92, life: 1.25 });
+          }
+        } else if (e.gimmick === 'stealth_rail' && e.gimmickCd <= 0 && d < 580) {
+          e.gimmickCd = 2.5;
+          e.chargeT = 0.38;
+          for (const off of [-0.06, 0.06]) {
+            const sa = a + off;
+            G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 455, vy: Math.sin(sa) * 455, r: 6, dmg: e.dmg * 1.08, life: 2.3 });
+          }
+        } else if (e.gimmick === 'raptor_pounce' && e.gimmickCd <= 0 && d < 380) {
+          e.gimmickCd = 2.3;
+          e.chargeT = 0.72;
+        } else if (e.gimmick === 'blizzard_mortar' && e.gimmickCd <= 0 && d < 520) {
+          e.gimmickCd = 3.3;
+          G.enemyZones.push({ x: G.x, y: G.y, r: 64, dmg: e.dmg * 1.1, kind: 'emp', col: 0x38bdf8, life: 1.1, max: 1.1 });
+          for (let s = -1; s <= 1; s++) {
+            const sa = a + s * 0.25;
+            G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 270, vy: Math.sin(sa) * 270, r: 8, dmg: e.dmg * 0.95, slow: true, life: 2.3 });
+          }
+        } else if (e.gimmick === 'tri_rail' && e.gimmickCd <= 0 && d < 620) {
+          e.gimmickCd = 2.8;
+          for (let s = -1; s <= 1; s++) {
+            const sa = a + s * 0.11;
+            G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 435, vy: Math.sin(sa) * 435, r: 6, dmg: e.dmg * 1.12, life: 2.4 });
+          }
+        } else if (e.gimmick === 'behemoth_siege' && e.gimmickCd <= 0 && d < 500) {
+          e.gimmickCd = 3.2;
+          G.enemyZones.push({ x: G.x, y: G.y, r: 66, dmg: e.dmg * 0.65, kind: 'acid', col: 0xff1e42, life: 2.4, max: 2.4, tickCd: 0.28 });
+          for (let s = -2; s <= 2; s++) {
+            const sa = a + s * 0.18;
+            G.eBullets.push({ kind: 'flame', x: e.x, y: e.y, vx: Math.cos(sa) * 275, vy: Math.sin(sa) * 275, r: 9, dmg: e.dmg * 0.95, life: 1.25 });
+          }
         }
       } else {
         // Stage & Alien War Boss Pattern Engine (16 distinct boss patterns)
@@ -3400,7 +4020,84 @@
         return;
       }
       g.hp = 0;
-      finishRun(false);
+      startEjectionSequence(g, false);
+    }
+  }
+
+  function startEjectionSequence(g, isPreview = false) {
+    if (!g || (g.ejectAnim && g.ejectAnim.active)) return;
+    playSfx('boom');
+    playSfx('eject_launch');
+    g.shakeT = 0.35;
+    // Generate 16 radial spiderweb cracked-glass fracture polylines centered near screen impact point
+    const impX = W * 0.50;
+    const impY = H * 0.45;
+    const cracks = [];
+    for (let i = 0; i < 16; i++) {
+      const baseA = (i / 16) * Math.PI * 2 + (Math.random() - 0.5) * 0.18;
+      const pts = [{ x: impX, y: impY }];
+      let curR = 0;
+      const maxR = 240 + Math.random() * 340;
+      let curA = baseA;
+      while (curR < maxR) {
+        curR += 36 + Math.random() * 48;
+        curA += (Math.random() - 0.5) * 0.26;
+        pts.push({ x: impX + Math.cos(curA) * curR, y: impY + Math.sin(curA) * curR });
+      }
+      cracks.push(pts);
+    }
+    const debris = [];
+    for (let d = 0; d < 18; d++) {
+      const da = Math.random() * Math.PI * 2;
+      const sp = 140 + Math.random() * 280;
+      debris.push({ x: W / 2, y: H / 2, vx: Math.cos(da) * sp, vy: Math.sin(da) * sp - 80, r: 4 + Math.random() * 7, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14 });
+    }
+    g.ejectAnim = {
+      active: true,
+      isPreview: !!isPreview,
+      t: 0,
+      hitT: 0.64,
+      dur: 1.88,
+      hitGlass: false,
+      impX,
+      impY,
+      cracks,
+      debris
+    };
+  }
+
+  function updateEjectionSequence(g, rawDt) {
+    const ej = g && g.ejectAnim;
+    if (!ej || !ej.active) return;
+    ej.t += rawDt;
+    if (g.shakeT > 0) {
+      g.shakeT -= rawDt;
+      g.shakeX = (Math.random() - 0.5) * 26 * Math.max(0, g.shakeT / 0.45);
+      g.shakeY = (Math.random() - 0.5) * 26 * Math.max(0, g.shakeT / 0.45);
+    } else {
+      g.shakeX = 0; g.shakeY = 0;
+    }
+    for (const db of ej.debris) {
+      db.x += db.vx * rawDt;
+      db.y += db.vy * rawDt;
+      db.vy += 360 * rawDt;
+      db.rot += db.vr * rawDt;
+    }
+    if (!ej.hitGlass && ej.t >= ej.hitT) {
+      ej.hitGlass = true;
+      g.shakeT = 0.48;
+      playSfx('glass_smash');
+      if (navigator.vibrate) { try { navigator.vibrate([90, 30, 140]); } catch (_) {} }
+    }
+    if (ej.t >= ej.dur) {
+      const wasPreview = ej.isPreview;
+      g.ejectAnim = null;
+      g.shakeX = 0; g.shakeY = 0;
+      if (wasPreview) {
+        showToast('💥 긴급 탈출 연출 프리뷰 완료!', 1600);
+      } else {
+        finishRun(false);
+      }
     }
   }
 
@@ -3580,15 +4277,28 @@
       for (const b of G.bullets) drawProjectile25D(b, G.elapsed);
       // High-visibility 2.5D enemy plasma orbs
       for (const eb of G.eBullets) {
-        const rad = eb.r >= 8 ? 9.5 : 8.2;
-        ctx.fillStyle = 'rgba(2,6,23,0.42)';
-        ctx.beginPath(); ctx.ellipse(eb.x, eb.y + 9, rad, 3.8, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(eb.x, eb.y, rad + 2.2, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(9,13,22,0.85)'; ctx.fill();
+        if (eb.kind === 'flame') {
+          const fa = Math.atan2(eb.vy, eb.vx);
+          ctx.save();
+          ctx.translate(eb.x, eb.y);
+          ctx.rotate(fa);
+          const fg = ctx.createLinearGradient(-18, 0, 10, 0);
+          fg.addColorStop(0, 'rgba(220,38,38,0)');
+          fg.addColorStop(0.45, 'rgba(249,115,22,0.88)');
+          fg.addColorStop(1, '#fef08a');
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.moveTo(11, 0); ctx.lineTo(-16, -9); ctx.lineTo(-11, 0); ctx.lineTo(-16, 9);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+          continue;
+        }
+        const rad = eb.r >= 8 ? 8.8 : 7.5;
+        ctx.fillStyle = 'rgba(2,6,23,0.38)';
+        ctx.beginPath(); ctx.ellipse(eb.x, eb.y + 9, rad * 0.85, 3.4, 0, 0, Math.PI * 2); ctx.fill();
         const eg = ctx.createRadialGradient(eb.x, eb.y, 1.5, eb.x, eb.y, rad + 1);
         eg.addColorStop(0, '#ffffff');
-        eg.addColorStop(0.42, eb.slow ? '#7dd3fc' : '#ff5c8a');
-        eg.addColorStop(0.82, eb.slow ? '#0284c7' : '#ff1e56');
+        eg.addColorStop(0.45, eb.slow ? '#fb7185' : '#ff4d6d');
         eg.addColorStop(1, 'rgba(255,30,86,0)');
         ctx.fillStyle = eg;
         ctx.beginPath(); ctx.arc(eb.x, eb.y, rad + 1, 0, Math.PI * 2); ctx.fill();
@@ -3602,7 +4312,7 @@
       }
       if (window.SGR3D && window.SGR3D.drawPlayer) {
         const mode = (G.ch && G.ch.mode) ? G.ch.mode : 'cannon';
-        const tur = mode === 'blade' ? (G.bladeAng || 0) : (mode === 'command' ? (G.radarAng || 0) : (G.turAng || 0));
+        const tur = (G.bladeSwingT > 0 || mode === 'blade') ? (G.bladeAng || 0) : (mode === 'command' ? (G.radarAng || 0) : (G.turAng || 0));
         window.SGR3D.drawPlayer(ctx, G.x, G.y, mode, G.ang || 0, tur, Object.keys(G.evos).length > 0 ? 1 : 0, G.dashActive > 0, G.elapsed);
       } else {
         ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(G.x, G.y, 18, 0, Math.PI * 2); ctx.fill();
@@ -3808,8 +4518,288 @@
     ctx.globalAlpha = 1;
     ctx.restore();
 
+    // Parabolic Napalm Landing Reticles & Hazard Labels in World Space
+    if (G.lobProjectiles && G.lobProjectiles.length) {
+      ctx.save();
+      ctx.translate(-camX, -camY);
+      for (const lp of G.lobProjectiles) {
+        const p = Math.min(1, lp.t / Math.max(0.1, lp.dur));
+        ctx.strokeStyle = lp.evo ? 'rgba(56,189,248,0.68)' : 'rgba(251,146,60,0.72)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(lp.tx, lp.ty, lp.r * (0.35 + p * 0.65), 0, Math.PI * 2);
+        ctx.stroke();
+        if (!glRenderer) {
+          ctx.fillStyle = lp.evo ? '#38bdf8' : '#f97316';
+          ctx.beginPath();
+          ctx.arc(lp.x, lp.y - (lp.arcZ || 0) * 0.55, 7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    // Live Stage Weather Atmospheric Overlay
+    drawWeatherOverlay(G, dt);
+
     // Player-Centered Infinite Tactical Radar Minimap (Top-Right)
     drawRadarMinimap(G);
+
+    // Dynamic Emergency Ejection & Camera-Glass Smash Overlay!
+    if (G.ejectAnim && G.ejectAnim.active) {
+      drawEjectionOverlay(G);
+    }
+  }
+
+  function drawWeatherOverlay(g, dt) {
+    const wType = g && g.st && g.st.weather;
+    if (!wType) return;
+    if (!g.weatherParts) g.weatherParts = [];
+    const want = (wType === 'sandstorm' || wType === 'blizzard' || wType === 'spore_storm') ? 68 : 42;
+    while (g.weatherParts.length < want) {
+      g.weatherParts.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        s: 0.6 + Math.random() * 1.4,
+        ph: Math.random() * Math.PI * 2
+      });
+    }
+    ctx.save();
+    if (wType === 'sandstorm' || wType === 'spore_storm') {
+      const isSpore = wType === 'spore_storm';
+      ctx.fillStyle = isSpore ? 'rgba(120,24,38,0.14)' : 'rgba(194,142,70,0.15)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = isSpore ? 'rgba(251,113,133,0.42)' : 'rgba(253,224,138,0.42)';
+      ctx.lineWidth = 1.6;
+      for (const p of g.weatherParts) {
+        p.x = (p.x + (390 * p.s) * dt) % W;
+        p.y = (p.y + (65 * p.s + Math.sin(g.elapsed * 4 + p.ph) * 24) * dt + H) % H;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x - 22 * p.s, p.y - 4 * p.s);
+        ctx.stroke();
+      }
+    } else if (wType === 'blizzard') {
+      ctx.fillStyle = 'rgba(186,230,253,0.08)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(240,249,255,0.72)';
+      for (const p of g.weatherParts) {
+        p.x = (p.x - 260 * p.s * dt + W) % W;
+        p.y = (p.y + 185 * p.s * dt) % H;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 1.5 + p.s * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (wType === 'acid_rain' || wType === 'cyber_rain') {
+      ctx.strokeStyle = wType === 'cyber_rain' ? 'rgba(34,211,238,0.36)' : 'rgba(163,230,53,0.38)';
+      ctx.lineWidth = 1.3;
+      for (const p of g.weatherParts) {
+        p.x = (p.x - 75 * dt + W) % W;
+        p.y = (p.y + 460 * p.s * dt) % H;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x + 4, p.y - 16 * p.s);
+        ctx.stroke();
+      }
+    } else if (wType === 'ember_ash' || wType === 'solar_flare') {
+      if (wType === 'solar_flare') {
+        ctx.fillStyle = 'rgba(251,146,60,0.09)';
+        ctx.fillRect(0, 0, W, H);
+      }
+      for (const p of g.weatherParts) {
+        p.x = (p.x + Math.sin(g.elapsed * 2.5 + p.ph) * 45 * dt + 55 * dt) % W;
+        p.y = (p.y - 95 * p.s * dt + H) % H;
+        ctx.fillStyle = p.s > 1.3 ? 'rgba(254,240,138,0.82)' : 'rgba(249,115,22,0.68)';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 1.3 + p.s * 1.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      // pollen, jungle_mist, gravity_ash, gold_dust, void_sparks, meteor_dust
+      const col = wType === 'pollen' ? 'rgba(187,247,208,0.55)'
+        : wType === 'jungle_mist' ? 'rgba(110,231,183,0.62)'
+        : wType === 'gold_dust' ? 'rgba(253,224,71,0.58)'
+        : wType === 'meteor_dust' ? 'rgba(226,232,240,0.55)'
+        : 'rgba(192,132,252,0.62)';
+      ctx.fillStyle = col;
+      for (const p of g.weatherParts) {
+        p.x = (p.x + Math.cos(g.elapsed * 1.6 + p.ph) * 32 * dt + 28 * dt + W) % W;
+        p.y = (p.y + (wType === 'gravity_ash' ? -68 : 24) * p.s * dt + H) % H;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 1.4 + p.s * 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawEjectionOverlay(g) {
+    const ej = g.ejectAnim;
+    if (!ej) return;
+    ctx.save();
+
+    // Hull explosion fireball & flying armored shrapnel in background
+    const expP = Math.min(1, ej.t / 0.55);
+    if (expP < 1) {
+      const rg = ctx.createRadialGradient(W / 2, H / 2, 8, W / 2, H / 2, 190 * expP);
+      rg.addColorStop(0, 'rgba(255,255,255,0.95)');
+      rg.addColorStop(0.35, 'rgba(251,146,60,0.82)');
+      rg.addColorStop(1, 'rgba(220,38,38,0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(W / 2, H / 2, 190 * expP, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (const db of ej.debris) {
+      ctx.save();
+      ctx.translate(db.x, db.y);
+      ctx.rotate(db.rot);
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#fb923c';
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(-db.r, -db.r * 0.6, db.r * 2, db.r * 1.2);
+      ctx.strokeRect(-db.r, -db.r * 0.6, db.r * 2, db.r * 1.2);
+      ctx.restore();
+    }
+
+    // Compute Pilot Escape Pod trajectory: launches straight at camera -> SMASHES screen -> slides down glass!
+    let podX = ej.impX, podY = ej.impY, podScale = 1.0, podRot = 0, squashed = false;
+    if (!ej.hitGlass) {
+      const p = Math.min(1, ej.t / ej.hitT);
+      const easeIn = p * p * p;
+      podX = W / 2 + (ej.impX - W / 2) * p;
+      podY = (H * 0.56) + (ej.impY - H * 0.56) * p - Math.sin(p * Math.PI) * 55;
+      podScale = 0.42 + easeIn * 6.8;
+      podRot = (1 - p) * 0.42 * Math.sin(ej.t * 20);
+    } else {
+      squashed = true;
+      const postT = ej.t - ej.hitT;
+      const slideP = Math.max(0, postT - 0.14) / Math.max(0.1, ej.dur - ej.hitT - 0.14);
+      podX = ej.impX;
+      podY = ej.impY + Math.pow(Math.min(1, slideP), 1.55) * 145;
+      podScale = 7.25;
+      podRot = -0.09;
+    }
+
+    // Draw Pilot / Commander in Rocket Ejection Seat flying into & pressed against screen!
+    ctx.save();
+    ctx.translate(podX, podY);
+    ctx.rotate(podRot);
+    ctx.scale(podScale * (squashed ? 1.16 : 1.0), podScale * (squashed ? 0.90 : 1.0));
+
+    if (!squashed) {
+      // Twin rocket booster flames roaring behind seat
+      for (const sx of [-11, 11]) {
+        const fl = 18 + Math.sin(ej.t * 60) * 6;
+        const fg = ctx.createLinearGradient(sx, 14, sx, 14 + fl);
+        fg.addColorStop(0, '#fef08a');
+        fg.addColorStop(0.5, '#f97316');
+        fg.addColorStop(1, 'rgba(239,68,68,0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.moveTo(sx - 5, 13); ctx.lineTo(sx, 15 + fl); ctx.lineTo(sx + 5, 13);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+
+    // Armored Ejection Seat Frame + Yellow Hazard Eject Handles
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.rect(-16, -18, 32, 34);
+    ctx.fill();
+    ctx.stroke();
+
+    // Pilot Flight Suit Torso & X-Harness Straps + Flailing Gloves pressed on glass
+    ctx.fillStyle = g.ch && g.ch.id === 'shark' ? '#1e3a8a' : '#365314';
+    ctx.beginPath();
+    ctx.arc(0, 7, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-10, -2); ctx.lineTo(10, 16);
+    ctx.moveTo(10, -2); ctx.lineTo(-10, 16);
+    ctx.stroke();
+
+    // Gloves splayed flat against the camera glass!
+    for (const gx of [-21, 21]) {
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.arc(gx, squashed ? -2 : 4, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Tactical Pilot Helmet + Glowing Cyan/Amber Visor
+    ctx.fillStyle = g.ch && g.ch.id === 'shark' ? '#0f172a' : '#f8fafc';
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, -6, 13.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    const vg = ctx.createLinearGradient(-10, -10, 10, -2);
+    vg.addColorStop(0, squashed ? '#fb7185' : '#38bdf8');
+    vg.addColorStop(1, squashed ? '#e11d48' : '#0284c7');
+    ctx.fillStyle = vg;
+    ctx.beginPath();
+    ctx.ellipse(0, -5.5, 10.5, 6.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Visor glare highlight
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.beginPath();
+    ctx.ellipse(-3.5, -7.5, 4.2, 1.8, -0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Spiderweb Cracked Camera Glass + Impact Flash ON TOP of the squashed pilot!
+    if (ej.hitGlass) {
+      const postT = ej.t - ej.hitT;
+      if (postT < 0.14) {
+        ctx.fillStyle = `rgba(255,245,245,${(1 - postT / 0.14) * 0.68})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+      // Jagged radial glass fracture lines
+      ctx.strokeStyle = 'rgba(241,245,249,0.88)';
+      ctx.lineWidth = 2.2;
+      for (const pts of ej.cracks) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.stroke();
+      }
+      // Concentric spiderweb fracture rings around impact center
+      ctx.strokeStyle = 'rgba(186,230,253,0.62)';
+      ctx.lineWidth = 1.4;
+      for (const rad of [38, 82, 145, 225]) {
+        ctx.beginPath();
+        for (let i = 0; i <= ej.cracks.length; i++) {
+          const pts = ej.cracks[i % ej.cracks.length];
+          const idx = Math.min(pts.length - 1, Math.max(1, Math.round(rad / 55)));
+          const px = ej.impX + (pts[idx].x - ej.impX) * (rad / Math.max(1, Math.hypot(pts[idx].x - ej.impX, pts[idx].y - ej.impY)));
+          const py = ej.impY + (pts[idx].y - ej.impY) * (rad / Math.max(1, Math.hypot(pts[idx].x - ej.impX, pts[idx].y - ej.impY)));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+      // Emergency Eject HUD Warning Banner
+      ctx.fillStyle = 'rgba(220,38,38,0.86)';
+      ctx.fillRect(W / 2 - 155, 48, 310, 32);
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(W / 2 - 155, 48, 310, 32);
+      ctx.fillStyle = '#fef9c3';
+      ctx.font = '900 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('⚠ 기체 대파 — 파일럿 긴급 사출! ⚠', W / 2, 69);
+    }
+    ctx.restore();
   }
 
   const RADAR_RECT = { w: 184, h: 152, mapH: 132, legendH: 20, x: W - 184 - 14, y: 94 };
@@ -4074,7 +5064,7 @@
 
   function updateHud() {
     if (!G) return;
-    const tInfo = TERRAIN.getTerrainInfo(G.x, G.y, G.terrain.seed);
+    const tInfo = TERRAIN.getTerrainInfo(G.x, G.y, G.terrain.seed, G.stageIdx);
     if ($('hStage')) $('hStage').textContent = `${G.st.name.split(' ')[0]} [${G.diff.label}] W${G.wave}/10`;
     if ($('hChassis')) $('hChassis').textContent = G.ch.name;
     if ($('hHp')) $('hHp').textContent = `HP ${Math.ceil(G.hp)}/${G.maxHp}`;
@@ -4182,6 +5172,7 @@
         <button class="td-btn ${G.ch.id === 'shark' ? 'on' : ''}" id="tdSwitchSkin">🔄 스킨: ${G.ch.id === 'shark' ? '🦈샤크' : '뱅가드'}</button>
         <button class="td-btn" id="tdLvUp">⬆ 레벨업</button>
         <button class="td-btn" id="tdClearEnemies">🧹 적 제거</button>
+        <button class="td-btn evo" id="tdEjectTest">💥 긴급탈출 연출</button>
       </div>
       <div class="td-row" style="align-items:center">
         <select id="tdStageSel" style="flex:1;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:4px 6px;font-size:10.5px">${stageOpts}</select>
@@ -4258,6 +5249,9 @@
       G.enemies = []; G.eBullets = []; G.enemyZones = [];
       showToast('🧹 필드의 적·탄막·장판 전체 제거', 1500);
       updateHud();
+    });
+    if ($('tdEjectTest')) $('tdEjectTest').addEventListener('click', () => {
+      startEjectionSequence(G, true);
     });
     drawer.querySelectorAll('[data-td-boss]').forEach(b => b.addEventListener('click', () => {
       spawnEnemy(G, b.dataset.tdBoss);
@@ -4394,7 +5388,11 @@
     lastNow = now;
     const dt = rawDt * gameSpeed;
     try {
-      update(dt);
+      if (G && G.ejectAnim && G.ejectAnim.active) {
+        updateEjectionSequence(G, rawDt);
+      } else {
+        update(dt);
+      }
       draw(dt);
       hudAccum += rawDt;
       if (hudAccum >= 0.12) {
