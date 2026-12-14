@@ -215,6 +215,7 @@
         <div class="info-name" id="infoName">모델을 선택하세요</div>
         <div class="info-desc" id="infoDesc">-</div>
         <div class="info-stats" id="infoStats"></div>
+        <div id="infoConceptArt" style="margin-top:8px;max-width:310px;border-radius:10px;overflow:hidden;display:none"></div>
       </div>
 
       <div class="toolbar">
@@ -246,6 +247,7 @@
 </div>
 
 <script src="./public/vendor/three.min.js"></script>
+<script src="./public/icons.js"></script>
 <script src="./public/models3d_hq.js"></script>
 <script>
 (function () {
@@ -279,12 +281,29 @@
     { id: 'env', label: '필드/환경' }
   ];
 
+  const SKIN_CYCLE = [
+    { id: 'vanguard', label: '뱅가드(일반)' },
+    { id: 'rhino_bastion', label: '라이노 바스티온(레어·쉬움 올클)' },
+    { id: 'shark', label: '🦈 샤크탱크(에픽)' },
+    { id: 'wolfhound', label: '울프하운드(에픽)' },
+    { id: 'scorpion_king', label: '스콜피온 킹(에픽)' },
+    { id: 'goliath_carrier', label: '골리앗 캐리어(에픽)' },
+    { id: 'salamander', label: '살라맨더(에픽)' },
+    { id: 'stealth_phantom', label: '스텔스 팬텀(에픽)' },
+    { id: 'aegis_paladin', label: '이지스 팔라딘(에픽)' },
+    { id: 'nemesis_prime', label: '네메시스 프라임(에픽·어려움 올클)' },
+    { id: 'astral_dragon', label: '🐉 아스트랄 드래곤(레전드)' },
+    { id: 'chronos_titan', label: '⏳ 크로노스 타이탄(레전드)' },
+    { id: 'omega_seraphim', label: '👼 오메가 세라핌(레전드)' }
+  ];
   let viewerPartSkin = 'vanguard';
 
-  function buildTankWithParts(isShark, tier) {
+  function buildTankWithParts(skinOrBool, tier) {
     const evoTier = tier >= 3 ? 1 : 0;
-    const skinId = isShark ? 'shark' : 'vanguard';
-    const tank = isShark ? M.createSharkTank(0, evoTier) : M.createSGR00Tank('cannon', 0, evoTier);
+    const skinId = typeof skinOrBool === 'string' ? skinOrBool : (skinOrBool ? 'shark' : 'vanguard');
+    const tank = typeof M.createChassisById === 'function'
+      ? M.createChassisById(skinId, 'cannon', 0, evoTier)
+      : (skinId === 'shark' ? M.createSharkTank(0, evoTier) : M.createSGR00Tank('cannon', 0, evoTier));
     const lv = tier >= 2 ? 5 : 2;
     const traits = { he_cannon: lv, gatling: lv, missile: lv, laser: lv, drill: lv, shock_dash: lv };
     const evos = tier >= 3 ? { he_cannon: true, gatling: true, missile: true, laser: true, drill: true, shock_dash: true } : {};
@@ -292,16 +311,61 @@
     return tank;
   }
 
+  function buildTankWithEquippedWeapon(attr, gradeIdx, isSPlus) {
+    const tank = M.createChassisById(viewerPartSkin, 'cannon', 0, 0);
+    if (typeof M.applyEquippedWeaponBarrel === 'function') {
+      M.applyEquippedWeaponBarrel(tank, { slot: 'weapon', attr: attr, gradeIdx: gradeIdx, isSPlus: !!isSPlus });
+    }
+    return tank;
+  }
+
   const CATALOG = [
     // 1. 플레이어 전차 & 캐릭터 BM (기본 / 만렙 / 각성 외형 개조)
-    { id: 'p_cannon', cat: 'player', name: 'SGR-01 뱅가드 (기본 초록·검정)', code: "createSGR00Tank('cannon', 0, 0)", desc: '밀리터리 초록·검정 도색 기본 주력 전차.', build: () => M.createSGR00Tank('cannon', 0, 0), anim: 'standard' },
-    { id: 'p_vanguard_p1', cat: 'player', name: '뱅가드 + 무기 파츠 (Lv.1~4)', code: "attachWeaponParts(Vanguard, Tier1)", desc: '초록·검정 스킨 컬러가 적용된 1단계 모듈 파츠 장착.', build: () => buildTankWithParts(false, 1), anim: 'standard' },
-    { id: 'p_vanguard_p2', cat: 'player', name: '뱅가드 + 만렙 파츠 (Lv.5)', code: "attachWeaponParts(Vanguard, Tier2)", desc: '만렙(Lv.5) 달성 시 증설된 2단계 무기 파츠 장착.', build: () => buildTankWithParts(false, 2), anim: 'standard' },
-    { id: 'p_vanguard_evo', cat: 'player', name: '🔥 뱅가드 각성(EVO) 외형 + 각성 풀파츠', code: "createSGR00Tank('cannon',0,1) + EVO Tier3", desc: '각성 시 측면 복합장갑·후면 윙핀·원자로 코어·4연장 부스터 및 3단계 각성 무기 파츠로 외형이 완전 변형된 상태.', build: () => buildTankWithParts(false, 3), anim: 'standard' },
-    { id: 'p_shark', cat: 'player', name: '🦈 샤크탱크 (밀리터리 흑색·남색 + 상어 이빨 헤드)', code: "createSharkTank(0, 0)", desc: '밀리터리 흑색·남색 스텔스 장갑, 전면 헤드 상어 이빨·붉은 구강, 등지느러미 레이더 탑재.', build: () => M.createSharkTank(0, 0), anim: 'standard' },
-    { id: 'p_shark_p1', cat: 'player', name: '🦈 샤크탱크 + 전용 흑·남색 무기 파츠 (Lv.1~4)', code: "attachWeaponParts(SharkTank, Tier1, 'shark')", desc: '샤크탱크 전용 흑색·남색 컬러가 적용된 1단계 공용 무기 파츠 장착.', build: () => buildTankWithParts(true, 1), anim: 'standard' },
-    { id: 'p_shark_p2', cat: 'player', name: '🦈 샤크탱크 + 전용 만렙 파츠 (Lv.5)', code: "attachWeaponParts(SharkTank, Tier2, 'shark')", desc: '샤크탱크 전용 2단계 만렙 무기 파츠 장착.', build: () => buildTankWithParts(true, 2), anim: 'standard' },
-    { id: 'p_shark_evo', cat: 'player', name: '🔥🦈 샤크탱크 각성(메갈로돈) 외형 + 전용 각성 풀파츠', code: "createSharkTank(0,1) + EVO Tier3 ('shark')", desc: '각성 시 흉기 하이드로 윙·3중 등지느러미·꼬리지느러미·시즈 포신 덮개 및 흑·남색 3단계 각성 파츠로 외형이 완전 변형된 상태.', build: () => buildTankWithParts(true, 3), anim: 'standard' },
+    { id: 'p_cannon', cat: 'player', conceptId: 'vanguard', name: '[일반 1.0x] SGR-01 뱅가드 (기본 초록·검정)', code: "createChassisById('vanguard','cannon',0,0)", desc: '밀리터리 초록·검정 도색 기본 주력 전차.', build: () => M.createChassisById('vanguard', 'cannon', 0, 0), anim: 'standard' },
+    { id: 'p_vanguard_p1', cat: 'player', conceptId: 'vanguard', name: '[일반] 뱅가드 + 무기 파츠 (Lv.1~4)', code: "attachWeaponParts(Vanguard, Tier1)", desc: '초록·검정 스킨 컬러가 적용된 1단계 모듈 파츠 장착.', build: () => buildTankWithParts('vanguard', 1), anim: 'standard' },
+    { id: 'p_vanguard_p2', cat: 'player', conceptId: 'vanguard', name: '[일반] 뱅가드 + 만렙 파츠 (Lv.5)', code: "attachWeaponParts(Vanguard, Tier2)", desc: '만렙(Lv.5) 달성 시 증설된 2단계 무기 파츠 장착.', build: () => buildTankWithParts('vanguard', 2), anim: 'standard' },
+    { id: 'p_vanguard_evo', cat: 'player', conceptId: 'vanguard', name: '🔥 [일반] 뱅가드 각성(EVO) 외형 + 각성 풀파츠', code: "createChassisById('vanguard','cannon',0,1) + EVO", desc: '각성 시 측면 복합장갑·후면 윙핀·원자로 코어·4연장 부스터 및 3단계 각성 무기 파츠로 외형이 완전 변형된 상태.', build: () => buildTankWithParts('vanguard', 3), anim: 'standard' },
+
+    // 레어 기체 (전 스테이지 쉬움 올클리어 보상)
+    { id: 'p_rhino', cat: 'player', conceptId: 'rhino_bastion', name: '🦏 [레어 1.25x · 쉬움 올클 해금] 라이노 바스티온', code: "createChassisById('rhino_bastion','cannon',0,0)", desc: '전면 V자 중장갑 도저 블레이드와 반응장갑 블록을 두른 공성 중전차.', build: () => M.createChassisById('rhino_bastion', 'cannon', 0, 0), anim: 'standard' },
+    { id: 'p_rhino_evo', cat: 'player', conceptId: 'rhino_bastion', name: '🔥🦏 [레어] 라이노 바스티온 각성(EVO) + 풀파츠', code: "createChassisById('rhino_bastion','cannon',0,1)", desc: '황토·사막 카모 스킨 컬러 파츠 및 각성 도저 윙이 전개된 공성 형태.', build: () => buildTankWithParts('rhino_bastion', 3), anim: 'standard' },
+
+    // 에픽 기체 8종 (샤크탱크 포함 상점 7종 + 어려움 올클리어 해금 1종)
+    { id: 'p_shark', cat: 'player', conceptId: 'shark', name: '🦈 [에픽 1.5x] 샤크탱크 (흑·남색 + 상어 이빨 헤드)', code: "createSharkTank(0, 0)", desc: '밀리터리 흑색·남색 스텔스 장갑, 전면 헤드 상어 이빨·붉은 구강, 등지느러미 레이더 탑재.', build: () => M.createSharkTank(0, 0), anim: 'standard' },
+    { id: 'p_shark_p1', cat: 'player', conceptId: 'shark', name: '🦈 [에픽] 샤크탱크 + 전용 흑·남색 파츠 (Lv.1~4)', code: "attachWeaponParts(SharkTank, Tier1, 'shark')", desc: '샤크탱크 전용 흑색·남색 컬러가 적용된 1단계 공용 무기 파츠 장착.', build: () => buildTankWithParts('shark', 1), anim: 'standard' },
+    { id: 'p_shark_p2', cat: 'player', conceptId: 'shark', name: '🦈 [에픽] 샤크탱크 + 전용 만렙 파츠 (Lv.5)', code: "attachWeaponParts(SharkTank, Tier2, 'shark')", desc: '샤크탱크 전용 2단계 만렙 무기 파츠 장착.', build: () => buildTankWithParts('shark', 2), anim: 'standard' },
+    { id: 'p_shark_evo', cat: 'player', conceptId: 'shark', name: '🔥🦈 [에픽] 샤크탱크 각성(메갈로돈) + 각성 풀파츠', code: "createSharkTank(0,1) + EVO Tier3 ('shark')", desc: '각성 시 흉기 하이드로 윙·3중 등지느러미·꼬리지느러미·시즈 포신 덮개 및 흑·남색 3단계 각성 파츠 장착.', build: () => buildTankWithParts('shark', 3), anim: 'standard' },
+    { id: 'p_wolfhound', cat: 'player', conceptId: 'wolfhound', name: '🐺 [에픽 1.5x] 울프하운드 인터셉터', code: "createChassisById('wolfhound','cannon',0,0)", desc: '전경사 펜더·늑대 귀 센서 핀·4연장 니트로 배기구를 갖춘 고속 강습 전차.', build: () => M.createChassisById('wolfhound', 'cannon', 0, 0), anim: 'standard' },
+    { id: 'p_wolfhound_evo', cat: 'player', conceptId: 'wolfhound', name: '🔥🐺 [에픽] 울프하운드 각성(EVO) + 풀파츠', code: "createChassisById('wolfhound','cannon',0,1)", desc: '각성 시 고속 에어로 윙과 스틸블루·시안 전용 파츠가 결합된 형태.', build: () => buildTankWithParts('wolfhound', 3), anim: 'standard' },
+    { id: 'p_scorpion', cat: 'player', conceptId: 'scorpion_king', name: '🦂 [에픽 1.5x] 스콜피온 킹 베놈', code: "createChassisById('scorpion_king','cannon',0,0)", desc: '전면 유압 집게발과 후방 다관절 스팅어 플라즈마 테일을 갖춘 생체독성 기갑.', build: () => M.createChassisById('scorpion_king', 'cannon', 0, 0), anim: 'standard' },
+    { id: 'p_goliath', cat: 'player', conceptId: 'goliath_carrier', name: '🛸 [에픽 1.5x] 골리앗 드론 캐리어', code: "createChassisById('goliath_carrier','cannon',0,0)", desc: '좌우 활주로 캐터펄트 갑판과 아일랜드 함교 관제탑을 탑재한 육상 강습 항모 전차.', build: () => M.createChassisById('goliath_carrier', 'cannon', 0, 0), anim: 'standard' },
+    { id: 'p_salamander', cat: 'player', conceptId: 'salamander', name: '🔥 [에픽 1.5x] 인페르노 살라맨더', code: "createChassisById('salamander','cannon',0,0)", desc: '측면 가압 열압력 연료 탱크와 트윈 화염 인젝터를 장착한 화염 특화 전차.', build: () => M.createChassisById('salamander', 'cannon', 0, 0), anim: 'standard' },
+    { id: 'p_phantom', cat: 'player', conceptId: 'stealth_phantom', name: '👻 [에픽 1.5x] 스텔스 팬텀 스펙터', code: "createChassisById('stealth_phantom','cannon',0,0)", desc: 'F-117 스타일 다면체 스텔스 장갑과 트윈 광학 레일포를 장비한 암살 전차.', build: () => M.createChassisById('stealth_phantom', 'cannon', 0, 0), anim: 'standard' },
+    { id: 'p_paladin', cat: 'player', conceptId: 'aegis_paladin', name: '🛡 [에픽 1.5x] 이지스 팔라딘 성기사', code: "createChassisById('aegis_paladin','cannon',0,0)", desc: '백금·골드 성기사 실드 숄더와 상부 헤일로 역장 링을 갖춘 수호 중전차.', build: () => M.createChassisById('aegis_paladin', 'cannon', 0, 0), anim: 'standard' },
+    { id: 'p_nemesis', cat: 'player', conceptId: 'nemesis_prime', name: '☠ [에픽 1.65x · 어려움 올클 해금] 네메시스 프라임', code: "createChassisById('nemesis_prime','cannon',0,0)", desc: '전 스테이지 어려움 올클리어 보상! 심홍·흑요석 공성 가시 장갑과 트윈 리퍼 레일포를 탑재한 심판 기체.', build: () => M.createChassisById('nemesis_prime', 'cannon', 0, 0), anim: 'standard' },
+    { id: 'p_nemesis_evo', cat: 'player', conceptId: 'nemesis_prime', name: '🔥☠ [에픽 1.65x] 네메시스 프라임 각성(EVO) + 풀파츠', code: "createChassisById('nemesis_prime','cannon',0,1)", desc: '각성 시 크림슨 아포칼립스 윙과 심홍색 각성 풀파츠가 전개된 최종 공성 외형.', build: () => buildTankWithParts('nemesis_prime', 3), anim: 'standard' },
+
+    // 레전드 기체 3종 (2.0x 스펙)
+    { id: 'p_dragon', cat: 'player', conceptId: 'astral_dragon', name: '🐉 [레전드 2.0x] 아스트랄 드래곤 (성운 용기갑)', code: "createChassisById('astral_dragon','cannon',0,0)", desc: '용두 플라즈마 브레스 포탑, 황금 용각 뿔, 부유 아스트랄 드래곤 윙 핀을 갖춘 신화 기체.', build: () => M.createChassisById('astral_dragon', 'cannon', 0, 0), anim: 'standard' },
+    { id: 'p_dragon_evo', cat: 'player', conceptId: 'astral_dragon', name: '🔥🐉 [레전드 2.0x] 아스트랄 드래곤 각성(EVO) + 풀파츠', code: "createChassisById('astral_dragon','cannon',0,1)", desc: '성운 로열블루·골드 전용 각성 풀파츠와 확장 드래곤 윙이 전개된 레전드 각성 외형.', build: () => buildTankWithParts('astral_dragon', 3), anim: 'standard' },
+    { id: 'p_chronos', cat: 'player', conceptId: 'chronos_titan', name: '⏳ [레전드 2.0x] 크로노스 타이탄 (시공간 중력 기갑)', code: "createChassisById('chronos_titan','cannon',0,0)", desc: '포탑 상부 이중 시공간 자이로 아스트롤라베 링과 4기 크로노 파일런이 회전하는 초중기갑.', build: () => M.createChassisById('chronos_titan', 'cannon', 0, 0), anim: 'standard' },
+    { id: 'p_chronos_evo', cat: 'player', conceptId: 'chronos_titan', name: '🔥⏳ [레전드 2.0x] 크로노스 타이탄 각성(EVO) + 풀파츠', code: "createChassisById('chronos_titan','cannon',0,1)", desc: '청동·시안 크로노 각성 파츠와 시공간 중력 코어가 풀전개된 레전드 각성 외형.', build: () => buildTankWithParts('chronos_titan', 3), anim: 'standard' },
+    { id: 'p_seraphim', cat: 'player', conceptId: 'omega_seraphim', name: '👼 [레전드 2.0x] 오메가 세라핌 (6익 천사 심판 기갑)', code: "createChassisById('omega_seraphim','cannon',0,0)", desc: '6매 부유 세라핌 광익 블레이드와 천상 헤일로 왕관, 성광 랜스 주포를 장비한 궁극 레전드 기체.', build: () => M.createChassisById('omega_seraphim', 'cannon', 0, 0), anim: 'standard' },
+    { id: 'p_seraphim_evo', cat: 'player', conceptId: 'omega_seraphim', name: '🔥👼 [레전드 2.0x] 오메가 세라핌 각성(EVO) + 풀파츠', code: "createChassisById('omega_seraphim','cannon',0,1)", desc: '성백·골드·시안 전용 각성 풀파츠와 6익 광휘가 완전 개방된 궁극 형태.', build: () => buildTankWithParts('omega_seraphim', 3), anim: 'standard' },
+
+    // 신규 파일럿 3D 모델링 (엑소 슈트 메카 커맨더)
+    { id: 'p_pilot_vanguard', cat: 'player', name: '👨‍✈️ 3D 파일럿: 메카 커맨더 엑소 슈트 (뱅가드)', code: "createPilot3D('vanguard')", desc: '다면체 전술 헬멧·전면 HUD 바이저·흉부 아크 코어·견갑 폴드런·트윈 벡터 제트팩을 갖춘 조종사.', build: () => M.createPilot3D('vanguard'), anim: 'spinY' },
+    { id: 'p_pilot_dragon', cat: 'player', name: '👨‍✈️ 3D 파일럿: 아스트랄 드래곤 커맨더', code: "createPilot3D('astral_dragon')", desc: '기체 스킨 팔레트에 연동되는 로열블루·골드 레전드 엑소 슈트 파일럿.', build: () => M.createPilot3D('astral_dragon'), anim: 'spinY' },
+    { id: 'p_pilot_seraph', cat: 'player', name: '👨‍✈️ 3D 파일럿: 오메가 세라핌 커맨더', code: "createPilot3D('omega_seraphim')", desc: '성백·골드·시안 팔레트가 적용된 세라핌 지휘관 엑소 슈트.', build: () => M.createPilot3D('omega_seraphim'), anim: 'spinY' },
+
+    // 무기 장비(weapon 슬롯) 장착 시 실시간 교체되는 속성별 주포 외형 7종
+    { id: 'wp_melee', cat: 'parts', name: '⚔ 무기 장비 외형: 근접 속성 주포 (플라즈마 총검 트윈포)', code: "applyEquippedWeaponBarrel(tank, {attr:'melee',gradeIdx:7,isSPlus:true})", desc: '무기 슬롯에 근접(melee) 속성 장비 장착 시 주포가 대구경 강습포 + 하부 트윈 플라즈마 베이오넷으로 변경됩니다.', build: () => buildTankWithEquippedWeapon('melee', 7, true), anim: 'standard' },
+    { id: 'wp_aoe', cat: 'parts', name: '💥 무기 장비 외형: 범위 속성 주포 (대구경 공성 박격 주포)', code: "applyEquippedWeaponBarrel(tank, {attr:'aoe',gradeIdx:7,isSPlus:true})", desc: '무기 슬롯에 범위(aoe) 속성 장비 장착 시 다단 방열 링과 대형 머즐 브레이크를 갖춘 공성 박격포로 변경됩니다.', build: () => buildTankWithEquippedWeapon('aoe', 7, true), anim: 'standard' },
+    { id: 'wp_debuff', cat: 'parts', name: '🧪 무기 장비 외형: 디버프 속성 주포 (맹독·냉기 코일 인젝터포)', code: "applyEquippedWeaponBarrel(tank, {attr:'debuff',gradeIdx:7,isSPlus:true})", desc: '무기 슬롯에 디버프(debuff) 속성 장비 장착 시 외부 화학 냉각 파이프와 트윈 반응 앰플 실린더 주포로 변경됩니다.', build: () => buildTankWithEquippedWeapon('debuff', 7, true), anim: 'standard' },
+    { id: 'wp_sub', cat: 'parts', name: '🔫 무기 장비 외형: 보조무기 속성 주포 (6열 로터리 개틀링 주포)', code: "applyEquippedWeaponBarrel(tank, {attr:'sub',gradeIdx:7,isSPlus:true})", desc: '무기 슬롯에 보조무기(sub) 속성 장비 장착 시 6열 회전 총열과 클램프 링을 갖춘 개틀링 캐논으로 변경됩니다.', build: () => buildTankWithEquippedWeapon('sub', 7, true), anim: 'standard' },
+    { id: 'wp_mobility', cat: 'parts', name: '⚡ 무기 장비 외형: 기동 속성 주포 (트윈 에어로 하이퍼 레일건)', code: "applyEquippedWeaponBarrel(tank, {attr:'mobility',gradeIdx:7,isSPlus:true})", desc: '무기 슬롯에 기동(mobility) 속성 장비 장착 시 상하 개방형 전자기 레일과 플라즈마 코어 레일건으로 변경됩니다.', build: () => buildTankWithEquippedWeapon('mobility', 7, true), anim: 'standard' },
+    { id: 'wp_summon', cat: 'parts', name: '🛰 무기 장비 외형: 소환 속성 주포 (위성 관제 텔레메트리 비콘포)', code: "applyEquippedWeaponBarrel(tank, {attr:'summon',gradeIdx:7,isSPlus:true})", desc: '무기 슬롯에 소환(summon) 속성 장비 장착 시 상부 관제 파라볼라 디시와 트윈 레이저 유도기를 갖춘 지휘포로 변경됩니다.', build: () => buildTankWithEquippedWeapon('summon', 7, true), anim: 'standard' },
+    { id: 'wp_support', cat: 'parts', name: '🛡 무기 장비 외형: 지원 속성 주포 (이지스 필드 에미터 주포)', code: "applyEquippedWeaponBarrel(tank, {attr:'support',gradeIdx:7,isSPlus:true})", desc: '무기 슬롯에 지원(support) 속성 장비 장착 시 3단 역장 공명 링과 에너지 방출 팁을 갖춘 방호 주포로 변경됩니다.', build: () => buildTankWithEquippedWeapon('support', 7, true), anim: 'standard' },
     { id: 'p_siege', cat: 'player', name: '전차 외형: 시즈 모드', code: "createSGR00Tank('siege', 0)", desc: '중장갑 포탑 및 쌍포 외형.', build: () => M.createSGR00Tank('siege', 0), anim: 'standard' },
     { id: 'p_gatling', cat: 'player', name: '전차 외형: 개틀링 모드', code: "createSGR00Tank('gatling', 0)", desc: '동축 다연장 개틀링 외형.', build: () => M.createSGR00Tank('gatling', 0), anim: 'standard' },
     { id: 'p_blade', cat: 'player', name: '전차 외형: 블레이드 모드', code: "createSGR00Tank('blade', 0)", desc: '전면 플라즈마 대검 외형.', build: () => M.createSGR00Tank('blade', 0), anim: 'standard' },
@@ -337,6 +401,27 @@
     { id: 'pt_shk_3', cat: 'parts', name: '🔥 파츠: 하이퍼 소닉 델타윙 나셀 (EVO 각성 외형)', code: "createWeaponPart3D('shock_dash', 3, skin)", desc: '각성 시 후퇴익 델타 윙이 양 현에 펼쳐지는 초음속 추진 나셀 외형.', build: () => M.createWeaponPart3D('shock_dash', 3, viewerPartSkin), anim: 'spinY' },
     { id: 'pt_tur_1', cat: 'parts', name: '파츠: 자동 포탑 비콘 (기본)', code: "createWeaponPart3D('turret_pod', 1, skin)", desc: '1단계 견착 센트리 포드.', build: () => M.createWeaponPart3D('turret_pod', 1, viewerPartSkin), anim: 'spinY' },
     { id: 'pt_tur_3', cat: 'parts', name: '🔥 파츠: 이지스 쌍열 미니포탑 (EVO 각성 외형)', code: "createWeaponPart3D('turret_pod', 3, skin)", desc: '각성 시 좌우 쌍열 기관포신과 레이더 돔을 갖춘 이지스 포탑으로 변형된 외형.', build: () => M.createWeaponPart3D('turret_pod', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_flail_3', cat: 'parts', name: '🔥 파츠: 지옥불 유성추 윈치 (신규 근접)', code: "createWeaponPart3D('chain_flail', 3, skin)", desc: '포탑 상부 중장갑 사슬 윈치 및 유성추 거치대.', build: () => M.createWeaponPart3D('chain_flail', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_ham_3', cat: 'parts', name: '🔥 파츠: 타이탄 진동 해머 램 (신규 근접)', code: "createWeaponPart3D('seismic_hammer', 3, skin)", desc: '차체 전면 쌍발 유압 지진 파쇄 해머.', build: () => M.createWeaponPart3D('seismic_hammer', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_cmor_3', cat: 'parts', name: '🔥 파츠: 4연장 카펫 박격포 (신규 범위)', code: "createWeaponPart3D('cluster_mortar', 3, skin)", desc: '후방 데크 경사 4연장 다연장 박격포관.', build: () => M.createWeaponPart3D('cluster_mortar', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_flak_3', cat: 'parts', name: '🔥 파츠: 스카이 브레이커 산탄포 (신규 범위)', code: "createWeaponPart3D('flak_burst', 3, skin)", desc: '포탑 양 볼 대구경 확산 산탄 포신.', build: () => M.createWeaponPart3D('flak_burst', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_cryo_3', cat: 'parts', name: '🔥 파츠: 극저온 냉각 노즐 (신규 디버프)', code: "createWeaponPart3D('cryo_thrower', 3, skin)", desc: '액화질소 냉매 실린더 및 극저온 분사구.', build: () => M.createWeaponPart3D('cryo_thrower', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_acid_3', cat: 'parts', name: '🔥 파츠: 맹독 멜트다운 분사기 (신규 디버프)', code: "createWeaponPart3D('acid_sprayer', 3, skin)", desc: '고압 생체 산성 구체 탱크 및 부식 노즐.', build: () => M.createWeaponPart3D('acid_sprayer', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_auto_3', cat: 'parts', name: '🔥 파츠: 헤비 레일 쌍열 기관포 (신규 보조)', code: "createWeaponPart3D('twin_autocannon', 3, skin)", desc: '주포 좌우 장포신 대구경 쌍열 기관포.', build: () => M.createWeaponPart3D('twin_autocannon', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_disc_3', cat: 'parts', name: '🔥 파츠: 도탄 원반 자기 사출기 (신규 보조)', code: "createWeaponPart3D('ricochet_disc', 3, skin)", desc: '상부 전자기 회전 원반 사출 레일.', build: () => M.createWeaponPart3D('ricochet_disc', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_aft_3', cat: 'parts', name: '🔥 파츠: 3연장 플라즈마 애프터버너 (신규 기동)', code: "createWeaponPart3D('afterburner_trail', 3, skin)", desc: '차체 후미 3연장 고열 플라즈마 분사 노즐.', build: () => M.createWeaponPart3D('afterburner_trail', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_whip_3', cat: 'parts', name: '🔥 파츠: 전격 플라즈마 채찍 코일 (신규 기동)', code: "createWeaponPart3D('arc_whip', 3, skin)", desc: '측면 고전압 플라즈마 채찍 방출기.', build: () => M.createWeaponPart3D('arc_whip', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_mine_3', cat: 'parts', name: '🔥 파츠: 스파이더 지뢰 투사 랙 (신규 소환)', code: "createWeaponPart3D('mine_layer', 3, skin)", desc: '후미 장갑 지뢰 사출구 랙.', build: () => M.createWeaponPart3D('mine_layer', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_sent_3', cat: 'parts', name: '🔥 파츠: 호버 가디언 관제 마스트 (신규 소환)', code: "createWeaponPart3D('hover_sentinel', 3, skin)", desc: '상부 홀로그램 가디언 위성 유도 마스트.', build: () => M.createWeaponPart3D('hover_sentinel', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_empn_3', cat: 'parts', name: '🔥 파츠: 슈퍼노바 EMP 링 (신규 지원)', code: "createWeaponPart3D('emp_nova', 3, skin)", desc: '상부 대구경 전자기 충격 토러스 링.', build: () => M.createWeaponPart3D('emp_nova', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_nano_3', cat: 'parts', name: '🔥 파츠: 나노 리페어 하이브 (신규 지원)', code: "createWeaponPart3D('nano_swarm', 3, skin)", desc: '양 현 에메랄드 나노 드론 하이브 셀.', build: () => M.createWeaponPart3D('nano_swarm', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_tr_astral', cat: 'parts', name: '🌟 초월(2칸): 아스트랄 성검 폭풍 대검+헤일로윙', code: "createWeaponPart3D('astral_bladestorm', 3, skin)", desc: '[엑스칼리버 검기 EVO + 무한 수호자 톱날 EVO] 초월 융합 전용 황금·시안 성검 포신 및 헤일로 윙.', build: () => M.createWeaponPart3D('astral_bladestorm', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_tr_arma', cat: 'parts', name: '🌟 초월(2칸): 아마겟돈 열핵 쌍열 공성포', code: "createWeaponPart3D('armageddon_siege', 3, skin)", desc: '[시즈 저거너트포 EVO + 연료통 지옥불 EVO] 초월 융합 전용 열핵 쌍열 공성포 & 청염 반응로.', build: () => M.createWeaponPart3D('armageddon_siege', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_tr_zeus', cat: 'parts', name: '🌟 초월(2칸): 천벌의 제우스 아크 크라운', code: "createWeaponPart3D('zeus_judgement', 3, skin)", desc: '[슈퍼셀 썬더스톰 EVO + 아르콘 소멸 광선 EVO] 초월 융합 전용 뇌전 크라운 타워.', build: () => M.createWeaponPart3D('zeus_judgement', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_tr_valk', cat: 'parts', name: '🌟 초월(2칸): 발키리 강습 모함 갑판', code: "createWeaponPart3D('valkyrie_armada', 3, skin)", desc: '[디스트로이어 편대 EVO + 샤크마우스 포격 EVO] 초월 융합 전용 강습 비행갑판 & 미사일 배터리.', build: () => M.createWeaponPart3D('valkyrie_armada', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_tr_rail', cat: 'parts', name: '🌟 초월(2칸): 하이퍼 6연장 레일 벌컨', code: "createWeaponPart3D('hyper_railstorm', 3, skin)", desc: '[쿼드 벌컨 폭풍 EVO + 휘파람 화살 EVO] 초월 융합 전용 6연장 회전 레일 어레이.', build: () => M.createWeaponPart3D('hyper_railstorm', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_tr_temp', cat: 'parts', name: '🌟 초월(2칸): 시공 폭풍 델타 차크람 윙', code: "createWeaponPart3D('tempest_chakram', 3, skin)", desc: '[자기장 다트 폭풍 EVO + 하이퍼 소닉 버스트 EVO] 초월 융합 전용 시공 차크람 델타윙.', build: () => M.createWeaponPart3D('tempest_chakram', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_tr_aegis', cat: 'parts', name: '🌟 초월(2칸): 이지스 절대 성역 성배 돔', code: "createWeaponPart3D('aegis_sanctuary', 3, skin)", desc: '[압력 중력 역장 EVO + 이지스 화력 거점 EVO] 초월 융합 전용 절대 성역 헤일로 타워.', build: () => M.createWeaponPart3D('aegis_sanctuary', 3, viewerPartSkin), anim: 'spinY' },
 
     // 2. 일반 적 13종
     { id: 'e_scout', cat: 'enemy', name: '정찰 버기 (Scout Buggy)', code: "createEnemyOrBossModel('scout_buggy')", desc: '빠른 기동으로 접근하는 경량 4륜 정찰 차량.', build: () => M.createEnemyOrBossModel('scout_buggy', 0xf97316), anim: 'standard' },
@@ -715,6 +800,16 @@
         '<span>삼각형 <b>' + stats.tris.toLocaleString() + '</b></span>' +
         '<span>버텍스 <b>' + stats.verts.toLocaleString() + '</b></span>' +
         '<span>크기 <b>' + size.x.toFixed(1) + ' × ' + size.y.toFixed(1) + ' × ' + size.z.toFixed(1) + '</b></span>';
+      const conceptEl = document.getElementById('infoConceptArt');
+      if (conceptEl) {
+        if (item.conceptId && window.SGR_UI && typeof window.SGR_UI.chassisConceptHtml === 'function') {
+          conceptEl.innerHTML = window.SGR_UI.chassisConceptHtml(item.conceptId);
+          conceptEl.style.display = 'block';
+        } else {
+          conceptEl.innerHTML = '';
+          conceptEl.style.display = 'none';
+        }
+      }
     } catch (err) {
       showError('모델 생성 오류 (' + item.name + '): ' + (err && err.message ? err.message : String(err)));
     }
@@ -833,11 +928,11 @@
   const btnPartSkin = document.getElementById('btnPartSkin');
   if (btnPartSkin) {
     btnPartSkin.addEventListener('click', () => {
-      viewerPartSkin = viewerPartSkin === 'vanguard' ? 'shark' : 'vanguard';
-      btnPartSkin.textContent = viewerPartSkin === 'shark'
-        ? '🎨 파츠 스킨: 🦈 샤크탱크(흑/남색)'
-        : '🎨 파츠 스킨: 뱅가드(초록/검정)';
-      btnPartSkin.classList.toggle('active', viewerPartSkin === 'shark');
+      const idx = SKIN_CYCLE.findIndex(s => s.id === viewerPartSkin);
+      const next = SKIN_CYCLE[(idx + 1) % SKIN_CYCLE.length];
+      viewerPartSkin = next.id;
+      btnPartSkin.textContent = '🎨 파츠 스킨: ' + next.label;
+      btnPartSkin.classList.toggle('active', viewerPartSkin !== 'vanguard');
       if (currentItem) selectModel(currentItem);
     });
   }

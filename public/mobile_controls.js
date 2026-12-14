@@ -111,13 +111,28 @@
   });
   joyZone.addEventListener('pointermove', (e) => {
     if (e.pointerId !== joyPointerId) return;
-    const dx = e.clientX - originX, dy = e.clientY - originY;
-    const dist = Math.hypot(dx, dy);
-    const clamped = Math.min(maxR, dist);
+    let dx = e.clientX - originX, dy = e.clientY - originY;
+    let dist = Math.hypot(dx, dy);
     const ang = Math.atan2(dy, dx);
+    // Floating re-centering origin: if thumb moves past maxR, pull origin along so reversing direction after stopping has zero dead-travel!
+    if (dist > maxR) {
+      originX = e.clientX - Math.cos(ang) * maxR;
+      originY = e.clientY - Math.sin(ang) * maxR;
+      joyBase.style.left = `${originX - 59}px`;
+      joyBase.style.top = `${originY - 59}px`;
+      dx = e.clientX - originX;
+      dy = e.clientY - originY;
+      dist = Math.hypot(dx, dy);
+    }
+    const clamped = Math.min(maxR, dist);
     joyKnob.style.transform = `translate(${Math.cos(ang) * clamped}px, ${Math.sin(ang) * clamped}px)`;
-    if (dist > 6) { joyState.dx = Math.cos(ang); joyState.dy = Math.sin(ang); }
-    else { joyState.dx = 0; joyState.dy = 0; }
+    if (dist > 5) {
+      joyState.dx = Math.cos(ang);
+      joyState.dy = Math.sin(ang);
+    } else {
+      joyState.dx = 0;
+      joyState.dy = 0;
+    }
   });
   joyZone.addEventListener('pointerup', (e) => { if (e.pointerId === joyPointerId) resetJoy(); });
   joyZone.addEventListener('pointercancel', (e) => { if (e.pointerId === joyPointerId) resetJoy(); });

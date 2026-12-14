@@ -176,81 +176,250 @@
   }
 
   // ===========================================================================
-  // 2. Game Data: 7 Attributes × 4 Traits (14 Attack ↔ 14 Support 1:1 EVO Pairs)
+  // 2. Game Data: 7 Attributes × 8 Traits (28 Attack ↔ 28 Support 1:1 EVO Pairs) + 7 Dual-EVO Transcendent Fusions (2-Slot)
   // ===========================================================================
   const ATTACK_TRAITS = [
-    // 근접 (melee) 2종
-    { id: 'blade',       attr: 'melee',    name: '포신 플라즈마검', partner: 'sup_maxhp',   evoName: '엑스칼리버 검기',   evoDesc: '포신 대검을 크게 휘둘러 광역 검기를 날리고 체력을 흡수합니다.', desc: '포신에 장착된 플라즈마 검을 물리적으로 휘둘러 근접 적을 베어냅니다.' },
-    { id: 'orbital_saw', attr: 'melee',    name: '회전 톱날 위성',  partner: 'sup_melee',   evoName: '무한 수호자 톱날',  evoDesc: '꺼지지 않는 초고속 톱날 방어막이 접근하는 적을 갈아버립니다.', desc: '전차 주위를 공전하며 적을 밀쳐내는 회전 톱날을 전개합니다.' },
-    // 범위 (aoe) 2종
-    { id: 'he_cannon',   attr: 'aoe',      name: '고폭 주포',       partner: 'sup_aoe',     evoName: '시즈 저거너트포',   evoDesc: '초대형 집속 고폭탄을 발사해 광역 연쇄 폭발을 일으킵니다.', desc: '전방 적에게 폭발성 고폭 포탄을 발사합니다.' },
-    { id: 'missile',     attr: 'aoe',      name: '유도 로켓 포드',  partner: 'sup_blast',   evoName: '샤크마우스 포격',   evoDesc: '초대형 유도 집속 로켓 일제 사격으로 전장을 초토화합니다.', desc: '적을 추적해 폭발하는 유도 로켓을 발사합니다.' },
-    // 디버프 (debuff) 2종
-    { id: 'lightning',   attr: 'debuff',   name: '테슬라 낙뢰 코일',partner: 'sup_vuln',    evoName: '슈퍼셀 썬더스톰',   evoDesc: '무작위 적들에게 연속 연쇄 번개 폭풍을 내리꽂습니다.', desc: '주변 적의 머리 위로 고압 낙뢰를 내리칩니다.' },
-    { id: 'molotov',     attr: 'debuff',   name: '네이팜 소이탄',   partner: 'sup_scrap',   evoName: '연료통 지옥불',     evoDesc: '전차 주변을 푸른 화염 지옥불 고리로 불태웁니다.', desc: '적 밀집 지역에 화염 지대를 생성하는 소이탄을 투척합니다.' },
-    // 보조무기 (sub) 2종
-    { id: 'gatling',     attr: 'sub',      name: '동축 개틀링',     partner: 'sup_pierce',  evoName: '쿼드 벌컨 폭풍',    evoDesc: '재장전 없는 4연장 고속 벌컨 탄막을 쏟아붓습니다.', desc: '가까운 적을 향해 고속 관통탄을 연사합니다.' },
-    { id: 'drill',       attr: 'sub',      name: '관통 레일 드릴',  partner: 'sup_projspd', evoName: '휘파람 화살',       evoDesc: '초고속 유도 레일 화살이 전장을 종횡무진 관통합니다.', desc: '적 대열을 뚫고 반사되는 초고속 관통 드릴을 발사합니다.' },
-    // 기동 (mobility) 2종
-    { id: 'boomerang',   attr: 'mobility', name: '자이로 부메랑',   partner: 'sup_spd',     evoName: '자기장 다트 폭풍',  evoDesc: '거대한 쌍발 자기장 다트가 회전하며 적을 갈아낸 뒤 복귀합니다.', desc: '적을 관통한 뒤 전차로 돌아오는 회전 부메랑을 투척합니다.' },
-    { id: 'shock_dash',  attr: 'mobility', name: '음속 충격파 포드',partner: 'sup_crit',    evoName: '하이퍼 소닉 버스트',evoDesc: '초음속 충격파 파동을 전방위로 연쇄 발사해 적진을 찢어발깁니다.', desc: '기동 방향을 따라 적을 관통하는 고속 음속 충격파를 방출합니다.' },
-    // 소환 (summon) 2종
-    { id: 'drone',       attr: 'summon',   name: '자율 타격 드론',  partner: 'sup_cd',      evoName: '디스트로이어 편대', evoDesc: '중무장 드론 편대가 유도 미사일과 수리 빔을 동시에 지원합니다.', desc: '전차 주위를 선회하며 적을 자동 요격하는 드론을 전개합니다.' },
-    { id: 'turret_pod',  attr: 'summon',   name: '자동 포탑 비콘',  partner: 'sup_dur',     evoName: '이지스 화력 거점',  evoDesc: '중화기 포탑 비콘이 전방위 집중 사격과 지뢰망을 동시에 전개합니다.', desc: '주변 적을 자동 요격하는 전술 포탑 일제 사격과 지뢰를 투하합니다.' },
-    // 지원 (support) 2종
-    { id: 'forcefield',  attr: 'support',  name: '역장 펄스 생성기',partner: 'sup_armor',   evoName: '압력 중력 역장',    evoDesc: '넓은 중력 역장이 적의 이동을 크게 둔화시키고 지속 피해를 줍니다.', desc: '전차 주변에 지속 피해와 둔화를 주는 방어 역장을 펼칩니다.' },
-    { id: 'laser',       attr: 'support',  name: '궤도 위성 레이저',partner: 'sup_regen',   evoName: '아르콘 소멸 광선',  evoDesc: '고출력 위성 광선이 전장을 휩쓸며 모든 표적을 소멸시킵니다.', desc: '하늘에서 고출력 궤도 레이저를 내려꽂아 광역 피해를 입힙니다.' }
+    // 근접 (melee) 4종
+    { id: 'blade',          attr: 'melee',    name: '포신 플라즈마검',   partner: 'sup_maxhp',        evoName: '엑스칼리버 검기',     evoDesc: '포신 대검을 크게 휘둘러 광역 검기를 날리고 체력을 흡수합니다.', desc: '포신에 장착된 플라즈마 검을 물리적으로 휘둘러 근접 적을 베어냅니다.' },
+    { id: 'orbital_saw',    attr: 'melee',    name: '회전 톱날 위성',    partner: 'sup_melee',        evoName: '무한 수호자 톱날',    evoDesc: '꺼지지 않는 초고속 톱날 방어막이 접근하는 적을 갈아버립니다.', desc: '전차 주위를 공전하며 적을 밀쳐내는 회전 톱날을 전개합니다.' },
+    { id: 'chain_flail',    attr: 'melee',    name: '강철 철퇴 사슬',    partner: 'sup_knock',        evoName: '지옥불 유성추',       evoDesc: '초대형 가시 유성추가 고속 공전하며 충돌 시 화염 충격파를 터뜨립니다.', desc: '묵직한 가시 철퇴를 전차 외곽에 휘둘러 적을 강하게 날려버립니다.' },
+    { id: 'seismic_hammer', attr: 'melee',    name: '진동 파쇄 해머',    partner: 'sup_berserk',      evoName: '대지분쇄 타이탄 해머', evoDesc: '전차 전후방에 거대 지진 균열을 연속 폭발시켜 적 대열을 붕괴시킵니다.', desc: '유압 해머로 지면을 강타해 근중거리 지진 충격파를 일으킵니다.' },
+    // 범위 (aoe) 4종
+    { id: 'he_cannon',      attr: 'aoe',      name: '고폭 주포',         partner: 'sup_aoe',          evoName: '시즈 저거너트포',     evoDesc: '초대형 집속 고폭탄을 발사해 광역 연쇄 폭발을 일으킵니다.', desc: '전방 적에게 폭발성 고폭 포탄을 발사합니다.' },
+    { id: 'missile',        attr: 'aoe',      name: '유도 로켓 포드',    partner: 'sup_blast',        evoName: '샤크마우스 포격',     evoDesc: '초대형 유도 집속 로켓 일제 사격으로 전장을 초토화합니다.', desc: '적을 추적해 폭발하는 유도 로켓을 발사합니다.' },
+    { id: 'cluster_mortar', attr: 'aoe',      name: '다연장 박격포',     partner: 'sup_shrapnel',     evoName: '카펫 밤버 포격망',    evoDesc: '적 밀집 구역에 다연장 자탄 박격포를 연속 투하해 융단 폭격합니다.', desc: '곡사 포탄을 발사해 착탄 지점과 주변에 분열 파편 폭발을 일으킵니다.' },
+    { id: 'flak_burst',     attr: 'aoe',      name: '대공 확산 산탄포',  partner: 'sup_overpressure', evoName: '스카이 브레이커 탄막', evoDesc: '부채꼴 고압 파열 산탄을 2연속 난사해 접근하는 군집을 즉시 증발시킵니다.', desc: '전방 부채꼴 범위에 폭발성 확산 파열탄을 일제 발사합니다.' },
+    // 디버프 (debuff) 4종
+    { id: 'lightning',      attr: 'debuff',   name: '테슬라 낙뢰 코일',  partner: 'sup_vuln',         evoName: '슈퍼셀 썬더스톰',     evoDesc: '무작위 적들에게 연속 연쇄 번개 폭풍을 내리꽂습니다.', desc: '주변 적의 머리 위로 고압 낙뢰를 내리칩니다.' },
+    { id: 'molotov',        attr: 'debuff',   name: '네이팜 소이탄',     partner: 'sup_scrap',        evoName: '연료통 지옥불',       evoDesc: '전차 주변을 푸른 화염 지옥불 고리로 불태웁니다.', desc: '적 밀집 지역에 화염 지대를 생성하는 소이탄을 투척합니다.' },
+    { id: 'cryo_thrower',   attr: 'debuff',   name: '극저온 냉각 방사기',partner: 'sup_frostbite',    evoName: '절대영도 블리자드',   evoDesc: '전방위 극저온 냉기 폭풍을 분사해 적을 동결·둔화시키고 파쇄합니다.', desc: '전방 적에게 극저온 냉기탄을 분사해 이동속도를 크게 늦춥니다.' },
+    { id: 'acid_sprayer',   attr: 'debuff',   name: '강산 부식 분사기',  partner: 'sup_corrode',      evoName: '맹독 멜트다운 지대',  evoDesc: '강산성 부식 탄환이 적의 장갑을 녹이고 연쇄 부식 폭발을 일으킵니다.', desc: '적의 방어력을 약화시키는 부식성 산성 용액을 분사합니다.' },
+    // 보조무기 (sub) 4종
+    { id: 'gatling',        attr: 'sub',      name: '동축 개틀링',       partner: 'sup_pierce',       evoName: '쿼드 벌컨 폭풍',      evoDesc: '재장전 없는 4연장 고속 벌컨 탄막을 쏟아붓습니다.', desc: '가까운 적을 향해 고속 관통탄을 연사합니다.' },
+    { id: 'drill',          attr: 'sub',      name: '관통 레일 드릴',    partner: 'sup_projspd',      evoName: '휘파람 화살',         evoDesc: '초고속 유도 레일 화살이 전장을 종횡무진 관통합니다.', desc: '적 대열을 뚫고 반사되는 초고속 관통 드릴을 발사합니다.' },
+    { id: 'twin_autocannon',attr: 'sub',      name: '쌍열 기관포',       partner: 'sup_caliber',      evoName: '헤비 레일 오토캐논',  evoDesc: '대구경 철갑 쌍열 기관포가 보스와 중장갑 적을 집중 분쇄합니다.', desc: '높은 단발 화력과 저지력을 지닌 대구경 쌍열 철갑탄을 사격합니다.' },
+    { id: 'ricochet_disc',  attr: 'sub',      name: '도탄 회전 원반',    partner: 'sup_bounce',       evoName: '무한 바운스 소우디스크',evoDesc: '초고속 플라즈마 원반이 적들 사이를 연속 도탄하며 난도질합니다.', desc: '적에게 명중할 때마다 다음 표적으로 튕기는 회전 원반을 발사합니다.' },
+    // 기동 (mobility) 4종
+    { id: 'boomerang',      attr: 'mobility', name: '자이로 부메랑',     partner: 'sup_spd',          evoName: '자기장 다트 폭풍',    evoDesc: '거대한 쌍발 자기장 다트가 회전하며 적을 갈아낸 뒤 복귀합니다.', desc: '적을 관통한 뒤 전차로 돌아오는 회전 부메랑을 투척합니다.' },
+    { id: 'shock_dash',     attr: 'mobility', name: '음속 충격파 포드',  partner: 'sup_crit',         evoName: '하이퍼 소닉 버스트',  evoDesc: '초음속 충격파 파동을 전방위로 연쇄 발사해 적진을 찢어발깁니다.', desc: '기동 방향을 따라 적을 관통하는 고속 음속 충격파를 방출합니다.' },
+    { id: 'afterburner_trail',attr:'mobility',name: '플라즈마 화염 궤적',partner: 'sup_turbo',        evoName: '혜성 니트로 트레일',  evoDesc: '주행 경로마다 고열 플라즈마 폭염 궤적과 후방 분사 화염파를 남깁니다.', desc: '전차가 이동하는 궤적을 따라 추격하는 적을 태우는 화염 트레일을 남깁니다.' },
+    { id: 'arc_whip',       attr: 'mobility', name: '전격 플라즈마 채찍',partner: 'sup_evasion',      evoName: '썬더 래쉬 템페스트',  evoDesc: '양측 전격 채찍이 초광역 호를 그리며 주변 적을 감전·타격합니다.', desc: '기동 중 측면과 전방의 적을 빠르게 후려치는 전격 채찍을 휘두릅니다.' },
+    // 소환 (summon) 4종
+    { id: 'drone',          attr: 'summon',   name: '자율 타격 드론',    partner: 'sup_cd',           evoName: '디스트로이어 편대',   evoDesc: '중무장 드론 편대가 유도 미사일과 수리 빔을 동시에 지원합니다.', desc: '전차 주위를 선회하며 적을 자동 요격하는 드론을 전개합니다.' },
+    { id: 'turret_pod',     attr: 'summon',   name: '자동 포탑 비콘',    partner: 'sup_dur',          evoName: '이지스 화력 거점',    evoDesc: '중화기 포탑 비콘이 전방위 집중 사격과 지뢰망을 동시에 전개합니다.', desc: '주변 적을 자동 요격하는 전술 포탑 일제 사격과 지뢰를 투하합니다.' },
+    { id: 'mine_layer',     attr: 'summon',   name: '자율 지뢰 투사기',  partner: 'sup_payload',      evoName: '스파이더 추적 지뢰망',evoDesc: '적에게 스스로 접근해 대폭발을 일으키는 자율 스파이더 지뢰를 대량 살포합니다.', desc: '전차 주변에 적이 접근하면 폭발하는 고폭 근접 지뢰를 매설합니다.' },
+    { id: 'hover_sentinel', attr: 'summon',   name: '호버 센티넬 포드',  partner: 'sup_uplink',       evoName: '오르빗 가디언 위성',  evoDesc: '고출력 호버 가디언이 장거리 관통 레이저 빔으로 정예 표적을 저격합니다.', desc: '상공에 부유하며 장거리 정밀 에너지탄을 사격하는 센티넬을 호출합니다.' },
+    // 지원 (support) 4종
+    { id: 'forcefield',     attr: 'support',  name: '역장 펄스 생성기',  partner: 'sup_armor',        evoName: '압력 중력 역장',      evoDesc: '넓은 중력 역장이 적의 이동을 크게 둔화시키고 지속 피해를 줍니다.', desc: '전차 주변에 지속 피해와 둔화를 주는 방어 역장을 펼칩니다.' },
+    { id: 'laser',          attr: 'support',  name: '궤도 위성 레이저',  partner: 'sup_regen',        evoName: '아르콘 소멸 광선',    evoDesc: '고출력 위성 광선이 전장을 휩쓸며 모든 표적을 소멸시킵니다.', desc: '하늘에서 고출력 궤도 레이저를 내려꽂아 광역 피해를 입힙니다.' },
+    { id: 'emp_nova',       attr: 'support',  name: 'EMP 충격 노바',     partner: 'sup_shieldgen',    evoName: '슈퍼노바 블랙아웃',   evoDesc: '주기적으로 초광역 EMP 노바를 방출해 적 탄환을 소거하고 마비시킵니다.', desc: '전차 중심으로 전자기 펄스를 방출해 주변 적을 둔화·타격하고 적 탄환을 지웁니다.' },
+    { id: 'nano_swarm',     attr: 'support',  name: '나노 리페어 스웜',  partner: 'sup_medkit',       evoName: '불멸의 이지스 스웜',  evoDesc: '나노 드론 군집이 적의 생체·동력을 흡수해 전차 내구도를 지속 회복합니다.', desc: '주변 적을 침식해 피해를 주고 전차 체력을 회복하는 나노 군집을 방출합니다.' }
   ];
 
   const SUPPORT_TRAITS = [
-    // 근접 (melee) 2종
-    { id: 'sup_maxhp',   attr: 'melee',    name: '비상 장갑 격벽',  partner: 'blade',       stat: '최대 체력 +16% / Lv',             desc: '최대 내구도를 늘리고 즉시 일부 체력을 회복합니다.' },
-    { id: 'sup_melee',   attr: 'melee',    name: '충격파 증폭기',   partner: 'orbital_saw', stat: '근접 화력 +15% / Lv',             desc: '플라즈마검·회전 톱날 등 근접 공격 피해와 사거리를 강화합니다.' },
-    // 범위 (aoe) 2종
-    { id: 'sup_aoe',     attr: 'aoe',      name: '고폭 장약',       partner: 'he_cannon',   stat: '공격 범위 +14% / Lv',             desc: '폭발·역장·검기·화염의 공격 범위를 넓힙니다.' },
-    { id: 'sup_blast',   attr: 'aoe',      name: '집속 탄두 모듈',  partner: 'missile',     stat: '폭발·광역 피해 +12% / Lv',        desc: '고폭탄·미사일·레이저 등 광역 폭발 위력을 증폭합니다.' },
-    // 디버프 (debuff) 2종
-    { id: 'sup_vuln',    attr: 'debuff',   name: '부식성 탄약 코팅',partner: 'lightning',   stat: '취약 피해 +10% · 지속 +15% / Lv', desc: '적에게 입히는 취약 피해와 디버프 지속시간을 늘립니다.' },
-    { id: 'sup_scrap',   attr: 'debuff',   name: '고철 회수 레이더',partner: 'molotov',     stat: '고철·샘플 +14% / Lv',             desc: '전리품 고철과 연구 샘플 획득량을 늘립니다.' },
-    // 보조무기 (sub) 2종
-    { id: 'sup_pierce',  attr: 'sub',      name: '위상 관통 렌즈',  partner: 'gatling',     stat: '관통·연쇄 +1 / Lv',               desc: '투사체 관통 횟수와 연쇄 타격 수를 늘립니다.' },
-    { id: 'sup_projspd', attr: 'sub',      name: '전자기 가속 레일',partner: 'drill',       stat: '탄속 +16% / Lv',                  desc: '모든 투사체와 톱날의 속도를 가속합니다.' },
-    // 기동 (mobility) 2종
-    { id: 'sup_spd',     attr: 'mobility', name: '고출력 추진기',   partner: 'boomerang',   stat: '이동속도 +10% / Lv',              desc: '전차 주행 속도와 회피 기동력을 높입니다.' },
-    { id: 'sup_crit',    attr: 'mobility', name: '전술 기동 사격칩',partner: 'shock_dash',  stat: '치명타 +7% · 대시쿨 -10% / Lv',   desc: '기동 중 치명타 확률을 높이고 대시 재사용 대기시간을 단축합니다.' },
-    // 소환 (summon) 2종
-    { id: 'sup_cd',      attr: 'summon',   name: '오버클럭 칩',     partner: 'drone',       stat: '쿨다운 -8% / Lv',                 desc: '모든 무기와 소환수의 발사 및 재사용 대기시간을 단축합니다.' },
-    { id: 'sup_dur',     attr: 'summon',   name: '외골격 축전기',   partner: 'turret_pod',  stat: '지속시간 +16% / Lv',              desc: '드론·포탑·톱날·화염의 유지 시간을 늘립니다.' },
-    // 지원 (support) 2종
-    { id: 'sup_armor',   attr: 'support',  name: '반응 장갑판',     partner: 'forcefield',  stat: '피해 경감 +7% / Lv',              desc: '적의 모든 공격으로 받는 피해를 줄여줍니다.' },
-    { id: 'sup_regen',   attr: 'support',  name: '나노 수리 코어',  partner: 'laser',       stat: '초당 회복 +1.4% / Lv',            desc: '전투 중 장갑 내구도를 지속적으로 자동 수리합니다.' }
+    // 근접 (melee) 4종
+    { id: 'sup_maxhp',        attr: 'melee',    name: '비상 장갑 격벽',   partner: 'blade',           stat: '최대 체력 +16% / Lv',               desc: '최대 내구도를 늘리고 즉시 일부 체력을 회복합니다.' },
+    { id: 'sup_melee',        attr: 'melee',    name: '충격파 증폭기',    partner: 'orbital_saw',     stat: '근접 화력 +15% / Lv',               desc: '플라즈마검·회전 톱날·철퇴 등 근접 공격 피해와 사거리를 강화합니다.' },
+    { id: 'sup_knock',        attr: 'melee',    name: '유압 반동 피스톤', partner: 'chain_flail',     stat: '넉백 +24% · 근접화력 +8% / Lv',     desc: '근접 및 충격 무기의 적 밀쳐내기 거리와 파괴력을 높입니다.' },
+    { id: 'sup_berserk',      attr: 'melee',    name: '광전사 과부하 코어',partner: 'seismic_hammer', stat: '체력 손실 비례 화력 최대 +22% / Lv', desc: '전차 체력이 낮아질수록 모든 공격 화력이 폭발적으로 증가합니다.' },
+    // 범위 (aoe) 4종
+    { id: 'sup_aoe',          attr: 'aoe',      name: '고폭 장약',        partner: 'he_cannon',       stat: '공격 범위 +14% / Lv',               desc: '폭발·역장·검기·화염의 공격 범위를 넓힙니다.' },
+    { id: 'sup_blast',        attr: 'aoe',      name: '집속 탄두 모듈',   partner: 'missile',         stat: '폭발·광역 피해 +12% / Lv',          desc: '고폭탄·미사일·박격포·레이저 등 광역 폭발 위력을 증폭합니다.' },
+    { id: 'sup_shrapnel',     attr: 'aoe',      name: '파편 분열 탄체',   partner: 'cluster_mortar',  stat: '광역 피해 +9% · 범위 +7% / Lv',     desc: '폭발 탄두에 분열 파편을 추가해 폭발 반경과 화력을 동시에 늘립니다.' },
+    { id: 'sup_overpressure', attr: 'aoe',      name: '고압 폭풍 노즐',   partner: 'flak_burst',      stat: '치명타 피해 +16% / Lv',             desc: '고압 작약으로 치명타 적중 시 폭발 피해 배율을 크게 높입니다.' },
+    // 디버프 (debuff) 4종
+    { id: 'sup_vuln',         attr: 'debuff',   name: '부식성 탄약 코팅', partner: 'lightning',       stat: '취약 피해 +10% · 지속 +15% / Lv',   desc: '적에게 입히는 취약 피해와 디버프 지속시간을 늘립니다.' },
+    { id: 'sup_scrap',        attr: 'debuff',   name: '고철 회수 레이더', partner: 'molotov',         stat: '고철·샘플 +14% / Lv',               desc: '전리품 고철과 연구 샘플 획득량을 늘립니다.' },
+    { id: 'sup_frostbite',    attr: 'debuff',   name: '극저온 냉매 캡슐', partner: 'cryo_thrower',    stat: '둔화·디버프 적 피해 +12% / Lv',     desc: '이동이 둔화되거나 약화된 적에게 입히는 피해를 증폭합니다.' },
+    { id: 'sup_corrode',      attr: 'debuff',   name: '장갑 용해 촉매',   partner: 'acid_sprayer',    stat: '적 방패·장갑 관통 +12% · 보스 +8% / Lv', desc: '방패병·중장갑 적의 피해 경감을 무력화하고 보스 피해를 높입니다.' },
+    // 보조무기 (sub) 4종
+    { id: 'sup_pierce',       attr: 'sub',      name: '위상 관통 렌즈',   partner: 'gatling',         stat: '관통·연쇄 +1 / Lv',                 desc: '투사체 관통 횟수와 연쇄 타격 수를 늘립니다.' },
+    { id: 'sup_projspd',      attr: 'sub',      name: '전자기 가속 레일', partner: 'drill',           stat: '탄속 +16% / Lv',                    desc: '모든 투사체와 톱날의 속도를 가속합니다.' },
+    { id: 'sup_caliber',      attr: 'sub',      name: '대구경 철갑 약실', partner: 'twin_autocannon', stat: '기본 공격력 +10% / Lv',             desc: '주포 및 보조 기관포의 기본 탄두 화력을 직접 강화합니다.' },
+    { id: 'sup_bounce',       attr: 'sub',      name: '자기 반발 코어',   partner: 'ricochet_disc',   stat: '도탄 +1 · 탄속 +8% / Lv',           desc: '원반·드릴의 도탄 횟수와 비행 탄속을 높입니다.' },
+    // 기동 (mobility) 4종
+    { id: 'sup_spd',          attr: 'mobility', name: '고출력 추진기',    partner: 'boomerang',       stat: '이동속도 +10% / Lv',                desc: '전차 주행 속도와 회피 기동력을 높입니다.' },
+    { id: 'sup_crit',         attr: 'mobility', name: '전술 기동 사격칩', partner: 'shock_dash',      stat: '치명타 +7% · 대시쿨 -10% / Lv',     desc: '기동 중 치명타 확률을 높이고 대시 재사용 대기시간을 단축합니다.' },
+    { id: 'sup_turbo',        attr: 'mobility', name: '애프터버너 터보',  partner: 'afterburner_trail',stat:'이동속도 +7% · 험지저항 +10% / Lv', desc: '강물·산악·모래지옥의 이동속도 감소를 상쇄하고 기동력을 높입니다.' },
+    { id: 'sup_evasion',      attr: 'mobility', name: '위상 회피 자이로', partner: 'arc_whip',        stat: '피격 회피율 +6% / Lv (최대 35%)',   desc: '적의 공격을 위상 기동으로 완전 회피할 확률을 부여합니다.' },
+    // 소환 (summon) 4종
+    { id: 'sup_cd',           attr: 'summon',   name: '오버클럭 칩',      partner: 'drone',           stat: '쿨다운 -8% / Lv',                   desc: '모든 무기와 소환수의 발사 및 재사용 대기시간을 단축합니다.' },
+    { id: 'sup_dur',          attr: 'summon',   name: '외골격 축전기',    partner: 'turret_pod',      stat: '지속시간 +16% / Lv',                desc: '드론·포탑·톱날·화염의 유지 시간을 늘립니다.' },
+    { id: 'sup_payload',      attr: 'summon',   name: '고밀도 탄약고',    partner: 'mine_layer',      stat: '소환·지뢰 화력 +15% / Lv',          desc: '드론·포탑·지뢰·센티넬의 공격력을 크게 높입니다.' },
+    { id: 'sup_uplink',       attr: 'summon',   name: '위성 전술 업링크', partner: 'hover_sentinel',  stat: '소환 화력 +10% · 쿨다운 -4% / Lv',  desc: '전술 위성 링크로 소환 무기의 반응 속도와 화력을 높입니다.' },
+    // 지원 (support) 4종
+    { id: 'sup_armor',        attr: 'support',  name: '반응 장갑판',      partner: 'forcefield',      stat: '피해 경감 +7% / Lv',                desc: '적의 모든 공격으로 받는 피해를 줄여줍니다.' },
+    { id: 'sup_regen',        attr: 'support',  name: '나노 수리 코어',   partner: 'laser',           stat: '초당 회복 +1.4% / Lv',              desc: '전투 중 장갑 내구도를 지속적으로 자동 수리합니다.' },
+    { id: 'sup_shieldgen',    attr: 'support',  name: '에너지 배리어 셀', partner: 'emp_nova',        stat: '7초마다 최대체력 8% 보호막 / Lv',   desc: '피격을 우선 흡수하는 재생성 에너지 배리어를 생성합니다.' },
+    { id: 'sup_medkit',       attr: 'support',  name: '야전 응급 수리킷', partner: 'nano_swarm',      stat: '수집범위 +18% · 경험치 +10% / Lv',  desc: '에너지 코어 수집 반경과 경험치 획득 효율을 높입니다.' }
+  ];
+
+  // ★ Dual-EVO Transcendent Weapon Fusions (Consumes 2 awakened EVOs -> Occupies 2 Attack Trait Slots!)
+  const TRANSCEND_FUSIONS = [
+    {
+      id: 'astral_bladestorm', attr: 'melee', slots: 2,
+      reqs: ['blade', 'orbital_saw'],
+      name: '아스트랄 성검 폭풍',
+      recipeLabel: '엑스칼리버 검기 EVO + 무한 수호자 톱날 EVO',
+      desc: '초대형 아스트랄 성검 포신 참격으로 5연발 황금 검기를 날리고, 이중 궤도 성검 톱날 10기가 적진을 분쇄하며 체력을 흡수합니다. (공격 특성칸 2칸 차지)'
+    },
+    {
+      id: 'armageddon_siege', attr: 'aoe', slots: 2,
+      reqs: ['he_cannon', 'molotov'],
+      name: '아마겟돈 열핵 공성포',
+      recipeLabel: '시즈 저거너트포 EVO + 연료통 지옥불 EVO',
+      desc: '열핵 공성 포탄을 일제 사격해 착탄 지점마다 연쇄 대폭발과 청염 플라즈마 크레이터를 동시에 생성합니다. (공격 특성칸 2칸 차지)'
+    },
+    {
+      id: 'zeus_judgement', attr: 'debuff', slots: 2,
+      reqs: ['lightning', 'laser'],
+      name: '천벌의 제우스 궤도포',
+      recipeLabel: '슈퍼셀 썬더스톰 EVO + 아르콘 소멸 광선 EVO',
+      desc: '하늘에서 심판의 궤도 소멸 광선과 8연쇄 뇌전 폭풍을 동시 낙하시켜 적의 방어를 붕괴시킵니다. (공격 특성칸 2칸 차지)'
+    },
+    {
+      id: 'valkyrie_armada', attr: 'summon', slots: 2,
+      reqs: ['drone', 'missile'],
+      name: '발키리 강습 모함단',
+      recipeLabel: '디스트로이어 편대 EVO + 샤크마우스 포격 EVO',
+      desc: '6기의 발키리 강습 드론 편대와 전방위 유도 집속 미사일 폭격이 전장을 초토화하고 장갑을 수리합니다. (공격 특성칸 2칸 차지)'
+    },
+    {
+      id: 'hyper_railstorm', attr: 'sub', slots: 2,
+      reqs: ['gatling', 'drill'],
+      name: '하이퍼 레일 벌컨',
+      recipeLabel: '쿼드 벌컨 폭풍 EVO + 휘파람 화살 EVO',
+      desc: '6연장 초고속 전자기 탄막과 자동 유도 관통 레일 화살이 모든 적 대열을 끝없이 꿰뚫습니다. (공격 특성칸 2칸 차지)'
+    },
+    {
+      id: 'tempest_chakram', attr: 'mobility', slots: 2,
+      reqs: ['boomerang', 'shock_dash'],
+      name: '시공 폭풍 차크람',
+      recipeLabel: '자기장 다트 폭풍 EVO + 하이퍼 소닉 버스트 EVO',
+      desc: '전방위 초음속 충격파와 6개의 거대 시공 차크람이 전장을 왕복하며 적을 갈아냅니다. (공격 특성칸 2칸 차지)'
+    },
+    {
+      id: 'aegis_sanctuary', attr: 'support', slots: 2,
+      reqs: ['forcefield', 'turret_pod'],
+      name: '이지스 절대 성역',
+      recipeLabel: '압력 중력 역장 EVO + 이지스 화력 거점 EVO',
+      desc: '초대형 절대 성역 역장이 적을 결박·분쇄하고 성역 포탑 탄막과 보호막 회복을 동시에 제공합니다. (공격 특성칸 2칸 차지)'
+    }
   ];
 
   const ATK_BY_ID = Object.fromEntries(ATTACK_TRAITS.map(t => [t.id, t]));
   const SUP_BY_ID = Object.fromEntries(SUPPORT_TRAITS.map(t => [t.id, t]));
+  const TRANSCEND_BY_ID = Object.fromEntries(TRANSCEND_FUSIONS.map(t => [t.id, t]));
 
   // ===========================================================================
   // 3. Chassis, Stages & Survivor.io-Style Equipment System
   // ===========================================================================
-  // 캐릭터 로스터 (기본 초록/검정 + 에픽 샤크탱크 흑색/남색 스킨 · 파츠 및 각성 외형 연동)
+  // ===========================================================================
+  // 13 Chassis Roster: 일반(1) < 레어(1: 쉬움 올클리어) < 에픽(8: 상점 7 + 어려움 올클리어 1) < 레전드(3)
+  // ===========================================================================
   const CHASSIS = [
+    // [일반] 기본 지급 (1.0x)
     {
-      id: 'vanguard', name: 'SGR-01 뱅가드', grade: '기본', mode: 'cannon', icon: 'cannon',
+      id: 'vanguard', name: 'SGR-01 뱅가드', grade: '일반', tierRank: 0, mode: 'cannon', icon: 'cannon',
       startAtk: 'he_cannon', hp: 165, atk: 24, spd: 182, specMult: 1.0, priceCrystals: 0,
-      desc: '밀리터리 초록·검정 정식 도색이 적용된 균형형 주력 전차 (각성 시 복합 반응장갑·오버드라이브 외형 변형)',
-      perks: ['🎨 메인 컬러: 밀리터리 그린 & 매트 블랙 · 각성 시 에메랄드/골드 외형 개조']
+      desc: '밀리터리 초록·검정 정식 도색이 적용된 표준 주력 전차. 주무기 장비 변경 시 포신 외형이 실시간 교체됩니다.',
+      perks: ['● 일반 등급 기준 스펙 (1.0×)', '🎨 밀리터리 그린 & 매트 블랙 정식 도색']
     },
+    // [레어] 모든 스테이지(1~20) 쉬움 난이도 클리어 보상 (1.25x)
     {
-      id: 'shark', name: '🦈 샤크탱크', grade: '에픽', mode: 'cannon', icon: 'shark',
-      startAtk: 'he_cannon', hp: 248, atk: 36, spd: 273, specMult: 1.5, priceCrystals: 1800,
+      id: 'rhino_bastion', name: '🦏 라이노 바스티온', grade: '레어', tierRank: 1, mode: 'siege', icon: 'rhino_bastion',
+      startAtk: 'seismic_hammer', hp: 215, atk: 30, spd: 192, specMult: 1.25, priceCrystals: 0, unlockRule: 'easy_all',
+      drBonus: 0.15, terrainResBonus: 0.60,
+      desc: '[전 스테이지 쉬움 올클리어 보상] 전면 초중량 공성 도저 블레이드와 경사 ERA 반응장갑을 두른 레어 돌파 전차.',
+      perks: ['◆ 레어 1.25배 강화 스펙', '🛡 기본 피해 경감 +15% · 산악/험지 감속 상쇄 +60%', '🏆 획득 조건: 스테이지 1~20 [쉬움] 이상 전체 클리어']
+    },
+    // [에픽 1/8] 샤크탱크 (1.5x)
+    {
+      id: 'shark', name: '🦈 샤크탱크', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'shark',
+      startAtk: 'he_cannon', hp: 248, atk: 36, spd: 218, specMult: 1.5, priceCrystals: 18000,
       riverSpdBonus: 0.50, aoeBonus: 0.30, magnetBonus: 0.30,
-      desc: '일반 전차 대비 1.5배 전투 스펙! 밀리터리 흑색·남색 스텔스 장갑과 전면 상어 이빨 헤드, 전용 V-클로우 궤도를 갖춘 에픽 돌격 전차',
-      perks: [
-        '👑 에픽 1.5배 강화 스펙 (총 공격력·체력·기동력 1.5× 배율 적용!)',
-        '🌊 강물 도하시 이동속도 감소율 상쇄 + 50%',
-        '💥 모든 폭발 범위 + 30% · 🧲 수집 범위 + 30%',
-        '🎨 전용 흑색·남색 스킨 연동 (일반/각성 무기 파츠 외형 & V-클로우 궤도 자국)'
-      ]
+      desc: '밀리터리 흑색·남색 스텔스 장갑과 전면 상어 이빨 헤드, V-클로우 수륙양용 궤도를 탑재한 에픽 강습 전차.',
+      perks: ['✦ 에픽 1.5배 강화 스펙', '🌊 강물 도하 감속 상쇄 +50%', '💥 모든 폭발 범위 +30% · 🧲 수집 범위 +30%']
+    },
+    // [에픽 2/8] 펜리르 울프하운드 (1.5x)
+    {
+      id: 'wolfhound', name: '🐺 펜리르 울프하운드', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'wolfhound',
+      startAtk: 'shock_dash', hp: 240, atk: 37, spd: 236, specMult: 1.5, priceCrystals: 24000,
+      spdBonus: 0.22, dashCdBonus: 0.25, critBonus: 0.12,
+      desc: '설원 실버·코발트 장갑과 전면 늑대 송곳니 바이저, 측면 4연장 벡터 터보 팬을 장착한 초고속 기동 추격 전차.',
+      perks: ['✦ 에픽 1.5배 강화 스펙', '⚡ 이동속도 +22% · 대시 쿨다운 -25%', '🎯 치명타 확률 +12%']
+    },
+    // [에픽 3/8] 데저트 스콜피온 (1.5x)
+    {
+      id: 'scorpion_king', name: '🦂 데저트 스콜피온', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'scorpion_king',
+      startAtk: 'acid_sprayer', hp: 252, atk: 36, spd: 205, specMult: 1.5, priceCrystals: 26000,
+      vulnBonus: 0.32, corrodeBonus: 0.25, quicksandImmune: true,
+      desc: '전면 기계식 트윈 집게 클로와 후방 다관절 아치형 플라즈마 독침 스팅어 테일을 갖춘 사막 맹독 중전차.',
+      perks: ['✦ 에픽 1.5배 강화 스펙', '☣ 디버프·취약 피해 +32% · 적 방패 관통 +25%', '🏜 모래지옥 감속 및 견인 완전 면역']
+    },
+    // [에픽 4/8] 골리앗 드론모함 (1.5x)
+    {
+      id: 'goliath_carrier', name: '🛸 골리앗 드론모함', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'goliath_carrier',
+      startAtk: 'drone', hp: 262, atk: 35, spd: 196, specMult: 1.5, priceCrystals: 28000,
+      summonBonus: 0.35, extraDrone: 1, cdBonus: 0.10,
+      desc: '좌우 트윈 비행갑판 활주로와 우현 함교 관제 레이더를 탑재해 무인 강습 편대를 지휘하는 육상 항공모함.',
+      perks: ['✦ 에픽 1.5배 강화 스펙', '🤖 모든 소환·드론·포탑 화력 +35% · 기본 드론 +1기 추가 출격', '⚡ 전체 무기 쿨다운 -10%']
+    },
+    // [에픽 5/8] 이그니스 살라만더 (1.5x)
+    {
+      id: 'salamander', name: '🔥 이그니스 살라만더', grade: '에픽', tierRank: 2, mode: 'siege', icon: 'salamander',
+      startAtk: 'molotov', hp: 258, atk: 37, spd: 202, specMult: 1.5, priceCrystals: 26000,
+      aoeDmgBonus: 0.30, durBonus: 0.25, lavaImmune: true,
+      desc: '전면 용광로 도저 그릴과 배면 4연장 열핵 연료 실린더에서 초고열 플라즈마 화염을 분출하는 화염 공성 전차.',
+      perks: ['✦ 에픽 1.5배 강화 스펙', '🔥 광역·폭발·화염 피해 +30% · 장판 지속시간 +25%', '🌋 용암 하천·용암 지대 화상 피해 완전 면역']
+    },
+    // [에픽 6/8] 레이스 팬텀 (1.5x)
+    {
+      id: 'stealth_phantom', name: '👻 레이스 팬텀', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'stealth_phantom',
+      startAtk: 'ricochet_disc', hp: 235, atk: 39, spd: 226, specMult: 1.5, priceCrystals: 30000,
+      evasionBonus: 0.18, critDmgBonus: 0.45, pierceBonus: 1,
+      desc: '카본 블랙 각면체 스텔스 장갑과 네온 바이올렛 위상 델타 윙으로 적의 탄막을 무력화하는 암살 호버 전차.',
+      perks: ['✦ 에픽 1.5배 강화 스펙', '💨 기본 피격 회피율 +18% · 투사체 관통 +1', '🎯 치명타 피해 +45%']
+    },
+    // [에픽 7/8] 이지스 팔라딘 (1.5x)
+    {
+      id: 'aegis_paladin', name: '🛡 이지스 팔라딘', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'aegis_paladin',
+      startAtk: 'forcefield', hp: 275, atk: 35, spd: 198, specMult: 1.5, priceCrystals: 30000,
+      regenBonus: 0.015, shieldBonus: 0.15, aoeBonus: 0.22,
+      desc: '순백·로열골드 성기사 장갑과 좌우 십자 에너지 실드 날개, 성배 코어를 탑재한 불침 성역 수호 전차.',
+      perks: ['✦ 에픽 1.5배 강화 스펙', '🛡 주기적 최대체력 15% 성역 보호막 + 초당 체력 1.5% 수리', '✨ 역장 및 모든 범위 +22%']
+    },
+    // [에픽 8/8 — 난이도 해금] 모든 스테이지(1~20) 어려움 난이도 클리어 보상 (1.65x 특급 에픽!)
+    {
+      id: 'nemesis_prime', name: '😈 네메시스 오버로드', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'nemesis_prime',
+      startAtk: 'laser', hp: 285, atk: 42, spd: 222, specMult: 1.65, priceCrystals: 0, unlockRule: 'hard_all',
+      bossDmgBonus: 0.35, skillPowBonus: 0.20, voidChainKill: true,
+      desc: '[전 스테이지 어려움 올클리어 보상] 외계 아콘 총독의 기함을 노획·개조한 4연장 부유 핀 판넬 탑재 특급 에픽 기체.',
+      perks: ['✦ 특급 에픽 1.65배 강화 스펙', '👑 보스 피해 +35% · 모든 무기 화력 +20% · 적 처치 시 공허 유폭', '🏆 획득 조건: 스테이지 1~20 [어려움] 전체 클리어']
+    },
+    // [레전드 1/3] 청룡 아스트랄 드래곤 (2.0x)
+    {
+      id: 'astral_dragon', name: '🐉 청룡 아스트랄 드래곤', grade: '레전드', tierRank: 3, mode: 'cannon', icon: 'astral_dragon',
+      startAtk: 'lightning', hp: 340, atk: 50, spd: 235, specMult: 2.0, priceCrystals: 120000,
+      critBonus: 0.20, allTerrainImmune: true, dragonBreath: true,
+      desc: '청금색 용린 장갑과 좌우 플라즈마 용익, 상부 부유 여의주 리액터를 갖춘 신화급 동방 신수 레전드 기체.',
+      perks: ['👑 레전드 2.0배 초월 스펙', '⚡ 4초마다 전방위 천뢰 용숨결 자동 폭격 · 치명타 확률 +20%', '🌊 강물·용암·모래지옥·산악 모든 지형 페널티 완전 면역']
+    },
+    // [레전드 2/3] 크로노스 아크 타이탄 (2.0x)
+    {
+      id: 'chronos_titan', name: '⏳ 크로노스 아크 타이탄', grade: '레전드', tierRank: 3, mode: 'cannon', icon: 'chronos_titan',
+      startAtk: 'twin_autocannon', hp: 355, atk: 48, spd: 228, specMult: 2.0, priceCrystals: 135000,
+      cdBonus: 0.22, chronoAura: true, extraRevive: 1,
+      desc: '상부 이중 회전 아스트롤라베 시계 크라운과 중력 부유 코어로 전장의 시간을 지배하는 시공 초중전차.',
+      perks: ['👑 레전드 2.0배 초월 스펙', '⏳ 전체 무기 쿨다운 -22% · 반경 240 내 모든 적 시공 둔화', '♻ 사망 시 시공 역행 부활 +1회 기본 내장 (체력 60% 복원)']
+    },
+    // [레전드 3/3] 오메가 세라핌 (2.0x)
+    {
+      id: 'omega_seraphim', name: '👼 오메가 세라핌', grade: '레전드', tierRank: 3, mode: 'cannon', icon: 'omega_seraphim',
+      startAtk: 'blade', hp: 350, atk: 52, spd: 238, specMult: 2.0, priceCrystals: 150000,
+      bonusAtkSlot: 1, evoDmgBonus: 0.30, omniVamp: 2,
+      desc: '6익 세라핌 광학 에너지 날개와 태양 헤일로 크라운을 펼치는 인류 최종 결전 병기. 공격 특성칸이 7칸으로 확장됩니다.',
+      perks: ['👑 레전드 2.0배 초월 스펙', '⚔ 최대 공격 특성 슬롯 +1칸 확장 (기본 6칸 → 7칸!)', '🌟 모든 무기 타격 시 체력 흡혈 +2 · EVO/초월 무기 화력 +30%']
     }
   ];
 
@@ -553,10 +722,11 @@
     }
   ];
 
+  // Difficulty jumps by MORE than 2x at every step! (1.0x -> 2.3x -> 5.2x)
   const DIFFS = [
-    { id: 0, label: '쉬움', hpM: 0.90, dmgM: 0.88, rewM: 1.0 },
-    { id: 1, label: '보통', hpM: 1.28, dmgM: 1.15, rewM: 1.45 },
-    { id: 2, label: '어려움', hpM: 1.75, dmgM: 1.45, rewM: 2.10 }
+    { id: 0, label: '쉬움',   hpM: 1.00, dmgM: 1.00, rewM: 1.00 },
+    { id: 1, label: '보통',   hpM: 2.30, dmgM: 2.15, rewM: 1.85 },
+    { id: 2, label: '어려움', hpM: 5.20, dmgM: 4.60, rewM: 3.80 }
   ];
 
   // 7 Equipment & Trait Attributes
@@ -689,14 +859,15 @@
   ];
   const EQ_SLOT_BY_ID = Object.fromEntries(EQ_SLOTS.map(s => [s.id, s]));
 
+  const GRADE_SUB_CURVE = [1.0, 1.35, 1.75, 2.35, 2.75, 3.20, 3.85, 4.30, 4.80, 5.35, 6.10];
   function getSlotSubStatSummary(slotId, grade = 0) {
-    const g = grade || 0;
-    if (slotId === 'weapon')  return `무기 화력 증폭 +${(4 + g * 2.2).toFixed(1)}%`;
-    if (slotId === 'optics')  return `치명타 확률 +${(4 + g * 2.4).toFixed(1)}%`;
-    if (slotId === 'servo')   return `쿨다운 감소 +${(3 + g * 2.0).toFixed(1)}%`;
-    if (slotId === 'armor')   return `피해 경감 +${(3.5 + g * 2.0).toFixed(1)}%`;
-    if (slotId === 'reactor') return `초당 재생 +${(1.0 + g * 0.65).toFixed(1)} · XP +${(3 + g * 1.5).toFixed(1)}%`;
-    if (slotId === 'treads')  return `이속 +${(4 + g * 2.2).toFixed(1)}% · 험지저항 +${Math.min(75, Math.round(12 + g * 4.5))}%`;
+    const m = GRADE_SUB_CURVE[Math.max(0, Math.min(10, grade || 0))];
+    if (slotId === 'weapon')  return `무기 화력 증폭 +${(3.2 * m).toFixed(1)}% (착용 시 전차 주포 외형 변경)`;
+    if (slotId === 'optics')  return `치명타 확률 +${(2.8 * m).toFixed(1)}%`;
+    if (slotId === 'servo')   return `쿨다운 감소 +${(2.4 * m).toFixed(1)}%`;
+    if (slotId === 'armor')   return `피해 경감 +${(2.5 * m).toFixed(1)}%`;
+    if (slotId === 'reactor') return `초당 재생 +${(1.1 * m).toFixed(1)} · XP +${(2.6 * m).toFixed(1)}%`;
+    if (slotId === 'treads')  return `이속 +${(2.8 * m).toFixed(1)}% · 험지저항 +${Math.min(80, Math.round(10 + m * 9.5))}%`;
     return '';
   }
 
@@ -847,38 +1018,52 @@
   // ===========================================================================
   const SAVE_KEY = 'sgr_v20_save';
 
-  // Strict Account Stat Caps — Anything exceeding these caps converts into Crit Rate & Crit Damage!
+  // Commander Level 50 Milestone Stat Caps — Level 1~50 builds base specs, and from Lv.50+ converts to Crit Rate & Crit Damage!
+  const ACCOUNT_CRIT_UNLOCK_LV = 50;
   const ACCOUNT_CAPS = {
-    rerolls: 5,       // 전투 리롤 최대 5회 한도!
-    atkFlat: 180,     // 기본 공격력 한도 +180
-    hpFlat: 780,      // 기본 체력 한도 +780
-    spdPct: 0.15,     // 기본 이동속도 한도 +15%
-    cdPct: 0.12,      // 기본 쿨다운 감소 한도 -12%
-    scrapPct: 0.35,   // 전리품·고철 획득 한도 +35%
-    startScrap: 80,   // 시작 고철 한도 +80
-    critChance: 0.42  // 계정 치명타 확률 보너스 상한 +42% (이후 치명타 피해 무한 성장!)
+    rerolls: 5,       // Lv.50 달성 시 리롤 5회 한도 도달!
+    atkFlat: 196,     // Lv.50 달성 시 기본 공격력 +196 한도 도달 (+4/Lv)
+    hpFlat: 980,      // Lv.50 달성 시 기본 체력 +980 한도 도달 (+20/Lv)
+    spdPct: 0.147,    // Lv.50 달성 시 이동속도 +14.7%(~15%) 한도 도달 (+0.3%/Lv)
+    cdPct: 0.1225,    // Lv.50 달성 시 쿨다운 -12.25%(~12%) 한도 도달 (-0.25%/Lv)
+    scrapPct: 0.343,  // Lv.50 달성 시 전리품·고철 +34.3%(~35%) 한도 도달 (+0.7%/Lv)
+    startScrap: 98,   // Lv.50 달성 시 시작 고철 +98 한도 도달 (+2/Lv)
+    critChance: 0.45  // 계정 치명타 확률 보너스 상한 +45% (이후 치명타 피해 무한 성장!)
   };
 
-  // Survivor.io-Style Account-Level Evolution Cards (Lv.1 Tutorial = Initial Weapon Trait Pick Card!)
+  // 24 Commander Evolution Cards (Inspired by Survivor.io / Archero / Vampire Survivors Talent Trees)
   const EVO_CARDS = [
     { id: 'tutorial_pick', kind: 'key',  maxLv: 1, icon: 'dna_key',  name: '전술 선봉 보급 (튜토리얼 특전)', desc: '전투 출격 즉시 초기 공격 무기 특성을 1종 선택하여 시작합니다.' },
-    { id: 'supply_drop',   kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '긴급 공수 투하',                 desc: '보스 격파 시 즉시 체력 15%/Lv 수리 및 고철 +35 추가 보급' },
+    { id: 'supply_drop',   kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '긴급 공수 투하',                 desc: '보스 격파 시 즉시 체력 15%/Lv 수리 및 고철 +45 추가 보급' },
     { id: 'overdrive_dash',kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '부스터 과충전',                  desc: '최대 대시 충전 +1회 증가 및 대시 무적시간 +0.08초/Lv' },
     { id: 'executioner',   kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '약점 정밀 타격',                 desc: '엘리트 및 보스 대상 최종 피해량 +10% / Lv' },
     { id: 'iron_bastion',  kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '반응 장갑 코팅',                 desc: '기본 피해 경감 +3%/Lv 및 피격 무적 시간 증가' },
     { id: 'lucky_synth',   kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '전술 데이터 분석',               desc: '전투 중 경험치 획득 +8%/Lv 및 시작 고철 +15/Lv' },
-    { id: 'card_atk',      kind: 'stat', maxLv: 8, icon: 'dna_stat', name: '화력 유전자 증폭',               desc: '계정 공격력 +14 / Lv (한도 초과 시 치명타 확률·피해로 전환)' },
-    { id: 'card_hp',       kind: 'stat', maxLv: 8, icon: 'dna_stat', name: '중장갑 유전자 증폭',             desc: '계정 최대 체력 +65 / Lv (한도 초과 시 치명타 확률·피해로 전환)' },
-    { id: 'card_spd',      kind: 'stat', maxLv: 5, icon: 'dna_stat', name: '기동 유전자 증폭',               desc: '계정 이동속도 +2.5% / Lv (한도 15% 초과 시 치명타로 전환)' },
-    { id: 'card_cd',       kind: 'stat', maxLv: 5, icon: 'dna_stat', name: '냉각 유전자 증폭',               desc: '계정 쿨다운 -2.0% / Lv (한도 12% 초과 시 치명타로 전환)' },
-    { id: 'card_reroll',   kind: 'stat', maxLv: 3, icon: 'dna_stat', name: '전술 재보급 유전자',             desc: '전투 리롤 +1회 / Lv (최대 5회 한도 초과분은 치명확률+2%·치명피해+10% 전환)' },
-    { id: 'card_crit',     kind: 'stat', maxLv: 999, icon: 'dna_key',name: '초정밀 치명타 각성',             desc: '치명타 확률 +1.2% · 치명타 피해 +6% / Lv (모든 스탯 한도 이후 무한 중첩!)' }
+    { id: 'kill_blast',    kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '연쇄 유폭 프로토콜',             desc: '적 처치 시 14%/Lv 확률로 탄약고가 유폭하여 주변 광역 폭발 피해' },
+    { id: 'boss_rage',     kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '사령관 결전 각성',               desc: '보스 교전 중 모든 공격 화력 +12%/Lv 및 이동속도 +8% 가속' },
+    { id: 'crisis_shield', kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '위기 대응 긴급 배리어',          desc: '체력 35% 이하 피격 시 최대체력 20%/Lv 보호막 즉시 전개 (쿨 25초)' },
+    { id: 'periodic_drop', kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '정기 궤도 보급함',               desc: '45초마다 전차 근처에 체력 12%/Lv 회복 + 자력 펄스 보급 발동' },
+    { id: 'dash_crush',    kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '강철 궤도 충격파',               desc: '대시 발동 시 주변 적에게 공격력 180%/Lv 충격파 및 강제 넉백' },
+    { id: 'reaper_exec',   kind: 'key',  maxLv: 2, icon: 'dna_key',  name: '사신의 처형 탄두',               desc: '체력이 10%/Lv 이하로 남은 일반·정예 적 타격 시 즉시 처형' },
+    { id: 'evo_resonance', kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '초월 공명 코어',                 desc: 'EVO 각성 및 2칸 초월 무기의 최종 피해량 +11% / Lv' },
+    { id: 'elite_bounty',  kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '현상금 사냥꾼',                  desc: '정예·보스 처치 시 획득 고철 및 경험치 +25% / Lv' },
+    { id: 'start_barrier', kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '출격 방호 코팅',                 desc: '출격 즉시 최대체력 18%/Lv 에너지 보호막을 두르고 전투 시작' },
+    { id: 'magnet_field',  kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '광역 자력 안테나',               desc: '에너지 코어 기본 수집 반경 +22% / Lv 영구 확장' },
+    { id: 'card_atk',      kind: 'stat', maxLv: 8, icon: 'dna_stat', name: '화력 유전자 증폭',               desc: '계정 공격력 +10 / Lv (Lv.50 이후 치명타 확률·피해 전환 가속)' },
+    { id: 'card_hp',       kind: 'stat', maxLv: 8, icon: 'dna_stat', name: '중장갑 유전자 증폭',             desc: '계정 최대 체력 +48 / Lv (Lv.50 이후 치명타 전환 가속)' },
+    { id: 'card_spd',      kind: 'stat', maxLv: 5, icon: 'dna_stat', name: '기동 유전자 증폭',               desc: '계정 이동속도 +1.8% / Lv' },
+    { id: 'card_cd',       kind: 'stat', maxLv: 5, icon: 'dna_stat', name: '냉각 유전자 증폭',               desc: '계정 쿨다운 -1.5% / Lv' },
+    { id: 'card_aoe',      kind: 'stat', maxLv: 5, icon: 'dna_stat', name: '폭발 반경 유전자',               desc: '모든 무기 공격·폭발 범위 +4% / Lv' },
+    { id: 'card_regen',    kind: 'stat', maxLv: 5, icon: 'dna_stat', name: '자가 수복 유전자',               desc: '전투 중 초당 체력 회복 +0.35% / Lv' },
+    { id: 'card_reroll',   kind: 'stat', maxLv: 3, icon: 'dna_stat', name: '전술 재보급 유전자',             desc: '전투 리롤 +1회 / Lv (5회 한도 초과분은 Lv.50부터 치명타 전환)' },
+    { id: 'card_crit',     kind: 'stat', maxLv: 999, icon: 'dna_key',name: '초정밀 치명타 각성',             desc: '치명타 확률 +1.0% · 치명타 피해 +5% / Lv (Lv.50 이후 무한 중첩!)' }
   ];
   const EVO_CARD_BY_ID = Object.fromEntries(EVO_CARDS.map(c => [c.id, c]));
 
+  // Steeper Commander XP requirement per level!
   function accountXpNeed(lv) {
     const n = Math.max(1, lv || 1);
-    return Math.round(115 + (n - 1) * 85 + Math.pow(n - 1, 1.32) * 32);
+    return Math.round(260 + (n - 1) * 165 + Math.pow(n - 1, 1.58) * 58);
   }
 
   function getEvoTicketState(saveObj) {
@@ -894,39 +1079,33 @@
     const n = Math.max(1, lv || 1);
     const cards = evoCardsArg || ((typeof SAVE !== 'undefined' && SAVE && SAVE.evoCards) ? SAVE.evoCards : { tutorial_pick: 1 });
 
-    // Raw stat growth from Account Level + Drawn Evolution Cards (merged Hangar progression!)
-    const rawAtk = (n - 1) * 9 + (cards.card_atk || 0) * 14;
-    const rawHp = (n - 1) * 38 + (cards.card_hp || 0) * 65;
-    const rawSpd = (n - 1) * 0.012 + (cards.card_spd || 0) * 0.025;
-    const rawCd = (n - 1) * 0.005 + (cards.card_cd || 0) * 0.020;
-    const rawScrapPct = (n - 1) * 0.018;
-    const rawStartScrap = Math.max(0, (n - 2) * 5) + (cards.lucky_synth || 0) * 15;
-    const rawRerolls = (n >= 5 ? (1 + Math.floor((n - 5) / 4)) : 0) + (cards.card_reroll || 0);
-
-    // Apply strict caps
-    const atkFlat = Math.min(ACCOUNT_CAPS.atkFlat, rawAtk);
-    const hpFlat = Math.min(ACCOUNT_CAPS.hpFlat, rawHp);
-    const spdPct = Math.min(ACCOUNT_CAPS.spdPct, rawSpd);
-    const cdPct = Math.min(ACCOUNT_CAPS.cdPct, rawCd);
-    const scrapPct = Math.min(ACCOUNT_CAPS.scrapPct, rawScrapPct);
-    const startScrap = Math.min(ACCOUNT_CAPS.startScrap, rawStartScrap);
+    // Base level curve hits ACCOUNT_CAPS cleanly right at Commander Level 50!
+    const lvSteps = Math.min(49, n - 1);
+    const atkFlat = Math.min(ACCOUNT_CAPS.atkFlat + 80, lvSteps * 4 + (cards.card_atk || 0) * 10);
+    const hpFlat = Math.min(ACCOUNT_CAPS.hpFlat + 384, lvSteps * 20 + (cards.card_hp || 0) * 48);
+    const spdPct = Math.min(0.24, lvSteps * 0.003 + (cards.card_spd || 0) * 0.018);
+    const cdPct = Math.min(0.20, lvSteps * 0.0025 + (cards.card_cd || 0) * 0.015);
+    const scrapPct = Math.min(ACCOUNT_CAPS.scrapPct, lvSteps * 0.007);
+    const startScrap = Math.min(145, lvSteps * 2 + (cards.lucky_synth || 0) * 15);
+    const rawRerolls = Math.floor(n / 10) + (cards.card_reroll || 0);
     const rerolls = Math.min(ACCOUNT_CAPS.rerolls, rawRerolls);
 
-    // Compute overflow points from every capped stat & extra rerolls > 5 -> Convert to Crit Rate & Crit Damage!
-    const overRerolls = Math.max(0, rawRerolls - ACCOUNT_CAPS.rerolls);
-    const overAtkPts = Math.max(0, rawAtk - ACCOUNT_CAPS.atkFlat) / 10;
-    const overHpPts = Math.max(0, rawHp - ACCOUNT_CAPS.hpFlat) / 45;
-    const overSpdPts = Math.max(0, rawSpd - ACCOUNT_CAPS.spdPct) / 0.015;
-    const overCdPts = Math.max(0, rawCd - ACCOUNT_CAPS.cdPct) / 0.008;
-    const overScrapPts = Math.max(0, rawScrapPct - ACCOUNT_CAPS.scrapPct) / 0.02 + Math.max(0, rawStartScrap - ACCOUNT_CAPS.startScrap) / 10;
+    // ★ Crit Conversion activates ONLY from Commander Level 50 onwards (n >= 50)!
+    let critChance = (cards.card_crit || 0) * 0.010;
+    let critDmg = (cards.card_crit || 0) * 0.05;
+    let overRerolls = 0;
+    let overflowPts = 0;
+    if (n >= ACCOUNT_CRIT_UNLOCK_LV) {
+      const critLvs = (n - ACCOUNT_CRIT_UNLOCK_LV) + 1; // Lv.50 = step 1, Lv.51 = step 2...
+      overRerolls = Math.max(0, rawRerolls - ACCOUNT_CAPS.rerolls);
+      overflowPts = critLvs;
+      const rawCrit = critChance + critLvs * 0.010 + overRerolls * 0.018;
+      critChance = Math.min(ACCOUNT_CAPS.critChance, rawCrit);
+      const critExtra = Math.max(0, rawCrit - ACCOUNT_CAPS.critChance) * 3.8;
+      critDmg += critLvs * 0.045 + overRerolls * 0.08 + critExtra;
+    }
 
-    const overflowPts = overAtkPts + overHpPts + overSpdPts + overCdPts + overScrapPts;
-    const rawCritChance = overRerolls * 0.020 + overflowPts * 0.0075 + (cards.card_crit || 0) * 0.012;
-    const critChance = Math.min(ACCOUNT_CAPS.critChance, rawCritChance);
-    const critOverflowExtra = Math.max(0, rawCritChance - ACCOUNT_CAPS.critChance) * 4.0;
-    const critDmg = overRerolls * 0.10 + overflowPts * 0.035 + (cards.card_crit || 0) * 0.06 + critOverflowExtra;
-
-    // Special Key Evolution Card Perks
+    // Special Key Evolution Card Perks (24-card tree!)
     const startWeaponPick = (cards.tutorial_pick || 0) > 0;
     const bossKillHeal = (cards.supply_drop || 0) * 0.15;
     const bonusDash = (cards.overdrive_dash || 0) > 0 ? 1 : 0;
@@ -934,23 +1113,42 @@
     const bossBonusDmg = (cards.executioner || 0) * 0.10;
     const drBonus = (cards.iron_bastion || 0) * 0.03;
     const xpBonus = (cards.lucky_synth || 0) * 0.08;
+    const killBlastChance = (cards.kill_blast || 0) * 0.14;
+    const bossRageDmg = (cards.boss_rage || 0) * 0.12;
+    const crisisShieldPct = (cards.crisis_shield || 0) * 0.20;
+    const periodicDropPct = (cards.periodic_drop || 0) * 0.12;
+    const dashCrushMult = (cards.dash_crush || 0) * 1.8;
+    const reaperExecPct = (cards.reaper_exec || 0) * 0.10;
+    const evoResonancePct = (cards.evo_resonance || 0) * 0.11;
+    const eliteBountyPct = (cards.elite_bounty || 0) * 0.25;
+    const startBarrierPct = (cards.start_barrier || 0) * 0.18;
+    const magnetCardPct = (cards.magnet_field || 0) * 0.22;
+    const aoeCardPct = (cards.card_aoe || 0) * 0.04;
+    const regenCardPct = (cards.card_regen || 0) * 0.0035;
 
     const parts = [];
-    if (startWeaponPick) parts.push('🃏초기 무기 선택');
-    if (atkFlat) parts.push(`ATK +${atkFlat}${atkFlat >= ACCOUNT_CAPS.atkFlat ? '(MAX)' : ''}`);
-    if (hpFlat) parts.push(`HP +${hpFlat}${hpFlat >= ACCOUNT_CAPS.hpFlat ? '(MAX)' : ''}`);
-    if (rerolls) parts.push(`리롤 +${rerolls}/${ACCOUNT_CAPS.rerolls}회`);
-    if (critChance > 0.001) parts.push(`치명확률 +${(critChance * 100).toFixed(1)}%`);
-    if (critDmg > 0.001) parts.push(`치명피해 +${Math.round(critDmg * 100)}%`);
+    if (startWeaponPick) parts.push('🃏초기 무기');
+    parts.push(`ATK +${atkFlat}${n >= 50 ? '(Lv50한도)' : ''}`);
+    parts.push(`HP +${hpFlat}${n >= 50 ? '(Lv50한도)' : ''}`);
+    if (rerolls) parts.push(`리롤 +${rerolls}/${ACCOUNT_CAPS.rerolls}`);
+    if (n >= ACCOUNT_CRIT_UNLOCK_LV) {
+      parts.push(`🔥Lv.50+ 치명타전환 +${(critChance * 100).toFixed(1)}% / +${Math.round(critDmg * 100)}%`);
+    } else {
+      parts.push(`Lv.50 달성 시 치명타 전환 개방`);
+    }
 
     return {
       lv: n,
+      critUnlocked: n >= ACCOUNT_CRIT_UNLOCK_LV,
       startWeaponPick,
       atkFlat, hpFlat, spdPct, cdPct, scrapPct, startScrap, rerolls,
       critChance, critDmg,
       overRerolls, overflowPts,
       bossKillHeal, bonusDash, dashInvulnAdd, bossBonusDmg, drBonus, xpBonus,
-      summary: parts.length ? parts.join(' · ') : 'Lv.1 지휘관'
+      killBlastChance, bossRageDmg, crisisShieldPct, periodicDropPct, dashCrushMult,
+      reaperExecPct, evoResonancePct, eliteBountyPct, startBarrierPct, magnetCardPct,
+      aoeCardPct, regenCardPct,
+      summary: parts.join(' · ')
     };
   }
 
@@ -1073,6 +1271,12 @@
       pityS: 0,
       pitySPlus: 0,
       claimedEvents: {},
+      firstBuys: {},
+      sPlusTickets: 0,
+      commanderName: '지휘관-' + Math.floor(1000 + Math.random() * 9000),
+      endlessBestSec: 0,
+      endlessBestScore: 0,
+      weeklyRewardClaimed: false,
       unlockedChassis: ['vanguard'],
       selChassis: 'vanguard',
       selStage: 0,
@@ -1098,6 +1302,11 @@
       merged.pityS = Math.max(0, Number(parsed.pityS) || 0);
       merged.pitySPlus = Math.max(0, Number(parsed.pitySPlus) || 0);
       merged.claimedEvents = Object.assign({}, parsed.claimedEvents || {});
+      merged.firstBuys = Object.assign({}, parsed.firstBuys || {});
+      merged.sPlusTickets = Math.max(0, Number(parsed.sPlusTickets) || 0);
+      merged.commanderName = parsed.commanderName || ('지휘관-' + Math.floor(1000 + Math.random() * 9000));
+      merged.endlessBestSec = Math.max(0, Number(parsed.endlessBestSec) || 0);
+      merged.endlessBestScore = Math.max(0, Number(parsed.endlessBestScore) || 0);
       merged.evoCards = Object.assign({ tutorial_pick: 1 }, parsed.evoCards || {});
       if (!merged.evoCards.tutorial_pick) merged.evoCards.tutorial_pick = 1;
 
@@ -1295,13 +1504,14 @@
       const g = it.grade || 0;
       if (s.statType === 'atk') eqAtk += val;
       else eqHp += val;
-      // Distinct per-slot secondary stats!
-      if (s.id === 'weapon')  eqSkillPow += 0.04 + g * 0.022;
-      if (s.id === 'optics')  eqCrit += 0.04 + g * 0.024;
-      if (s.id === 'servo')   eqCd += 0.03 + g * 0.020;
-      if (s.id === 'armor')   eqDr += 0.035 + g * 0.020;
-      if (s.id === 'reactor') { eqRegen += 1.0 + g * 0.65; eqXp += 0.03 + g * 0.015; }
-      if (s.id === 'treads')  { eqSpd += 0.04 + g * 0.022; eqTerrainRes += 0.12 + g * 0.045; }
+      // Rebalanced per-slot grade secondary stats
+      const gm = GRADE_SUB_CURVE[Math.max(0, Math.min(10, g))];
+      if (s.id === 'weapon')  eqSkillPow += 0.032 * gm;
+      if (s.id === 'optics')  eqCrit += 0.028 * gm;
+      if (s.id === 'servo')   eqCd += 0.024 * gm;
+      if (s.id === 'armor')   eqDr += 0.025 * gm;
+      if (s.id === 'reactor') { eqRegen += 1.1 * gm; eqXp += 0.026 * gm; }
+      if (s.id === 'treads')  { eqSpd += 0.028 * gm; eqTerrainRes += Math.min(0.80, 0.10 + gm * 0.095); }
       if (s.id === 'weapon' && it.isSPlus && g >= 3) sPlusWeaponAttr = it.attr;
 
       const opts = getItemOptions(it);
@@ -1411,9 +1621,13 @@
   // 5. Runtime Game State
   // ===========================================================================
   const TOTAL_RUN_SEC = 1200; // 20:00
-  const WAVE_DUR = 120;       // 10 seamless waves (no mid-run workshop!)
+  const WAVE_DUR = 120;       // 10 seamless waves
+  const MAX_INGAME_LEVEL = 50; // ★ 인게임 최대 레벨 50 상한!
   const MAX_ATK_SLOTS = 6;
   const MAX_SUP_SLOTS = 6;
+  function getMaxAtkSlots(g) {
+    return MAX_ATK_SLOTS + ((g && g.ch && g.ch.bonusAtkSlot) || 0);
+  }
   const TEST_MODE = location.search.includes('test=1');
   const INFINITE_TEST_CRYSTALS = 999999999;
 
@@ -1423,11 +1637,16 @@
   let activeTab = 'deploy';
   let stageChapterFilter = 'all';
   let selectedEqSlot = 'weapon';
+  let invSlotFilter = 'all';
+  let invSortMode = 'grade_desc';
   let codexTypeFilter = 'all';
   let codexAttrFilter = 'all';
   let eqCodexAttr = 'melee';
   let eqCodexSlot = 'weapon';
   let showEqCodex = false;
+  let hangarEvoPreview = false;
+  let showChassisGallery = false;
+  let rankSubTab = 'power';
   let testModeActive = TEST_MODE || !!SAVE.testMode;
 
   function enforceTestInfiniteGems() {
@@ -1455,47 +1674,67 @@
   enforceTestInfiniteGems();
 
   const keys = {};
+  const keySeq = {};
+  let keyTick = 1;
+  function clearInputKeys() {
+    for (const k of Object.keys(keys)) keys[k] = false;
+  }
+  window.addEventListener('blur', clearInputKeys);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) clearInputKeys(); });
   let mouseX = W / 2, mouseY = H / 2;
 
   function makeBuildDerived(g) {
     const sup = g.supTraits;
     const meta = g.meta;
     const acc = meta.acc || getAccountBonuses(1);
-    const specM = g.ch.specMult || 1.0; // Shark Tank 1.5x total spec multiplier!
+    const ch = g.ch || CHASSIS[0];
+    const specM = ch.specMult || 1.0;
     const baseVanguardAtk = 24;
-    const lvAtkMult = 1 + (g.level - 1) * 0.06;
-    const skillPowMult = 1 + (meta.eqSkillPow || 0) + (meta.eqMobDmg || 0) * 0.35;
-    const cdRed = Math.min(0.68, (sup.sup_cd || 0) * 0.08 + meta.eqCd + (acc.cdPct || 0));
-    const dr = Math.min(0.65, (sup.sup_armor || 0) * 0.07 + meta.eqDr + (acc.drBonus || 0));
+    const lvAtkMult = 1 + (g.level - 1) * 0.055;
+    const caliberMult = 1 + (sup.sup_caliber || 0) * 0.10;
+    const bossAlive = g.enemies && g.enemies.some(e => e.boss && e.hp > 0);
+    const rageMult = bossAlive ? (1 + (acc.bossRageDmg || 0)) : 1.0;
+    const skillPowMult = (1 + (meta.eqSkillPow || 0) + (ch.skillPowBonus || 0) + (meta.eqMobDmg || 0) * 0.35) * caliberMult * rageMult;
+    const cdRed = Math.min(0.72, (sup.sup_cd || 0) * 0.08 + (sup.sup_uplink || 0) * 0.04 + meta.eqCd + (acc.cdPct || 0) + (ch.cdBonus || 0));
+    const dr = Math.min(0.72, (sup.sup_armor || 0) * 0.07 + meta.eqDr + (acc.drBonus || 0) + (ch.drBonus || 0));
+    const hasAstral = !!(g.transcends && g.transcends.astral_bladestorm);
     return {
       atk: Math.round((baseVanguardAtk + meta.eqAtk + acc.atkFlat) * specM * skillPowMult * lvAtkMult),
-      aoeMult: 1 + (sup.sup_aoe || 0) * 0.14 + (meta.eqAoeMult || 0) + (g.ch.aoeBonus || 0),
-      aoeDmgMult: 1 + (sup.sup_blast || 0) * 0.12 + (meta.eqAoeDmg || 0),
+      aoeMult: 1 + (sup.sup_aoe || 0) * 0.14 + (sup.sup_shrapnel || 0) * 0.07 + (meta.eqAoeMult || 0) + (ch.aoeBonus || 0) + (acc.aoeCardPct || 0),
+      aoeDmgMult: 1 + (sup.sup_blast || 0) * 0.12 + (sup.sup_shrapnel || 0) * 0.09 + (meta.eqAoeDmg || 0) + (ch.aoeDmgBonus || 0),
       aoeExtra: meta.eqAoeExtra || 0,
       cdMult: 1 - cdRed,
-      dashCdSec: Math.max(1.5, 4.2 * (1 - Math.min(0.65, (sup.sup_crit || 0) * 0.10 + (meta.eqDashCdRed || 0)))),
-      regenPct: (sup.sup_regen || 0) * 0.014,
+      dashCdSec: Math.max(1.2, 4.2 * (1 - Math.min(0.68, (sup.sup_crit || 0) * 0.10 + (meta.eqDashCdRed || 0) + (ch.dashCdBonus || 0)))),
+      regenPct: (sup.sup_regen || 0) * 0.014 + (ch.regenBonus || 0) + (acc.regenCardPct || 0),
       regenFlat: meta.eqRegen,
-      magnetR: 118 * (1 + (sup.sup_magnet || 0) * 0.30 + (meta.eqMagnet || 0) + (g.ch.magnetBonus || 0)),
-      durMult: 1 + (sup.sup_dur || 0) * 0.16 + (meta.eqDur || 0),
+      magnetR: 118 * (1 + (sup.sup_magnet || 0) * 0.30 + (sup.sup_medkit || 0) * 0.18 + (meta.eqMagnet || 0) + (ch.magnetBonus || 0) + (acc.magnetCardPct || 0)),
+      durMult: 1 + (sup.sup_dur || 0) * 0.16 + (meta.eqDur || 0) + (ch.durBonus || 0),
       debuffDurMult: 1 + (sup.sup_vuln || 0) * 0.15 + (meta.eqDebuffDur || 0),
-      vulnMult: 1 + (sup.sup_vuln || 0) * 0.10 + (meta.eqVulnPct || 0),
-      xpMult: 1 + (sup.sup_xp || 0) * 0.12 + (meta.eqXp || 0) + (acc.xpBonus || 0),
-      projSpdMult: 1 + (sup.sup_projspd || 0) * 0.16 + (meta.eqProjSpd || 0),
+      vulnMult: 1 + (sup.sup_vuln || 0) * 0.10 + (sup.sup_frostbite || 0) * 0.12 + (meta.eqVulnPct || 0) + (ch.vulnBonus || 0),
+      corrodePen: Math.min(0.90, (sup.sup_corrode || 0) * 0.12 + (ch.corrodeBonus || 0)),
+      xpMult: 1 + (sup.sup_xp || 0) * 0.12 + (sup.sup_medkit || 0) * 0.10 + (meta.eqXp || 0) + (acc.xpBonus || 0),
+      projSpdMult: 1 + (sup.sup_projspd || 0) * 0.16 + (sup.sup_bounce || 0) * 0.08 + (meta.eqProjSpd || 0),
+      bounceBonus: (sup.sup_bounce || 0),
       scrapMult: (1 + (sup.sup_scrap || 0) * 0.14) * (1 + (acc.scrapPct || 0)),
-      spdMult: 1 + (sup.sup_spd || 0) * 0.10 + meta.eqSpd + acc.spdPct,
-      terrainRes: meta.eqTerrainRes || 0,
+      spdMult: (1 + (sup.sup_spd || 0) * 0.10 + (sup.sup_turbo || 0) * 0.07 + meta.eqSpd + acc.spdPct + (ch.spdBonus || 0)) * (bossAlive && acc.bossRageDmg ? 1.08 : 1.0),
+      terrainRes: ch.allTerrainImmune ? 1.0 : Math.min(0.95, (meta.eqTerrainRes || 0) + (sup.sup_turbo || 0) * 0.10 + (ch.terrainResBonus || 0)),
+      evasion: Math.min(0.45, (sup.sup_evasion || 0) * 0.06 + (ch.evasionBonus || 0)),
+      shieldPct: (sup.sup_shieldgen || 0) * 0.08 + (ch.shieldBonus || 0),
+      berserkMax: (sup.sup_berserk || 0) * 0.22,
+      knockMult: 1 + (sup.sup_knock || 0) * 0.24,
       dr,
       maxHpMult: 1 + (sup.sup_maxhp || 0) * 0.16 + (meta.eqMaxHpPct || 0),
-      pierceBonus: (sup.sup_pierce || 0) + (meta.eqPierce || 0),
-      critChance: Math.min(0.85, 0.08 + (sup.sup_crit || 0) * 0.07 + meta.eqCrit + (acc.critChance || 0)),
-      critMult: 1.65 + (meta.eqCritDmg || 0) + (acc.critDmg || 0),
-      bossDmgMult: 1 + (meta.eqBossDmg || 0) + (acc.bossBonusDmg || 0),
-      meleeDmgMult: 1 + (sup.sup_melee || 0) * 0.15 + (meta.eqMeleeDmg || 0),
+      pierceBonus: (sup.sup_pierce || 0) + (meta.eqPierce || 0) + (ch.pierceBonus || 0),
+      critChance: Math.min(0.90, 0.08 + (sup.sup_crit || 0) * 0.07 + meta.eqCrit + (acc.critChance || 0) + (ch.critBonus || 0)),
+      critMult: 1.65 + (sup.sup_overpressure || 0) * 0.16 + (meta.eqCritDmg || 0) + (acc.critDmg || 0) + (ch.critDmgBonus || 0),
+      bossDmgMult: 1 + (sup.sup_corrode || 0) * 0.08 + (meta.eqBossDmg || 0) + (acc.bossBonusDmg || 0) + (ch.bossDmgBonus || 0),
+      meleeDmgMult: 1 + (sup.sup_melee || 0) * 0.15 + (sup.sup_knock || 0) * 0.08 + (meta.eqMeleeDmg || 0),
       meleeDoubleChance: meta.eqMeleeDouble || 0,
-      meleeLifesteal: meta.eqMeleeLifesteal || 0,
-      summonDmgMult: 1 + (meta.eqSummonDmg || 0),
-      meleeReach: Math.min(1.6, ((g.atkTraits.blade || 0) - 1) * 0.18 + (g.evos.blade ? 0.55 : 0) + (sup.sup_aoe || 0) * 0.12 + (sup.sup_melee || 0) * 0.08)
+      meleeLifesteal: (meta.eqMeleeLifesteal || 0) + (ch.omniVamp || 0),
+      omniVamp: ch.omniVamp || 0,
+      evoDmgMult: 1 + (acc.evoResonancePct || 0) + (ch.evoDmgBonus || 0),
+      summonDmgMult: 1 + (sup.sup_payload || 0) * 0.15 + (sup.sup_uplink || 0) * 0.10 + (meta.eqSummonDmg || 0) + (ch.summonBonus || 0),
+      meleeReach: Math.min(1.85, hasAstral ? 1.55 : (((g.atkTraits.blade || 0) - 1) * 0.18 + (g.evos.blade ? 0.55 : 0) + (sup.sup_aoe || 0) * 0.12 + (sup.sup_melee || 0) * 0.08))
     };
   }
 
@@ -1517,13 +1756,22 @@
   }
 
   function syncAllies(g) {
+    const hasValkyrie = !!(g.transcends && g.transcends.valkyrie_armada);
     const lv = g.atkTraits.drone || 0;
-    const want = lv <= 0 ? 0 : (g.evos.drone ? 4 : Math.min(3, 1 + Math.floor(lv / 2)));
+    const sentLv = g.atkTraits.hover_sentinel || 0;
+    const extraD = (g.ch && g.ch.extraDrone) ? g.ch.extraDrone : 0;
+    const droneWant = hasValkyrie ? (6 + extraD) : ((lv <= 0 ? 0 : (g.evos.drone ? 4 : Math.min(3, 1 + Math.floor(lv / 2)))) + extraD);
+    const sentWant = sentLv <= 0 ? 0 : (g.evos.hover_sentinel ? 2 : 1);
+    const want = droneWant + sentWant;
     while (g.allies.length < want) {
-      const a = (g.allies.length / Math.max(1, want)) * Math.PI * 2;
-      g.allies.push({ x: g.x + Math.cos(a) * 65, y: g.y + Math.sin(a) * 65, ang: a, fireCd: 0.25 });
+      const idx = g.allies.length;
+      const a = (idx / Math.max(1, want)) * Math.PI * 2;
+      g.allies.push({ x: g.x + Math.cos(a) * 65, y: g.y + Math.sin(a) * 65, ang: a, fireCd: 0.25, role: idx >= droneWant ? 'sentinel' : 'drone' });
     }
     if (g.allies.length > want) g.allies.length = want;
+    for (let i = 0; i < g.allies.length; i++) {
+      g.allies[i].role = i >= droneWant ? 'sentinel' : 'drone';
+    }
   }
 
   // Procedural infinite environment chunk streaming (zero world boundaries!)
@@ -1585,14 +1833,22 @@
     g.pois = TERRAIN.getOpenWorldPoisInRange(g.x, g.y, 2600, g.terrain.seed);
   }
 
-  function startRun(openTest = false) {
+  function startRun(openTest = false, endlessMode = false) {
     const ch = CHASSIS.find(c => c.id === SAVE.selChassis) || CHASSIS[0];
-    const st = STAGES[SAVE.selStage] || STAGES[0];
-    const diff = DIFFS[SAVE.selDiff] || DIFFS[0];
+    const st = endlessMode ? STAGES[19] : (STAGES[SAVE.selStage] || STAGES[0]);
+    const diff = endlessMode ? DIFFS[2] : (DIFFS[SAVE.selDiff] || DIFFS[0]);
     const meta = computeMetaBonuses();
+    const eqW = SAVE.equipped && SAVE.equipped.weapon;
 
     G = {
       ch,
+      endless: !!endlessMode,
+      nextEndlessBossAt: 300,
+      equippedWeaponVisual: eqW ? { attr: eqW.attr, grade: eqW.grade || 0, isSPlus: !!eqW.isSPlus } : null,
+      bossIntro: null,
+      crisisCd: 0,
+      tDrop: 45,
+      tDragonBreath: 4.0,
       stageIdx: st.id,
       st,
       diff,
@@ -1615,7 +1871,7 @@
       xpNeed: 36,
       scrap: meta.acc ? meta.acc.startScrap : 0,
       rerollsLeft: meta.acc ? meta.acc.rerolls : 0,
-      revivesLeft: meta.eqRevive || 0,
+      revivesLeft: (meta.eqRevive || 0) + (ch.extraRevive || 0),
       sPlusWeaponAttr: meta.sPlusWeaponAttr || null,
       kills: 0,
       elapsed: 0,
@@ -1642,6 +1898,12 @@
       atkTraits: { [ch.startAtk]: 1 },
       supTraits: {},
       evos: {},
+      transcends: {},
+      promptedTranscends: {},
+      shieldHp: 0,
+      tShield: 0,
+      dashDirX: 1,
+      dashDirY: 0,
       bossFlags: { m5: false, m10: false, m15: false, m20: false },
       enemies: [],
       allies: [],
@@ -1678,10 +1940,16 @@
 
     recalcStats(G, false);
     G.hp = G.maxHp;
+    if (meta.acc && meta.acc.startBarrierPct > 0) {
+      G.shieldHp = Math.round(G.maxHp * meta.acc.startBarrierPct);
+    }
     streamEnvChunks(G);
     streamOpenWorldPois(G);
     radarCacheState.valid = false;
 
+    if (window.SGR_BGM) window.SGR_BGM.startStageBgm(st.id, false);
+    const bw = $('bossWarningBanner');
+    if (bw) bw.style.display = 'none';
     if (glRenderer) glRenderer.clear();
     overlay.classList.add('hidden');
     paused = false;
@@ -1721,26 +1989,37 @@
     const crit = Math.random() < g.build.critChance;
     const baseArmorM = e.gimmick === 'shield' ? 0.55 : (e.gimmick === 'laser_cross' ? 0.70 : 1.0);
     const aegisM = (e.shieldT && e.shieldT > 0) ? 0.60 : 1.0;
-    const shieldMult = baseArmorM * aegisM;
+    const rawShieldM = baseArmorM * aegisM;
+    const shieldMult = rawShieldM < 1.0 ? (rawShieldM + (1.0 - rawShieldM) * (g.build.corrodePen || 0)) : 1.0;
     const bossMult = e.boss ? (g.build.bossDmgMult || 1) : 1.0;
     const vulnMult = (e.slowT > 0 || e.vulnT > 0) ? (g.build.vulnMult || 1) : 1.0;
-    if (g.build.vulnMult > 1 && opts && opts.isDebuff) {
+    if (opts && opts.isDebuff) {
       e.vulnT = Math.max(e.vulnT || 0, 3.0 * (g.build.debuffDurMult || 1));
     }
+    const missingHpRatio = Math.max(0, Math.min(1, 1 - (g.hp / Math.max(1, g.maxHp))));
+    const berserkMult = 1 + missingHpRatio * (g.build.berserkMax || 0);
     const isMelee = !!(opts && opts.isMelee);
     const isSummon = !!(opts && opts.isSummon);
     const meleeMult = isMelee ? (g.build.meleeDmgMult || 1) : 1.0;
     const summonMult = isSummon ? (g.build.summonDmgMult || 1) : 1.0;
+    const evoMult = (opts && opts.isEvo) ? (g.build.evoDmgMult || 1) : 1.0;
     const critMult = crit ? (g.build.critMult || 1.65) : 1;
-    const dmg = Math.max(1, Math.round(rawDmg * tInfo.dmgMult * shieldMult * bossMult * vulnMult * meleeMult * summonMult * critMult));
+    const dmg = Math.max(1, Math.round(rawDmg * tInfo.dmgMult * shieldMult * bossMult * vulnMult * berserkMult * meleeMult * summonMult * evoMult * critMult));
     e.hp -= dmg;
+    const execRatio = (g.meta && g.meta.acc && g.meta.acc.reaperExecPct) || 0;
+    if (!e.boss && execRatio > 0 && e.hp > 0 && (e.hp / Math.max(1, e.maxHp)) <= execRatio) {
+      e.hp = 0;
+      g.fx.push({ t: 'txt', x: e.x, y: e.y - 20, txt: '처형!', col: '#f43f5e', life: 0.45, max: 0.45 });
+    }
     e.flash = 0.11;
-    if (isMelee && g.build.meleeLifesteal > 0 && g.hp < g.maxHp) {
+    if (g.build.omniVamp > 0 && g.hp < g.maxHp) {
+      g.hp = Math.min(g.maxHp, g.hp + g.build.omniVamp);
+    } else if (isMelee && g.build.meleeLifesteal > 0 && g.hp < g.maxHp) {
       g.hp = Math.min(g.maxHp, g.hp + g.build.meleeLifesteal);
     }
     if (knock > 0 && !e.boss) {
       const a = Math.atan2(e.y - srcY, e.x - srcX);
-      const km = e.gimmick === 'shield' ? 0.35 : 1.0;
+      const km = (e.gimmick === 'shield' ? 0.35 : 1.0) * (g.build.knockMult || 1);
       e.x += Math.cos(a) * knock * km;
       e.y += Math.sin(a) * knock * km;
     }
@@ -1757,7 +2036,7 @@
     }
   }
 
-  function explodeAoe(g, x, y, r, dmg, col = '#fb923c', isChain = false) {
+  function explodeAoe(g, x, y, r, dmg, col = '#fb923c', isChain = false, isEvo = false) {
     const rad = r * g.build.aoeMult;
     const finalDmg = dmg * (g.build.aoeDmgMult || 1);
     g.fx.push({ t: 'ring', x, y, r: rad, col, life: 0.30, max: 0.30 });
@@ -1765,7 +2044,7 @@
     for (let i = g.enemies.length - 1; i >= 0; i--) {
       const e = g.enemies[i];
       if (Math.hypot(e.x - x, e.y - y) <= rad + e.r) {
-        dealDamage(g, e, finalDmg, col, 10, x, y);
+        dealDamage(g, e, finalDmg, col, 10, x, y, isEvo ? { isEvo: true } : null);
       }
     }
     // AOE S+/UR Option: Extra chain explosions with recursion guard
@@ -1780,8 +2059,21 @@
 
   function onEnemyKilled(g, e) {
     g.kills++;
-    const scrapGain = Math.round((e.boss ? 45 : (e.elite ? 10 : 2)) * g.build.scrapMult);
+    const bountyM = (e.boss || e.elite) ? (1 + ((g.meta && g.meta.acc && g.meta.acc.eliteBountyPct) || 0)) : 1.0;
+    const scrapGain = Math.round((e.boss ? 45 : (e.elite ? 10 : 2)) * g.build.scrapMult * bountyM);
     g.scrap += scrapGain;
+    // Void Chain / Kill Blast card explosion
+    const blastP = ((g.meta && g.meta.acc && g.meta.acc.killBlastChance) || 0) + ((g.ch && g.ch.voidChainKill) ? 0.22 : 0);
+    if (blastP > 0 && !e._noChain && Math.random() < blastP) {
+      g.fx.push({ t: 'ring', x: e.x, y: e.y, r: 64, col: '#c084fc', life: 0.25, max: 0.25 });
+      for (let ki = g.enemies.length - 1; ki >= 0; ki--) {
+        const ke = g.enemies[ki];
+        if (ke !== e && ke.hp > 0 && Math.hypot(ke.x - e.x, ke.y - e.y) <= 64 + ke.r) {
+          ke._noChain = true;
+          dealDamage(g, ke, g.build.atk * 0.95, '#c084fc', 8, e.x, e.y);
+        }
+      }
+    }
     // Drop XP orbs
     const orbCount = e.boss ? 8 : (e.elite ? 3 : 1);
     for (let i = 0; i < orbCount; i++) {
@@ -1817,7 +2109,11 @@
     }
 
     if (e.boss) {
-      if (e.bossTier === 'final') {
+      if (window.SGR_BGM) {
+        const otherBoss = g.enemies.some(o => o !== e && o.boss && o.hp > 0);
+        window.SGR_BGM.setBossActive(otherBoss);
+      }
+      if (e.bossTier === 'final' && !g.endless) {
         finishRun(true);
         return;
       }
@@ -1944,30 +2240,48 @@
       }
     }
 
-    // 4. drone (자율 타격 드론 / EVO: 디스트로이어 편대)
-    if (g.atkTraits.drone && g.allies.length) {
-      const lv = g.atkTraits.drone;
-      const evo = !!g.evos.drone;
+    // 4. drone / valkyrie_armada / hover_sentinel (자율 드론 & 발키리 모함단 & 호버 센티넬)
+    if (g.allies.length && (g.atkTraits.drone || g.atkTraits.hover_sentinel || (g.transcends && g.transcends.valkyrie_armada))) {
+      const hasValk = !!(g.transcends && g.transcends.valkyrie_armada);
+      const lv = hasValk ? 5 : (g.atkTraits.drone || 1);
+      const evo = hasValk || !!g.evos.drone;
+      const sentLv = g.atkTraits.hover_sentinel || 1;
+      const sentEvo = !!g.evos.hover_sentinel;
       for (let i = 0; i < g.allies.length; i++) {
         const al = g.allies[i];
-        al.ang += dt * (evo ? 2.4 : 1.7);
-        const orbitR = evo ? 86 : 68;
+        const isSent = al.role === 'sentinel';
+        al.ang += dt * (isSent ? 1.25 : (hasValk ? 2.85 : (evo ? 2.4 : 1.7)));
+        const orbitR = isSent ? 108 : (hasValk ? 98 : (evo ? 86 : 68));
         al.x = g.x + Math.cos(al.ang + (i * Math.PI * 2) / g.allies.length) * orbitR;
         al.y = g.y + Math.sin(al.ang + (i * Math.PI * 2) / g.allies.length) * orbitR;
         al.fireCd -= dt;
         if (al.fireCd <= 0) {
-          al.fireCd = Math.max(0.18, (evo ? 0.24 : 0.56 - lv * 0.05) * cdM);
-          const t = findNearestEnemy(g, al.x, al.y, 520);
-          if (t) {
-            const a = Math.atan2(t.y - al.y, t.x - al.x);
-            const spd = 560 * spdM;
-            g.bullets.push({
-              kind: evo ? 'missile' : 'ally', x: al.x, y: al.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
-              r: evo ? 9 : 5, dmg: atk * (evo ? 1.45 : 0.65 + lv * 0.14),
-              aoe: evo ? 52 : 0, pierce: pierceB, life: 1.35, boosted: evo, homing: evo, isSummon: true
-            });
+          if (isSent) {
+            al.fireCd = Math.max(0.22, (sentEvo ? 0.36 : 0.72 - sentLv * 0.06) * cdM);
+            const t = findNearestEnemy(g, al.x, al.y, 680);
+            if (t) {
+              const a = Math.atan2(t.y - al.y, t.x - al.x);
+              const spd = 760 * spdM;
+              g.bullets.push({
+                kind: 'drill', x: al.x, y: al.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+                r: sentEvo ? 8 : 6, dmg: atk * (sentEvo ? 1.95 : 0.92 + sentLv * 0.18),
+                aoe: sentEvo ? 36 : 0, pierce: (sentEvo ? 4 : 2) + pierceB, life: 1.2, boosted: sentEvo, isSummon: true
+              });
+            }
+          } else {
+            al.fireCd = Math.max(0.14, (hasValk ? 0.19 : (evo ? 0.24 : 0.56 - lv * 0.05)) * cdM);
+            const t = findNearestEnemy(g, al.x, al.y, 580);
+            if (t) {
+              const a = Math.atan2(t.y - al.y, t.x - al.x);
+              const spd = (hasValk ? 620 : 560) * spdM;
+              g.bullets.push({
+                kind: evo ? 'missile' : 'ally', x: al.x, y: al.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+                r: hasValk ? 11 : (evo ? 9 : 5), dmg: atk * (hasValk ? 2.15 : (evo ? 1.45 : 0.65 + lv * 0.14)),
+                aoe: hasValk ? 68 : (evo ? 52 : 0), pierce: pierceB, life: 1.45, boosted: evo, homing: evo, isSummon: true
+              });
+            }
+            if (evo && g.hp < g.maxHp) g.hp = Math.min(g.maxHp, g.hp + (hasValk ? 1.1 : 0.6));
           }
-          if (evo && g.hp < g.maxHp) g.hp = Math.min(g.maxHp, g.hp + 0.6);
         }
       }
     }
@@ -2167,8 +2481,426 @@
             kind: 'ally', x: g.x + Math.cos(a) * 18, y: g.y + Math.sin(a) * 18,
             vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
             r: evo ? 7 : 5, dmg: atk * (evo ? 1.55 : 0.78 + lv * 0.18) * sm,
-            aoe: evo ? 42 : 0, pierce: (evo ? 2 : 1) + pierceB, life: 1.5 * durM, boosted: evo
+            aoe: evo ? 42 : 0, pierce: (evo ? 2 : 1) + pierceB, life: 1.5 * durM, boosted: evo, isSummon: true
           });
+        }
+      }
+    }
+
+    // 15. chain_flail (강철 철퇴 사슬 / EVO: 지옥불 유성추)
+    if (g.atkTraits.chain_flail) {
+      const lv = g.atkTraits.chain_flail;
+      const evo = !!g.evos.chain_flail;
+      const cnt = evo ? 3 : (lv >= 4 ? 2 : 1);
+      const flailR = (evo ? 156 : 114 + lv * 8) * aoeM;
+      const ang = -g.elapsed * (evo ? 3.8 : 2.7 * spdM);
+      g._flailState = { active: true, count: cnt, r: flailR, evo, ang };
+      for (let k = 0; k < cnt; k++) {
+        const fa = ang + (k * Math.PI * 2) / cnt;
+        const fx = g.x + Math.cos(fa) * flailR;
+        const fy = g.y + Math.sin(fa) * flailR;
+        for (let i = g.enemies.length - 1; i >= 0; i--) {
+          const e = g.enemies[i];
+          if ((e._flailCd || 0) <= 0 && Math.hypot(e.x - fx, e.y - fy) <= (evo ? 30 : 23) + e.r) {
+            e._flailCd = evo ? 0.22 : 0.36;
+            dealDamage(g, e, atk * (evo ? 2.25 : 1.15 + lv * 0.24), '#fb923c', evo ? 34 : 24, g.x, g.y, { isMelee: true });
+            if (evo) explodeAoe(g, fx, fy, 46, atk * 0.75, '#f97316', true);
+          }
+        }
+      }
+    } else {
+      g._flailState = null;
+    }
+
+    // 16. seismic_hammer (진동 파쇄 해머 / EVO: 대지분쇄 타이탄 해머)
+    if (g.atkTraits.seismic_hammer) {
+      const lv = g.atkTraits.seismic_hammer;
+      const evo = !!g.evos.seismic_hammer;
+      if (tick('seismic_hammer', evo ? 1.05 : Math.max(1.15, 2.05 - lv * 0.15))) {
+        const dirs = evo ? [g.ang, g.ang + Math.PI] : [g.ang];
+        for (const da of dirs) {
+          const sx = g.x + Math.cos(da) * 62;
+          const sy = g.y + Math.sin(da) * 62;
+          const rad = (evo ? 128 : 84 + lv * 9) * aoeM;
+          g.fx.push({ t: 'ring', x: sx, y: sy, r: rad, col: evo ? '#f43f5e' : '#f59e0b', life: 0.32, max: 0.32 });
+          playSfx('boom');
+          for (let i = g.enemies.length - 1; i >= 0; i--) {
+            const e = g.enemies[i];
+            if (Math.hypot(e.x - sx, e.y - sy) <= rad + e.r) {
+              e.slowT = Math.max(e.slowT || 0, 1.1);
+              dealDamage(g, e, atk * (evo ? 2.95 : 1.55 + lv * 0.30), '#fbbf24', 28, sx, sy, { isMelee: true });
+            }
+          }
+        }
+      }
+    }
+
+    // 17. cluster_mortar (다연장 박격포 / EVO: 카펫 밤버 포격망)
+    if (g.atkTraits.cluster_mortar) {
+      const lv = g.atkTraits.cluster_mortar;
+      const evo = !!g.evos.cluster_mortar;
+      if (tick('cluster_mortar', evo ? 1.15 : Math.max(1.3, 2.4 - lv * 0.18))) {
+        const shells = evo ? 5 : Math.min(4, 1 + Math.floor((lv + 1) / 2));
+        for (let s = 0; s < shells; s++) {
+          const e = g.enemies.length ? g.enemies[Math.floor(Math.random() * g.enemies.length)] : null;
+          const tx = e ? e.x + (Math.random() - 0.5) * 45 : g.x + Math.cos(g.turAng + s) * 180;
+          const ty = e ? e.y + (Math.random() - 0.5) * 45 : g.y + Math.sin(g.turAng + s) * 180;
+          explodeAoe(g, tx, ty, evo ? 86 : 62 + lv * 5, atk * (evo ? 2.10 : 1.18 + lv * 0.22), evo ? '#f43f5e' : '#fb923c');
+          if (evo || lv >= 3) {
+            for (let k = 0; k < (evo ? 3 : 2); k++) {
+              const ka = (k / 3) * Math.PI * 2 + s;
+              explodeAoe(g, tx + Math.cos(ka) * 44, ty + Math.sin(ka) * 44, 38, atk * 0.62, '#fbbf24', true);
+            }
+          }
+        }
+      }
+    }
+
+    // 18. flak_burst (대공 확산 산탄포 / EVO: 스카이 브레이커 탄막)
+    if (g.atkTraits.flak_burst) {
+      const lv = g.atkTraits.flak_burst;
+      const evo = !!g.evos.flak_burst;
+      if (tick('flak_burst', evo ? 0.68 : Math.max(0.82, 1.55 - lv * 0.12))) {
+        const pellets = (evo ? 9 : 4 + lv);
+        const spd = (evo ? 610 : 520) * spdM;
+        for (let i = 0; i < pellets; i++) {
+          const a = g.turAng + (i - (pellets - 1) / 2) * (evo ? 0.11 : 0.13);
+          g.bullets.push({
+            kind: 'shell', x: g.x, y: g.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+            r: evo ? 8 : 6, dmg: atk * (evo ? 1.25 : 0.68 + lv * 0.14),
+            aoe: evo ? 46 : 28, pierce: pierceB, life: 0.72, boosted: evo
+          });
+        }
+      }
+    }
+
+    // 19. cryo_thrower (극저온 냉각 방사기 / EVO: 절대영도 블리자드)
+    if (g.atkTraits.cryo_thrower) {
+      const lv = g.atkTraits.cryo_thrower;
+      const evo = !!g.evos.cryo_thrower;
+      if (tick('cryo_thrower', evo ? 0.22 : Math.max(0.28, 0.52 - lv * 0.04))) {
+        const jets = evo ? 6 : Math.min(4, 1 + Math.floor((lv + 1) / 2));
+        for (let i = 0; i < jets; i++) {
+          const a = evo ? (g.elapsed * 2.6 + (i * Math.PI * 2) / jets) : (g.turAng + (i - (jets - 1) / 2) * 0.18);
+          const spd = 390 * spdM;
+          g.bullets.push({
+            kind: 'wave', x: g.x, y: g.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+            r: evo ? 15 : 11, dmg: atk * (evo ? 0.96 : 0.48 + lv * 0.11),
+            aoe: 0, pierce: (evo ? 4 : 2) + pierceB, life: 0.78 * durM, boosted: evo, chill: evo ? 2.2 : 1.4
+          });
+        }
+      }
+    }
+
+    // 20. acid_sprayer (강산 부식 분사기 / EVO: 맹독 멜트다운 지대)
+    if (g.atkTraits.acid_sprayer) {
+      const lv = g.atkTraits.acid_sprayer;
+      const evo = !!g.evos.acid_sprayer;
+      if (tick('acid_sprayer', evo ? 0.52 : Math.max(0.66, 1.25 - lv * 0.10))) {
+        const globs = evo ? 4 : Math.min(3, 1 + Math.floor(lv / 2));
+        for (let i = 0; i < globs; i++) {
+          const a = g.turAng + (i - (globs - 1) / 2) * 0.22;
+          const spd = 460 * spdM;
+          g.bullets.push({
+            kind: 'shell', x: g.x, y: g.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+            r: evo ? 10 : 7, dmg: atk * (evo ? 1.55 : 0.82 + lv * 0.16),
+            aoe: evo ? 66 : 40, pierce: pierceB, life: 1.2, boosted: evo, corrode: true
+          });
+        }
+      }
+    }
+
+    // 21. twin_autocannon (쌍열 기관포 / EVO: 헤비 레일 오토캐논)
+    if (g.atkTraits.twin_autocannon) {
+      const lv = g.atkTraits.twin_autocannon;
+      const evo = !!g.evos.twin_autocannon;
+      if (tick('twin_autocannon', evo ? 0.24 : Math.max(0.32, 0.62 - lv * 0.05))) {
+        const perp = g.turAng + Math.PI / 2;
+        const spd = (evo ? 820 : 680) * spdM;
+        for (const off of [-10, 10]) {
+          g.bullets.push({
+            kind: 'drill', x: g.x + Math.cos(perp) * off, y: g.y + Math.sin(perp) * off,
+            vx: Math.cos(g.turAng) * spd, vy: Math.sin(g.turAng) * spd,
+            r: evo ? 7 : 5, dmg: atk * (evo ? 1.68 : 0.86 + lv * 0.18),
+            aoe: 0, pierce: (evo ? 3 : 1) + pierceB, life: 1.35, boosted: evo
+          });
+        }
+      }
+    }
+
+    // 22. ricochet_disc (도탄 회전 원반 / EVO: 무한 바운스 소우디스크)
+    if (g.atkTraits.ricochet_disc) {
+      const lv = g.atkTraits.ricochet_disc;
+      const evo = !!g.evos.ricochet_disc;
+      if (tick('ricochet_disc', evo ? 0.72 : Math.max(0.88, 1.65 - lv * 0.13))) {
+        const cnt = evo ? 3 : (lv >= 4 ? 2 : 1);
+        const spd = (evo ? 580 : 490) * spdM;
+        for (let i = 0; i < cnt; i++) {
+          const a = g.turAng + (i - (cnt - 1) / 2) * 0.28;
+          g.bullets.push({
+            kind: 'boomerang', x: g.x, y: g.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+            r: evo ? 14 : 11, dmg: atk * (evo ? 1.75 : 0.95 + lv * 0.20),
+            aoe: 0, pierce: 0, bounceLeft: (evo ? 7 : 2 + lv) + (g.build.bounceBonus || 0) + pierceB,
+            life: 2.6 * durM, boosted: evo
+          });
+        }
+      }
+    }
+
+    // 23. afterburner_trail (플라즈마 화염 궤적 / EVO: 혜성 니트로 트레일)
+    if (g.atkTraits.afterburner_trail) {
+      const lv = g.atkTraits.afterburner_trail;
+      const evo = !!g.evos.afterburner_trail;
+      const moving = Math.hypot(g.vx || 0, g.vy || 0) > 18;
+      if (tick('afterburner_trail', evo ? 0.28 : Math.max(0.36, 0.68 - lv * 0.05))) {
+        if (moving || evo) {
+          const bx = g.x - Math.cos(g.ang) * 24;
+          const by = g.y - Math.sin(g.ang) * 24;
+          g.molotovZones.push({
+            x: bx, y: by, r: (evo ? 58 : 38 + lv * 4) * aoeM,
+            dmg: atk * (evo ? 0.95 : 0.44 + lv * 0.10),
+            life: (evo ? 2.3 : 1.6) * durM, maxLife: 2.3 * durM, tickCd: 0.08, evo
+          });
+        }
+      }
+    }
+
+    // 24. arc_whip (전격 플라즈마 채찍 / EVO: 썬더 래쉬 템페스트)
+    if (g.atkTraits.arc_whip) {
+      const lv = g.atkTraits.arc_whip;
+      const evo = !!g.evos.arc_whip;
+      if (tick('arc_whip', evo ? 0.66 : Math.max(0.78, 1.45 - lv * 0.11))) {
+        const reach = (evo ? 196 : 134 + lv * 12) * aoeM;
+        const sides = evo ? [g.ang + 1.2, g.ang - 1.2] : [rawAimAng];
+        for (const sa of sides) {
+          g.bladeArcs.push({ x: g.x, y: g.y, ang: sa, r: reach, arc: evo ? 1.35 : 0.95, evo, life: 0.24, max: 0.24 });
+          for (let i = g.enemies.length - 1; i >= 0; i--) {
+            const e = g.enemies[i];
+            if (Math.hypot(e.x - g.x, e.y - g.y) <= reach + e.r) {
+              let da = Math.atan2(e.y - g.y, e.x - g.x) - sa;
+              while (da > Math.PI) da -= Math.PI * 2;
+              while (da < -Math.PI) da += Math.PI * 2;
+              if (Math.abs(da) <= (evo ? 1.35 : 0.95)) {
+                e.slowT = Math.max(e.slowT || 0, 0.9);
+                dealDamage(g, e, atk * (evo ? 2.05 : 1.08 + lv * 0.22), '#c084fc', 16, g.x, g.y, { isMelee: true, isDebuff: true });
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // 25. mine_layer (자율 지뢰 투사기 / EVO: 스파이더 추적 지뢰망)
+    if (g.atkTraits.mine_layer) {
+      const lv = g.atkTraits.mine_layer;
+      const evo = !!g.evos.mine_layer;
+      if (tick('mine_layer', evo ? 0.95 : Math.max(1.15, 2.2 - lv * 0.18))) {
+        const cnt = evo ? 3 : (lv >= 3 ? 2 : 1);
+        const sm = g.build.summonDmgMult || 1;
+        for (let k = 0; k < cnt; k++) {
+          const ma = Math.random() * Math.PI * 2;
+          const dist = 42 + Math.random() * 68;
+          if (g.mines.length < 32) {
+            g.mines.push({
+              x: g.x + Math.cos(ma) * dist, y: g.y + Math.sin(ma) * dist,
+              r: (evo ? 86 : 58 + lv * 5), dmg: atk * (evo ? 2.55 : 1.35 + lv * 0.25) * sm,
+              life: 9.0 * durM, spider: evo
+            });
+          }
+        }
+      }
+    }
+
+    // 26. emp_nova (EMP 충격 노바 / EVO: 슈퍼노바 블랙아웃)
+    if (g.atkTraits.emp_nova) {
+      const lv = g.atkTraits.emp_nova;
+      const evo = !!g.evos.emp_nova;
+      if (tick('emp_nova', evo ? 1.75 : Math.max(2.1, 3.6 - lv * 0.26))) {
+        const rad = (evo ? 235 : 148 + lv * 14) * aoeM;
+        g.fx.push({ t: 'ring', x: g.x, y: g.y, r: rad, col: '#38bdf8', life: 0.36, max: 0.36 });
+        for (let bi = g.eBullets.length - 1; bi >= 0; bi--) {
+          if (Math.hypot(g.eBullets[bi].x - g.x, g.eBullets[bi].y - g.y) <= rad) g.eBullets.splice(bi, 1);
+        }
+        for (let i = g.enemies.length - 1; i >= 0; i--) {
+          const e = g.enemies[i];
+          if (Math.hypot(e.x - g.x, e.y - g.y) <= rad + e.r) {
+            e.slowT = Math.max(e.slowT || 0, evo ? 2.4 : 1.4);
+            dealDamage(g, e, atk * (evo ? 2.15 : 1.02 + lv * 0.22), '#38bdf8', 18, g.x, g.y, { isDebuff: true });
+          }
+        }
+      }
+    }
+
+    // 27. nano_swarm (나노 리페어 스웜 / EVO: 불멸의 이지스 스웜)
+    if (g.atkTraits.nano_swarm) {
+      const lv = g.atkTraits.nano_swarm;
+      const evo = !!g.evos.nano_swarm;
+      if (tick('nano_swarm', evo ? 0.55 : Math.max(0.70, 1.35 - lv * 0.10))) {
+        const rad = (evo ? 195 : 135 + lv * 10) * aoeM;
+        let drained = 0;
+        for (let i = g.enemies.length - 1; i >= 0; i--) {
+          const e = g.enemies[i];
+          if (Math.hypot(e.x - g.x, e.y - g.y) <= rad + e.r) {
+            dealDamage(g, e, atk * (evo ? 0.98 : 0.45 + lv * 0.11), '#34d399', 0, g.x, g.y, { isDebuff: true });
+            drained++;
+            if (drained >= (evo ? 8 : 4 + lv)) break;
+          }
+        }
+        if (drained > 0 && g.hp < g.maxHp) {
+          g.hp = Math.min(g.maxHp, g.hp + Math.min(evo ? 14 : 6, drained * (evo ? 2.0 : 1.0)));
+        }
+      }
+    }
+
+    // =========================================================================
+    // ★ DUAL-EVO TRANSCENDENT WEAPONS (Each occupies 2 Attack Trait Slots!)
+    // =========================================================================
+    if (g.transcends) {
+      // T1. astral_bladestorm (엑스칼리버 검기 EVO + 무한 수호자 톱날 EVO -> 아스트랄 성검 폭풍 [2칸])
+      if (g.transcends.astral_bladestorm) {
+        const sawCount = 6;
+        const sawR = 148 * aoeM;
+        g._sawState = { active: true, count: sawCount, r: sawR, evo: true, astral: true, ang: g.elapsed * 5.6 };
+        for (let s = 0; s < sawCount; s++) {
+          const sa = g._sawState.ang + (s * Math.PI * 2) / sawCount;
+          const sx = g.x + Math.cos(sa) * sawR;
+          const sy = g.y + Math.sin(sa) * sawR;
+          const innerA = -g._sawState.ang * 1.35 + (s * Math.PI * 2) / sawCount;
+          const ix = g.x + Math.cos(innerA) * (sawR * 0.62);
+          const iy = g.y + Math.sin(innerA) * (sawR * 0.62);
+          for (let i = g.enemies.length - 1; i >= 0; i--) {
+            const e = g.enemies[i];
+            if ((e._sawCd || 0) <= 0 && (Math.hypot(e.x - sx, e.y - sy) <= 26 + e.r || Math.hypot(e.x - ix, e.y - iy) <= 22 + e.r)) {
+              e._sawCd = 0.14;
+              dealDamage(g, e, atk * 2.15, '#fde047', 24, sx, sy, { isMelee: true, isEvo: true });
+            }
+          }
+        }
+        if (tick('astral_bladestorm', 0.52)) {
+          const cleaveCenter = rawAimAng;
+          g.bladeSwingMax = 0.30;
+          g.bladeSwingT = 0.30;
+          g.bladeSwingDir *= -1;
+          g.bladeSwingBase = cleaveCenter;
+          g.bladeAng = cleaveCenter - g.bladeSwingDir * 1.55;
+          g.turAng = g.bladeAng;
+          const reach = 216 * aoeM;
+          g.bladeArcs.push({ x: g.x, y: g.y, ang: cleaveCenter, r: reach, arc: 1.75, evo: true, life: 0.28, max: 0.28 });
+          let hits = 0;
+          for (let i = g.enemies.length - 1; i >= 0; i--) {
+            const e = g.enemies[i];
+            if (Math.hypot(e.x - g.x, e.y - g.y) <= reach + e.r) {
+              dealDamage(g, e, atk * 3.85, '#fde047', 28, g.x, g.y, { isMelee: true, isEvo: true });
+              hits++;
+            }
+          }
+          if (hits > 0) g.hp = Math.min(g.maxHp, g.hp + Math.min(26, hits * 4));
+          const spd = 620 * spdM;
+          for (let w = 0; w < 5; w++) {
+            const wa = cleaveCenter + (w - 2) * 0.22;
+            g.bullets.push({
+              kind: 'wave', x: g.x, y: g.y, vx: Math.cos(wa) * spd, vy: Math.sin(wa) * spd,
+              r: 24, dmg: atk * 2.75, aoe: 54, pierce: 8 + pierceB, life: 1.15 * durM, boosted: true
+            });
+          }
+        }
+      }
+
+      // T2. armageddon_siege (시즈 저거너트포 EVO + 연료통 지옥불 EVO -> 아마겟돈 열핵 공성포 [2칸])
+      if (g.transcends.armageddon_siege) {
+        if (tick('armageddon_siege', 0.86)) {
+          const spd = 560 * spdM;
+          for (let i = 0; i < 4; i++) {
+            const a = g.turAng + (i - 1.5) * 0.16;
+            g.bullets.push({
+              kind: 'shell', x: g.x, y: g.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+              r: 14, dmg: atk * 3.65, aoe: 132, pierce: 1 + pierceB, life: 1.7, boosted: true, cluster: true, spawnNapalm: true
+            });
+          }
+        }
+      }
+
+      // T3. zeus_judgement (슈퍼셀 썬더스톰 EVO + 아르콘 소멸 광선 EVO -> 천벌의 제우스 궤도포 [2칸])
+      if (g.transcends.zeus_judgement) {
+        if (tick('zeus_judgement', 0.72)) {
+          const pool = g.enemies.slice(0, 12);
+          for (let k = 0; k < Math.min(6, Math.max(2, pool.length)); k++) {
+            const e = pool.length ? pool[(k * 2) % pool.length] : null;
+            const lx = e ? e.x : g.x + (Math.random() - 0.5) * 320;
+            const ly = e ? e.y : g.y + (Math.random() - 0.5) * 320;
+            g.lightningBolts.push({ x: lx, y: ly, evo: true, life: 0.24, max: 0.24 });
+            g.fx.push({ t: 'beam', x: lx, y: ly, r: 72 * aoeM, col: '#e879f9', life: 0.30, max: 0.30 });
+            explodeAoe(g, lx, ly, 78, atk * 2.95, '#e879f9');
+          }
+        }
+      }
+
+      // T4. valkyrie_armada missile barrage (drones handled in syncAllies/allies loop)
+      if (g.transcends.valkyrie_armada) {
+        if (tick('valkyrie_armada', 0.78)) {
+          const spd = 540 * spdM;
+          for (let i = 0; i < 8; i++) {
+            const a = g.turAng + (i * Math.PI * 2) / 8;
+            g.bullets.push({
+              kind: 'missile', x: g.x, y: g.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+              r: 11, dmg: atk * 2.55, aoe: 78, pierce: pierceB, life: 2.0, boosted: true, homing: true, isSummon: true
+            });
+          }
+        }
+      }
+
+      // T5. hyper_railstorm (쿼드 벌컨 폭풍 EVO + 휘파람 화살 EVO -> 하이퍼 레일 벌컨 [2칸])
+      if (g.transcends.hyper_railstorm) {
+        if (tick('hyper_railstorm', 0.085)) {
+          const spd = 820 * spdM;
+          for (let i = 0; i < 5; i++) {
+            const a = g.turAng + (i - 2) * 0.07;
+            g.bullets.push({
+              kind: i === 2 ? 'drill' : 'mg', x: g.x, y: g.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+              r: i === 2 ? 8 : 5, dmg: atk * (i === 2 ? 1.95 : 1.15),
+              aoe: 0, pierce: (i === 2 ? 6 : 3) + pierceB, life: 1.35, boosted: true, homing: i === 2
+            });
+          }
+        }
+      }
+
+      // T6. tempest_chakram (자기장 다트 폭풍 EVO + 하이퍼 소닉 버스트 EVO -> 시공 폭풍 차크람 [2칸])
+      if (g.transcends.tempest_chakram) {
+        if (tick('tempest_chakram', 0.68)) {
+          const spd = 560 * spdM;
+          for (let i = 0; i < 6; i++) {
+            const a = g.turAng + (i * Math.PI * 2) / 6;
+            g.bullets.push({
+              kind: i % 2 === 0 ? 'boomerang' : 'wave', x: g.x, y: g.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+              r: 20, dmg: atk * 2.65, aoe: i % 2 === 1 ? 56 : 0, pierce: 99,
+              life: 2.1 * durM, boosted: true, ret: i % 2 === 0, age: 0
+            });
+          }
+        }
+      }
+
+      // T7. aegis_sanctuary (압력 중력 역장 EVO + 이지스 화력 거점 EVO -> 이지스 절대 성역 [2칸])
+      if (g.transcends.aegis_sanctuary) {
+        const ffR = 225 * aoeM;
+        g._ffRadius = Math.max(g._ffRadius || 0, ffR);
+        if (tick('aegis_sanctuary', 0.28)) {
+          for (let i = g.enemies.length - 1; i >= 0; i--) {
+            const e = g.enemies[i];
+            if (Math.hypot(e.x - g.x, e.y - g.y) <= ffR + e.r) {
+              e.slowT = 1.6;
+              dealDamage(g, e, atk * 1.48, '#c084fc', 10, g.x, g.y, { isDebuff: true, isEvo: true });
+            }
+          }
+          const sm = g.build.summonDmgMult || 1;
+          const spd = 600 * spdM;
+          for (let k = 0; k < 4; k++) {
+            const a = g.elapsed * 2.4 + (k * Math.PI) / 2;
+            g.bullets.push({
+              kind: 'ally', x: g.x + Math.cos(a) * 20, y: g.y + Math.sin(a) * 20,
+              vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+              r: 8, dmg: atk * 1.85 * sm, aoe: 48, pierce: 3 + pierceB, life: 1.4 * durM, boosted: true, isSummon: true
+            });
+          }
         }
       }
     }
@@ -2177,11 +2909,25 @@
   // ===========================================================================
   // 7. Enemy Spawning & Continuous Time-Based Difficulty Scaling
   // ===========================================================================
+  function getTimeDifficulty(elapsed) {
+    const mins = Math.max(0, (elapsed || 0) / 60);
+    const waveIdx = Math.floor((elapsed || 0) / WAVE_DUR);
+    const hpM = (1 + mins * 0.54 + Math.pow(mins, 1.78) * 0.145) * (1 + waveIdx * 0.085);
+    const dmgM = 1 + mins * 0.24 + Math.pow(mins, 1.36) * 0.055;
+    const spdM = 1 + Math.min(0.88, mins * 0.046);
+    const cdScale = Math.max(0.50, 1 - mins * 0.025);
+    const maxEnemies = Math.min(315, Math.round(64 + mins * 15.2));
+    const spawnInterval = Math.max(0.08, (1.02 - mins * 0.052) * 0.45);
+    const pack = mins >= 14 ? 5 : (mins >= 9 ? 4 : (mins >= 5 ? 3 : (mins >= 2 ? 2 : 1)));
+    const eliteChance = mins < 1.2 ? 0 : Math.min(0.38, 0.05 + mins * 0.017);
+    return { mins, waveIdx, hpM, dmgM, spdM, cdScale, maxEnemies, spawnInterval, pack, eliteChance };
+  }
+
   function spawnEnemy(g, kind = 'normal', overrideType = null, overrideX = null, overrideY = null) {
-    const mins = g.elapsed / 60;
-    const timeHpM = 1 + mins * 0.34 + Math.pow(mins, 1.55) * 0.085;
-    const timeDmgM = 1 + mins * 0.14;
-    const timeSpdM = 1 + Math.min(0.65, mins * 0.032);
+    const td = getTimeDifficulty(g.elapsed);
+    const timeHpM = td.hpM;
+    const timeDmgM = td.dmgM;
+    const timeSpdM = td.spdM;
     const baseMultHp = g.st.hpM * g.diff.hpM * timeHpM;
     const baseMultDmg = g.st.dmgM * g.diff.dmgM * timeDmgM;
 
@@ -2212,7 +2958,21 @@
         fireCd: 1.5, gimmickCd: 2.8, spiralPhase: 0,
         ang: 0, turAng: 0, flash: 0
       });
-      showToast(`${bDef.name} 출현!`, 3200);
+      // ★ Boss Appearance Dramatic FX + Short Boss Warning BGM Stinger!
+      if (window.SGR_BGM) {
+        window.SGR_BGM.playBossStinger(tierKey);
+        window.SGR_BGM.setBossActive(true);
+      }
+      g.shakeT = Math.max(g.shakeT || 0, 0.55);
+      g.fx.push({ t: 'beam', x: ex, y: ey, r: isFinal ? 125 : 95, col: '#f43f5e', life: 0.75, max: 0.75 });
+      g.fx.push({ t: 'ring', x: ex, y: ey, r: isFinal ? 210 : 160, col: '#fde047', life: 0.65, max: 0.65 });
+      g.bossIntro = { name: bDef.name, sub: bDef.gimmick, tier: tierKey, x: ex, y: ey, t: 0, dur: 2.8 };
+      const bw = $('bossWarningBanner');
+      if (bw) {
+        if ($('bossWarnTitle')) $('bossWarnTitle').textContent = bDef.name;
+        if ($('bossWarnSub')) $('bossWarnSub').textContent = bDef.gimmick;
+        bw.style.display = 'block';
+      }
       return;
     }
 
@@ -2247,6 +3007,15 @@
   }
 
   function checkBossMilestones(g) {
+    if (g.endless) {
+      if (g.elapsed >= (g.nextEndlessBossAt || 180)) {
+        const cycle = Math.floor(g.elapsed / 180);
+        g.nextEndlessBossAt = (cycle + 1) * 180;
+        const kind = cycle % 3 === 0 ? 'boss_final' : (cycle % 2 === 0 ? 'boss_elite' : 'boss_mid');
+        spawnEnemy(g, kind);
+      }
+      return;
+    }
     if (!g.bossFlags.m5 && g.elapsed >= 300) { g.bossFlags.m5 = true; spawnEnemy(g, 'boss_mid'); }
     if (!g.bossFlags.m10 && g.elapsed >= 600) { g.bossFlags.m10 = true; spawnEnemy(g, 'boss_elite'); }
     if (!g.bossFlags.m15 && g.elapsed >= 900) { g.bossFlags.m15 = true; spawnEnemy(g, 'boss_mid'); }
@@ -2256,6 +3025,35 @@
   // ===========================================================================
   // 8. Level-Up (12x12 Equal-Tier + 1:1 EVO) & Boss Multi-Roll Lucky Chest
   // ===========================================================================
+  function getUsedAtkSlots(g) {
+    const transCount = g.transcends ? Object.keys(g.transcends).filter(k => g.transcends[k]).length : 0;
+    return Object.keys(g.atkTraits).length + transCount * 2;
+  }
+
+  function isWeaponConsumedByTranscend(g, atkId) {
+    if (!g.transcends) return false;
+    for (const tf of TRANSCEND_FUSIONS) {
+      if (g.transcends[tf.id] && tf.reqs.includes(atkId)) return true;
+    }
+    return false;
+  }
+
+  // ★ Instant Lv.5 EVO Awakening: eliminates needing an extra 6th level-up once Lv.5 + Partner are met!
+  function tryAutoAwakenEvos(g, silent = false) {
+    const awakened = [];
+    for (const at of ATTACK_TRAITS) {
+      if ((g.atkTraits[at.id] || 0) >= 5 && !g.evos[at.id] && (g.supTraits[at.partner] || 0) >= 1) {
+        g.evos[at.id] = true;
+        awakened.push(at);
+        if (!silent) {
+          showToast(`🔥 즉시 1:1 각성! [${at.evoName}] (Lv.5 달성 즉시 개방!)`, 3000);
+          playSfx('evo');
+        }
+      }
+    }
+    return awakened;
+  }
+
   function getReadyEvos(g) {
     const ready = [];
     for (const at of ATTACK_TRAITS) {
@@ -2266,25 +3064,91 @@
     return ready;
   }
 
+  function getReadyTranscends(g) {
+    if (!g.transcends) g.transcends = {};
+    return TRANSCEND_FUSIONS.filter(tf => !g.transcends[tf.id] && g.evos[tf.reqs[0]] && g.evos[tf.reqs[1]]);
+  }
+
+  function applyTranscendFusion(g, tf) {
+    if (!g.transcends) g.transcends = {};
+    for (const reqId of tf.reqs) {
+      delete g.atkTraits[reqId];
+      delete g.evos[reqId];
+    }
+    g.transcends[tf.id] = true;
+    playSfx('evo');
+    recalcStats(g, true);
+    showToast(`🌟 초월 융합 완성! [${tf.name}] (공격 특성칸 2칸 차지)`, 3400);
+  }
+
+  function openTranscendPromptModal(g, tf) {
+    clearInputKeys();
+    paused = true;
+    if (!g.promptedTranscends) g.promptedTranscends = {};
+    g.promptedTranscends[tf.id] = true;
+    const req0 = ATK_BY_ID[tf.reqs[0]];
+    const req1 = ATK_BY_ID[tf.reqs[1]];
+    panel.innerHTML = `
+      <h1>🌟 초월 이중 EVO 융합 개방!</h1>
+      <p class="sub">두 각성 무기가 공명하여 <strong>공격 특성칸 2칸을 차지하는 초월 무기</strong>로 즉시 융합할 수 있습니다!</p>
+      <div class="grid" style="grid-template-columns:1fr">
+        <div class="card t-transcend" id="confirmTranscendCard">
+          <div class="card-head">
+            ${UI.iconHtml(tf.id, 48)}
+            <div class="card-head-text">
+              <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">${UI.traitBadgeHtml('transcend')}${attrPillHtml(tf.attr)}</div>
+              <h3 style="font-size:17px;color:#fde047">${tf.name}</h3>
+              <div>${UI.starsHtml(5, true, true)}</div>
+            </div>
+          </div>
+          <p style="margin-top:6px">${tf.desc}</p>
+          <div class="partner-pill ready"><span>소모 각성 무기 (1칸 + 1칸 → 2칸)</span><strong>🔥 ${req0.evoName} + 🔥 ${req1.evoName}</strong></div>
+        </div>
+      </div>
+      <div class="row">
+        <button id="doTranscendBtn" class="gold">🌟 즉시 초월 융합 발동 (2칸 차지)</button>
+        <button id="deferTranscendBtn" class="sec">나중에 융합 (🎒 빌드 창에서 언제든 가능)</button>
+      </div>
+    `;
+    overlay.classList.remove('hidden');
+    const finishFuse = () => {
+      applyTranscendFusion(g, tf);
+      overlay.classList.add('hidden');
+      paused = false;
+      updateHud();
+    };
+    $('confirmTranscendCard').addEventListener('click', finishFuse);
+    $('doTranscendBtn').addEventListener('click', finishFuse);
+    $('deferTranscendBtn').addEventListener('click', () => {
+      overlay.classList.add('hidden');
+      paused = false;
+      updateHud();
+    });
+  }
+
   function buildLevelUpChoices(g, initialWeaponOnly = false) {
+    tryAutoAwakenEvos(g, true);
     const choices = [];
-    // 1. Prioritize any ready 1:1 EVO fusion (not during initial weapon pick)
+    // 1. Prioritize any ready Dual-EVO Transcendent Fusion (2-Slot) or remaining 1:1 EVO
     if (!initialWeaponOnly) {
-      const readyEvos = getReadyEvos(g);
-      for (const at of readyEvos) {
+      for (const tf of getReadyTranscends(g)) {
+        choices.push({ kind: 'transcend', id: tf.id, trait: tf });
+      }
+      for (const at of getReadyEvos(g)) {
         choices.push({ kind: 'evo', id: at.id, trait: at });
       }
     }
 
     // 2. Gather eligible Attack (& Support if not initialWeaponOnly) traits
     const pool = [];
-    const atkCount = Object.keys(g.atkTraits).length;
+    const usedAtkSlots = getUsedAtkSlots(g);
     const supCount = Object.keys(g.supTraits).length;
 
     for (const at of ATTACK_TRAITS) {
+      if (isWeaponConsumedByTranscend(g, at.id)) continue;
       const lv = g.atkTraits[at.id] || 0;
       if (lv >= 5 || g.evos[at.id]) continue;
-      if (lv === 0 && atkCount >= MAX_ATK_SLOTS) continue;
+      if (lv === 0 && usedAtkSlots >= getMaxAtkSlots(g)) continue;
       pool.push({ kind: 'atk', id: at.id, lv, trait: at });
     }
     if (!initialWeaponOnly) {
@@ -2325,28 +3189,50 @@
   }
 
   function applyTraitChoice(g, c) {
-    if (c.kind === 'evo') {
+    let awakened = [];
+    if (c.kind === 'transcend') {
+      applyTranscendFusion(g, c.trait);
+      return { awakened };
+    } else if (c.kind === 'evo') {
       g.evos[c.id] = true;
       showToast(`🔥 1:1 융합 각성! [${c.trait.evoName}]`, 3000);
       playSfx('evo');
     } else if (c.kind === 'atk') {
       g.atkTraits[c.id] = (g.atkTraits[c.id] || 0) + 1;
+      awakened = tryAutoAwakenEvos(g, false);
     } else if (c.kind === 'sup') {
       g.supTraits[c.id] = (g.supTraits[c.id] || 0) + 1;
+      awakened = tryAutoAwakenEvos(g, false);
     } else if (c.kind === 'heal') {
       g.hp = Math.min(g.maxHp, g.hp + Math.round(g.maxHp * 0.35));
       g.scrap += 60;
     }
     recalcStats(g, true);
+    return { awakened };
   }
 
   function openLevelUpModal(g, initialWeaponOnly = false) {
+    clearInputKeys();
     paused = true;
     playSfx('level');
     const choices = buildLevelUpChoices(g, initialWeaponOnly);
     const cardsHtml = choices.map((c, idx) => {
       const attrBadge = c.trait && c.trait.attr ? attrPillHtml(c.trait.attr) : '';
       const sPlusBadge = c.guaranteedSPlus ? '<span class="splus-pill">✦ S+ 공유 보장</span>' : '';
+      if (c.kind === 'transcend') {
+        return `<div class="card t-transcend" data-pick="${idx}">
+          <div class="card-head">
+            ${UI.iconHtml(c.id, 42)}
+            <div class="card-head-text">
+              <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${UI.traitBadgeHtml('transcend')}${attrBadge}</div>
+              <h3 style="color:#fde047">${c.trait.name}</h3>
+              <div>${UI.starsHtml(5, true, true)}</div>
+            </div>
+          </div>
+          <p>${c.trait.desc}</p>
+          <div class="partner-pill ready"><span>초월 2칸 융합</span><strong>${c.trait.recipeLabel}</strong></div>
+        </div>`;
+      }
       if (c.kind === 'evo') {
         const sup = SUP_BY_ID[c.trait.partner];
         return `<div class="card t-evo" data-pick="${idx}">
@@ -2366,34 +3252,37 @@
         const nextLv = c.lv + 1;
         const sup = SUP_BY_ID[c.trait.partner];
         const hasPartner = (g.supTraits[sup.id] || 0) > 0;
-        return `<div class="card t-atk" data-pick="${idx}">
+        const instantEvo = nextLv >= 5 && hasPartner;
+        return `<div class="card ${instantEvo ? 't-evo' : 't-atk'}" data-pick="${idx}">
           <div class="card-head">
             ${UI.iconHtml(c.id, 40)}
             <div class="card-head-text">
-              <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${UI.traitBadgeHtml('atk', c.lv === 0 ? '신규' : `Lv.${c.lv} → ${nextLv}`)}${attrBadge}${sPlusBadge}</div>
-              <h3>${c.trait.name}</h3>
-              <div>${UI.starsHtml(nextLv, false)}</div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${UI.traitBadgeHtml(instantEvo ? 'evo' : 'atk', instantEvo ? `Lv.5 + 즉시 EVO 각성!` : (c.lv === 0 ? '신규' : `Lv.${c.lv} → ${nextLv}`))}${attrBadge}${sPlusBadge}</div>
+              <h3>${instantEvo ? `${c.trait.name} → 🔥 ${c.trait.evoName}` : c.trait.name}</h3>
+              <div>${UI.starsHtml(nextLv, instantEvo)}</div>
             </div>
           </div>
-          <p>${c.trait.desc}</p>
-          <div class="partner-pill ${hasPartner ? 'ready' : ''}"><span>1:1 융합 파트너</span><strong>${sup.name} ${hasPartner ? '✓ 보유중' : ''}</strong></div>
+          <p>${instantEvo ? c.trait.evoDesc : c.trait.desc}</p>
+          <div class="partner-pill ${hasPartner ? 'ready' : ''}"><span>1:1 융합 파트너</span><strong>${sup.name} ${instantEvo ? '⚡ 선택 즉시 각성!' : (hasPartner ? '✓ 보유중' : '')}</strong></div>
         </div>`;
       }
       if (c.kind === 'sup') {
         const nextLv = c.lv + 1;
         const atk = ATK_BY_ID[c.trait.partner];
-        const hasPartner = (g.atkTraits[atk.id] || 0) > 0;
-        return `<div class="card t-sup" data-pick="${idx}">
+        const atkLv = g.atkTraits[atk.id] || 0;
+        const hasPartner = atkLv > 0 || isWeaponConsumedByTranscend(g, atk.id);
+        const instantEvo = c.lv === 0 && atkLv >= 5 && !g.evos[atk.id];
+        return `<div class="card ${instantEvo ? 't-evo' : 't-sup'}" data-pick="${idx}">
           <div class="card-head">
             ${UI.iconHtml(c.id, 40)}
             <div class="card-head-text">
-              <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${UI.traitBadgeHtml('sup', c.lv === 0 ? '신규' : `Lv.${c.lv} → ${nextLv}`)}${attrBadge}${sPlusBadge}</div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${UI.traitBadgeHtml(instantEvo ? 'evo' : 'sup', instantEvo ? `획득 즉시 [${atk.evoName}] 각성!` : (c.lv === 0 ? '신규' : `Lv.${c.lv} → ${nextLv}`))}${attrBadge}${sPlusBadge}</div>
               <h3>${c.trait.name}</h3>
               <div>${UI.starsHtml(nextLv, false)}</div>
             </div>
           </div>
           <p><strong>${c.trait.stat}</strong> — ${c.trait.desc}</p>
-          <div class="partner-pill ${hasPartner ? 'ready' : ''}"><span>1:1 융합 무기</span><strong>${atk.name} ${hasPartner ? '✓ 보유중' : ''}</strong></div>
+          <div class="partner-pill ${hasPartner ? 'ready' : ''}"><span>1:1 융합 무기</span><strong>${atk.name} ${instantEvo ? '⚡ 선택 즉시 EVO!' : (hasPartner ? '✓ 보유중' : '')}</strong></div>
         </div>`;
       }
       return `<div class="card" data-pick="${idx}">
@@ -2409,7 +3298,7 @@
       ? `<h1>🃏 진화 카드 발동: [전술 선봉 보급] 초기 무기 선택</h1>
          <p class="sub">튜토리얼 완료 보상 진화 카드 효과로 출격 즉시 추가 공격 무기를 1종 장착합니다. (남은 리롤 ${g.rerollsLeft}/${ACCOUNT_CAPS.rerolls}회)${sPlusInfo}</p>`
       : `<h1>⬆ LEVEL UP! (LV.${g.level})</h1>
-         <p class="sub">레벨업 기본 성장 적용: <strong>공격력 +6% · 최대 체력 +10</strong> | 모든 특성은 동일 등급이며 <strong>1:1 전용 파트너</strong>로만 EVO 융합됩니다.${sPlusInfo}</p>`;
+         <p class="sub">레벨업 기본 성장: <strong>공격력 +6% · 최대 체력 +10</strong> | 파트너 보유 상태에서 <strong>Lv.5 달성 시 추가 레벨업 없이 즉시 EVO 각성</strong>됩니다!${sPlusInfo}</p>`;
     const rerollHtml = (g.rerollsLeft > 0)
       ? `<div class="row"><button id="rerollChoicesBtn" class="gold">🎲 선택지 리롤 (남은 ${g.rerollsLeft}회)</button></div>`
       : '';
@@ -2424,6 +3313,11 @@
       el.addEventListener('click', () => {
         const idx = Number(el.getAttribute('data-pick'));
         applyTraitChoice(g, choices[idx]);
+        const unprompted = getReadyTranscends(g).find(tf => !(g.promptedTranscends && g.promptedTranscends[tf.id]));
+        if (unprompted) {
+          openTranscendPromptModal(g, unprompted);
+          return;
+        }
         overlay.classList.add('hidden');
         paused = false;
         updateHud();
@@ -2439,11 +3333,20 @@
   }
 
   function openBossChestModal(g, rolls) {
+    clearInputKeys();
     paused = true;
     playSfx('chest');
     const results = [];
     for (let r = 0; r < rolls; r++) {
-      // 1) Ready 1:1 EVO fusion first!
+      // 0) Ready Dual-EVO Transcendent Fusion!
+      const readyTrans = getReadyTranscends(g);
+      if (readyTrans.length > 0) {
+        const tf = readyTrans[0];
+        applyTranscendFusion(g, tf);
+        results.push({ kind: 'transcend', icon: tf.id, title: tf.name, sub: `🌟 초월 융합 완성! (${tf.recipeLabel} · 공격칸 2칸)` });
+        continue;
+      }
+      // 1) Ready 1:1 EVO fusion
       const ready = getReadyEvos(g);
       if (ready.length > 0) {
         const at = ready[0];
@@ -2451,7 +3354,7 @@
         results.push({ kind: 'evo', icon: at.id, title: at.evoName, sub: `🔥 1:1 융합 각성 완료! (${at.name} + ${SUP_BY_ID[at.partner].name})` });
         continue;
       }
-      // 2) Upgrade an owned Attack or Support trait under Lv.5
+      // 2) Upgrade an owned Attack or Support trait under Lv.5 (auto-awakens immediately if hitting Lv.5 with partner!)
       const ownedUp = [];
       for (const id of Object.keys(g.atkTraits)) {
         if (g.atkTraits[id] < 5 && !g.evos[id]) ownedUp.push({ kind: 'atk', id, trait: ATK_BY_ID[id] });
@@ -2461,9 +3364,14 @@
       }
       if (ownedUp.length > 0) {
         const pick = ownedUp[Math.floor(Math.random() * ownedUp.length)];
-        applyTraitChoice(g, pick);
+        const out = applyTraitChoice(g, pick);
         const lv = pick.kind === 'atk' ? g.atkTraits[pick.id] : g.supTraits[pick.id];
-        results.push({ kind: pick.kind, icon: pick.id, title: pick.trait.name, sub: `레벨 상승 → Lv.${lv}` });
+        if (out && out.awakened && out.awakened.length > 0) {
+          const aw = out.awakened[0];
+          results.push({ kind: 'evo', icon: aw.id, title: `${pick.trait.name} Lv.${lv} → 🔥 ${aw.evoName}`, sub: `Lv.5 조건 달성으로 즉시 EVO 각성 발동!` });
+        } else {
+          results.push({ kind: pick.kind, icon: pick.id, title: pick.trait.name, sub: `레벨 상승 → Lv.${lv}` });
+        }
         continue;
       }
       // 3) Fallback: Heal + Scrap bonus
@@ -2473,7 +3381,7 @@
     }
 
     const listHtml = results.map((res, idx) => `
-      <div class="card ${res.kind === 'evo' ? 't-evo' : res.kind === 'atk' ? 't-atk' : 't-sup'}" style="cursor:default">
+      <div class="card ${res.kind === 'transcend' ? 't-transcend' : res.kind === 'evo' ? 't-evo' : res.kind === 'atk' ? 't-atk' : 't-sup'}" style="cursor:default">
         <div class="card-head">
           ${UI.iconHtml(res.icon, 36)}
           <div class="card-head-text">
@@ -2487,13 +3395,18 @@
 
     panel.innerHTML = `
       <h1>🎁 ${rolls >= 5 ? '엘리트 보스 5회 잭팟 보물상자!' : '중간 보스 3회 다중 강화 상자!'}</h1>
-      <p class="sub">보스 처치 보상으로 <strong>${rolls}회 연속 특성 강화 / 1:1 EVO 융합</strong>이 즉시 발동되었습니다.</p>
+      <p class="sub">보스 처치 보상으로 <strong>${rolls}회 연속 특성 강화 / 즉시 EVO·초월 융합</strong>이 발동되었습니다.</p>
       <div class="grid">${listHtml}</div>
       <div class="row"><button id="closeChestBtn" class="gold">전투 재개</button><span class="sub" style="margin:0">(바깥 영역을 터치해도 바로 전투가 재개됩니다)</span></div>
     `;
     overlay.classList.remove('hidden');
     const closeChest = () => {
       overlay.removeEventListener('click', onBackdropClick);
+      const unprompted = getReadyTranscends(g).find(tf => !(g.promptedTranscends && g.promptedTranscends[tf.id]));
+      if (unprompted) {
+        openTranscendPromptModal(g, unprompted);
+        return;
+      }
       overlay.classList.add('hidden');
       paused = false;
       updateHud();
@@ -2507,22 +3420,46 @@
 
   function openBuildBag() {
     if (!G || G.over) return;
+    clearInputKeys();
     paused = true;
-    const atkCards = Object.entries(G.atkTraits).map(([id, lv]) => {
+    const readyTrans = getReadyTranscends(G);
+    const readyTransHtml = readyTrans.length ? `
+      <div class="card t-transcend" style="cursor:default;margin-bottom:10px">
+        <h2 style="margin:0 0 6px;color:#fde047">🌟 지금 바로 발동 가능한 초월 융합 (2칸 차지)</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${readyTrans.map(tf => `<button class="gold" data-fuse-now="${tf.id}">🌟 [${tf.name}] 즉시 융합 (${tf.recipeLabel})</button>`).join('')}
+        </div>
+      </div>
+    ` : '';
+
+    const transCards = Object.keys(G.transcends || {}).filter(id => G.transcends[id]).map(id => {
+      const tf = TRANSCEND_BY_ID[id];
+      return `<div class="card t-transcend" style="cursor:default">
+        <div class="card-head">${UI.iconHtml(id, 38)}<div class="card-head-text"><div style="display:flex;gap:4px;align-items:center">${UI.traitBadgeHtml('transcend')}${attrPillHtml(tf.attr)}</div><h3 style="color:#fde047">${tf.name}</h3><div>${UI.starsHtml(5, true, true)}</div></div></div>
+        <p>${tf.desc}</p>
+        <div class="partner-pill ready"><span>초월 융합 (2칸)</span><strong>${tf.recipeLabel}</strong></div>
+      </div>`;
+    }).join('');
+
+    const atkCards = transCards + Object.entries(G.atkTraits).map(([id, lv]) => {
       const t = ATK_BY_ID[id];
       const evo = !!G.evos[id];
       const sup = SUP_BY_ID[t.partner];
       const hasSup = (G.supTraits[sup.id] || 0) > 0;
+      const transHint = TRANSCEND_FUSIONS.find(tf => tf.reqs.includes(id));
+      const otherEvoId = transHint ? transHint.reqs.find(r => r !== id) : null;
+      const otherAtk = otherEvoId ? ATK_BY_ID[otherEvoId] : null;
       return `<div class="card ${evo ? 't-evo' : 't-atk'}" style="cursor:default">
         <div class="card-head">${UI.iconHtml(id, 34)}<div class="card-head-text"><h3>${evo ? t.evoName : t.name}</h3><div>${UI.starsHtml(lv, evo)}</div></div></div>
-        <div class="partner-pill ${hasSup ? 'ready' : ''}"><span>파트너</span><strong>${sup.name} ${hasSup ? '✓' : ''}</strong></div>
+        <div class="partner-pill ${hasSup ? 'ready' : ''}"><span>1:1 파트너</span><strong>${sup.name} ${hasSup ? '✓' : ''}</strong></div>
+        ${evo && transHint && otherAtk ? `<div class="partner-pill ${G.evos[otherEvoId] ? 'ready' : ''}" style="margin-top:4px"><span>🌟 초월 파트너</span><strong>🔥 ${otherAtk.evoName} → ${transHint.name} (2칸)</strong></div>` : ''}
       </div>`;
     }).join('') || '<p class="sub">보유 중인 공격 무기가 없습니다.</p>';
 
     const supCards = Object.entries(G.supTraits).map(([id, lv]) => {
       const t = SUP_BY_ID[id];
       const atk = ATK_BY_ID[t.partner];
-      const hasAtk = (G.atkTraits[atk.id] || 0) > 0;
+      const hasAtk = (G.atkTraits[atk.id] || 0) > 0 || isWeaponConsumedByTranscend(G, atk.id);
       return `<div class="card t-sup" style="cursor:default">
         <div class="card-head">${UI.iconHtml(id, 34)}<div class="card-head-text"><h3>${t.name}</h3><div>${UI.starsHtml(lv, false)}</div></div></div>
         <p>${t.stat}</p>
@@ -2530,16 +3467,18 @@
       </div>`;
     }).join('') || '<p class="sub">보유 중인 지원 특성이 없습니다.</p>';
 
+    const transCount = Object.keys(G.transcends || {}).filter(k => G.transcends[k]).length;
     panel.innerHTML = `
       <h1>🎒 현재 전투 빌드 현황 (LV.${G.level})</h1>
       <div class="stat-banner">
         <span class="stat-chip">⚔ 공격력 ${G.build.atk}</span>
-        <span class="stat-chip">❤ 체력 ${Math.ceil(G.hp)}/${G.maxHp}</span>
+        <span class="stat-chip">❤ 체력 ${Math.ceil(G.hp)}/${G.maxHp}${G.shieldHp > 0 ? ` (+🛡${Math.ceil(G.shieldHp)})` : ''}</span>
         <span class="stat-chip">⚡ 쿨감 ${Math.round((1 - G.build.cdMult) * 100)}%</span>
         <span class="stat-chip">🛡 피해경감 ${Math.round(G.build.dr * 100)}%</span>
-        <span class="stat-chip">🔥 EVO ${Object.keys(G.evos).length}개</span>
+        <span class="stat-chip">🔥 EVO ${Object.keys(G.evos).length}개 · 🌟 초월 ${transCount}개</span>
       </div>
-      <h2>⚔ 공격 무기 (${Object.keys(G.atkTraits).length}/${MAX_ATK_SLOTS})</h2>
+      ${readyTransHtml}
+      <h2>⚔ 공격 무기 슬롯 (${getUsedAtkSlots(G)}/${getMaxAtkSlots(G)}칸 사용중${transCount > 0 ? ` · 초월 무기 각 2칸 차지` : ''})</h2>
       <div class="sgrid">${atkCards}</div>
       <h2>🛡 지원 특성 (${Object.keys(G.supTraits).length}/${MAX_SUP_SLOTS})</h2>
       <div class="sgrid">${supCards}</div>
@@ -2549,18 +3488,185 @@
       </div>
     `;
     overlay.classList.remove('hidden');
+    panel.querySelectorAll('[data-fuse-now]').forEach(btn => btn.addEventListener('click', () => {
+      const tf = TRANSCEND_BY_ID[btn.dataset.fuseNow];
+      if (tf) { applyTranscendFusion(G, tf); openBuildBag(); updateHud(); }
+    }));
     $('resumeBagBtn').addEventListener('click', () => { overlay.classList.add('hidden'); paused = false; });
     $('retreatBtn').addEventListener('click', () => { finishRun(false, true); });
+  }
+
+  // Helper: Check Easy All-Clear -> Rare Chassis ('rhino_bastion') & Hard All-Clear -> Epic Chassis ('nemesis_prime')!
+  function isAllStagesClearedAtDiff(minDiffId = 0) {
+    for (let s = 0; s < STAGES.length; s++) {
+      let ok = false;
+      for (let d = minDiffId; d < DIFFS.length; d++) {
+        if (SAVE.cleared && SAVE.cleared[`${s}_${d}`]) { ok = true; break; }
+      }
+      if (!ok) return false;
+    }
+    return true;
+  }
+
+  function checkAndGrantDifficultyChassis() {
+    if (!Array.isArray(SAVE.unlockedChassis)) SAVE.unlockedChassis = ['vanguard'];
+    const newlyUnlocked = [];
+    if (isAllStagesClearedAtDiff(0) && !SAVE.unlockedChassis.includes('rhino_bastion')) {
+      SAVE.unlockedChassis.push('rhino_bastion');
+      newlyUnlocked.push(CHASSIS.find(c => c.id === 'rhino_bastion'));
+    }
+    if (isAllStagesClearedAtDiff(2) && !SAVE.unlockedChassis.includes('nemesis_prime')) {
+      SAVE.unlockedChassis.push('nemesis_prime');
+      newlyUnlocked.push(CHASSIS.find(c => c.id === 'nemesis_prime'));
+    }
+    return newlyUnlocked.filter(Boolean);
+  }
+
+  function computeCombatPower() {
+    const meta = computeMetaBonuses();
+    const acc = meta.acc;
+    const ch = CHASSIS.find(c => c.id === SAVE.selChassis) || CHASSIS[0];
+    const specM = ch.specMult || 1.0;
+    const atk = (24 + meta.eqAtk + acc.atkFlat) * specM * (1 + (meta.eqSkillPow || 0));
+    const hp = (165 + meta.eqHp + acc.hpFlat) * specM * (1 + (meta.eqMaxHpPct || 0));
+    const critFactor = 1 + Math.min(0.9, 0.08 + meta.eqCrit + acc.critChance) * (0.65 + meta.eqCritDmg + acc.critDmg);
+    const defFactor = 1 / Math.max(0.28, 1 - Math.min(0.70, meta.eqDr + acc.drBonus + (ch.drBonus || 0)));
+    return Math.round((atk * 26 + hp * 4.2) * critFactor * (1 + meta.eqCd + acc.cdPct) * Math.sqrt(defFactor));
+  }
+
+  function computeProgressStars() {
+    let stars = 0;
+    let highestStage = 0;
+    for (let s = 0; s < STAGES.length; s++) {
+      for (let d = 0; d < DIFFS.length; d++) {
+        if (SAVE.cleared && SAVE.cleared[`${s}_${d}`]) {
+          stars++;
+          if (s + 1 > highestStage) highestStage = s + 1;
+        }
+      }
+    }
+    return { stars, maxStars: STAGES.length * DIFFS.length, highestStage };
+  }
+
+  const SERVER_RIVALS = [
+    { name: '아스트랄황제', ch: '👼 오메가 세라핌',   power: 482000, stars: 60, endlessSec: 2540, endlessScore: 964000 },
+    { name: '크로노스사령관', ch: '⏳ 크로노스 타이탄', power: 415000, stars: 60, endlessSec: 2290, endlessScore: 842000 },
+    { name: '청룡기갑사단', ch: '🐉 아스트랄 드래곤', power: 368000, stars: 60, endlessSec: 2050, endlessScore: 731000 },
+    { name: '발키리선봉장', ch: '😈 네메시스 오버로드',power: 294000, stars: 60, endlessSec: 1810, endlessScore: 615000 },
+    { name: '강철의샤크',   ch: '🦈 샤크탱크',        power: 242000, stars: 58, endlessSec: 1640, endlessScore: 528000 },
+    { name: '레이스암살단', ch: '👻 레이스 팬텀',     power: 198000, stars: 55, endlessSec: 1490, endlessScore: 451000 },
+    { name: '사막의독침',   ch: '🦂 데저트 스콜피온', power: 164000, stars: 51, endlessSec: 1320, endlessScore: 389000 },
+    { name: '성역의팔라딘', ch: '🛡 이지스 팔라딘',   power: 135000, stars: 47, endlessSec: 1180, endlessScore: 324000 },
+    { name: '설원울프팩',   ch: '🐺 펜리르 울프하운드',power: 108000, stars: 43, endlessSec: 1020, endlessScore: 268000 },
+    { name: '골리앗함대장', ch: '🛸 골리앗 드론모함', power: 86000,  stars: 38, endlessSec: 910,  endlessScore: 215000 },
+    { name: '용광로돌격병', ch: '🔥 이그니스 살라만더',power: 64000,  stars: 32, endlessSec: 780,  endlessScore: 162000 },
+    { name: '라이노공성대', ch: '🦏 라이노 바스티온', power: 45000,  stars: 24, endlessSec: 640,  endlessScore: 118000 },
+    { name: '전선지휘관K',  ch: '🦈 샤크탱크',        power: 31000,  stars: 17, endlessSec: 510,  endlessScore: 84000 },
+    { name: '네온뱅가드',   ch: 'SGR-01 뱅가드',      power: 19500,  stars: 10, endlessSec: 380,  endlessScore: 49000 },
+    { name: '신임기갑병77', ch: 'SGR-01 뱅가드',      power: 9800,   stars: 4,  endlessSec: 210,  endlessScore: 18000 }
+  ];
+
+  function getServerRankingSnapshot(mode = 'power') {
+    const myCh = CHASSIS.find(c => c.id === SAVE.selChassis) || CHASSIS[0];
+    const myPower = computeCombatPower();
+    const prog = computeProgressStars();
+    const me = {
+      isMe: true,
+      name: SAVE.commanderName || '나의 지휘관',
+      ch: myCh.name,
+      power: myPower,
+      stars: prog.stars,
+      endlessSec: SAVE.endlessBestSec || 0,
+      endlessScore: SAVE.endlessBestScore || 0
+    };
+    const rows = [...SERVER_RIVALS.map(r => ({ ...r, isMe: false })), me];
+    if (mode === 'progress') {
+      rows.sort((a, b) => (b.stars - a.stars) || (b.power - a.power));
+    } else if (mode === 'endless') {
+      rows.sort((a, b) => (b.endlessScore - a.endlessScore) || (b.endlessSec - a.endlessSec));
+    } else {
+      rows.sort((a, b) => b.power - a.power);
+    }
+    rows.forEach((r, idx) => { r.rank = idx + 1; });
+    const myRow = rows.find(r => r.isMe) || me;
+    return { rows, myRow };
+  }
+
+  function getWeeklyRankRewardByRank(rank) {
+    if (rank === 1) return { tickets: 3, crystals: 30000, label: '1위 주간 챔피언 보상 (✦ S+ 장비 선택권 ×3 · 💎30,000)' };
+    if (rank <= 3)  return { tickets: 2, crystals: 18000, label: '2~3위 최상위 랭커 보상 (✦ S+ 장비 선택권 ×2 · 💎18,000)' };
+    if (rank <= 10) return { tickets: 1, crystals: 10000, label: '4~10위 상위 랭커 보상 (✦ S+ 장비 선택권 ×1 · 💎10,000)' };
+    return { tickets: 1, crystals: 5000, label: '11위~ 주간 랭킹 정산 보상 (✦ S+ 장비 선택권 ×1 · 💎5,000)' };
+  }
+
+  function openSPlusSelectorModal() {
+    if ((SAVE.sPlusTickets || 0) <= 0) {
+      showToast('보유 중인 [✦ S+ 장비 선택권]이 없습니다.', 2200);
+      return;
+    }
+    let pickSlot = 'weapon';
+    let pickAttr = 'aoe';
+    const renderModal = () => {
+      const slotBtns = EQ_SLOTS.map(s =>
+        `<button class="tab-btn ${pickSlot === s.id ? 'active' : ''}" data-spslot="${s.id}" style="padding:6px 10px;font-size:11.5px">${s.name}</button>`
+      ).join('');
+      const attrBtns = EQ_ATTRS.map(a =>
+        `<button class="tab-btn ${pickAttr === a.id ? 'active' : ''}" data-spattr="${a.id}" style="padding:6px 10px;font-size:11.5px">${a.icon} ${a.label}</button>`
+      ).join('');
+      const preview = makeItem(pickSlot, 3, 1, pickAttr, true);
+      const optsHtml = getItemOptions(preview).map(o =>
+        `<div class="opt-row unlocked splus"><strong>[${o.tier}]</strong> ${o.label}</div>`
+      ).join('');
+      panel.innerHTML = `
+        <h1>✦ S+ 에픽 장비 선택권 사용 (보유: ${SAVE.sPlusTickets}매)</h1>
+        <p class="sub">원하는 <strong>장비 부위(6종)</strong>와 <strong>전용 속성(7종)</strong>을 직접 지정해 즉시 ✦ S+ 장비를 획득합니다.</p>
+        <h2>1. 부위 선택</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${slotBtns}</div>
+        <h2>2. 속성 선택</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${attrBtns}</div>
+        <div class="card t-transcend" style="cursor:default;margin-top:12px">
+          <div class="card-head">
+            ${UI.equipIconHtml(preview.slot, preview.attr, 3, true, 54)}
+            <div class="card-head-text">
+              <div>${UI.gradeBadgeHtml(3, 'Lv.1', true)} ${attrPillHtml(preview.attr)}</div>
+              <h3 style="font-size:16px;color:#fde047">${preview.name}</h3>
+              <p>${EQ_SLOT_BY_ID[preview.slot].name} · ${getSlotSubStatSummary(preview.slot, 3)}</p>
+            </div>
+          </div>
+          <div class="opt-list">${optsHtml}</div>
+        </div>
+        <div class="row">
+          <button id="confirmSPlusTicketBtn" class="gold">✦ 이 S+ 장비로 확정 수령 (선택권 1매 사용)</button>
+          <button id="cancelSPlusTicketBtn" class="sec">돌아가기</button>
+        </div>
+      `;
+      panel.querySelectorAll('[data-spslot]').forEach(b => b.addEventListener('click', () => { pickSlot = b.dataset.spslot; renderModal(); }));
+      panel.querySelectorAll('[data-spattr]').forEach(b => b.addEventListener('click', () => { pickAttr = b.dataset.spattr; renderModal(); }));
+      $('confirmSPlusTicketBtn').addEventListener('click', () => {
+        if ((SAVE.sPlusTickets || 0) <= 0) return;
+        SAVE.sPlusTickets--;
+        const created = makeItem(pickSlot, 3, 1, pickAttr, true);
+        SAVE.inventory.push(created);
+        persistSave(); playSfx('evo');
+        showToast(`✦ S+ 장비 선택 수령 완료! [${created.name}] 인벤토리 지급!`, 3200);
+        renderHangar();
+      });
+      $('cancelSPlusTicketBtn').addEventListener('click', () => renderHangar());
+    };
+    renderModal();
   }
 
   function finishRun(victory, retreated = false) {
     if (!G || G.over) return;
     G.over = true;
     paused = true;
-    const rewM = G.diff.rewM * (victory ? 1.5 : 1.0);
-    const earnedSamples = Math.max(15, Math.round((G.scrap * 0.65 + G.elapsed * 0.22 + G.kills * 0.5) * rewM));
-    const earnedBp = Math.max(1, Math.round((G.elapsed / 120 + (victory ? 6 : 0)) * G.diff.rewM));
-    const earnedAccXp = Math.max(25, Math.round((G.elapsed * 0.35 + G.kills * 0.7 + (victory ? 160 : 0)) * G.diff.rewM));
+    const bw = $('bossWarningBanner');
+    if (bw) bw.style.display = 'none';
+    const boosterM = (SAVE.firstBuys && SAVE.firstBuys.boosterPass) ? 1.30 : 1.0;
+    const rewM = G.diff.rewM * (victory ? 1.5 : 1.0) * boosterM;
+    const earnedSamples = Math.max(15, Math.round((G.scrap * 0.65 + G.elapsed * 0.24 + G.kills * 0.55) * rewM));
+    const earnedBp = Math.max(1, Math.round((G.elapsed / 115 + (victory ? 6 : 0)) * G.diff.rewM));
+    const earnedAccXp = Math.max(30, Math.round((G.elapsed * 0.42 + G.kills * 0.85 + (victory ? 220 : 0)) * rewM));
     SAVE.samples += earnedSamples;
     SAVE.blueprints += earnedBp;
     SAVE.accountXp = (SAVE.accountXp || 0) + earnedAccXp;
@@ -2571,6 +3677,16 @@
       lvUps++;
     }
 
+    let endlessNewRec = false;
+    if (G.endless) {
+      const score = Math.round(G.elapsed * 240 + G.kills * 95 + G.level * 500);
+      if (score > (SAVE.endlessBestScore || 0)) {
+        SAVE.endlessBestScore = score;
+        SAVE.endlessBestSec = Math.max(SAVE.endlessBestSec || 0, Math.floor(G.elapsed));
+        endlessNewRec = true;
+      }
+    }
+
     let droppedItem = null;
     if (victory || G.elapsed >= 180) {
       const slot = EQ_SLOTS[Math.floor(Math.random() * EQ_SLOTS.length)].id;
@@ -2578,14 +3694,21 @@
       droppedItem = makeItem(slot, grade, 1);
       SAVE.inventory.push(droppedItem);
     }
-    if (victory) {
-      SAVE.cleared[`${G.stageIdx}_${G.diff.id}`] = true;
+    if (victory && !G.endless) {
+      for (let d = 0; d <= G.diff.id; d++) {
+        SAVE.cleared[`${G.stageIdx}_${d}`] = true;
+      }
     }
+    const unlockedRewards = checkAndGrantDifficultyChassis();
     persistSave();
 
-    const dropHtml = droppedItem
-      ? `<div class="stat-banner">🎁 전리품 장비 획득: ${UI.iconHtml(droppedItem.slot, 24)} ${UI.gradeBadgeHtml(droppedItem.grade)} ${attrPillHtml(droppedItem.attr)} ${droppedItem.isSPlus ? '<span class="splus-pill">✦ S+</span>' : ''} <strong>${droppedItem.name}</strong></div>`
-      : '';
+    const unlockBannerHtml = unlockedRewards.map(ch =>
+      `<div class="stat-banner" style="border-color:#fde047;background:rgba(120,53,15,0.35)">🏆 난이도 올클리어 특전 기체 해금! ${UI.chassisTierBadgeHtml(ch.grade)} <strong style="color:#fde047">${ch.name} (${ch.specMult}x 스펙)</strong> 획득!</div>`
+    ).join('');
+
+    const dropHtml = unlockBannerHtml + (endlessNewRec ? `<div class="stat-banner" style="border-color:#c084fc">♾ 무한모드 최고 랭킹 기록 경신! <strong>${(SAVE.endlessBestScore || 0).toLocaleString()}점 (${fmtTime(SAVE.endlessBestSec)})</strong></div>` : '') + (droppedItem
+      ? `<div class="stat-banner">🎁 전리품 장비 획득: ${UI.equipIconHtml(droppedItem.slot, droppedItem.attr, droppedItem.grade, droppedItem.isSPlus, 28)} ${UI.gradeBadgeHtml(droppedItem.grade)} ${attrPillHtml(droppedItem.attr)} <strong>${droppedItem.name}</strong></div>`
+      : '');
 
     panel.innerHTML = `
       <h1>${victory ? '🏆 작전 승리!' : (retreated ? '↩ 작전 철수' : '💥 기체 대파')}</h1>
@@ -2602,7 +3725,7 @@
       </div>
     `;
     overlay.classList.remove('hidden');
-    $('retryBtn').addEventListener('click', () => startRun(false));
+    $('retryBtn').addEventListener('click', () => startRun(false, !!G.endless));
     $('goHangarBtn').addEventListener('click', () => { G = null; toggleTestDrawer(false); if (glRenderer) glRenderer.clear(); renderHangar(); });
   }
 
@@ -2613,7 +3736,11 @@
     paused = true;
     toggleTestDrawer(false);
     enforceTestInfiniteGems();
-    if (!['shop', 'equip', 'deploy', 'evo'].includes(activeTab)) activeTab = 'deploy';
+    checkAndGrantDifficultyChassis();
+    if (window.SGR_BGM) window.SGR_BGM.startStageBgm(-1, false);
+    const bw = $('bossWarningBanner');
+    if (bw) bw.style.display = 'none';
+    if (!['shop', 'equip', 'deploy', 'evo', 'rank'].includes(activeTab)) activeTab = 'deploy';
 
     const meta = computeMetaBonuses();
     const acc = meta.acc;
@@ -2693,6 +3820,7 @@
               <p style="font-size:12px;color:#e2e8f0;line-height:1.5;margin-bottom:8px">📜 ${curSt.story}</p>
 
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px">
+                <span class="attr-pill" style="border-color:#a855f7;color:#e9d5ff">🎵 BGM: ${window.SGR_BGM ? window.SGR_BGM.getTrackName(curSt.id) : `Stage ${curSt.id + 1}`}</span>
                 <span class="attr-pill" style="border-color:#38bdf8;color:#bae6fd">기상: ${curSt.weatherLabel || '맑음'}</span>
                 <span class="attr-pill" style="border-color:${curSt.hazard ? '#f97316' : '#475569'};color:${curSt.hazard ? '#fed7aa' : '#cbd5e1'}">지형 기믹: ${curSt.hazardLabel || '표준 전장'}</span>
                 ${sigEnemy ? `<span class="attr-pill" style="border-color:#f43f5e;color:#fecdd3">주력 적: ${sigEnemy.name} (${sigEnemy.desc})</span>` : ''}
@@ -2728,9 +3856,9 @@
         const it = SAVE.equipped[s.id];
         const g = it ? it.grade : 0;
         const val = itemStatValue(it);
-        return `<div class="eq-slot eq-g${g} ${it.isSPlus ? 'eq-splus' : ''} ${selectedEqSlot === s.id ? 'sel' : ''}" data-eqslot="${s.id}">
+        return `<div class="eq-slot eq-g${g} ${it.isSPlus ? 'eq-splus' : ''} ${selectedEqSlot === s.id ? 'sel' : ''}" data-eqslot="${s.id}" title="클릭 시 [${s.name}] 상세 정보 및 인벤토리 부위 필터링">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
-            ${UI.iconHtml(s.id, 34)}
+            ${UI.equipIconHtml(s.id, it.attr, g, it.isSPlus, 38)}
             <div style="min-width:0;flex:1">
               <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${UI.gradeBadgeHtml(g, `Lv.${it.lv}`, it.isSPlus)}${attrPillHtml(it.attr)}</div>
               <div style="font-size:12px;font-weight:800;color:#f8fafc;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.name}</div>
@@ -2745,14 +3873,49 @@
       const rightSlotsHtml = EQ_SLOTS.filter(s => s.col === 'right').map(renderSlotCard).join('');
 
       const unlockedList = Array.isArray(SAVE.unlockedChassis) ? SAVE.unlockedChassis : ['vanguard'];
-      const chButtonsHtml = CHASSIS.map(c => {
-        const owned = unlockedList.includes(c.id);
-        const sel = owned && SAVE.selChassis === c.id;
-        if (owned) {
-          return `<button class="tab-btn ${sel ? 'active' : ''}" data-ch="${c.id}" style="flex:1;padding:6px 8px;font-size:11.5px">${c.name} (${c.specMult || 1}x)</button>`;
-        }
-        return `<button class="gold" data-buy-ch="${c.id}" style="flex:1;padding:6px 8px;font-size:11px" ${(SAVE.crystals || 0) >= c.priceCrystals ? '' : 'disabled'}>${c.name} 해금 (💎${c.priceCrystals.toLocaleString()})</button>`;
-      }).join('');
+      const chButtonsHtml = `
+        <button class="tab-btn ${hangarEvoPreview ? 'active' : ''}" id="toggleEvo3DBtn" style="flex:1;padding:5px 7px;font-size:11px">🔥 3D 각성외형 ${hangarEvoPreview ? 'ON' : 'OFF'}</button>
+        <button class="gold" id="toggleChassisGalBtn" style="flex:1.4;padding:5px 8px;font-size:11px">🎨 전체 기체·컨셉아트 (${unlockedList.length}/${CHASSIS.length})</button>
+      `;
+
+      const chassisGalleryHtml = showChassisGallery ? `
+        <div class="card" style="cursor:default;margin:10px 0;border-color:#fde047">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+            <div>
+              <h2 style="margin:0;color:#fde047">🎨 전차 기체 도감 & 컨셉아트 (일반 1 · 레어 1 · 에픽 8 · 레전드 3 = 총 13종)</h2>
+              <p class="sub" style="margin:2px 0 0">기체 등급: <strong>일반(1.0x) &lt; 레어(1.25x, 쉬움 올클리어) &lt; 에픽(1.5x~1.65x, 상점 7종 + 어려움 올클리어 1종) &lt; 레전드(2.0x, 3종)</strong></p>
+            </div>
+            ${testModeActive ? `<button id="simAllClearBtn" class="sec" style="font-size:11px">🧪 테스트: 전 스테이지 올클리어 해금 테스트</button>` : ''}
+          </div>
+          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(265px,1fr))">
+            ${CHASSIS.map(c => {
+              const owned = unlockedList.includes(c.id);
+              const isSel = SAVE.selChassis === c.id;
+              let actionBtn = '';
+              if (owned) {
+                actionBtn = `<button class="tab-btn ${isSel ? 'active' : ''}" data-ch="${c.id}" style="width:100%">${isSel ? '✓ 현재 탑승 기체 (3D 표시중)' : '이 기체 탑승'}</button>`;
+              } else if (c.unlockRule === 'easy_all') {
+                actionBtn = `<button class="sec" disabled style="width:100%">🔒 전 스테이지 [쉬움] 올클리어 시 획득</button>`;
+              } else if (c.unlockRule === 'hard_all') {
+                actionBtn = `<button class="sec" disabled style="width:100%">🔒 전 스테이지 [어려움] 올클리어 시 획득</button>`;
+              } else {
+                actionBtn = `<button class="gold" data-buy-ch="${c.id}" style="width:100%" ${(SAVE.crystals || 0) >= c.priceCrystals ? '' : 'disabled'}>💎 ${c.priceCrystals.toLocaleString()} 크리스탈로 해금</button>`;
+              }
+              return `<div class="card ${c.grade === '레전드' ? 't-transcend' : (c.grade === '에픽' ? 't-evo' : '')}" style="cursor:default">
+                ${UI.chassisConceptHtml ? UI.chassisConceptHtml(c.id) : ''}
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px">
+                  ${UI.chassisTierBadgeHtml ? UI.chassisTierBadgeHtml(c.grade) : ''}
+                  <strong style="font-size:11.5px;color:#fde047">전투 스펙 ×${c.specMult.toFixed(2)}</strong>
+                </div>
+                <h3 style="margin-top:3px;font-size:15px">${c.name}</h3>
+                <p style="margin:4px 0 6px">${c.desc}</p>
+                <div style="font-size:10.5px;color:#bae6fd;margin-bottom:8px;line-height:1.4">${(c.perks || []).join('<br>')}</div>
+                ${actionBtn}
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      ` : '';
 
       const curItem = SAVE.equipped[selectedEqSlot];
       const curSlot = EQ_SLOT_BY_ID[selectedEqSlot];
@@ -2803,44 +3966,94 @@
         `;
       }
 
-      const invHtml = SAVE.inventory.map((it, idx) => {
+      const slotCounts = { all: SAVE.inventory.length };
+      for (const s of EQ_SLOTS) slotCounts[s.id] = 0;
+      SAVE.inventory.forEach(it => { slotCounts[it.slot] = (slotCounts[it.slot] || 0) + 1; });
+
+      const invFilterBarHtml = [
+        `<button class="tab-btn ${invSlotFilter === 'all' ? 'active' : ''}" data-invfilter="all" style="padding:4px 9px;font-size:11px">전체 부위 (${slotCounts.all})</button>`,
+        ...EQ_SLOTS.map(s => `<button class="tab-btn ${invSlotFilter === s.id ? 'active' : ''}" data-invfilter="${s.id}" style="padding:4px 9px;font-size:11px">${s.name} (${slotCounts[s.id] || 0})</button>`)
+      ].join('');
+
+      const invSortBarHtml = [
+        { id: 'grade_desc', label: '등급 높은순 ↓' },
+        { id: 'grade_asc',  label: '등급 낮은순 ↑' },
+        { id: 'lv_desc',    label: '레벨순 ↓' },
+        { id: 'attr',       label: '속성별' }
+      ].map(sm => `<button class="tab-btn ${invSortMode === sm.id ? 'active' : ''}" data-invsort="${sm.id}" style="padding:4px 9px;font-size:11px">${sm.label}</button>`).join('');
+
+      const filteredInv = SAVE.inventory
+        .map((it, realIdx) => ({ it, realIdx }))
+        .filter(entry => invSlotFilter === 'all' || entry.it.slot === invSlotFilter)
+        .sort((a, b) => {
+          const rankA = a.it.grade * 10 + (a.it.isSPlus ? 5 : 0);
+          const rankB = b.it.grade * 10 + (b.it.isSPlus ? 5 : 0);
+          if (invSortMode === 'grade_desc') {
+            if (rankB !== rankA) return rankB - rankA;
+            if (b.it.lv !== a.it.lv) return b.it.lv - a.it.lv;
+            return a.it.slot.localeCompare(b.it.slot);
+          }
+          if (invSortMode === 'grade_asc') {
+            if (rankA !== rankB) return rankA - rankB;
+            return b.it.lv - a.it.lv;
+          }
+          if (invSortMode === 'lv_desc') {
+            if (b.it.lv !== a.it.lv) return b.it.lv - a.it.lv;
+            return rankB - rankA;
+          }
+          if (invSortMode === 'attr') {
+            const cmp = (a.it.attr || '').localeCompare(b.it.attr || '');
+            if (cmp !== 0) return cmp;
+            return rankB - rankA;
+          }
+          return 0;
+        });
+
+      const invHtml = filteredInv.map(({ it, realIdx }) => {
         const s = EQ_SLOT_BY_ID[it.slot];
-        return `<div class="eq-slot eq-g${it.grade} ${it.isSPlus ? 'eq-splus' : ''}" data-inv="${idx}">
+        return `<div class="eq-slot eq-g${it.grade} ${it.isSPlus ? 'eq-splus' : ''}" data-inv="${realIdx}">
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap">
-            ${UI.iconHtml(it.slot, 26)}
+            ${UI.equipIconHtml(it.slot, it.attr, it.grade, it.isSPlus, 30)}
             ${UI.gradeBadgeHtml(it.grade, `Lv.${it.lv}`, it.isSPlus)}
             ${attrPillHtml(it.attr)}
           </div>
           <div style="font-size:11.5px;font-weight:700;color:#f8fafc">${it.name}</div>
           <div style="font-size:10px;color:#94a3b8">${s.name} · +${itemStatValue(it)} · ${getSlotSubStatSummary(s.id, it.grade)}</div>
         </div>`;
-      }).join('') || '<p class="sub">예비 장비가 없습니다. [🛒 상점·보급] 탭에서 보급 상자를 열어 장비를 획득하세요.</p>';
+      }).join('') || `<p class="sub">${invSlotFilter === 'all' ? '예비 장비가 없습니다. [🛒 상점·보급] 탭에서 보급 상자를 열어 장비를 획득하세요.' : `[${EQ_SLOT_BY_ID[invSlotFilter].name}] 부위의 예비 장비가 없습니다. (위 장착 슬롯을 다시 클릭하거나 [전체 부위]를 누르면 전체가 표시됩니다)`}</p>`;
 
       bodyHtml = `
         <div class="sio-equip-layout">
           <div style="display:flex;flex-direction:column;gap:8px">${leftSlotsHtml}</div>
           <div class="sio-hero-box">
             <div>
-              <span class="badge" style="background:rgba(56,189,248,0.22);color:#7dd3fc">${selCh.grade} 기체 · 스펙 ×${specM.toFixed(1)}</span>
-              <div style="margin:8px auto;width:68px;height:68px">${UI.iconHtml(selCh.icon, 68)}</div>
-              <h3 style="font-size:16px;color:#f8fafc">${selCh.name}</h3>
-              <p style="font-size:11px;color:#94a3b8;margin:4px 0 8px">${selCh.desc}</p>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+                ${UI.chassisTierBadgeHtml ? UI.chassisTierBadgeHtml(selCh.grade) : `<span class="badge">${selCh.grade}</span>`}
+                <span class="badge" style="margin:0;background:rgba(250,204,21,0.18);color:#fde047">전투력 ${computeCombatPower().toLocaleString()} · ×${specM.toFixed(2)}</span>
+              </div>
+              <div id="hangarTankWrap" title="마우스 드래그로 3D 전차 회전 (주무장 변경 시 주포 외형 실시간 변경!)">
+                <canvas id="hangarTankCanvas" width="280" height="178"></canvas>
+                <span style="position:absolute;bottom:5px;right:8px;font-size:9.8px;color:#7dd3fc;background:rgba(9,13,22,.72);padding:1px 6px;border-radius:99px">🔄 3D 드래그 회전 · 주포 연동</span>
+              </div>
+              <h3 style="font-size:15.5px;color:#f8fafc">${selCh.name}</h3>
+              <p style="font-size:10.6px;color:#94a3b8;margin:2px 0 6px">${selCh.desc}</p>
             </div>
-            <div style="background:rgba(9,14,26,0.75);border:1px solid #263248;border-radius:9px;padding:8px;font-size:11.5px;text-align:left;margin-bottom:8px">
+            <div style="background:rgba(9,14,26,0.75);border:1px solid #263248;border-radius:9px;padding:7px 8px;font-size:11.2px;text-align:left;margin-bottom:7px">
               <div style="display:flex;justify-content:space-between"><span>⚔ 총 공격력</span><strong style="color:#fda4af">${totalAtk}</strong></div>
               <div style="display:flex;justify-content:space-between"><span>❤ 총 최대체력</span><strong style="color:#86efac">${totalHp}</strong></div>
               <div style="display:flex;justify-content:space-between"><span>🎯 치명확률 / 피해</span><strong style="color:#fde047">${totalCritRate}% / ${totalCritDmg}%</strong></div>
-              <div style="display:flex;justify-content:space-between"><span>⚡ 쿨감 / 험지저항</span><strong style="color:#7dd3fc">${Math.round((meta.eqCd + acc.cdPct) * 100)}% / ${Math.round((meta.eqTerrainRes || 0) * 100)}%</strong></div>
+              <div style="display:flex;justify-content:space-between"><span>⚡ 쿨감 / 험지저항</span><strong style="color:#7dd3fc">${Math.round(Math.min(0.72, meta.eqCd + acc.cdPct + (selCh.cdBonus || 0)) * 100)}% / ${selCh.allTerrainImmune ? '100%(면역)' : `${Math.round(Math.min(0.95, (meta.eqTerrainRes || 0) + (selCh.terrainResBonus || 0)) * 100)}%`}</strong></div>
             </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">${chButtonsHtml}</div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap">${chButtonsHtml}</div>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px">${rightSlotsHtml}</div>
         </div>
+        ${chassisGalleryHtml}
 
         <div class="eq-detail" style="flex-direction:column;align-items:stretch">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
             <div>
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${UI.iconHtml(curItem.slot, 36)} <strong>${curItem.name}</strong> ${UI.gradeBadgeHtml(curItem.grade, `Lv.${curItem.lv}`, curItem.isSPlus)} ${attrPillHtml(curItem.attr)}</div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${UI.equipIconHtml(curItem.slot, curItem.attr, curItem.grade, curItem.isSPlus, 40)} <strong>${curItem.name}</strong> ${UI.gradeBadgeHtml(curItem.grade, `Lv.${curItem.lv}`, curItem.isSPlus)} ${attrPillHtml(curItem.attr)}</div>
               <p class="sub" style="margin:4px 0 0">${curSlot.name} · 주능력치: <strong>${curSlot.statType === 'atk' ? 'ATK' : 'HP'} +${itemStatValue(curItem)}</strong> · 부위 고유: <strong style="color:#7dd3fc">${getSlotSubStatSummary(curSlot.id, curItem.grade)}</strong>${mergeRecipe ? ` · 승급 조건: <span style="color:#fde047">${mergeRecipe.ruleDesc}</span>` : ''}</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -2852,12 +4065,16 @@
         </div>
 
         <div class="row" style="margin-top:6px;margin-bottom:6px;justify-content:space-between">
-          <h2 style="margin:0">🎒 보유 인벤토리 (${SAVE.inventory.length}개)</h2>
+          <h2 style="margin:0">🎒 보유 인벤토리 (${filteredInv.length}/${SAVE.inventory.length}개${invSlotFilter !== 'all' ? ` · [${EQ_SLOT_BY_ID[invSlotFilter].name}] 필터중` : ''})</h2>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button id="eqBatchMergeBtn" style="background:#0284c7;border:1px solid #38bdf8" ${batchPreview.totalMerges > 0 ? '' : 'disabled'}>⚡ 일괄 합성 C→S (${batchPreview.totalMerges}건)</button>
             <button id="eqCodexToggleBtn" class="sec">${showEqCodex ? '📖 부위×속성 도감 닫기' : '📖 6부위×7속성 도감'}</button>
             <button id="eqClearInvBtn" class="sec" ${SAVE.inventory.length ? '' : 'disabled'}>🗑 비우기</button>
           </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding:7px 9px;background:rgba(15,23,42,0.72);border:1px solid #263248;border-radius:9px">
+          <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center"><span style="font-size:10.8px;color:#94a3b8;margin-right:3px">부위 필터:</span>${invFilterBarHtml}</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center"><span style="font-size:10.8px;color:#94a3b8;margin-right:3px">정렬:</span>${invSortBarHtml}</div>
         </div>
         ${eqCodexHtml}
         <div class="inv-grid">${invHtml}</div>
@@ -2868,10 +4085,21 @@
     // TAB 3: 🛒 상점·보급 (Survivor.io Supply Chests & Crystal Store)
     // =========================================================================
     else if (activeTab === 'shop') {
+      const bulkCnt = Math.min(200, Math.floor((SAVE.samples || 0) / 54));
+      const bulkCost = bulkCnt * 54;
+      const fb = SAVE.firstBuys || {};
+      const ticketBanner = (SAVE.sPlusTickets || 0) > 0 ? `
+        <div class="stat-banner" style="border-color:#fde047;background:rgba(120,53,15,0.38);justify-content:space-between">
+          <span>🎟 보유 중인 <strong>[✦ S+ 에픽 장비 선택권]</strong>: <strong style="color:#fde047">${SAVE.sPlusTickets}매</strong> (원하는 부위·속성 직접 지정!)</span>
+          <button id="openSPlusTicketShopBtn" class="gold">✦ S+ 장비 선택권 사용하기</button>
+        </div>
+      ` : '';
+
       bodyHtml = `
+        ${ticketBanner}
         <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(310px,1fr))">
           <div class="card" style="cursor:default;border-color:#a855f7;background:linear-gradient(145deg,#2b1248,#131b2e)">
-            <div class="card-head">${UI.iconHtml('weapon', 44)}<div class="card-head-text"><span class="splus-pill">S+ 유일 획득처</span><h3 style="font-size:16px">💎 S+ 고급 군수 보급함</h3></div></div>
+            <div class="card-head">${UI.equipIconHtml('weapon', 'melee', 6, true, 46)}<div class="card-head-text"><span class="splus-pill">S+ 유일 뽑기처</span><h3 style="font-size:16px">💎 S+ 고급 군수 보급함</h3></div></div>
             <p style="margin:6px 0">확률: B 45% · A 36% · S 14% · <strong style="color:#fde047">✦ S+ 에픽 5%</strong><br>천장 보장: S 이상 <strong>${pitySLeft}회</strong> / ✦ S+ 확정 <strong>${pitySPLeft}회</strong> 남음</p>
             <div class="row" style="margin-top:10px">
               <button id="premDraw1Btn" style="flex:1;background:#7e22ce;border:1px solid #d8b4fe" ${SAVE.crystals >= 300 ? '' : 'disabled'}>💎 1회 뽑기 (300)</button>
@@ -2880,22 +4108,50 @@
           </div>
 
           <div class="card" style="cursor:default;border-color:#38bdf8;background:linear-gradient(145deg,#13273e,#131b2b)">
-            <div class="card-head">${UI.iconHtml('armor', 44)}<div class="card-head-text"><span class="badge">연구 샘플 전용</span><h3 style="font-size:16px">📦 일반 전술 보급 상자</h3></div></div>
-            <p style="margin:6px 0">확률: C 66% · B 23% · A 8.5% · S 2.5% (S+ 미출현)<br>전투 전리품 샘플로 부위별 합성 재료를 대량 수급합니다.</p>
+            <div class="card-head">${UI.equipIconHtml('armor', 'support', 2, false, 46)}<div class="card-head-text"><span class="badge">무료 연구 샘플 보급</span><h3 style="font-size:16px">📦 일반 전술 보급 상자</h3></div></div>
+            <p style="margin:6px 0">확률: C 66% · B 23% · A 8.5% · S 2.5% (일괄 뽑기 시 회당 🧪54 할인 적용!)</p>
             <div class="row" style="margin-top:10px">
-              <button id="draw1Btn" style="flex:1" ${SAVE.samples >= 60 ? '' : 'disabled'}>📦 1회 보급 (🧪 60)</button>
-              <button id="draw5Btn" class="gold" style="flex:1" ${SAVE.samples >= 270 ? '' : 'disabled'}>📦 5회 보급 (🧪 270)</button>
+              <button id="draw1Btn" style="flex:1" ${SAVE.samples >= 60 ? '' : 'disabled'}>📦 1회 (🧪60)</button>
+              <button id="draw5Btn" style="flex:1" ${SAVE.samples >= 270 ? '' : 'disabled'}>📦 5회 (🧪270)</button>
+              <button id="drawBulkFreeBtn" class="gold" style="flex:1.4" ${bulkCnt >= 1 ? '' : 'disabled'}>⚡ 전량 일괄 뽑기 (${bulkCnt}회 · 🧪${bulkCost.toLocaleString()})</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="cursor:default;margin-top:10px;border-color:#f43f5e;background:linear-gradient(150deg,#2a0b1e,#161b2e)">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+            <h2 style="margin:0;color:#fde047">🔥 초회한정 스페셜 특가 패키지 (계정당 단 1회 · 최대 800% 효율!)</h2>
+            <span class="splus-pill">FIRST-PURCHASE LIMITED EVENT</span>
+          </div>
+          <div class="first-buy-grid">
+            <div class="first-buy-card">
+              <span class="splus-pill">🔥 초회 1회 한정 · 800% 효율</span>
+              <h3 style="margin-top:5px;color:#fde047">신임 사령관 첫충전 스타터 패스</h3>
+              <p style="margin:5px 0 9px">💎 <strong>15,000 크리스탈</strong> + ✦ <strong>S+ 주무장 포신 1개 확정</strong> + 🧪 연구 샘플 5,000</p>
+              <button id="fbStarterBtn" class="gold" style="width:100%" ${fb.starter ? 'disabled' : ''}>${fb.starter ? '✓ 초회 구매 완료' : '💳 초회 특가 구매 (₩1,100)'}</button>
+            </div>
+            <div class="first-buy-card">
+              <span class="splus-pill">👑 인기 1위 · S+ 부위/속성 선택!</span>
+              <h3 style="margin-top:5px;color:#fde047">발키리 S+ 선택 특가 패키지</h3>
+              <p style="margin:5px 0 9px">💎 <strong>55,000 크리스탈 (초회 2배!)</strong> + 🎟 <strong>✦ S+ 장비 선택권 1매</strong> + 📘 설계도 120장</p>
+              <button id="fbSelectorBtn" class="gold" style="width:100%" ${fb.selector ? 'disabled' : ''}>${fb.selector ? '✓ 초회 구매 완료' : '💳 초회 특가 구매 (₩9,900)'}</button>
+            </div>
+            <div class="first-buy-card">
+              <span class="splus-pill">⚡ 영구 전투 보상 +30% 버프</span>
+              <h3 style="margin-top:5px;color:#fde047">사령부 영구 보급 부스터 패스</h3>
+              <p style="margin:5px 0 9px">💎 <strong>28,000 크리스탈</strong> + 전투 종료 시 <strong>샘플·지휘관 XP 영구 +30%</strong></p>
+              <button id="fbBoosterBtn" class="gold" style="width:100%" ${fb.boosterPass ? 'disabled' : ''}>${fb.boosterPass ? '✓ 영구 부스터 활성화됨' : '💳 초회 특가 구매 (₩4,900)'}</button>
             </div>
           </div>
         </div>
 
         <div class="card" style="cursor:default;margin-top:10px;border-color:#fbbf24">
-          <h2 style="margin:0 0 6px;color:#fde047">💎 이벤트 & 크리스탈 보급소</h2>
+          <h2 style="margin:0 0 6px;color:#fde047">💎 크리스탈 상시 보급소 (다이아 제공량 10배 상향 적용!)</h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button id="evWelcomeBtn" class="gold" ${welcomeClaimed ? 'disabled' : ''}>${welcomeClaimed ? '✓ 오픈 웰컴 보급 수령 완료' : '🎉 웰컴 이벤트 보상 (+3,000💎 무료)'}</button>
-            <button id="shopPack1Btn" class="sec">💳 스타터 팩 +600💎 (₩5,500)</button>
-            <button id="shopPack2Btn" class="sec">💳 전술 보급 팩 +3,000💎 (₩29,000)</button>
-            <button id="shopPack3Btn" class="sec">💳 지휘관 마스터 팩 +6,500💎 (₩59,000)</button>
+            <button id="evWelcomeBtn" class="gold" ${welcomeClaimed ? 'disabled' : ''}>${welcomeClaimed ? '✓ 오픈 웰컴 보급 수령 완료' : '🎉 웰컴 이벤트 보상 (+30,000💎 무료)'}</button>
+            <button id="shopPack1Btn" class="sec">💳 스타터 팩 +6,000💎 (₩5,500)</button>
+            <button id="shopPack2Btn" class="sec">💳 전술 보급 팩 +30,000💎 (₩29,000)</button>
+            <button id="shopPack3Btn" class="sec">💳 지휘관 마스터 팩 +65,000💎 (₩59,000)</button>
           </div>
         </div>
       `;
@@ -2937,7 +4193,8 @@
       }).join('');
 
       const typeBtns = [
-        { id: 'all', label: `전체 (${ATTACK_TRAITS.length + SUPPORT_TRAITS.length})` },
+        { id: 'all', label: `전체 (${ATTACK_TRAITS.length + SUPPORT_TRAITS.length + TRANSCEND_FUSIONS.length})` },
+        { id: 'transcend', label: `🌟 초월 융합 2칸 (${TRANSCEND_FUSIONS.length})` },
         { id: 'atk', label: `⚔ 공격 무기 (${ATTACK_TRAITS.length})` },
         { id: 'sup', label: `🛡 지원 특성 (${SUPPORT_TRAITS.length})` }
       ].map(t => `<button class="tab-btn ${codexTypeFilter === t.id ? 'active' : ''}" data-ctype="${t.id}" style="padding:4px 10px;font-size:11px">${t.label}</button>`).join('');
@@ -2946,6 +4203,9 @@
         EQ_ATTRS.map(a => `<button class="tab-btn ${codexAttrFilter === a.id ? 'active' : ''}" data-cattr="${a.id}" style="padding:4px 8px;font-size:10.5px">${a.icon} ${a.label}</button>`).join('');
 
       const list = [];
+      if (codexTypeFilter === 'all' || codexTypeFilter === 'transcend') {
+        TRANSCEND_FUSIONS.forEach(t => { if (codexAttrFilter === 'all' || t.attr === codexAttrFilter) list.push({ kind: 'transcend', t }); });
+      }
       if (codexTypeFilter === 'all' || codexTypeFilter === 'atk') {
         ATTACK_TRAITS.forEach(t => { if (codexAttrFilter === 'all' || t.attr === codexAttrFilter) list.push({ kind: 'atk', t }); });
       }
@@ -2953,6 +4213,13 @@
         SUPPORT_TRAITS.forEach(t => { if (codexAttrFilter === 'all' || t.attr === codexAttrFilter) list.push({ kind: 'sup', t }); });
       }
       const codexCards = list.map(({ kind, t }) => {
+        if (kind === 'transcend') {
+          return `<div class="card t-transcend" style="cursor:default">
+            <div class="card-head">${UI.iconHtml(t.id, 38)}<div class="card-head-text"><div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${UI.traitBadgeHtml('transcend')}${attrPillHtml(t.attr)}</div><h3 style="color:#fde047">${t.name}</h3></div></div>
+            <p>${t.desc}</p>
+            <div class="partner-pill ready"><span>초월 융합식 (2칸)</span><strong>${t.recipeLabel}</strong></div>
+          </div>`;
+        }
         if (kind === 'atk') {
           const sup = SUP_BY_ID[t.partner];
           return `<div class="card t-atk" style="cursor:default">
@@ -2995,10 +4262,67 @@
           <div class="evo-card-grid">${evoCardsHtml}</div>
         </div>
 
-        <h2>📚 28종 나노바나나 특성 & 1:1 EVO 융합 도감</h2>
+        <h2>📚 56종(속성별 공격4·지원4) 특성 & 7종 초월 융합(2칸) 도감</h2>
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px">${typeBtns}</div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px">${attrBtns}</div>
         <div class="grid">${codexCards}</div>
+      `;
+    }
+    // =========================================================================
+    // TAB 5: 🏆 서버 랭킹 (전투력 / 진행도 / 올클리어 시 무한모드 랭킹 + 주간 랭커 S+ 선택권 차등 지급!)
+    // =========================================================================
+    else if (activeTab === 'rank') {
+      const snap = getServerRankingSnapshot(rankSubTab);
+      const allCleared = isAllStagesClearedAtDiff(0);
+      const endlessUnlocked = allCleared || testModeActive;
+      const weeklyReward = getWeeklyRankRewardByRank(snap.myRow.rank);
+
+      const rankListHtml = snap.rows.slice(0, 16).map(r => {
+        const cls = r.isMe ? 'me' : (r.rank === 1 ? 'top1' : (r.rank <= 3 ? 'top3' : ''));
+        const medal = r.rank === 1 ? '🥇 1위' : (r.rank === 2 ? '🥈 2위' : (r.rank === 3 ? '🥉 3위' : `#${r.rank}`));
+        const valText = rankSubTab === 'progress'
+          ? `★ ${r.stars} / 60 클리어`
+          : (rankSubTab === 'endless'
+            ? `${r.endlessScore.toLocaleString()}점 (${fmtTime(r.endlessSec)})`
+            : `⚔ 전투력 ${r.power.toLocaleString()}`);
+        const tierRew = r.rank === 1 ? '✦ S+ 선택권 ×3' : (r.rank <= 3 ? '✦ S+ 선택권 ×2' : '✦ S+ 선택권 ×1');
+        return `<div class="rank-row ${cls}">
+          <strong style="color:${r.rank <= 3 ? '#fde047' : '#cbd5e1'}">${medal}</strong>
+          <div><strong style="color:${r.isMe ? '#7dd3fc' : '#f8fafc'}">${r.name} ${r.isMe ? '(나)' : ''}</strong><div style="font-size:10.5px;color:#94a3b8">${r.ch}</div></div>
+          <strong style="color:#fde047">${valText}</strong>
+          <span style="font-size:11px;color:#e9d5ff;text-align:right">${tierRew}</span>
+        </div>`;
+      }).join('');
+
+      bodyHtml = `
+        <div class="card" style="cursor:default;border-color:#fde047;margin-bottom:10px;background:linear-gradient(145deg,#251736,#111a2e)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>
+              <h2 style="margin:0;color:#fde047">🏆 통합 서버 랭킹 & 주간 랭커 보상 (현재 #${snap.myRow.rank}위 · ${SAVE.commanderName})</h2>
+              <p class="sub" style="margin:3px 0 0">주간 정산 차등 보상: <strong>1위 S+ 선택권 3매</strong> · <strong>2~3위 S+ 선택권 2매</strong> · <strong>4위~ S+ 선택권 1매</strong> + 크리스탈!</p>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button id="editCmdNameBtn" class="sec" style="font-size:11.5px">✏ 콜사인 변경</button>
+              <button id="claimWeeklyRankBtn" class="gold" ${SAVE.weeklyRewardClaimed ? 'disabled' : ''}>${SAVE.weeklyRewardClaimed ? '✓ 금주 랭커 보상 수령 완료' : `🎁 금주 #${snap.myRow.rank}위 보상 수령`}</button>
+              <button id="useSPlusTicketBtn" style="background:#7e22ce;border:1px solid #fde047" ${(SAVE.sPlusTickets || 0) > 0 ? '' : 'disabled'}>✦ S+ 선택권 사용 (${SAVE.sPlusTickets || 0}매)</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="tab-btn ${rankSubTab === 'power' ? 'active' : ''}" data-rksub="power">⚔ 전투력 랭킹</button>
+            <button class="tab-btn ${rankSubTab === 'progress' ? 'active' : ''}" data-rksub="progress">🚩 스테이지 진행도 랭킹</button>
+            <button class="tab-btn ${rankSubTab === 'endless' ? 'active' : ''}" data-rksub="endless">♾ 무한모드 생존 랭킹 ${allCleared ? '✓' : '🔒'}</button>
+          </div>
+          <div>
+            ${endlessUnlocked
+              ? `<button id="startEndlessBtn" class="gold">♾ 무한 생존 모드 출격 (최고 ${fmtTime(SAVE.endlessBestSec || 0)})</button>`
+              : `<span style="font-size:11px;color:#94a3b8">🔒 모든 스테이지(1~20) 클리어 시 무한모드 개방 (또는 테스트 ON)</span>`}
+          </div>
+        </div>
+
+        <div style="max-height:340px;overflow-y:auto;padding-right:4px">${rankListHtml}</div>
       `;
     }
 
@@ -3030,6 +4354,7 @@
         <button class="sio-navbtn ${activeTab === 'equip' ? 'active' : ''}" data-tab="equip">🛡 장비·기체</button>
         <button class="sio-navbtn ${activeTab === 'deploy' ? 'active' : ''}" data-tab="deploy">⚔ 전투 출격</button>
         <button class="sio-navbtn ${activeTab === 'evo' ? 'active' : ''}" data-tab="evo">🧬 진화·도감 ${ticketState.avail > 0 ? `<span class="splus-pill" style="padding:0 5px">${ticketState.avail}</span>` : ''}</button>
+        <button class="sio-navbtn ${activeTab === 'rank' ? 'active' : ''}" data-tab="rank">🏆 서버 랭킹 ${!SAVE.weeklyRewardClaimed || (SAVE.sPlusTickets || 0) > 0 ? '<span class="splus-pill" style="padding:0 5px">!</span>' : ''}</button>
       </div>
 
       ${bodyHtml}
@@ -3120,7 +4445,7 @@
       if (!SAVE.unlockedChassis.includes(cid)) SAVE.unlockedChassis.push(cid);
       SAVE.selChassis = cid;
       persistSave(); playSfx('evo');
-      showToast(`🎉 에픽 캐릭터 [${ch.name} (1.5x 스펙)] 해금 및 장착 완료!`, 3000);
+      showToast(`🎉 [${ch.grade}] ${ch.name} (${ch.specMult}x 스펙) 해금 및 탑승 완료!`, 3000);
       renderHangar();
     }));
     panel.querySelectorAll('[data-st]').forEach(el => el.addEventListener('click', () => {
@@ -3132,7 +4457,26 @@
     if ($('startRunBtn')) $('startRunBtn').addEventListener('click', () => startRun(false));
     if ($('startTestBtn')) $('startTestBtn').addEventListener('click', () => startRun(true));
 
-    panel.querySelectorAll('[data-eqslot]').forEach(el => el.addEventListener('click', () => { selectedEqSlot = el.dataset.eqslot; eqCodexSlot = selectedEqSlot; renderHangar(); }));
+    panel.querySelectorAll('[data-eqslot]').forEach(el => el.addEventListener('click', () => {
+      const clickedSlot = el.dataset.eqslot;
+      if (selectedEqSlot === clickedSlot && invSlotFilter === clickedSlot) {
+        invSlotFilter = 'all';
+      } else {
+        selectedEqSlot = clickedSlot;
+        invSlotFilter = clickedSlot;
+      }
+      eqCodexSlot = selectedEqSlot;
+      renderHangar();
+    }));
+    panel.querySelectorAll('[data-invfilter]').forEach(b => b.addEventListener('click', () => {
+      invSlotFilter = b.dataset.invfilter;
+      if (invSlotFilter !== 'all') selectedEqSlot = invSlotFilter;
+      renderHangar();
+    }));
+    panel.querySelectorAll('[data-invsort]').forEach(b => b.addEventListener('click', () => {
+      invSortMode = b.dataset.invsort;
+      renderHangar();
+    }));
     if ($('eqUpBtn')) $('eqUpBtn').addEventListener('click', () => {
       const it = SAVE.equipped[selectedEqSlot];
       const cs = 30 + it.lv * 20, cb = 1 + Math.floor(it.lv / 3);
@@ -3196,6 +4540,21 @@
     };
     if ($('draw1Btn')) $('draw1Btn').addEventListener('click', () => doNormalDraw(1, 60));
     if ($('draw5Btn')) $('draw5Btn').addEventListener('click', () => doNormalDraw(5, 270));
+    if ($('drawBulkFreeBtn')) $('drawBulkFreeBtn').addEventListener('click', () => {
+      const cnt = Math.min(200, Math.floor((SAVE.samples || 0) / 54));
+      if (cnt <= 0) return;
+      SAVE.samples -= cnt * 54;
+      const counts = { 0: 0, 1: 0, 2: 0, 3: 0 };
+      for (let i = 0; i < cnt; i++) {
+        const slot = EQ_SLOTS[Math.floor(Math.random() * EQ_SLOTS.length)].id;
+        const g = rollNormalGrade();
+        counts[g] = (counts[g] || 0) + 1;
+        SAVE.inventory.push(makeItem(slot, g, 1, null, false));
+      }
+      persistSave(); playSfx('chest');
+      showToast(`⚡ 무료 샘플 ${cnt}회 일괄 보급 완료! (S:${counts[3]} · A:${counts[2]} · B:${counts[1]} · C:${counts[0]})`, 3800);
+      renderHangar();
+    });
 
     const doPremiumDraw = (count, cost) => {
       enforceTestInfiniteGems();
@@ -3221,20 +4580,97 @@
     if ($('evWelcomeBtn')) $('evWelcomeBtn').addEventListener('click', () => {
       if (SAVE.claimedEvents && SAVE.claimedEvents.welcome) return;
       SAVE.claimedEvents = Object.assign({}, SAVE.claimedEvents, { welcome: true });
-      SAVE.crystals = (SAVE.crystals || 0) + 3000;
+      SAVE.crystals = (SAVE.crystals || 0) + 30000;
       persistSave(); playSfx('chest');
-      showToast('🎉 오픈 웰컴 이벤트 보상: 💎 퀀텀 크리스탈 +3,000 수령!', 2800);
+      showToast('🎉 오픈 웰컴 이벤트 보상: 💎 퀀텀 크리스탈 +30,000 수령!', 2800);
       renderHangar();
     });
     const buyCrystalPack = (amount, label) => {
       SAVE.crystals = (SAVE.crystals || 0) + amount;
+      if (testModeActive) SAVE.normalCrystals = (SAVE.normalCrystals || 0) + amount;
       persistSave(); playSfx('chest');
       showToast(`💳 [${label}] 모의 결제 완료! 💎 +${amount.toLocaleString()} 크리스탈 지급`, 2800);
       renderHangar();
     };
-    if ($('shopPack1Btn')) $('shopPack1Btn').addEventListener('click', () => buyCrystalPack(600, '스타터 팩'));
-    if ($('shopPack2Btn')) $('shopPack2Btn').addEventListener('click', () => buyCrystalPack(3000, '전술 보급 팩'));
-    if ($('shopPack3Btn')) $('shopPack3Btn').addEventListener('click', () => buyCrystalPack(6500, '지휘관 마스터 팩'));
+    if ($('shopPack1Btn')) $('shopPack1Btn').addEventListener('click', () => buyCrystalPack(6000, '스타터 팩 (10배 상향)'));
+    if ($('shopPack2Btn')) $('shopPack2Btn').addEventListener('click', () => buyCrystalPack(30000, '전술 보급 팩 (10배 상향)'));
+    if ($('shopPack3Btn')) $('shopPack3Btn').addEventListener('click', () => buyCrystalPack(65000, '지휘관 마스터 팩 (10배 상향)'));
+
+    // First-Purchase Limited Event Bundles
+    if ($('fbStarterBtn')) $('fbStarterBtn').addEventListener('click', () => {
+      if (SAVE.firstBuys && SAVE.firstBuys.starter) return;
+      SAVE.firstBuys = Object.assign({}, SAVE.firstBuys, { starter: true });
+      SAVE.crystals = (SAVE.crystals || 0) + 15000;
+      SAVE.samples = (SAVE.samples || 0) + 5000;
+      const spWep = makeItem('weapon', 3, 1, null, true);
+      SAVE.inventory.push(spWep);
+      persistSave(); playSfx('evo');
+      showToast(`🔥 초회 스타터 패스 수령! 💎+15,000 · 🧪+5,000 · ✦ ${spWep.name} 획득!`, 3600);
+      renderHangar();
+    });
+    if ($('fbSelectorBtn')) $('fbSelectorBtn').addEventListener('click', () => {
+      if (SAVE.firstBuys && SAVE.firstBuys.selector) return;
+      SAVE.firstBuys = Object.assign({}, SAVE.firstBuys, { selector: true });
+      SAVE.crystals = (SAVE.crystals || 0) + 55000;
+      SAVE.blueprints = (SAVE.blueprints || 0) + 120;
+      SAVE.sPlusTickets = (SAVE.sPlusTickets || 0) + 1;
+      persistSave(); playSfx('evo');
+      showToast('👑 발키리 초회 특가 팩 수령! 💎+55,000 · 📘+120 · ✦ S+ 장비 선택권 +1매 지급!', 3600);
+      openSPlusSelectorModal();
+    });
+    if ($('fbBoosterBtn')) $('fbBoosterBtn').addEventListener('click', () => {
+      if (SAVE.firstBuys && SAVE.firstBuys.boosterPass) return;
+      SAVE.firstBuys = Object.assign({}, SAVE.firstBuys, { boosterPass: true });
+      SAVE.crystals = (SAVE.crystals || 0) + 28000;
+      persistSave(); playSfx('evo');
+      showToast('⚡ 사령부 영구 보급 부스터 활성화! 💎+28,000 및 전투 샘플/XP 영구 +30%!', 3600);
+      renderHangar();
+    });
+    if ($('openSPlusTicketShopBtn')) $('openSPlusTicketShopBtn').addEventListener('click', openSPlusSelectorModal);
+
+    // Equip Tab Live 3D Tank Preview + Concept Art Gallery Toggles
+    if ($('hangarTankCanvas') && window.MODELS3D && window.MODELS3D.mountHangarTankPreview) {
+      window.MODELS3D.mountHangarTankPreview($('hangarTankCanvas'), {
+        chassisId: selCh.id,
+        evoPreview: hangarEvoPreview,
+        weaponItem: SAVE.equipped && SAVE.equipped.weapon
+      });
+    }
+    if ($('toggleEvo3DBtn')) $('toggleEvo3DBtn').addEventListener('click', () => { hangarEvoPreview = !hangarEvoPreview; renderHangar(); });
+    if ($('toggleChassisGalBtn')) $('toggleChassisGalBtn').addEventListener('click', () => { showChassisGallery = !showChassisGallery; renderHangar(); });
+    if ($('simAllClearBtn')) $('simAllClearBtn').addEventListener('click', () => {
+      for (let s = 0; s < STAGES.length; s++) {
+        for (let d = 0; d < DIFFS.length; d++) SAVE.cleared[`${s}_${d}`] = true;
+      }
+      const unlocked = checkAndGrantDifficultyChassis();
+      persistSave(); playSfx('evo');
+      showToast(`🧪 전 스테이지 쉬움/어려움 올클리어 달성! (${unlocked.map(u => u.name).join(', ') || '특전 기체'} & 무한모드 개방!)`, 3500);
+      renderHangar();
+    });
+
+    // Server Ranking Tab Listeners
+    panel.querySelectorAll('[data-rksub]').forEach(b => b.addEventListener('click', () => { rankSubTab = b.dataset.rksub; renderHangar(); }));
+    if ($('editCmdNameBtn')) $('editCmdNameBtn').addEventListener('click', () => {
+      const next = prompt('서버 랭킹에 표시할 지휘관 콜사인을 입력하세요 (2~12자):', SAVE.commanderName || '');
+      if (next && next.trim().length >= 2) {
+        SAVE.commanderName = next.trim().slice(0, 12);
+        persistSave();
+        renderHangar();
+      }
+    });
+    if ($('claimWeeklyRankBtn')) $('claimWeeklyRankBtn').addEventListener('click', () => {
+      if (SAVE.weeklyRewardClaimed) return;
+      const snap = getServerRankingSnapshot(rankSubTab);
+      const rew = getWeeklyRankRewardByRank(snap.myRow.rank);
+      SAVE.weeklyRewardClaimed = true;
+      SAVE.sPlusTickets = (SAVE.sPlusTickets || 0) + rew.tickets;
+      SAVE.crystals = (SAVE.crystals || 0) + rew.crystals;
+      persistSave(); playSfx('evo');
+      showToast(`🏆 ${rew.label} 수령 완료!`, 3800);
+      renderHangar();
+    });
+    if ($('useSPlusTicketBtn')) $('useSPlusTicketBtn').addEventListener('click', openSPlusSelectorModal);
+    if ($('startEndlessBtn')) $('startEndlessBtn').addEventListener('click', () => startRun(false, true));
     panel.querySelectorAll('[data-inv]').forEach(el => el.addEventListener('click', () => {
       const idx = Number(el.dataset.inv);
       const picked = SAVE.inventory[idx];
@@ -3258,7 +4694,19 @@
     if (G.dashCharges > 0 && G.dashActive <= 0) {
       G.dashCharges--;
       G.dashActive = 0.24;
+      G.dashDirX = Math.cos(G.ang || 0);
+      G.dashDirY = Math.sin(G.ang || 0);
       G.invuln = Math.max(G.invuln, 0.30 + ((G.meta && G.meta.acc && G.meta.acc.dashInvulnAdd) || 0));
+      const crushM = (G.meta && G.meta.acc && G.meta.acc.dashCrushMult) || 0;
+      if (crushM > 0) {
+        G.fx.push({ t: 'ring', x: G.x, y: G.y, r: 120, col: '#fde047', life: 0.28, max: 0.28 });
+        for (let i = G.enemies.length - 1; i >= 0; i--) {
+          const e = G.enemies[i];
+          if (Math.hypot(e.x - G.x, e.y - G.y) <= 120 + e.r) {
+            dealDamage(G, e, G.build.atk * crushM, '#fde047', 34, G.x, G.y, { isMelee: true });
+          }
+        }
+      }
       playSfx('boom');
     }
   }
@@ -3290,31 +4738,38 @@
       showToast(`WAVE ${G.wave}/10 돌입 — 적 공세가 더욱 거세집니다!`, 2400);
     }
 
-    // 1. Movement (Keyboard + Mobile Virtual Joystick) — Zero world boundary clamps!
+    // 1. Movement (Keyboard Last-Pressed Axis Priority + Mobile Floating-Origin Joystick)
     let mx = 0, my = 0;
-    if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
-    if (keys['KeyS'] || keys['ArrowDown']) my += 1;
-    if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
-    if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+    const upT = Math.max(keys['KeyW'] ? (keySeq['KeyW'] || 1) : 0, keys['ArrowUp'] ? (keySeq['ArrowUp'] || 1) : 0);
+    const dnT = Math.max(keys['KeyS'] ? (keySeq['KeyS'] || 1) : 0, keys['ArrowDown'] ? (keySeq['ArrowDown'] || 1) : 0);
+    const ltT = Math.max(keys['KeyA'] ? (keySeq['KeyA'] || 1) : 0, keys['ArrowLeft'] ? (keySeq['ArrowLeft'] || 1) : 0);
+    const rtT = Math.max(keys['KeyD'] ? (keySeq['KeyD'] || 1) : 0, keys['ArrowRight'] ? (keySeq['ArrowRight'] || 1) : 0);
+    if (upT > 0 || dnT > 0) my = upT >= dnT ? -1 : 1;
+    if (ltT > 0 || rtT > 0) mx = ltT >= rtT ? -1 : 1;
     const joy = window.__SGR_JOYSTICK;
-    if (joy && joy.active && (Math.abs(joy.dx) > 0.05 || Math.abs(joy.dy) > 0.05)) {
+    if (joy && joy.active && (Math.abs(joy.dx) > 0.03 || Math.abs(joy.dy) > 0.03)) {
       mx = joy.dx; my = joy.dy;
     }
     const mLen = Math.hypot(mx, my);
     if (mLen > 0.01) {
       mx /= mLen; my /= mLen;
       G.ang = Math.atan2(my, mx);
+      G.dashDirX = mx;
+      G.dashDirY = my;
+    } else if (G.dashActive > 0) {
+      mx = G.dashDirX || Math.cos(G.ang || 0);
+      my = G.dashDirY || Math.sin(G.ang || 0);
     }
 
     if (G.radarBoostT > 0) G.radarBoostT = Math.max(0, G.radarBoostT - dt);
     const tInfo = TERRAIN.getTerrainInfo(G.x, G.y, G.terrain.seed, G.stageIdx);
     const tRes = G.build.terrainRes || 0;
-    // Shark Tank cancels river slowdown (+50% boost); Reinforced Treads mitigate mountain/rough terrain slowdown!
+    // Smooth, consistent water/puddle/riverbank slowdown & mitigation (no boundary cliff when stopping & turning!)
     let effectiveTerrainSpd = tInfo.spdMult;
-    if (tInfo.inRiver && !tInfo.onBridge && G.ch.riverSpdBonus) {
-      effectiveTerrainSpd = 1 + G.ch.riverSpdBonus;
-    } else if (effectiveTerrainSpd < 1.0 && tRes > 0) {
-      effectiveTerrainSpd = Math.min(1.0, effectiveTerrainSpd + (1.0 - effectiveTerrainSpd) * tRes);
+    if (effectiveTerrainSpd < 1.0) {
+      const riverCancel = (tInfo.inRiver && !tInfo.onBridge && G.ch.riverSpdBonus) ? G.ch.riverSpdBonus : 0;
+      const totalCancel = Math.min(1.0, riverCancel + tRes);
+      effectiveTerrainSpd = Math.min(1.0, effectiveTerrainSpd + (1.0 - effectiveTerrainSpd) * totalCancel);
     }
     // Interactive Biome Field Hazards (Quicksand sinkhole pull/slow, Lava burn, Glacial ice slide)
     let hazardSpdM = 1.0;
@@ -3325,11 +4780,11 @@
         const hz = G.fieldHazards[hi];
         const hd = Math.hypot(hz.x - G.x, hz.y - G.y);
         if (hd < hz.r) {
-          if (hz.kind === 'quicksand') {
+          if (hz.kind === 'quicksand' && !(G.ch && (G.ch.quicksandImmune || G.ch.allTerrainImmune))) {
             const qSlow = 0.48 + 0.40 * tRes;
             hazardSpdM = Math.min(hazardSpdM, qSlow);
             if (hd > 6) {
-              const pullF = (1 - tRes * 0.65) * 46;
+              const pullF = (1 - tRes * 0.65) * (mLen > 0.01 ? 26 : 38);
               pullX += ((hz.x - G.x) / hd) * pullF;
               pullY += ((hz.y - G.y) / hd) * pullF;
             }
@@ -3342,7 +4797,7 @@
         }
       }
     }
-    if (inLavaHazard && !G.godMode) {
+    if (inLavaHazard && !G.godMode && !(G.ch && (G.ch.lavaImmune || G.ch.allTerrainImmune))) {
       G.lavaBurnCd = (G.lavaBurnCd || 0) - dt;
       if (G.lavaBurnCd <= 0) {
         G.lavaBurnCd = 0.75;
@@ -3431,26 +4886,78 @@
       G.bladeAng = G.turAng;
     }
 
-    // HP Regeneration
+    // HP Regeneration & Periodic Energy Barrier (sup_shieldgen / aegis_sanctuary)
     G.tRegen += dt;
     if (G.tRegen >= 1.0) {
       G.tRegen -= 1.0;
       const heal = G.maxHp * G.build.regenPct + G.build.regenFlat;
       if (heal > 0 && G.hp < G.maxHp) G.hp = Math.min(gMaxHpSafe(G), G.hp + heal);
     }
+    const maxShieldPct = (G.build.shieldPct || 0) + ((G.transcends && G.transcends.aegis_sanctuary) ? 0.18 : 0);
+    if (maxShieldPct > 0) {
+      G.tShield = (G.tShield || 0) + dt;
+      const shieldCap = Math.round(G.maxHp * Math.min(0.60, maxShieldPct));
+      if (G.tShield >= 7.0) {
+        G.tShield = 0;
+        G.shieldHp = shieldCap;
+      } else if ((G.shieldHp || 0) > shieldCap) {
+        G.shieldHp = shieldCap;
+      }
+    }
 
-    // 2. Continuous Spawning & Boss Milestones
+    // 2. Continuous Time-Scaled Spawning & Boss Milestones
     checkBossMilestones(G);
-    const mins = G.elapsed / 60;
-    const maxEnemies = Math.min(260, Math.round(56 + mins * 11.6));
-    const spawnInterval = Math.max(0.12, (1.15 - mins * 0.052) * 0.5);
+    const td = getTimeDifficulty(G.elapsed);
     G.tSpawn -= dt;
-    if (G.tSpawn <= 0 && G.enemies.length < maxEnemies) {
-      G.tSpawn = spawnInterval;
-      const pack = mins >= 8 ? 3 : (mins >= 3 ? 2 : 1);
-      for (let p = 0; p < pack; p++) {
-        const elite = mins >= 2 && Math.random() < (0.06 + mins * 0.008);
+    if (G.tSpawn <= 0 && G.enemies.length < td.maxEnemies) {
+      G.tSpawn = td.spawnInterval;
+      for (let p = 0; p < td.pack; p++) {
+        if (G.enemies.length >= td.maxEnemies) break;
+        const elite = Math.random() < td.eliteChance;
         spawnEnemy(G, elite ? 'elite' : 'normal');
+      }
+    }
+
+    // 2.8 Boss Intro Warning Timer + Periodic Supply Drop Card + Legend Chassis Passives!
+    if (G.bossIntro) {
+      G.bossIntro.t += dt;
+      if (G.bossIntro.t >= G.bossIntro.dur) {
+        G.bossIntro = null;
+        const bw = $('bossWarningBanner');
+        if (bw) bw.style.display = 'none';
+      }
+    }
+    if (G.crisisCd > 0) G.crisisCd = Math.max(0, G.crisisCd - dt);
+    const dropPct = (G.meta && G.meta.acc && G.meta.acc.periodicDropPct) || 0;
+    if (dropPct > 0) {
+      G.tDrop = (G.tDrop || 45) - dt;
+      if (G.tDrop <= 0) {
+        G.tDrop = 45;
+        const heal = Math.round(G.maxHp * dropPct);
+        G.hp = Math.min(G.maxHp, G.hp + heal);
+        G.globalMagnetT = Math.max(G.globalMagnetT || 0, 1.8);
+        G.fx.push({ t: 'ring', x: G.x, y: G.y, r: 165, col: '#4ade80', life: 0.5, max: 0.5 });
+        showToast(`📦 정기 궤도 보급 도착! 체력 +${heal} 수리 & 자력 회수 가동!`, 2400);
+      }
+    }
+    if (G.ch && G.ch.dragonBreath) {
+      G.tDragonBreath = (G.tDragonBreath || 4.0) - dt;
+      if (G.tDragonBreath <= 0) {
+        G.tDragonBreath = 4.0;
+        G.fx.push({ t: 'ring', x: G.x, y: G.y, r: 220, col: '#22d3ee', life: 0.36, max: 0.36 });
+        for (let di = 0; di < 8; di++) {
+          const da = G.turAng + (di * Math.PI * 2) / 8;
+          G.bullets.push({
+            kind: 'wave', x: G.x, y: G.y, vx: Math.cos(da) * 620, vy: Math.sin(da) * 620,
+            r: 22, dmg: G.build.atk * 2.8, aoe: 64, pierce: 6, life: 1.15, boosted: true
+          });
+        }
+      }
+    }
+    if (G.ch && G.ch.chronoAura) {
+      for (let ci = 0; ci < G.enemies.length; ci++) {
+        const ce = G.enemies[ci];
+        if (Math.hypot(ce.x - G.x, ce.y - G.y) <= 240) ce.slowT = Math.max(ce.slowT || 0, 0.35);
       }
     }
 
@@ -3489,7 +4996,7 @@
         for (let j = G.enemies.length - 1; j >= 0; j--) {
           const e = G.enemies[j];
           if (Math.hypot(e.x - z.x, e.y - z.y) <= z.r + e.r) {
-            dealDamage(G, e, z.dmg, z.evo ? '#38bdf8' : '#fb923c', 0, z.x, z.y, { isDebuff: true });
+            dealDamage(G, e, z.dmg, z.evo ? '#38bdf8' : '#fb923c', 0, z.x, z.y, { isDebuff: true, isEvo: !!z.evo });
           }
         }
       }
@@ -3532,31 +5039,87 @@
         if (Math.hypot(e.x - b.x, e.y - b.y) <= b.r + e.r) {
           if (!b._hitSet) b._hitSet = new Set();
           b._hitSet.add(e);
+          if (b.chill) e.slowT = Math.max(e.slowT || 0, b.chill);
+          if (b.corrode) e.vulnT = Math.max(e.vulnT || 0, 3.5);
           if (b.aoe > 0) {
-            explodeAoe(G, b.x, b.y, b.aoe, b.dmg, b.boosted ? '#c084fc' : '#fb923c');
+            explodeAoe(G, b.x, b.y, b.aoe, b.dmg, b.boosted ? '#c084fc' : '#fb923c', false, !!b.boosted);
             if (b.cluster) {
               for (let k = 0; k < 3; k++) {
                 const ca = (k / 3) * Math.PI * 2 + Math.random();
                 explodeAoe(G, b.x + Math.cos(ca) * 52, b.y + Math.sin(ca) * 52, 54, b.dmg * 0.45, '#f97316');
               }
             }
+            if (b.spawnNapalm && G.molotovZones.length < 18) {
+              G.molotovZones.push({
+                x: b.x, y: b.y, r: 78 * (G.build.aoeMult || 1), dmg: b.dmg * 0.34,
+                life: 3.0 * (G.build.durMult || 1), maxLife: 3.0, tickCd: 0.12, evo: true
+              });
+            }
           } else {
-            dealDamage(G, e, b.dmg, b.boosted ? '#c084fc' : '#fde047', 6, b.x, b.y, b.isSummon ? { isSummon: true } : null);
+            dealDamage(G, e, b.dmg, b.boosted ? '#c084fc' : '#fde047', 6, b.x, b.y, {
+              isSummon: !!b.isSummon,
+              isDebuff: !!(b.chill || b.corrode),
+              isEvo: !!b.boosted
+            });
           }
-          if (b.pierce > 0) { b.pierce--; }
-          else { G.bullets.splice(i, 1); removed = true; break; }
+          if (b.bounceLeft && b.bounceLeft > 0) {
+            b.bounceLeft--;
+            let nextT = null, bestD = 380;
+            for (let k = 0; k < G.enemies.length; k++) {
+              const cand = G.enemies[k];
+              if (cand.hp <= 0 || (b._hitSet && b._hitSet.has(cand))) continue;
+              const cd = Math.hypot(cand.x - b.x, cand.y - b.y);
+              if (cd < bestD) { bestD = cd; nextT = cand; }
+            }
+            const curSpd = Math.hypot(b.vx, b.vy) || 500;
+            if (nextT) {
+              const na = Math.atan2(nextT.y - b.y, nextT.x - b.x);
+              b.vx = Math.cos(na) * curSpd;
+              b.vy = Math.sin(na) * curSpd;
+              b._hitSet.clear();
+              b._hitSet.add(e);
+            } else {
+              const ra = Math.atan2(b.vy, b.vx) + (Math.random() < 0.5 ? 2.1 : -2.1);
+              b.vx = Math.cos(ra) * curSpd;
+              b.vy = Math.sin(ra) * curSpd;
+            }
+          } else if (b.pierce > 0) {
+            b.pierce--;
+          } else {
+            G.bullets.splice(i, 1); removed = true; break;
+          }
         }
       }
       if (!removed && b.life <= 0) G.bullets.splice(i, 1);
     }
 
-    // 6. Update Enemies (24 Archetype Gimmicks + 16 Stage/Alien Boss Patterns)
+    // 5.5 Update Proximity & Spider Mines (rendered in 3D via G.mines)
+    if (G.mines && G.mines.length) {
+      for (let mi = G.mines.length - 1; mi >= 0; mi--) {
+        const m = G.mines[mi];
+        m.life -= dt;
+        const near = findNearestEnemy(G, m.x, m.y, m.spider ? 240 : 54);
+        if (m.spider && near) {
+          const ma = Math.atan2(near.y - m.y, near.x - m.x);
+          m.x += Math.cos(ma) * 195 * dt;
+          m.y += Math.sin(ma) * 195 * dt;
+        }
+        if ((near && Math.hypot(near.x - m.x, near.y - m.y) <= 34 + (near.r || 14)) || m.life <= 0) {
+          if (near) explodeAoe(G, m.x, m.y, m.r, m.dmg, m.spider ? '#f43f5e' : '#fb923c');
+          G.mines.splice(mi, 1);
+        }
+      }
+    }
+
+    // 6. Update Enemies (24 Archetype Gimmicks + 16 Stage/Alien Boss Patterns + Time Cadence Acceleration)
     if (G.playerSlowT > 0) G.playerSlowT = Math.max(0, G.playerSlowT - dt);
+    const enemyCadenceMult = 1 / td.cdScale;
     for (let i = G.enemies.length - 1; i >= 0; i--) {
       const e = G.enemies[i];
       if (e.hp <= 0) { G.enemies.splice(i, 1); continue; }
       if (e.flash > 0) e.flash -= dt;
       if (e._sawCd > 0) e._sawCd -= dt;
+      if (e._flailCd > 0) e._flailCd -= dt;
       if (e.slowT > 0) e.slowT -= dt;
       if (e.vulnT > 0) e.vulnT -= dt;
       if (e.chargeT > 0) e.chargeT -= dt;
@@ -3585,7 +5148,7 @@
 
       // Enemy-specific Gimmicks (Earth/Rift + Alien War S11~S20)
       if (!e.boss) {
-        e.gimmickCd = (e.gimmickCd || 2.0) - dt;
+        e.gimmickCd = (e.gimmickCd || 2.0) - dt * enemyCadenceMult;
         if (e.gimmick === 'charge' && e.gimmickCd <= 0 && d < 360) {
           e.gimmickCd = 3.2;
           e.chargeT = 0.55;
@@ -3937,7 +5500,13 @@
         o.y += (dy / d) * pull;
       }
       if (d < (vacuum ? 34 : 24)) {
-        G.xp += Math.round(o.xp * G.build.xpMult);
+        if (G.level >= MAX_INGAME_LEVEL) {
+          G.xp = G.xpNeed;
+          G.scrap += 1;
+          if (G.hp < G.maxHp) G.hp = Math.min(G.maxHp, G.hp + 1.5);
+        } else {
+          G.xp += Math.round(o.xp * G.build.xpMult);
+        }
         G.orbs.splice(i, 1);
         gainedXp = true;
       }
@@ -3950,10 +5519,11 @@
         update._xpPulseT = setTimeout(() => xb.classList.remove('xp-pulse'), 180);
       }
     }
-    if (G.xp >= G.xpNeed) {
+    if (G.level < MAX_INGAME_LEVEL && G.xp >= G.xpNeed) {
       G.xp -= G.xpNeed;
-      G.level++;
+      G.level = Math.min(MAX_INGAME_LEVEL, G.level + 1);
       G.xpNeed = Math.round(36 + G.level * 18 + Math.pow(G.level, 1.38) * 5.2);
+      if (G.level >= MAX_INGAME_LEVEL) G.xp = G.xpNeed;
       recalcStats(G, true);
       openLevelUpModal(G);
       return;
@@ -3993,8 +5563,30 @@
       g.fx.push({ t: 'txt', x: g.x, y: g.y - 26, txt: '무적', col: '#38bdf8', life: 0.35, max: 0.35 });
       return;
     }
-    const taken = Math.max(1, Math.round(rawDmg * (1 - g.build.dr)));
+    if ((g.build.evasion || 0) > 0 && Math.random() < g.build.evasion) {
+      g.invuln = 0.30;
+      g.fx.push({ t: 'txt', x: g.x, y: g.y - 26, txt: '회피!', col: '#fde047', life: 0.42, max: 0.42 });
+      return;
+    }
+    let taken = Math.max(1, Math.round(rawDmg * (1 - g.build.dr)));
+    if ((g.shieldHp || 0) > 0) {
+      const absorbed = Math.min(g.shieldHp, taken);
+      g.shieldHp -= absorbed;
+      taken -= absorbed;
+      if (taken <= 0) {
+        g.invuln = 0.32;
+        g.fx.push({ t: 'txt', x: g.x, y: g.y - 26, txt: `🛡-${absorbed}`, col: '#38bdf8', life: 0.45, max: 0.45 });
+        return;
+      }
+    }
     g.hp -= taken;
+    const crisisPct = (g.meta && g.meta.acc && g.meta.acc.crisisShieldPct) || 0;
+    if (crisisPct > 0 && g.hp > 0 && (g.hp / Math.max(1, g.maxHp)) <= 0.35 && (g.crisisCd || 0) <= 0) {
+      g.crisisCd = 25;
+      g.shieldHp = (g.shieldHp || 0) + Math.round(g.maxHp * crisisPct);
+      g.fx.push({ t: 'ring', x: g.x, y: g.y, r: 140, col: '#38bdf8', life: 0.4, max: 0.4 });
+      showToast('🛡 위기 대응 긴급 배리어 발동!', 2000);
+    }
     g.invuln = 0.42;
     g.hitFlash = 0.22;
     g.shakeT = 0.22;
@@ -4357,11 +5949,17 @@
         ctx.stroke();
       }
 
-      // Molotov fire zones
-      for (const z of G.molotovZones) {
+      // Molotov fire zones (with dynamic overlap crowd-translucency)
+      for (let zi = 0; zi < G.molotovZones.length; zi++) {
+        const z = G.molotovZones[zi];
+        let ov = 0;
+        for (let zj = 0; zj < G.molotovZones.length; zj++) {
+          if (zi !== zj && Math.hypot(G.molotovZones[zj].x - z.x, G.molotovZones[zj].y - z.y) < (z.r + G.molotovZones[zj].r) * 0.85) ov++;
+        }
+        const cAlpha = Math.max(0.06, 0.22 / (1 + ov * 0.7));
         ctx.beginPath();
         ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2);
-        ctx.fillStyle = z.evo ? 'rgba(56,189,248,0.26)' : 'rgba(249,115,22,0.28)';
+        ctx.fillStyle = z.evo ? `rgba(56,189,248,${cAlpha})` : `rgba(249,115,22,${cAlpha})`;
         ctx.fill();
         ctx.lineWidth = 2;
         ctx.strokeStyle = z.evo ? '#7dd3fc' : '#fde047';
@@ -4522,9 +6120,10 @@
     if (G.lobProjectiles && G.lobProjectiles.length) {
       ctx.save();
       ctx.translate(-camX, -camY);
+      const lobAlpha = Math.max(0.20, 0.62 / (1 + Math.max(0, G.lobProjectiles.length - 1) * 0.25));
       for (const lp of G.lobProjectiles) {
         const p = Math.min(1, lp.t / Math.max(0.1, lp.dur));
-        ctx.strokeStyle = lp.evo ? 'rgba(56,189,248,0.68)' : 'rgba(251,146,60,0.72)';
+        ctx.strokeStyle = lp.evo ? `rgba(56,189,248,${lobAlpha})` : `rgba(251,146,60,${lobAlpha})`;
         ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.arc(lp.tx, lp.ty, lp.r * (0.35 + p * 0.65), 0, Math.PI * 2);
@@ -4544,6 +6143,16 @@
 
     // Player-Centered Infinite Tactical Radar Minimap (Top-Right)
     drawRadarMinimap(G);
+
+    // Boss Appearance Screen-Edge Tactical Red Strobe Warning FX!
+    if (G.bossIntro && G.bossIntro.t < G.bossIntro.dur) {
+      const pulse = 0.22 + Math.abs(Math.sin(G.bossIntro.t * 14)) * 0.28;
+      ctx.save();
+      ctx.strokeStyle = `rgba(244,63,94,${pulse})`;
+      ctx.lineWidth = 18;
+      ctx.strokeRect(0, 0, W, H);
+      ctx.restore();
+    }
 
     // Dynamic Emergency Ejection & Camera-Glass Smash Overlay!
     if (G.ejectAnim && G.ejectAnim.active) {
@@ -4711,49 +6320,97 @@
     ctx.fill();
     ctx.stroke();
 
-    // Pilot Flight Suit Torso & X-Harness Straps + Flailing Gloves pressed on glass
-    ctx.fillStyle = g.ch && g.ch.id === 'shark' ? '#1e3a8a' : '#365314';
-    ctx.beginPath();
-    ctx.arc(0, 7, 13, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(-10, -2); ctx.lineTo(10, 16);
-    ctx.moveTo(10, -2); ctx.lineTo(-10, 16);
-    ctx.stroke();
+    // Upgraded High-Detail Mech-Commander Exo-Suit Pilot (Pauldrons + Chest Arc Reactor + Angular HUD Visor Helmet!)
+    const isLegend = g.ch && g.ch.grade === '레전드';
+    const suitPri = isLegend ? '#0e7490' : (g.ch && g.ch.id === 'shark' ? '#1e3a8a' : '#3f6212');
+    const suitTrim = isLegend ? '#fde047' : '#38bdf8';
 
-    // Gloves splayed flat against the camera glass!
-    for (const gx of [-21, 21]) {
-      ctx.fillStyle = '#0f172a';
-      ctx.strokeStyle = '#94a3b8';
-      ctx.lineWidth = 1.1;
+    // Sculpted Shoulder Pauldrons
+    for (const sx of [-1, 1]) {
+      ctx.fillStyle = suitPri;
+      ctx.strokeStyle = suitTrim;
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
-      ctx.arc(gx, squashed ? -2 : 4, 5.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      ctx.moveTo(sx * 10, 1); ctx.lineTo(sx * 19, 3); ctx.lineTo(sx * 17, 12); ctx.lineTo(sx * 9, 10);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
     }
 
-    // Tactical Pilot Helmet + Glowing Cyan/Amber Visor
-    ctx.fillStyle = g.ch && g.ch.id === 'shark' ? '#0f172a' : '#f8fafc';
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 1.6;
+    // Armored Exo-Chest Plate + Glowing Arc Reactor Core + Tactical Harness
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.arc(0, -6, 13.5, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(-12, 2); ctx.lineTo(12, 2); ctx.lineTo(10, 18); ctx.lineTo(-10, 18);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(-9, 2); ctx.lineTo(-4, 17);
+    ctx.moveTo(9, 2); ctx.lineTo(4, 17);
     ctx.stroke();
 
-    const vg = ctx.createLinearGradient(-10, -10, 10, -2);
+    ctx.fillStyle = squashed ? '#fb7185' : '#38bdf8';
+    ctx.beginPath();
+    ctx.moveTo(0, 6); ctx.lineTo(4, 10); ctx.lineTo(0, 14); ctx.lineTo(-4, 10);
+    ctx.closePath(); ctx.fill();
+
+    // Articulated Armored Gauntlets & Fingers splayed against camera glass!
+    for (const sx of [-1, 1]) {
+      const gx = sx * 21, gy = squashed ? -3 : 4;
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = suitTrim;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(gx - 5, gy - 4.5, 10, 9, 3) : ctx.rect(gx - 5, gy - 4.5, 10, 9);
+      ctx.fill(); ctx.stroke();
+      for (let f = -1.5; f <= 1.5; f += 1) {
+        ctx.beginPath();
+        ctx.moveTo(gx + f * 2.2, gy - 4.5);
+        ctx.lineTo(gx + f * 2.7, gy - 8.2);
+        ctx.stroke();
+      }
+    }
+
+    // Angular Faceted Aero-Mech Helmet + Comms Antenna + Panoramic HUD Reticle Visor
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-11, -13); ctx.lineTo(-14, -23);
+    ctx.stroke();
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath(); ctx.arc(-14, -23, 1.8, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = isLegend ? '#f8fafc' : (g.ch && g.ch.id === 'shark' ? '#0f172a' : '#e2e8f0');
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(0, -20); ctx.lineTo(13, -15); ctx.lineTo(14, -3); ctx.lineTo(8, 3);
+    ctx.lineTo(-8, 3); ctx.lineTo(-14, -3); ctx.lineTo(-13, -15);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Helmet Top Crest
+    ctx.fillStyle = suitTrim;
+    ctx.fillRect(-2.5, -20, 5, 6);
+
+    // Panoramic Glowing HUD Visor
+    const vg = ctx.createLinearGradient(-11, -12, 11, -2);
     vg.addColorStop(0, squashed ? '#fb7185' : '#38bdf8');
-    vg.addColorStop(1, squashed ? '#e11d48' : '#0284c7');
+    vg.addColorStop(1, squashed ? '#be123c' : '#0369a1');
     ctx.fillStyle = vg;
     ctx.beginPath();
-    ctx.ellipse(0, -5.5, 10.5, 6.2, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Visor glare highlight
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.moveTo(-11, -11); ctx.lineTo(11, -11); ctx.lineTo(9, -3); ctx.lineTo(0, -1); ctx.lineTo(-9, -3);
+    ctx.closePath(); ctx.fill();
+
+    // HUD crosshair & glare inside visor
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.lineWidth = 0.8;
     ctx.beginPath();
-    ctx.ellipse(-3.5, -7.5, 4.2, 1.8, -0.25, 0, Math.PI * 2);
+    ctx.arc(3.5, -6.5, 2.5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.82)';
+    ctx.beginPath();
+    ctx.ellipse(-4.5, -8.5, 4.2, 1.5, -0.22, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
@@ -5065,26 +6722,31 @@
   function updateHud() {
     if (!G) return;
     const tInfo = TERRAIN.getTerrainInfo(G.x, G.y, G.terrain.seed, G.stageIdx);
-    if ($('hStage')) $('hStage').textContent = `${G.st.name.split(' ')[0]} [${G.diff.label}] W${G.wave}/10`;
+    const td = getTimeDifficulty(G.elapsed);
+    if ($('hStage')) $('hStage').textContent = `${G.st.name.split(' ')[0]} [${G.diff.label}] W${G.wave}/10 · 위협×${td.hpM.toFixed(1)}`;
     if ($('hChassis')) $('hChassis').textContent = G.ch.name;
-    if ($('hHp')) $('hHp').textContent = `HP ${Math.ceil(G.hp)}/${G.maxHp}`;
+    if ($('hHp')) $('hHp').textContent = `HP ${Math.ceil(G.hp)}/${G.maxHp}${G.shieldHp > 0 ? `+🛡${Math.ceil(G.shieldHp)}` : ''}`;
     if ($('hAtk')) $('hAtk').textContent = `ATK ${G.build.atk}`;
-    if ($('hLv')) $('hLv').textContent = `LV.${G.level}`;
-    if ($('hSlots')) $('hSlots').textContent = `⚔${Object.keys(G.atkTraits).length}/${MAX_ATK_SLOTS} · 🛡${Object.keys(G.supTraits).length}/${MAX_SUP_SLOTS}`;
+    const isMaxLv = G.level >= MAX_INGAME_LEVEL;
+    if ($('hLv')) $('hLv').textContent = isMaxLv ? `LV.${G.level}(MAX)` : `LV.${G.level}`;
+    if ($('hSlots')) $('hSlots').textContent = `⚔${getUsedAtkSlots(G)}/${getMaxAtkSlots(G)} · 🛡${Object.keys(G.supTraits).length}/${MAX_SUP_SLOTS}`;
     if ($('hTerrain')) $('hTerrain').textContent = `[${TERRAIN.getSectorLabel ? TERRAIN.getSectorLabel(G.x, G.y) : '중앙 기점'}] ${tInfo.label}`;
-    if ($('hElapsed')) $('hElapsed').textContent = fmtTime(G.elapsed);
+    if ($('hElapsed')) $('hElapsed').textContent = G.endless ? `♾${fmtTime(G.elapsed)}` : fmtTime(G.elapsed);
     const waveLeft = Math.max(0, WAVE_DUR - Math.floor(G.elapsed % WAVE_DUR));
     if ($('hTime')) $('hTime').textContent = `${waveLeft}s`;
     if ($('hDash')) $('hDash').textContent = `${G.dashCharges}/${G.maxDash}`;
     if ($('hScrap')) $('hScrap').textContent = `${G.scrap}`;
-    if ($('hSyn')) $('hSyn').textContent = `EVO ${Object.keys(G.evos).length}`;
-    const xpPct = Math.min(100, (G.xp / Math.max(1, G.xpNeed)) * 100);
+    const trCnt = Object.keys(G.transcends || {}).filter(k => G.transcends[k]).length;
+    if ($('hSyn')) $('hSyn').textContent = trCnt > 0 ? `EVO ${Object.keys(G.evos).length} · 🌟${trCnt}` : `EVO ${Object.keys(G.evos).length}`;
+    const xpPct = isMaxLv ? 100 : Math.min(100, (G.xp / Math.max(1, G.xpNeed)) * 100);
     const xpRem = Math.max(0, G.xpNeed - G.xp);
     if ($('xpfill')) $('xpfill').style.width = `${xpPct}%`;
-    if ($('xpLvBadge')) $('xpLvBadge').textContent = `LV.${G.level}`;
-    if ($('xpReadout')) $('xpReadout').textContent = `다음 특성 선택까지 XP ${G.xp} / ${G.xpNeed} (${Math.floor(xpPct)}%) · 남은 ${xpRem}`;
-    if ($('xpNextBadge')) $('xpNextBadge').textContent = xpPct >= 80 ? `⚡ 곧 LV.${G.level + 1} 특성 선택!` : `⬆ LV.${G.level + 1} 특성 +1`;
-    if ($('xpbar')) $('xpbar').classList.toggle('near-lv', xpPct >= 80);
+    if ($('xpLvBadge')) $('xpLvBadge').textContent = isMaxLv ? `LV.${MAX_INGAME_LEVEL} MAX` : `LV.${G.level}`;
+    if ($('xpReadout')) $('xpReadout').textContent = isMaxLv
+      ? `★ 최대 전투 레벨 달성 (LV.${MAX_INGAME_LEVEL}) — 코어 수집 시 체력 수리 & 고철 획득!`
+      : `다음 특성 선택까지 XP ${G.xp} / ${G.xpNeed} (${Math.floor(xpPct)}%) · 남은 ${xpRem}`;
+    if ($('xpNextBadge')) $('xpNextBadge').textContent = isMaxLv ? '👑 MAX LEVEL' : (xpPct >= 80 ? `⚡ 곧 LV.${G.level + 1} 특성 선택!` : `⬆ LV.${G.level + 1} 특성 +1`);
+    if ($('xpbar')) $('xpbar').classList.toggle('near-lv', !isMaxLv && xpPct >= 80);
     if ($('tlfill')) $('tlfill').style.width = `${Math.min(100, (G.elapsed / TOTAL_RUN_SEC) * 100)}%`;
 
     const boss = G.enemies.find(e => e.boss);
@@ -5166,10 +6828,10 @@
       <h3><span>🧪 실시간 테스트장 (💎 보석 무한)</span><button class="td-btn" id="tdCloseBtn">✕</button></h3>
       <div class="td-row">
         <button class="td-btn evo" id="tdAllEvo">🔥 전체 EVO 외형</button>
-        <button class="td-btn on" id="tdAllAtk">⚔ 공격 14종 Lv.5</button>
+        <button class="td-btn on" id="tdAllAtk">⚔ 공격 Lv.5</button>
         <button class="td-btn" id="tdReset">♻ 빌드 초기화</button>
         <button class="td-btn ${G.godMode ? 'gold' : ''}" id="tdGod">🛡 무적 ${G.godMode ? 'ON' : 'OFF'}</button>
-        <button class="td-btn ${G.ch.id === 'shark' ? 'on' : ''}" id="tdSwitchSkin">🔄 스킨: ${G.ch.id === 'shark' ? '🦈샤크' : '뱅가드'}</button>
+        <button class="td-btn ${G.ch.id !== 'vanguard' ? 'on' : ''}" id="tdSwitchSkin">🔄 기체(${CHASSIS.findIndex(c => c.id === G.ch.id) + 1}/${CHASSIS.length}): ${G.ch.name}</button>
         <button class="td-btn" id="tdLvUp">⬆ 레벨업</button>
         <button class="td-btn" id="tdClearEnemies">🧹 적 제거</button>
         <button class="td-btn evo" id="tdEjectTest">💥 긴급탈출 연출</button>
@@ -5188,18 +6850,28 @@
         <select id="tdEnemySel" style="flex:1;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:4px 6px;font-size:10.5px">${allEnemyOpts}</select>
         <button class="td-btn on" id="tdSpawnAny">×3 소환</button>
       </div>
-      <h4>⚔ 공격 무기 14종 & 각성(EVO) 외형 전환</h4>
+      <h4>🌟 초월 이중 EVO 융합 무기 7종 (공격칸 2칸 차지)</h4>
+      ${TRANSCEND_FUSIONS.map(tf => {
+        const on = !!(G.transcends && G.transcends[tf.id]);
+        return `<div class="td-trait">
+          <span class="td-trait-name" style="color:${on ? '#fde047' : '#cbd5e1'}">${on ? '🌟 ' : ''}${tf.name} (2칸)</span>
+          <div class="td-ctrl">
+            <button class="td-btn ${on ? 'gold' : ''}" data-td-trans="${tf.id}">${on ? '활성 (해제)' : '초월 융합'}</button>
+          </div>
+        </div>`;
+      }).join('')}
+      <h4>⚔ 공격 무기 ${ATTACK_TRAITS.length}종 & 각성(EVO) 외형 전환</h4>
       ${atkRows}
-      <h4>🛡 지원 특성 14종 실시간 전환</h4>
+      <h4>🛡 지원 특성 ${SUPPORT_TRAITS.length}종 실시간 전환</h4>
       ${supRows}
     `;
 
     const refresh = () => { recalcStats(G, true); updateHud(); renderTestDrawer(); };
     if ($('tdCloseBtn')) $('tdCloseBtn').addEventListener('click', () => toggleTestDrawer(false));
     if ($('tdSwitchSkin')) $('tdSwitchSkin').addEventListener('click', () => {
-      const nextId = G.ch.id === 'shark' ? 'vanguard' : 'shark';
-      G.ch = CHASSIS.find(c => c.id === nextId) || CHASSIS[0];
-      showToast(`🔄 스킨 전환 → ${G.ch.name} (파츠·각성 색상 및 궤도 자국 즉시 변경!)`, 2000);
+      const curIdx = CHASSIS.findIndex(c => c.id === G.ch.id);
+      G.ch = CHASSIS[(curIdx + 1) % CHASSIS.length] || CHASSIS[0];
+      showToast(`🔄 기체 전환 → [${(G.ch.tierName || '일반')}] ${G.ch.name} (×${(G.ch.specMult || 1).toFixed(2)} 스펙 · 전용 파츠 색상 적용!)`, 2200);
       refresh();
     });
     if ($('tdStageSel')) $('tdStageSel').addEventListener('change', e => {
@@ -5232,6 +6904,8 @@
       G.atkTraits = { [G.ch.startAtk]: 1 };
       G.supTraits = {};
       G.evos = {};
+      G.transcends = {};
+      G.promptedTranscends = {};
       showToast('♻ 시작 무기 Lv.1로 빌드 초기화', 1600);
       refresh();
     });
@@ -5242,6 +6916,10 @@
       refresh();
     });
     if ($('tdLvUp')) $('tdLvUp').addEventListener('click', () => {
+      if (G.level >= MAX_INGAME_LEVEL) {
+        showToast(`👑 인게임 최대 레벨(LV.${MAX_INGAME_LEVEL})에 도달했습니다!`, 1600);
+        return;
+      }
       G.xp = G.xpNeed;
       showToast('⬆ 레벨업 선택창 호출!', 1200);
     });
@@ -5279,6 +6957,7 @@
     drawer.querySelectorAll('[data-td-atk-inc]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.tdAtkInc;
       G.atkTraits[id] = Math.min(5, (G.atkTraits[id] || 0) + 1);
+      tryAutoAwakenEvos(G, false);
       refresh();
     }));
     drawer.querySelectorAll('[data-td-evo]').forEach(b => b.addEventListener('click', () => {
@@ -5301,20 +6980,37 @@
       else G.supTraits[id] = cur - 1;
       refresh();
     }));
+    drawer.querySelectorAll('[data-td-trans]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.tdTrans;
+      const tf = TRANSCEND_BY_ID[id];
+      if (!tf) return;
+      if (!G.transcends) G.transcends = {};
+      if (G.transcends[id]) {
+        delete G.transcends[id];
+      } else {
+        applyTranscendFusion(G, tf);
+      }
+      refresh();
+    }));
     drawer.querySelectorAll('[data-td-sup-inc]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.tdSupInc;
       G.supTraits[id] = Math.min(5, (G.supTraits[id] || 0) + 1);
+      tryAutoAwakenEvos(G, false);
       refresh();
     }));
   }
 
+  const SPEED_STEPS = [1.0, 1.5, 2.0, 2.5, 3.0];
   function toggleSpeed() {
-    gameSpeed = gameSpeed === 1.0 ? 1.5 : (gameSpeed === 1.5 ? 2.0 : 1.0);
+    const idx = SPEED_STEPS.findIndex(v => Math.abs(v - gameSpeed) < 0.05);
+    gameSpeed = SPEED_STEPS[(idx + 1) % SPEED_STEPS.length];
     const btn = $('spdBtn');
     if (btn) {
       btn.textContent = `⏩ ${gameSpeed.toFixed(1)}x`;
       btn.classList.toggle('fast', gameSpeed > 1.0);
     }
+    const mobLbl = $('sgrMobSpdLbl');
+    if (mobLbl) mobLbl.textContent = `${gameSpeed.toFixed(1)}x`;
   }
 
   function toggleRadarZoom() {
@@ -5325,6 +7021,7 @@
   }
 
   window.addEventListener('keydown', e => {
+    if (!keys[e.code]) keySeq[e.code] = ++keyTick;
     keys[e.code] = true;
     if (e.code === 'Space' || e.code === 'ShiftLeft') { e.preventDefault(); triggerDash(); }
     if (e.code === 'Tab' || e.code === 'KeyF') { e.preventDefault(); toggleSpeed(); }
@@ -5362,6 +7059,12 @@
   if ($('testBtn')) $('testBtn').addEventListener('click', () => toggleTestDrawer());
   if ($('spdBtn')) $('spdBtn').addEventListener('click', toggleSpeed);
   if ($('bagHudBtn')) $('bagHudBtn').addEventListener('click', openBuildBag);
+  if ($('bgmBtn')) $('bgmBtn').addEventListener('click', () => {
+    if (!window.SGR_BGM) return;
+    const on = window.SGR_BGM.toggleBgm();
+    $('bgmBtn').textContent = on ? '🎵' : '🔕';
+    showToast(on ? '🎵 스테이지 BGM 켜짐' : '🔕 스테이지 BGM 음소거', 1500);
+  });
   if ($('sfxBtn')) $('sfxBtn').addEventListener('click', () => {
     sfxEnabled = !sfxEnabled;
     $('sfxBtn').textContent = sfxEnabled ? '🔊' : '🔇';
@@ -5391,7 +7094,9 @@
       if (G && G.ejectAnim && G.ejectAnim.active) {
         updateEjectionSequence(G, rawDt);
       } else {
-        update(dt);
+        const subSteps = Math.min(4, Math.max(1, Math.ceil(dt / 0.036)));
+        const stepDt = dt / subSteps;
+        for (let si = 0; si < subSteps; si++) update(stepDt);
       }
       draw(dt);
       hudAccum += rawDt;
