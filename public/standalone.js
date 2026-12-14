@@ -3038,23 +3038,34 @@
     return false;
   }
 
-  // ★ Instant Lv.5 EVO Awakening: eliminates needing an extra 6th level-up once Lv.5 + Partner are met!
-  function tryAutoAwakenEvos(g, silent = false) {
-    const awakened = [];
-    for (const at of ATTACK_TRAITS) {
-      if ((g.atkTraits[at.id] || 0) >= 5 && !g.evos[at.id] && (g.supTraits[at.partner] || 0) >= 1) {
-        g.evos[at.id] = true;
-        awakened.push(at);
-        if (!silent) {
-          showToast(`🔥 즉시 1:1 각성! [${at.evoName}] (Lv.5 달성 즉시 개방!)`, 3000);
-          playSfx('evo');
-        }
+  // Strict EVO invariant guard: a weapon can NEVER stay awakened if its level < 5 or its 1:1 partner < 1
+  function enforceValidEvos(g) {
+    if (!g || !g.evos) return;
+    for (const id of Object.keys(g.evos)) {
+      const at = ATK_BY_ID[id];
+      if (!at || (g.atkTraits[id] || 0) < 5 || (g.supTraits[at.partner] || 0) < 1) {
+        delete g.evos[id];
       }
     }
-    return awakened;
+  }
+
+  // Scoped Lv.4 -> Lv.5 EVO Awakening: awakens ONLY the selected weapon when reaching Lv.5 with partner already owned
+  function tryAwakenWeaponOnHitLv5(g, atkId, prevLv, newLv, silent = false) {
+    const at = ATK_BY_ID[atkId];
+    if (!at || g.evos[atkId]) return [];
+    if (prevLv === 4 && newLv === 5 && (g.supTraits[at.partner] || 0) >= 1) {
+      g.evos[atkId] = true;
+      if (!silent) {
+        showToast(`🔥 Lv.5 달성 + 파트너 공명 각성! [${at.evoName}]`, 3000);
+        playSfx('evo');
+      }
+      return [at];
+    }
+    return [];
   }
 
   function getReadyEvos(g) {
+    enforceValidEvos(g);
     const ready = [];
     for (const at of ATTACK_TRAITS) {
       if ((g.atkTraits[at.id] || 0) >= 5 && !g.evos[at.id] && (g.supTraits[at.partner] || 0) >= 1) {
@@ -3127,7 +3138,7 @@
   }
 
   function buildLevelUpChoices(g, initialWeaponOnly = false) {
-    tryAutoAwakenEvos(g, true);
+    enforceValidEvos(g);
     const choices = [];
     // 1. Prioritize any ready Dual-EVO Transcendent Fusion (2-Slot) or remaining 1:1 EVO
     if (!initialWeaponOnly) {
@@ -3190,23 +3201,37 @@
 
   function applyTraitChoice(g, c) {
     let awakened = [];
+    if (!c) return { awakened };
     if (c.kind === 'transcend') {
       applyTranscendFusion(g, c.trait);
       return { awakened };
     } else if (c.kind === 'evo') {
-      g.evos[c.id] = true;
-      showToast(`🔥 1:1 융합 각성! [${c.trait.evoName}]`, 3000);
-      playSfx('evo');
+      const at = ATK_BY_ID[c.id];
+      if (at && (g.atkTraits[c.id] || 0) >= 5 && (g.supTraits[at.partner] || 0) >= 1) {
+        g.evos[c.id] = true;
+        awakened = [at];
+        showToast(`🔥 1:1 융합 각성! [${at.evoName}]`, 3000);
+        playSfx('evo');
+      }
     } else if (c.kind === 'atk') {
-      g.atkTraits[c.id] = (g.atkTraits[c.id] || 0) + 1;
-      awakened = tryAutoAwakenEvos(g, false);
+      const prevLv = g.atkTraits[c.id] || 0;
+      const newLv = Math.min(5, prevLv + 1);
+      g.atkTraits[c.id] = newLv;
+      awakened = tryAwakenWeaponOnHitLv5(g, c.id, prevLv, newLv, false);
     } else if (c.kind === 'sup') {
-      g.supTraits[c.id] = (g.supTraits[c.id] || 0) + 1;
-      awakened = tryAutoAwakenEvos(g, false);
+      const prevSupLv = g.supTraits[c.id] || 0;
+      const newSupLv = Math.min(5, prevSupLv + 1);
+      g.supTraits[c.id] = newSupLv;
+      const st = SUP_BY_ID[c.id];
+      const atk = st ? ATK_BY_ID[st.partner] : null;
+      if (prevSupLv === 0 && atk && (g.atkTraits[atk.id] || 0) >= 5 && !g.evos[atk.id]) {
+        showToast(`🔗 [${atk.name}] 1:1 융합 조건 달성! (다음 레벨업·보스 상자에서 EVO 각성 가능)`, 2800);
+      }
     } else if (c.kind === 'heal') {
       g.hp = Math.min(g.maxHp, g.hp + Math.round(g.maxHp * 0.35));
       g.scrap += 60;
     }
+    enforceValidEvos(g);
     recalcStats(g, true);
     return { awakened };
   }
@@ -3249,40 +3274,42 @@
         </div>`;
       }
       if (c.kind === 'atk') {
-        const nextLv = c.lv + 1;
+        const curLv = g.atkTraits[c.id] || 0;
+        const nextLv = Math.min(5, curLv + 1);
         const sup = SUP_BY_ID[c.trait.partner];
-        const hasPartner = (g.supTraits[sup.id] || 0) > 0;
-        const instantEvo = nextLv >= 5 && hasPartner;
+        const hasPartner = (g.supTraits[sup.id] || 0) >= 1;
+        const instantEvo = curLv === 4 && nextLv === 5 && hasPartner && !g.evos[c.id];
         return `<div class="card ${instantEvo ? 't-evo' : 't-atk'}" data-pick="${idx}">
           <div class="card-head">
             ${UI.iconHtml(c.id, 40)}
             <div class="card-head-text">
-              <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${UI.traitBadgeHtml(instantEvo ? 'evo' : 'atk', instantEvo ? `Lv.5 + 즉시 EVO 각성!` : (c.lv === 0 ? '신규' : `Lv.${c.lv} → ${nextLv}`))}${attrBadge}${sPlusBadge}</div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${UI.traitBadgeHtml(instantEvo ? 'evo' : 'atk', instantEvo ? `Lv.4 → 5 · 파트너 공명 각성!` : (curLv === 0 ? '신규' : `Lv.${curLv} → ${nextLv}`))}${attrBadge}${sPlusBadge}</div>
               <h3>${instantEvo ? `${c.trait.name} → 🔥 ${c.trait.evoName}` : c.trait.name}</h3>
-              <div>${UI.starsHtml(nextLv, instantEvo)}</div>
+              <div>${UI.starsHtml(nextLv, false)}${instantEvo ? ' <span style="color:#fb7185;font-weight:800;font-size:11px">→ 🔴 EVO</span>' : ''}</div>
             </div>
           </div>
           <p>${instantEvo ? c.trait.evoDesc : c.trait.desc}</p>
-          <div class="partner-pill ${hasPartner ? 'ready' : ''}"><span>1:1 융합 파트너</span><strong>${sup.name} ${instantEvo ? '⚡ 선택 즉시 각성!' : (hasPartner ? '✓ 보유중' : '')}</strong></div>
+          <div class="partner-pill ${hasPartner ? 'ready' : ''}"><span>1:1 융합 파트너</span><strong>${sup.name} ${instantEvo ? '⚡ ★5 달성 즉시 각성!' : (hasPartner ? '✓ 보유중' : '미보유')}</strong></div>
         </div>`;
       }
       if (c.kind === 'sup') {
-        const nextLv = c.lv + 1;
+        const curLv = g.supTraits[c.id] || 0;
+        const nextLv = Math.min(5, curLv + 1);
         const atk = ATK_BY_ID[c.trait.partner];
         const atkLv = g.atkTraits[atk.id] || 0;
         const hasPartner = atkLv > 0 || isWeaponConsumedByTranscend(g, atk.id);
-        const instantEvo = c.lv === 0 && atkLv >= 5 && !g.evos[atk.id];
-        return `<div class="card ${instantEvo ? 't-evo' : 't-sup'}" data-pick="${idx}">
+        const unlocksEvoNext = curLv === 0 && atkLv >= 5 && !g.evos[atk.id];
+        return `<div class="card t-sup" data-pick="${idx}">
           <div class="card-head">
             ${UI.iconHtml(c.id, 40)}
             <div class="card-head-text">
-              <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${UI.traitBadgeHtml(instantEvo ? 'evo' : 'sup', instantEvo ? `획득 즉시 [${atk.evoName}] 각성!` : (c.lv === 0 ? '신규' : `Lv.${c.lv} → ${nextLv}`))}${attrBadge}${sPlusBadge}</div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${UI.traitBadgeHtml('sup', curLv === 0 ? '신규' : `Lv.${curLv} → ${nextLv}`)}${attrBadge}${sPlusBadge}</div>
               <h3>${c.trait.name}</h3>
               <div>${UI.starsHtml(nextLv, false)}</div>
             </div>
           </div>
           <p><strong>${c.trait.stat}</strong> — ${c.trait.desc}</p>
-          <div class="partner-pill ${hasPartner ? 'ready' : ''}"><span>1:1 융합 무기</span><strong>${atk.name} ${instantEvo ? '⚡ 선택 즉시 EVO!' : (hasPartner ? '✓ 보유중' : '')}</strong></div>
+          <div class="partner-pill ${hasPartner ? 'ready' : ''}"><span>1:1 융합 무기</span><strong>${atk.name} ${unlocksEvoNext ? `(Lv.5 보유 · 획득 시 다음 레벨업 EVO 해금)` : (hasPartner ? `✓ Lv.${atkLv} 보유중` : '미보유')}</strong></div>
         </div>`;
       }
       return `<div class="card" data-pick="${idx}">
@@ -3309,8 +3336,11 @@
       ${rerollHtml}
     `;
     overlay.classList.remove('hidden');
+    let picked = false;
     panel.querySelectorAll('[data-pick]').forEach(el => {
       el.addEventListener('click', () => {
+        if (picked) return;
+        picked = true;
         const idx = Number(el.getAttribute('data-pick'));
         applyTraitChoice(g, choices[idx]);
         const unprompted = getReadyTranscends(g).find(tf => !(g.promptedTranscends && g.promptedTranscends[tf.id]));
@@ -6897,7 +6927,7 @@
     });
     if ($('tdAllAtk')) $('tdAllAtk').addEventListener('click', () => {
       ATTACK_TRAITS.forEach(t => { G.atkTraits[t.id] = 5; delete G.evos[t.id]; });
-      showToast('⚔ 공격 무기 14종 Lv.5 외형 활성화!', 1800);
+      showToast('⚔ 공격 무기 전체 Lv.5 (미각성) 외형 활성화!', 1800);
       refresh();
     });
     if ($('tdReset')) $('tdReset').addEventListener('click', () => {
@@ -6957,7 +6987,7 @@
     drawer.querySelectorAll('[data-td-atk-inc]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.tdAtkInc;
       G.atkTraits[id] = Math.min(5, (G.atkTraits[id] || 0) + 1);
-      tryAutoAwakenEvos(G, false);
+      enforceValidEvos(G);
       refresh();
     }));
     drawer.querySelectorAll('[data-td-evo]').forEach(b => b.addEventListener('click', () => {
@@ -6978,6 +7008,7 @@
       const cur = G.supTraits[id] || 0;
       if (cur <= 1) delete G.supTraits[id];
       else G.supTraits[id] = cur - 1;
+      enforceValidEvos(G);
       refresh();
     }));
     drawer.querySelectorAll('[data-td-trans]').forEach(b => b.addEventListener('click', () => {
@@ -6995,7 +7026,7 @@
     drawer.querySelectorAll('[data-td-sup-inc]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.tdSupInc;
       G.supTraits[id] = Math.min(5, (G.supTraits[id] || 0) + 1);
-      tryAutoAwakenEvos(G, false);
+      enforceValidEvos(G);
       refresh();
     }));
   }
