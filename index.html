@@ -73,17 +73,26 @@ button:disabled{opacity:.42;cursor:not-allowed}
 #bagHudBtn{background:#1e3a5f;border-color:#38bdf8}
 #spdBtn.fast{background:#b45309;border-color:#fbbf24}
 #jumpBtn{background:#581c87;border-color:#c084fc;display:none}
-#xpbar{position:fixed;top:46px;left:50%;transform:translateX(-50%);width:980px;max-width:96vw;height:5px;background:#1e293b;border-radius:99px;overflow:hidden;z-index:5}
-#xpfill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#818cf8)}
-#timeline{position:fixed;top:54px;left:50%;transform:translateX(-50%);width:980px;max-width:96vw;height:14px;background:rgba(15,23,42,.88);border:1px solid #263248;border-radius:99px;z-index:5;overflow:hidden}
+#xpbar{position:fixed;top:46px;left:50%;transform:translateX(-50%);width:980px;max-width:96vw;height:22px;background:rgba(12,18,30,.94);border:1.5px solid #38bdf8;border-radius:99px;overflow:hidden;z-index:6;box-shadow:0 4px 16px rgba(2,132,199,.28);transition:border-color .18s,box-shadow .18s}
+#xpbar.near-lv{border-color:#fbbf24;box-shadow:0 0 18px rgba(251,191,36,.62);animation:xpNearPulse 0.9s ease-in-out infinite}
+#xpbar.xp-pulse{box-shadow:0 0 16px rgba(56,189,248,.75)}
+@keyframes xpNearPulse{0%,100%{box-shadow:0 0 12px rgba(251,191,36,.45)}50%{box-shadow:0 0 24px rgba(251,191,36,.88)}}
+#xpfill{height:100%;width:0%;background:linear-gradient(90deg,#0284c7 0%,#38bdf8 62%,#818cf8 100%);transition:width .12s ease-out;position:relative}
+#xpbar.near-lv #xpfill{background:linear-gradient(90deg,#0ea5e9 0%,#fbbf24 72%,#fef08a 100%)}
+#xpfill::after{content:'';position:absolute;inset:0 0 50% 0;background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0))}
+#xpMeta{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:11px;font-weight:700;color:#f8fafc;text-shadow:0 1px 3px rgba(0,0,0,.92);pointer-events:none;gap:8px}
+.xp-pill{background:rgba(15,23,42,.78);border:1px solid rgba(125,211,252,.55);color:#7dd3fc;padding:1px 7px;border-radius:99px;font-size:10.5px;white-space:nowrap}
+.xp-pill.next{border-color:rgba(251,191,36,.65);color:#fde68a}
+#xpbar.near-lv .xp-pill.next{background:rgba(180,83,9,.85);color:#fff;border-color:#fef08a}
+#timeline{position:fixed;top:72px;left:50%;transform:translateX(-50%);width:980px;max-width:96vw;height:14px;background:rgba(15,23,42,.88);border:1px solid #263248;border-radius:99px;z-index:5;overflow:hidden}
 #tlfill{height:100%;width:0%;background:linear-gradient(90deg,#0284c7,#a855f7,#f43f5e);transition:width .15s linear}
 .tlmark{position:absolute;top:0;bottom:0;font-size:9.5px;line-height:13px;color:#e2e8f0;padding-left:3px;border-left:1px solid rgba(248,250,252,.45);pointer-events:none;white-space:nowrap}
-#bossBar{position:fixed;top:74px;left:50%;transform:translateX(-50%);width:620px;max-width:92vw;background:rgba(15,18,30,.94);border:1px solid #f43f5e;border-radius:10px;padding:6px 12px;z-index:7;display:none;box-shadow:0 8px 28px rgba(0,0,0,.65)}
+#bossBar{position:fixed;top:92px;left:50%;transform:translateX(-50%);width:620px;max-width:92vw;background:rgba(15,18,30,.94);border:1px solid #f43f5e;border-radius:10px;padding:6px 12px;z-index:7;display:none;box-shadow:0 8px 28px rgba(0,0,0,.65)}
 #bossMeta{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:4px;gap:8px}
 #bossHpTrack{height:9px;background:#1e293b;border-radius:99px;overflow:hidden}
 #bossHpFill{height:100%;width:100%;background:linear-gradient(90deg,#f43f5e,#fb923c)}
 #bossGimmick{font-size:11px;color:#fde047;margin-top:4px;min-height:14px}
-#toast{position:fixed;top:128px;left:50%;transform:translateX(-50%);background:rgba(14,24,42,.95);border:1px solid #38bdf8;color:#e0f2fe;padding:8px 18px;border-radius:99px;font-size:13px;z-index:8;display:none;pointer-events:none}
+#toast{position:fixed;top:146px;left:50%;transform:translateX(-50%);background:rgba(14,24,42,.95);border:1px solid #38bdf8;color:#e0f2fe;padding:8px 18px;border-radius:99px;font-size:13px;z-index:8;display:none;pointer-events:none}
 </style>
 </head>
 <body>
@@ -100,7 +109,14 @@ button:disabled{opacity:.42;cursor:not-allowed}
     <button id="jumpBtn" title="테스트 모드 전용: 다음 보스(5/10/15/20분)로 즉시 이동">⏭ 보스 테스트</button>
   </div>
 </div>
-<div id="xpbar"><div id="xpfill"></div></div>
+<div id="xpbar">
+  <div id="xpfill"></div>
+  <div id="xpMeta">
+    <span id="xpLvBadge" class="xp-pill">LV.1</span>
+    <span id="xpReadout">다음 특성 선택까지 XP 0 / 36 (0%) · 남은 36</span>
+    <span id="xpNextBadge" class="xp-pill next">⬆ LV.2 특성 +1</span>
+  </div>
+</div>
 <div id="timeline">
   <div id="tlfill"></div>
   <span class="tlmark" style="left:25%">5m 중간보스</span>

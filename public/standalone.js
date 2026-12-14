@@ -1755,6 +1755,7 @@
 
     // 8. Collect XP Orbs
     const magR = G.build.magnetR * (G.radarBoostT > 0 ? 1.45 : 1.0);
+    let gainedXp = false;
     for (let i = G.orbs.length - 1; i >= 0; i--) {
       const o = G.orbs[i];
       const dx = G.x - o.x, dy = G.y - o.y;
@@ -1768,15 +1769,24 @@
       if (d < 24) {
         G.xp += Math.round(o.xp * G.build.xpMult);
         G.orbs.splice(i, 1);
-        if (G.xp >= G.xpNeed) {
-          G.xp -= G.xpNeed;
-          G.level++;
-          G.xpNeed = Math.round(36 + G.level * 18 + Math.pow(G.level, 1.38) * 5.2);
-          recalcStats(G, true);
-          openLevelUpModal(G);
-          return;
-        }
+        gainedXp = true;
       }
+    }
+    if (gainedXp) {
+      const xb = $('xpbar');
+      if (xb) {
+        xb.classList.add('xp-pulse');
+        clearTimeout(update._xpPulseT);
+        update._xpPulseT = setTimeout(() => xb.classList.remove('xp-pulse'), 180);
+      }
+    }
+    if (G.xp >= G.xpNeed) {
+      G.xp -= G.xpNeed;
+      G.level++;
+      G.xpNeed = Math.round(36 + G.level * 18 + Math.pow(G.level, 1.38) * 5.2);
+      recalcStats(G, true);
+      openLevelUpModal(G);
+      return;
     }
 
     // 9. Collect Boss Lucky Chests
@@ -1824,6 +1834,129 @@
   // ===========================================================================
   // 11. 2D Tactical Overlay + Player-Centered Infinite Radar Minimap
   // ===========================================================================
+  function drawProjectile25D(b, time) {
+    const ang = Math.atan2(b.vy || 0, b.vx || 1);
+    const kind = b.wave ? 'wave' : (b.kind || 'mg');
+    const boosted = !!b.boosted;
+    const shadowOffY = kind === 'wave' ? 6 : 9;
+
+    // Ground drop shadow for 2.5D elevation depth
+    ctx.save();
+    ctx.translate(b.x, b.y + shadowOffY);
+    ctx.rotate(kind === 'boomerang' ? time * 14 : ang);
+    ctx.fillStyle = 'rgba(2,6,23,0.38)';
+    ctx.beginPath();
+    if (kind === 'missile') ctx.ellipse(0, 0, 12, 3.6, 0, 0, Math.PI * 2);
+    else if (kind === 'shell') ctx.ellipse(0, 0, 9.5, 3.8, 0, 0, Math.PI * 2);
+    else if (kind === 'drill') ctx.ellipse(0, 0, 11, 3.2, 0, 0, Math.PI * 2);
+    else if (kind === 'boomerang') ctx.ellipse(0, 0, 13, 6, 0, 0, Math.PI * 2);
+    else ctx.ellipse(0, 0, 7.5, 2.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    if (kind === 'missile') {
+      ctx.rotate(ang);
+      // Thruster flame + smoke puff
+      const fl = 9 + Math.sin(time * 48 + b.x) * 3.5;
+      const fGrad = ctx.createLinearGradient(-11 - fl, 0, -9, 0);
+      fGrad.addColorStop(0, 'rgba(251,146,60,0)');
+      fGrad.addColorStop(0.5, boosted ? 'rgba(216,180,254,0.85)' : 'rgba(251,146,60,0.9)');
+      fGrad.addColorStop(1, '#fffbeb');
+      ctx.fillStyle = fGrad;
+      ctx.beginPath();
+      ctx.moveTo(-9, -3.2); ctx.lineTo(-11 - fl, 0); ctx.lineTo(-9, 3.2);
+      ctx.closePath(); ctx.fill();
+      // Tail fins
+      ctx.fillStyle = '#475569';
+      ctx.beginPath();
+      ctx.moveTo(-9, -3); ctx.lineTo(-12, -7.5); ctx.lineTo(-4, -3);
+      ctx.moveTo(-9, 3); ctx.lineTo(-12, 7.5); ctx.lineTo(-4, 3);
+      ctx.closePath(); ctx.fill();
+      // Shaded 2.5D cylindrical fuselage
+      const bodyG = ctx.createLinearGradient(0, -4, 0, 4);
+      bodyG.addColorStop(0, '#f8fafc');
+      bodyG.addColorStop(0.45, '#cbd5e1');
+      bodyG.addColorStop(1, '#475569');
+      ctx.fillStyle = bodyG;
+      ctx.fillRect(-9, -3.4, 15, 6.8);
+      // Hazard stripe
+      ctx.fillStyle = boosted ? '#a855f7' : '#f59e0b';
+      ctx.fillRect(0.5, -3.4, 2.8, 6.8);
+      // Nosecone
+      ctx.fillStyle = boosted ? '#c084fc' : '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(6, -3.4); ctx.lineTo(13.5, 0); ctx.lineTo(6, 3.4);
+      ctx.closePath(); ctx.fill();
+    } else if (kind === 'shell') {
+      ctx.rotate(ang);
+      const sGrad = ctx.createLinearGradient(0, -4.5, 0, 4.5);
+      sGrad.addColorStop(0, boosted ? '#f5d0fe' : '#fef08a');
+      sGrad.addColorStop(0.5, boosted ? '#a855f7' : '#f97316');
+      sGrad.addColorStop(1, '#7c2d12');
+      ctx.fillStyle = sGrad;
+      ctx.beginPath();
+      ctx.moveTo(-8, -3.8); ctx.lineTo(5, -3.8); ctx.quadraticCurveTo(12, 0, 5, 3.8); ctx.lineTo(-8, 3.8);
+      ctx.closePath(); ctx.fill();
+      // Copper driving band
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(-5, -3.8, 2.4, 7.6);
+    } else if (kind === 'drill') {
+      ctx.rotate(ang);
+      // Fluted tungsten drill cone
+      const dGrad = ctx.createLinearGradient(0, -4, 0, 4);
+      dGrad.addColorStop(0, '#e0f2fe');
+      dGrad.addColorStop(0.5, boosted ? '#c084fc' : '#38bdf8');
+      dGrad.addColorStop(1, '#1e3a8a');
+      ctx.fillStyle = dGrad;
+      ctx.beginPath();
+      ctx.moveTo(-9, -4.2); ctx.lineTo(13, 0); ctx.lineTo(-9, 4.2);
+      ctx.closePath(); ctx.fill();
+      // Helical energy ribs
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.4;
+      for (let x = -5; x <= 6; x += 4.5) {
+        ctx.beginPath(); ctx.moveTo(x - 1, -3); ctx.lineTo(x + 1.5, 3); ctx.stroke();
+      }
+    } else if (kind === 'boomerang') {
+      ctx.rotate(time * 15);
+      ctx.strokeStyle = boosted ? '#e879f9' : '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, boosted ? 12 : 9, 0, Math.PI * 2); ctx.stroke();
+      for (let k = 0; k < 4; k++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.fillStyle = boosted ? '#f0abfc' : '#e2e8f0';
+        ctx.beginPath();
+        ctx.moveTo(2, -2); ctx.lineTo(boosted ? 16 : 12, -3.5); ctx.lineTo(boosted ? 13 : 10, 2); ctx.lineTo(2, 2);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, Math.PI * 2); ctx.fill();
+    } else if (kind === 'wave') {
+      ctx.rotate(ang);
+      const r = boosted ? 18 : 13;
+      ctx.strokeStyle = boosted ? 'rgba(244,63,94,0.88)' : 'rgba(56,189,248,0.88)';
+      ctx.lineWidth = boosted ? 7 : 5;
+      ctx.beginPath(); ctx.arc(-4, 0, r, -1.05, 1.05); ctx.stroke();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(-4, 0, r, -0.85, 0.85); ctx.stroke();
+    } else {
+      // High-velocity tracer bullet (mg / ally)
+      ctx.rotate(ang);
+      const tGrad = ctx.createLinearGradient(-10, 0, 8, 0);
+      tGrad.addColorStop(0, 'rgba(253,224,71,0)');
+      tGrad.addColorStop(0.55, boosted ? '#c084fc' : (kind === 'ally' ? '#38bdf8' : '#facc15'));
+      tGrad.addColorStop(1, '#ffffff');
+      ctx.fillStyle = tGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, boosted ? 10 : 8, boosted ? 3 : 2.3, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function draw(dt) {
     if (!G) {
       ctx.clearRect(0, 0, W, H);
@@ -1838,7 +1971,7 @@
       glRenderer.syncAndRender(G, dt, G.elapsed, evoCount > 0 ? 1 : 0, G.st.alien, camX, camY);
       ctx.clearRect(0, 0, W, H);
     } else {
-      // Full 2D/2.5D fallback when WebGL is unavailable
+      // Full 2.5D shaded fallback when WebGL is unavailable
       ctx.fillStyle = G.st.alien ? '#19142b' : '#213022';
       ctx.fillRect(0, 0, W, H);
       ctx.save();
@@ -1848,10 +1981,41 @@
       ctx.lineWidth = 1;
       for (let gx = gx0; gx < camX + W + 80; gx += 80) { ctx.beginPath(); ctx.moveTo(gx, camY); ctx.lineTo(gx, camY + H); ctx.stroke(); }
       for (let gy = gy0; gy < camY + H + 80; gy += 80) { ctx.beginPath(); ctx.moveTo(camX, gy); ctx.lineTo(camX + W, gy); ctx.stroke(); }
-      for (const o of G.orbs) { ctx.fillStyle = o.big ? '#fbbf24' : '#38bdf8'; ctx.beginPath(); ctx.arc(o.x, o.y, o.big ? 6 : 4, 0, Math.PI * 2); ctx.fill(); }
-      for (const ch of G.chests) { ctx.fillStyle = '#f59e0b'; ctx.fillRect(ch.x - 14, ch.y - 11, 28, 22); }
-      for (const b of G.bullets) { ctx.fillStyle = b.boosted ? '#c084fc' : '#fde047'; ctx.beginPath(); ctx.arc(b.x, b.y, Math.max(3, b.r * 0.65), 0, Math.PI * 2); ctx.fill(); }
-      for (const eb of G.eBullets) { ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(eb.x, eb.y, 5, 0, Math.PI * 2); ctx.fill(); }
+      // 2.5D faceted XP crystals with drop shadow
+      for (const o of G.orbs) {
+        const s = o.big ? 6.5 : 4.5;
+        ctx.fillStyle = 'rgba(2,6,23,0.38)';
+        ctx.beginPath(); ctx.ellipse(o.x, o.y + s + 2, s * 0.9, s * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = o.big ? '#f59e0b' : '#0284c7';
+        ctx.beginPath();
+        ctx.moveTo(o.x, o.y - s); ctx.lineTo(o.x + s * 0.85, o.y); ctx.lineTo(o.x, o.y + s); ctx.lineTo(o.x - s * 0.85, o.y);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = o.big ? '#fef08a' : '#bae6fd';
+        ctx.beginPath();
+        ctx.moveTo(o.x, o.y - s); ctx.lineTo(o.x + s * 0.45, o.y - s * 0.15); ctx.lineTo(o.x, o.y + s * 0.2); ctx.lineTo(o.x - s * 0.45, o.y - s * 0.15);
+        ctx.closePath(); ctx.fill();
+      }
+      // 2.5D beveled boss chests
+      for (const ch of G.chests) {
+        ctx.fillStyle = 'rgba(2,6,23,0.42)';
+        ctx.beginPath(); ctx.ellipse(ch.x, ch.y + 13, 17, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#b45309'; ctx.fillRect(ch.x - 14, ch.y - 6, 28, 17);
+        ctx.fillStyle = '#f59e0b'; ctx.fillRect(ch.x - 15, ch.y - 12, 30, 8);
+        ctx.fillStyle = '#fef08a'; ctx.fillRect(ch.x - 3, ch.y - 7, 6, 6);
+      }
+      // 2.5D shaded projectiles (missiles, shells, drills, boomerangs, waves, tracers)
+      for (const b of G.bullets) drawProjectile25D(b, G.elapsed);
+      // 2.5D enemy plasma orbs
+      for (const eb of G.eBullets) {
+        ctx.fillStyle = 'rgba(2,6,23,0.36)';
+        ctx.beginPath(); ctx.ellipse(eb.x, eb.y + 8, 6, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+        const eg = ctx.createRadialGradient(eb.x - 2, eb.y - 2, 1, eb.x, eb.y, 6.5);
+        eg.addColorStop(0, '#fff1f2');
+        eg.addColorStop(0.45, '#f43f5e');
+        eg.addColorStop(1, '#881337');
+        ctx.fillStyle = eg;
+        ctx.beginPath(); ctx.arc(eb.x, eb.y, 6.2, 0, Math.PI * 2); ctx.fill();
+      }
       for (const e of G.enemies) {
         if (window.SGR3D && window.SGR3D.drawEnemy) {
           window.SGR3D.drawEnemy(ctx, e.x, e.y, e.model || 'empire', e.ang || 0, e.turAng || 0, e.scale || 7, G.elapsed, false, false);
@@ -1883,72 +2047,81 @@
       ctx.restore();
     }
 
-    // Forcefield aura
-    if (G._ffRadius > 0) {
-      const evo = !!G.evos.forcefield;
-      ctx.beginPath();
-      ctx.arc(G.x, G.y, G._ffRadius, 0, Math.PI * 2);
-      ctx.fillStyle = evo ? 'rgba(168,85,247,0.14)' : 'rgba(34,197,94,0.12)';
-      ctx.fill();
-      ctx.lineWidth = evo ? 2.5 : 1.6;
-      ctx.strokeStyle = evo ? 'rgba(216,180,254,0.65)' : 'rgba(74,222,128,0.55)';
-      ctx.stroke();
-    }
-
-    // Molotov fire zones
-    for (const z of G.molotovZones) {
-      ctx.beginPath();
-      ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2);
-      ctx.fillStyle = z.evo ? 'rgba(56,189,248,0.26)' : 'rgba(249,115,22,0.28)';
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = z.evo ? '#7dd3fc' : '#fde047';
-      ctx.stroke();
-    }
-
-    // Orbital Saws
-    if (G._sawState && G._sawState.active) {
-      const st = G._sawState;
-      for (let s = 0; s < st.count; s++) {
-        const sa = st.ang + (s * Math.PI * 2) / st.count;
-        const sx = G.x + Math.cos(sa) * st.r;
-        const sy = G.y + Math.sin(sa) * st.r;
-        ctx.save();
-        ctx.translate(sx, sy);
-        ctx.rotate(G.elapsed * 14);
+    // 2D fallback VFX (rendered in full 3D PBR by models3d_hq.js when WebGL is active)
+    if (!glRenderer) {
+      // Forcefield aura
+      if (G._ffRadius > 0) {
+        const evo = !!G.evos.forcefield;
         ctx.beginPath();
-        ctx.arc(0, 0, st.evo ? 18 : 14, 0, Math.PI * 2);
-        ctx.fillStyle = st.evo ? 'rgba(244,63,94,0.85)' : 'rgba(203,213,225,0.88)';
+        ctx.arc(G.x, G.y, G._ffRadius, 0, Math.PI * 2);
+        ctx.fillStyle = evo ? 'rgba(168,85,247,0.14)' : 'rgba(34,197,94,0.12)';
         ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = st.evo ? '#fde047' : '#38bdf8';
+        ctx.lineWidth = evo ? 2.5 : 1.6;
+        ctx.strokeStyle = evo ? 'rgba(216,180,254,0.65)' : 'rgba(74,222,128,0.55)';
+        ctx.stroke();
+      }
+
+      // Molotov fire zones
+      for (const z of G.molotovZones) {
+        ctx.beginPath();
+        ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2);
+        ctx.fillStyle = z.evo ? 'rgba(56,189,248,0.26)' : 'rgba(249,115,22,0.28)';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = z.evo ? '#7dd3fc' : '#fde047';
+        ctx.stroke();
+      }
+
+      // Orbital Saws
+      if (G._sawState && G._sawState.active) {
+        const st = G._sawState;
+        for (let s = 0; s < st.count; s++) {
+          const sa = st.ang + (s * Math.PI * 2) / st.count;
+          const sx = G.x + Math.cos(sa) * st.r;
+          const sy = G.y + Math.sin(sa) * st.r;
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(G.elapsed * 14);
+          ctx.beginPath();
+          ctx.arc(0, 0, st.evo ? 18 : 14, 0, Math.PI * 2);
+          ctx.fillStyle = st.evo ? 'rgba(244,63,94,0.85)' : 'rgba(203,213,225,0.88)';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = st.evo ? '#fde047' : '#38bdf8';
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Lightning bolts
+      for (const lb of G.lightningBolts) {
+        const alpha = Math.max(0, lb.life / lb.max);
+        ctx.save();
+        ctx.strokeStyle = lb.evo ? `rgba(216,180,254,${alpha})` : `rgba(125,211,252,${alpha})`;
+        ctx.lineWidth = lb.evo ? 4 : 3;
+        ctx.beginPath();
+        ctx.moveTo(lb.x + (Math.random() - 0.5) * 28, lb.y - 260);
+        ctx.lineTo(lb.x + (Math.random() - 0.5) * 34, lb.y - 130);
+        ctx.lineTo(lb.x, lb.y);
         ctx.stroke();
         ctx.restore();
       }
     }
 
-    // Blade plasma swing arcs
+    // Blade plasma swing arcs (2-layer glowing crescent slash)
     for (const ba of G.bladeArcs) {
       const alpha = Math.max(0, ba.life / ba.max);
       ctx.save();
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.arc(ba.x, ba.y, ba.r, ba.ang - ba.arc, ba.ang + ba.arc);
-      ctx.lineWidth = ba.evo ? 18 : 12;
-      ctx.strokeStyle = ba.evo ? `rgba(244,63,94,${alpha * 0.85})` : `rgba(56,189,248,${alpha * 0.85})`;
+      ctx.lineWidth = ba.evo ? 20 : 13;
+      ctx.strokeStyle = ba.evo ? `rgba(244,63,94,${alpha * 0.72})` : `rgba(56,189,248,${alpha * 0.72})`;
       ctx.stroke();
-      ctx.restore();
-    }
-
-    // Lightning bolts
-    for (const lb of G.lightningBolts) {
-      const alpha = Math.max(0, lb.life / lb.max);
-      ctx.save();
-      ctx.strokeStyle = lb.evo ? `rgba(216,180,254,${alpha})` : `rgba(125,211,252,${alpha})`;
-      ctx.lineWidth = lb.evo ? 4 : 3;
       ctx.beginPath();
-      ctx.moveTo(lb.x + (Math.random() - 0.5) * 28, lb.y - 260);
-      ctx.lineTo(lb.x + (Math.random() - 0.5) * 34, lb.y - 130);
-      ctx.lineTo(lb.x, lb.y);
+      ctx.arc(ba.x, ba.y, ba.r, ba.ang - ba.arc * 0.88, ba.ang + ba.arc * 0.88);
+      ctx.lineWidth = ba.evo ? 6 : 4;
+      ctx.strokeStyle = `rgba(255,255,255,${alpha * 0.92})`;
       ctx.stroke();
       ctx.restore();
     }
@@ -1998,11 +2171,27 @@
       }
     }
 
-    // Player HP bar under tank
-    ctx.fillStyle = 'rgba(15,23,42,0.82)';
+    // Player HP bar + On-tank mini XP gauge (and near-level-up readiness arc)
+    const xpRatio = Math.max(0, Math.min(1, G.xp / Math.max(1, G.xpNeed)));
+    if (xpRatio >= 0.82) {
+      const pulse = 0.55 + Math.sin(G.elapsed * 9) * 0.35;
+      ctx.save();
+      ctx.strokeStyle = `rgba(250,204,21,${pulse})`;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(G.x, G.y, 28, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * xpRatio);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.fillStyle = 'rgba(15,23,42,0.84)';
     ctx.fillRect(G.x - 24, G.y + 26, 48, 6);
     ctx.fillStyle = G.hp / G.maxHp > 0.35 ? '#22c55e' : '#ef4444';
     ctx.fillRect(G.x - 24, G.y + 26, 48 * Math.max(0, G.hp / G.maxHp), 6);
+    // Mini XP gauge right under HP bar
+    ctx.fillStyle = 'rgba(15,23,42,0.84)';
+    ctx.fillRect(G.x - 24, G.y + 33, 48, 4);
+    ctx.fillStyle = xpRatio >= 0.8 ? '#facc15' : '#38bdf8';
+    ctx.fillRect(G.x - 24, G.y + 33, 48 * xpRatio, 4);
 
     // Floating damage text
     ctx.font = 'bold 12px sans-serif';
@@ -2020,7 +2209,7 @@
     drawRadarMinimap(G);
   }
 
-  const RADAR_RECT = { w: 184, h: 152, mapH: 132, legendH: 20, x: W - 184 - 14, y: 84 };
+  const RADAR_RECT = { w: 184, h: 152, mapH: 132, legendH: 20, x: W - 184 - 14, y: 94 };
   let radarCacheCanvas = null;
   let radarCacheCtx = null;
   const radarCacheState = { x: 1e9, y: 1e9, wide: false, seed: -1, valid: false };
@@ -2296,7 +2485,13 @@
     if ($('hDash')) $('hDash').textContent = `${G.dashCharges}/${G.maxDash}`;
     if ($('hScrap')) $('hScrap').textContent = `${G.scrap}`;
     if ($('hSyn')) $('hSyn').textContent = `EVO ${Object.keys(G.evos).length}`;
-    if ($('xpfill')) $('xpfill').style.width = `${Math.min(100, (G.xp / G.xpNeed) * 100)}%`;
+    const xpPct = Math.min(100, (G.xp / Math.max(1, G.xpNeed)) * 100);
+    const xpRem = Math.max(0, G.xpNeed - G.xp);
+    if ($('xpfill')) $('xpfill').style.width = `${xpPct}%`;
+    if ($('xpLvBadge')) $('xpLvBadge').textContent = `LV.${G.level}`;
+    if ($('xpReadout')) $('xpReadout').textContent = `다음 특성 선택까지 XP ${G.xp} / ${G.xpNeed} (${Math.floor(xpPct)}%) · 남은 ${xpRem}`;
+    if ($('xpNextBadge')) $('xpNextBadge').textContent = xpPct >= 80 ? `⚡ 곧 LV.${G.level + 1} 특성 선택!` : `⬆ LV.${G.level + 1} 특성 +1`;
+    if ($('xpbar')) $('xpbar').classList.toggle('near-lv', xpPct >= 80);
     if ($('tlfill')) $('tlfill').style.width = `${Math.min(100, (G.elapsed / TOTAL_RUN_SEC) * 100)}%`;
 
     const boss = G.enemies.find(e => e.boss);

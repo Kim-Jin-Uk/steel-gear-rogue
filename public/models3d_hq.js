@@ -1144,19 +1144,47 @@
   //    (Faithfully Modeled from Concept Art Sheets)
   // ===========================================================================
   const GEO = {
-    shellBody: new THREE.CylinderGeometry(0.28, 0.30, 1.05, 12),
-    shellBand: new THREE.CylinderGeometry(0.295, 0.295, 0.20, 12),
-    shellNose: new THREE.ConeGeometry(0.28, 0.62, 12),
-    shellTip: new THREE.CylinderGeometry(0.08, 0.12, 0.14, 10),
-    shellFin: new THREE.BoxGeometry(0.05, 0.36, 0.42),
-    shellFlame: new THREE.ConeGeometry(0.20, 0.85, 8),
-    bulletCase: new THREE.CylinderGeometry(0.11, 0.115, 0.56, 8),
-    bulletNeck: new THREE.CylinderGeometry(0.085, 0.11, 0.14, 8),
-    bulletTip: new THREE.ConeGeometry(0.085, 0.36, 8),
-    bulletTrail: new THREE.ConeGeometry(0.09, 1.15, 6),
-    orbCore: new THREE.IcosahedronGeometry(0.34, 1),
-    orbRing: new THREE.TorusGeometry(0.48, 0.055, 6, 16),
-    orbTail: new THREE.ConeGeometry(0.26, 0.95, 8),
+    projShadow: new THREE.CircleGeometry(0.65, 12),
+    shellBody: new THREE.CylinderGeometry(0.32, 0.34, 1.15, 12),
+    shellBand: new THREE.CylinderGeometry(0.345, 0.345, 0.24, 12),
+    shellNose: new THREE.ConeGeometry(0.32, 0.72, 12),
+    shellTip: new THREE.CylinderGeometry(0.09, 0.14, 0.16, 10),
+    shellFin: new THREE.BoxGeometry(0.06, 0.42, 0.48),
+    shellFlame: new THREE.ConeGeometry(0.24, 1.05, 8),
+    bulletCase: new THREE.CylinderGeometry(0.14, 0.145, 0.68, 8),
+    bulletNeck: new THREE.CylinderGeometry(0.11, 0.14, 0.16, 8),
+    bulletTip: new THREE.ConeGeometry(0.11, 0.44, 8),
+    bulletTrail: new THREE.ConeGeometry(0.12, 1.45, 6),
+    missileBody: new THREE.CylinderGeometry(0.24, 0.25, 1.55, 12),
+    missileNose: new THREE.ConeGeometry(0.24, 0.68, 12),
+    missileBand: new THREE.CylinderGeometry(0.262, 0.262, 0.20, 12),
+    missileFin: new THREE.BoxGeometry(0.055, 0.48, 0.52),
+    missileCanard: new THREE.BoxGeometry(0.045, 0.28, 0.26),
+    missileNozzle: new THREE.CylinderGeometry(0.18, 0.24, 0.22, 10),
+    missileFlame: new THREE.ConeGeometry(0.20, 1.15, 8),
+    missileSmoke: new THREE.DodecahedronGeometry(0.24, 0),
+    drillCone: new THREE.ConeGeometry(0.36, 1.38, 8),
+    drillCore: new THREE.CylinderGeometry(0.28, 0.32, 0.72, 8),
+    drillRing1: new THREE.TorusGeometry(0.33, 0.055, 6, 14),
+    drillRing2: new THREE.TorusGeometry(0.24, 0.05, 6, 14),
+    drillRing3: new THREE.TorusGeometry(0.15, 0.045, 6, 12),
+    drillFin: new THREE.BoxGeometry(0.06, 0.38, 0.42),
+    chakramHub: new THREE.CylinderGeometry(0.42, 0.46, 0.24, 12),
+    chakramCore: new THREE.TorusGeometry(0.76, 0.085, 8, 20),
+    chakramBlade: new THREE.BoxGeometry(0.95, 0.09, 0.24),
+    chakramEdge: new THREE.BoxGeometry(0.98, 0.06, 0.11),
+    sawDisc: new THREE.CylinderGeometry(0.92, 0.92, 0.14, 16),
+    sawHub: new THREE.CylinderGeometry(0.34, 0.38, 0.28, 10),
+    sawRim: new THREE.TorusGeometry(0.95, 0.075, 8, 24),
+    sawTooth: new THREE.ConeGeometry(0.17, 0.42, 4),
+    flameCone: new THREE.ConeGeometry(0.28, 0.95, 6),
+    ffDome: new THREE.SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.46),
+    ffRing: new THREE.TorusGeometry(1, 0.032, 8, 36),
+    boltSeg: new THREE.CylinderGeometry(0.16, 0.20, 1, 6),
+    boltRing: new THREE.TorusGeometry(1.15, 0.11, 6, 20),
+    orbCore: new THREE.IcosahedronGeometry(0.38, 1),
+    orbRing: new THREE.TorusGeometry(0.54, 0.06, 6, 16),
+    orbTail: new THREE.ConeGeometry(0.28, 1.05, 8),
     expCore: new THREE.IcosahedronGeometry(0.62, 1),
     expPuff: new THREE.IcosahedronGeometry(0.50, 1),
     expSmoke: new THREE.DodecahedronGeometry(0.46, 0),
@@ -1168,6 +1196,7 @@
     beamOuter: new THREE.CylinderGeometry(0.75, 0.95, 18, 14),
     beamRing: new THREE.TorusGeometry(1.45, 0.12, 8, 24)
   };
+  const PROJ_SHADOW_MAT = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.34, depthWrite: false });
 
   function createCrescentGeo() {
     const shape = new THREE.Shape();
@@ -1182,51 +1211,130 @@
   }
   GEO.crescent = createCrescentGeo();
 
-  // 8.1 Heavy Military Artillery HE Shell
+  // 8.1 Heavy Military Artillery HE Shell (3D Spinning Warhead + Drop Shadow)
   function createShellProjectile(boosted = false) {
     const root = new THREE.Group();
-    addMesh(root, GEO.shellBody, MATS.brassShell, 0, 0, -0.10, Math.PI / 2);
-    addMesh(root, GEO.shellBand, MATS.hazard, 0, 0, 0.28, Math.PI / 2);
-    addMesh(root, GEO.shellNose, boosted ? MATS.violetGlow : MATS.oliveCamo, 0, 0, 0.72, Math.PI / 2);
-    addMesh(root, GEO.shellTip, MATS.gunmetal, 0, 0, 1.04, Math.PI / 2);
+    const shadow = addMesh(root, GEO.projShadow, PROJ_SHADOW_MAT, 0, -1.45, 0, -Math.PI / 2);
+    shadow.scale.set(0.95, 1.55, 1);
+    const spinBody = new THREE.Group();
+    root.add(spinBody);
+    addMesh(spinBody, GEO.shellBody, MATS.brassShell, 0, 0, -0.10, Math.PI / 2);
+    addMesh(spinBody, GEO.shellBand, MATS.hazard, 0, 0, 0.30, Math.PI / 2);
+    addMesh(spinBody, GEO.shellNose, boosted ? MATS.violetGlow : MATS.oliveCamo, 0, 0, 0.80, Math.PI / 2);
+    addMesh(spinBody, GEO.shellTip, MATS.gunmetal, 0, 0, 1.18, Math.PI / 2);
     for (let i = 0; i < 4; i++) {
       const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-      addMesh(root, GEO.shellFin, MATS.oliveDark, Math.cos(a) * 0.32, Math.sin(a) * 0.32, -0.52, 0, 0, a);
+      addMesh(spinBody, GEO.shellFin, MATS.oliveDark, Math.cos(a) * 0.36, Math.sin(a) * 0.36, -0.58, 0, 0, a);
     }
-    const flame = addMesh(root, GEO.shellFlame, boosted ? MATS.violetGlow : MATS.flameGlow, 0, 0, -1.04, -Math.PI / 2);
-    root.userData = { flames: [flame] };
+    const flame = addMesh(spinBody, GEO.shellFlame, boosted ? MATS.violetGlow : MATS.flameGlow, 0, 0, -1.16, -Math.PI / 2);
+    root.userData = { flames: [flame], spinBody, spinRoll: 10, shadow };
     return root;
   }
 
-  // 8.2 Armor-Piercing Gatling Tracer Bullet
+  // 8.2 Armor-Piercing Gatling / Ally Tracer Bullet (3D Cased Round + Drop Shadow)
   function createBulletProjectile(kind = 'mg', boosted = false) {
     const root = new THREE.Group();
+    const shadow = addMesh(root, GEO.projShadow, PROJ_SHADOW_MAT, 0, -1.45, 0, -Math.PI / 2);
+    shadow.scale.set(0.55, 1.15, 1);
     const glowMat = boosted ? MATS.violetGlow : (kind === 'ally' ? MATS.emeraldGlow : MATS.tracerGold);
-    addMesh(root, GEO.bulletCase, MATS.brassShell, 0, 0, -0.08, Math.PI / 2);
-    addMesh(root, GEO.bulletNeck, MATS.copper, 0, 0, 0.26, Math.PI / 2);
-    addMesh(root, GEO.bulletTip, glowMat, 0, 0, 0.50, Math.PI / 2);
-    const flame = addMesh(root, GEO.bulletTrail, glowMat, 0, 0, -0.90, -Math.PI / 2);
-    root.userData = { flames: [flame] };
+    addMesh(root, GEO.bulletCase, MATS.brassShell, 0, 0, -0.10, Math.PI / 2);
+    addMesh(root, GEO.bulletNeck, MATS.copper, 0, 0, 0.30, Math.PI / 2);
+    addMesh(root, GEO.bulletTip, glowMat, 0, 0, 0.60, Math.PI / 2);
+    const flame = addMesh(root, GEO.bulletTrail, glowMat, 0, 0, -1.08, -Math.PI / 2);
+    root.userData = { flames: [flame], shadow };
+    return root;
+  }
+
+  // 8.2b Finned Tactical Homing Missile (3D Fuselage + Canards + Exhaust Plume + Shadow)
+  function createHomingMissile3D(boosted = false) {
+    const root = new THREE.Group();
+    const shadow = addMesh(root, GEO.projShadow, PROJ_SHADOW_MAT, 0, -1.45, 0, -Math.PI / 2);
+    shadow.scale.set(0.95, 2.0, 1);
+    const spinBody = new THREE.Group();
+    root.add(spinBody);
+    addMesh(spinBody, GEO.missileBody, MATS.warheadWhite, 0, 0, 0, Math.PI / 2);
+    addMesh(spinBody, GEO.missileBand, boosted ? MATS.violetGlow : MATS.hazard, 0, 0, 0.42, Math.PI / 2);
+    addMesh(spinBody, GEO.missileNose, boosted ? MATS.violetGlow : MATS.empCrimson, 0, 0, 1.08, Math.PI / 2);
+    addMesh(spinBody, GEO.missileNozzle, MATS.gunmetal, 0, 0, -0.86, Math.PI / 2);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+      addMesh(spinBody, GEO.missileFin, boosted ? MATS.xenoIndigo : MATS.empCrimson, Math.cos(a) * 0.34, Math.sin(a) * 0.34, -0.60, 0, 0, a);
+      addMesh(spinBody, GEO.missileCanard, MATS.gunmetal, Math.cos(a) * 0.28, Math.sin(a) * 0.28, 0.56, 0, 0, a);
+    }
+    const flame = addMesh(spinBody, GEO.missileFlame, boosted ? MATS.violetGlow : MATS.flameGlow, 0, 0, -1.48, -Math.PI / 2);
+    const smoke1 = addMesh(root, GEO.missileSmoke, MATS.smokeDark, 0, 0.04, -2.05);
+    const smoke2 = addMesh(root, GEO.missileSmoke, MATS.smokeDark, 0.06, 0.08, -2.55);
+    smoke2.scale.setScalar(1.32);
+    root.userData = { flames: [flame], smokePuffs: [smoke1, smoke2], spinBody, spinRoll: 4.5, shadow };
+    return root;
+  }
+
+  // 8.2c Corkscrew Armor-Piercing Rail-Drill (3D Fluted Cone + Helical Rings)
+  function createRailDrill3D(boosted = false) {
+    const root = new THREE.Group();
+    const shadow = addMesh(root, GEO.projShadow, PROJ_SHADOW_MAT, 0, -1.45, 0, -Math.PI / 2);
+    shadow.scale.set(0.85, 1.75, 1);
+    const spinBody = new THREE.Group();
+    root.add(spinBody);
+    const glowMat = boosted ? MATS.violetGlow : MATS.cyanGlow;
+    addMesh(spinBody, GEO.drillCore, MATS.gunmetal, 0, 0, -0.42, Math.PI / 2);
+    addMesh(spinBody, GEO.drillCone, MATS.steelLight, 0, 0, 0.58, Math.PI / 2);
+    addMesh(spinBody, GEO.drillRing1, glowMat, 0, 0, 0.14);
+    addMesh(spinBody, GEO.drillRing2, glowMat, 0, 0, 0.52);
+    addMesh(spinBody, GEO.drillRing3, MATS.whiteHot, 0, 0, 0.88);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      addMesh(spinBody, GEO.drillFin, MATS.oliveDark, Math.cos(a) * 0.34, Math.sin(a) * 0.34, -0.64, 0, 0, a);
+    }
+    const flame = addMesh(spinBody, GEO.shellFlame, glowMat, 0, 0, -1.24, -Math.PI / 2);
+    root.userData = { flames: [flame], spinBody, spinRoll: 24, shadow };
+    return root;
+  }
+
+  // 8.2d 3D Spinning Energy Chakram Gyro-Boomerang
+  function createGyroBoomerang3D(boosted = false) {
+    const root = new THREE.Group();
+    const shadow = addMesh(root, GEO.projShadow, PROJ_SHADOW_MAT, 0, -1.45, 0, -Math.PI / 2);
+    shadow.scale.set(1.45, 1.45, 1);
+    const rotor = new THREE.Group();
+    root.add(rotor);
+    const glowMat = boosted ? MATS.crimsonCore : MATS.cyanGlow;
+    addMesh(rotor, GEO.chakramHub, MATS.gunmetal, 0, 0, 0);
+    addMesh(rotor, GEO.chakramCore, glowMat, 0, 0.04, 0, Math.PI / 2);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      const arm = new THREE.Group();
+      arm.rotation.y = a;
+      addMesh(arm, GEO.chakramBlade, MATS.steelLight, 0.72, 0.02, 0.18, 0, -0.32, 0);
+      addMesh(arm, GEO.chakramEdge, glowMat, 0.76, 0.05, 0.28, 0, -0.32, 0);
+      rotor.add(arm);
+    }
+    root.userData = { rotors: [rotor], shadow };
     return root;
   }
 
   // 8.3 Cyan Plasma Crescent Sword Wave
   function createWaveProjectile(boosted = false) {
     const root = new THREE.Group();
+    const shadow = addMesh(root, GEO.projShadow, PROJ_SHADOW_MAT, 0, -1.45, 0, -Math.PI / 2);
+    shadow.scale.set(1.35, 0.85, 1);
     const outer = addMesh(root, GEO.crescent, boosted ? MATS.violetGlow : MATS.cyanGlow, 0, 0, 0);
-    const inner = addMesh(root, GEO.crescent, MATS.whiteHot, 0, 0.04, 0.08);
+    const inner = addMesh(root, GEO.crescent, MATS.whiteHot, 0, 0.05, 0.08);
     inner.scale.set(0.76, 0.72, 0.76);
-    root.userData = { outer };
+    root.userData = { outer, shadow };
     return root;
   }
 
-  // 8.4 Enemy Crimson Plasma Energy Orb
+  // 8.4 Enemy Crimson Plasma Energy Orb (3D Dual-Gyro Core + Drop Shadow)
   function createEnemyOrbProjectile() {
     const root = new THREE.Group();
+    const shadow = addMesh(root, GEO.projShadow, PROJ_SHADOW_MAT, 0, -1.45, 0, -Math.PI / 2);
+    shadow.scale.set(0.75, 0.75, 1);
     const core = addMesh(root, GEO.orbCore, MATS.crimsonCore, 0, 0, 0);
     const ring1 = addMesh(root, GEO.orbRing, MATS.empRedGlow, 0, 0, 0, 0.65, 0.35, 0);
-    addMesh(root, GEO.orbTail, MATS.empRedGlow, 0, 0, -0.58, -Math.PI / 2);
-    root.userData = { spinCore: core, ring1 };
+    const ring2 = addMesh(root, GEO.orbRing, MATS.tracerGold, 0, 0, 0, -0.55, 0, 0.65);
+    addMesh(root, GEO.orbTail, MATS.empRedGlow, 0, 0, -0.62, -Math.PI / 2);
+    root.userData = { spinCore: core, ring1, ring2, shadow };
     return root;
   }
 
@@ -1454,6 +1562,88 @@
     return root;
   }
 
+  // 8.11 3D Serrated Orbital Saw Blade Satellite
+  function createOrbitalSaw3D(evo = false) {
+    const root = new THREE.Group();
+    const shadow = addMesh(root, GEO.projShadow, PROJ_SHADOW_MAT, 0, -1.25, 0, -Math.PI / 2);
+    shadow.scale.set(1.6, 1.6, 1);
+    const rotor = new THREE.Group();
+    root.add(rotor);
+    addMesh(rotor, GEO.sawDisc, evo ? MATS.empCrimson : MATS.steelLight, 0, 0, 0);
+    addMesh(rotor, GEO.sawHub, MATS.gunmetal, 0, 0.05, 0);
+    addMesh(rotor, GEO.sawRim, evo ? MATS.goldCore : MATS.cyanGlow, 0, 0.02, 0, Math.PI / 2);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      addMesh(rotor, GEO.sawTooth, evo ? MATS.tracerGold : MATS.steelLight, Math.cos(a) * 1.05, 0.01, Math.sin(a) * 1.05, Math.PI / 2, 0, -a - 0.35);
+    }
+    root.userData = { rotors: [rotor], shadow };
+    return root;
+  }
+
+  // 8.12 3D Volumetric Napalm / Blue-Hellfire Zone
+  function createMolotovZone3D(evo = false) {
+    const root = new THREE.Group();
+    const baseMat = new THREE.MeshBasicMaterial({ color: evo ? 0x0284c7 : 0x7c2d12, transparent: true, opacity: 0.42, depthWrite: false });
+    const ringMat = new THREE.MeshBasicMaterial({ color: evo ? 0x38bdf8 : 0xf97316, transparent: true, opacity: 0.78, depthWrite: false, blending: THREE.AdditiveBlending });
+    const flameMat = evo ? MATS.cyanGlow : MATS.fireOrange;
+    const tipMat = evo ? MATS.whiteHot : MATS.fireYellow;
+    addMesh(root, new THREE.CircleGeometry(1, 20), baseMat, 0, 0.05, 0, -Math.PI / 2);
+    addMesh(root, new THREE.RingGeometry(0.84, 1.0, 24), ringMat, 0, 0.08, 0, -Math.PI / 2);
+    const tongues = [];
+    const offsets = [[0, 0], [0.46, 0.28], [-0.44, 0.32], [0.36, -0.45], [-0.42, -0.36], [0.64, -0.05], [-0.62, 0.06]];
+    offsets.forEach(([ox, oz], idx) => {
+      const m = addMesh(root, GEO.flameCone, idx % 2 === 0 ? flameMat : tipMat, ox, 0.35, oz);
+      m.scale.set(0.42, 0.55 + (idx % 3) * 0.16, 0.42);
+      tongues.push({ mesh: m, phase: idx * 1.15, baseScaleY: 0.55 + (idx % 3) * 0.16 });
+    });
+    root.userData = { tongues, baseMat, ringMat };
+    return root;
+  }
+
+  // 8.13 3D Geodesic Forcefield Dome
+  function createForcefield3D(evo = false) {
+    const root = new THREE.Group();
+    const col = evo ? 0xc084fc : 0x4ade80;
+    const domeMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: evo ? 0.16 : 0.13, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+    const wireMat = new THREE.MeshBasicMaterial({ color: evo ? 0xe879f9 : 0x86efac, wireframe: true, transparent: true, opacity: evo ? 0.30 : 0.24, depthWrite: false, blending: THREE.AdditiveBlending });
+    const ringMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.72, depthWrite: false, blending: THREE.AdditiveBlending });
+    const dome = addMesh(root, GEO.ffDome, domeMat, 0, 0.02, 0);
+    const wire = addMesh(root, GEO.ffDome, wireMat, 0, 0.03, 0);
+    const ring = addMesh(root, GEO.ffRing, ringMat, 0, 0.05, 0, Math.PI / 2);
+    root.userData = { dome, wire, ring, domeMat, wireMat, ringMat };
+    return root;
+  }
+
+  // 8.14 3D Jagged Sky-to-Ground Tesla Lightning Bolt
+  function createLightningBolt3D(evo = false) {
+    const root = new THREE.Group();
+    const mat = new THREE.MeshBasicMaterial({ color: evo ? 0xe879f9 : 0x7dd3fc, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending });
+    const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.98, depthWrite: false });
+    const pts = [
+      [0, 0, 0],
+      [(Math.random() - 0.5) * 1.4, 3.2, (Math.random() - 0.5) * 1.4],
+      [(Math.random() - 0.5) * 2.2, 7.0, (Math.random() - 0.5) * 2.2],
+      [(Math.random() - 0.5) * 1.8, 11.4, (Math.random() - 0.5) * 1.8],
+      [(Math.random() - 0.5) * 2.4, 16.0, (Math.random() - 0.5) * 2.4]
+    ];
+    const up = new THREE.Vector3(0, 1, 0);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = new THREE.Vector3(pts[i][0], pts[i][1], pts[i][2]);
+      const b = new THREE.Vector3(pts[i + 1][0], pts[i + 1][1], pts[i + 1][2]);
+      const dir = new THREE.Vector3().subVectors(b, a);
+      const len = dir.length() || 1;
+      const mid = new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5);
+      const seg = new THREE.Mesh(GEO.boltSeg, i % 2 === 0 ? mat : coreMat);
+      seg.position.copy(mid);
+      seg.scale.set(evo ? 1.35 : 1.0, len, evo ? 1.35 : 1.0);
+      seg.quaternion.setFromUnitVectors(up, dir.normalize());
+      root.add(seg);
+    }
+    const ring = addMesh(root, GEO.boltRing, mat, 0, 0.12, 0, Math.PI / 2);
+    root.userData = { mat, coreMat, ring };
+    return root;
+  }
+
   function animateModel(obj, dt, time, hullAng, turAng, opts = {}) {
     const ud = obj.userData || {};
     if (hullAng !== undefined && !ud.bob) {
@@ -1479,6 +1669,16 @@
           mt.mesh.position.y = mt.baseY + Math.sin(time * 3.2 + mt.baseA * 2) * 0.25;
         }
       }
+    }
+    if (ud.spinBody && ud.spinRoll) {
+      ud.spinBody.rotation.z += dt * ud.spinRoll;
+    }
+    if (ud.smokePuffs) {
+      ud.smokePuffs.forEach((sm, idx) => {
+        const p = 0.78 + Math.sin(time * 22 + idx * 2.1) * 0.28;
+        sm.scale.setScalar((idx === 0 ? 0.95 : 1.3) * p);
+        sm.rotation.y += dt * 4;
+      });
     }
     if (ud.flames) {
       const pulse = (opts.dashActive ? 1.85 : 1.0) * (0.88 + Math.sin(time * 28) * 0.22);
@@ -1604,6 +1804,11 @@
       this.orbMap = new Map();
       this.chestMap = new Map();
       this.fxMap = new Map();
+      this.sawMap = new Map();
+      this.molotovMap = new Map();
+      this.boltMap = new Map();
+      this.forcefieldMesh = null;
+      this.forcefieldEvo = null;
       this.envStageKey = '';
       this._nextId = 1;
 
@@ -1621,6 +1826,7 @@
 
     clear() {
       if (this.playerMesh) { this.scene.remove(this.playerMesh); this.playerMesh = null; this.playerKey = ''; }
+      if (this.forcefieldMesh) { this.scene.remove(this.forcefieldMesh); this.forcefieldMesh = null; this.forcefieldEvo = null; }
       this._clearMap(this.entityMap);
       this._clearMap(this.envMap);
       this._clearMap(this.allyMap);
@@ -1630,6 +1836,9 @@
       this._clearMap(this.orbMap);
       this._clearMap(this.chestMap);
       this._clearMap(this.fxMap);
+      this._clearMap(this.sawMap);
+      this._clearMap(this.molotovMap);
+      this._clearMap(this.boltMap);
       this._clearMap(this.bridgeMap);
       this._clearMap(this.poiMap);
       this.envStageKey = '';
@@ -1864,28 +2073,42 @@
         if (!seenAllies.has(id)) { this.scene.remove(obj); this.allyMap.delete(id); }
       }
 
-      // 4. Sync Player 3D Projectiles
+      // 4. Sync Player 3D Projectiles (All Dedicated 3D PBR Models + Drop Shadows)
       const seenBullets = new Set();
       for (let i = 0; i < G.bullets.length; i++) {
         const bl = G.bullets[i];
         if (!bl._gid) bl._gid = this._nextId++;
         const bx = (bl.x - cX) - halfW, bz = (bl.y - cY) - halfH;
-        if (Math.abs(bx) > halfW + 75 || Math.abs(bz) > halfH + 75) continue;
+        if (Math.abs(bx) > halfW + 85 || Math.abs(bz) > halfH + 85) continue;
         seenBullets.add(bl._gid);
         let obj = this.bulletMap.get(bl._gid);
         if (!obj) {
-          if (bl.kind === 'kamikaze' || bl.kind === 'missile') {
+          let sc = 9.4;
+          if (bl.kind === 'missile') {
+            obj = createHomingMissile3D(!!bl.boosted);
+            sc = bl.boosted ? 12.2 : 10.4;
+          } else if (bl.kind === 'kamikaze') {
             obj = createKamikazeDrone();
-            obj.scale.setScalar(bl.boosted ? 9.2 : 7.8);
-          } else if (bl.wave || bl.kind === 'wave' || bl.kind === 'boomerang') {
+            sc = bl.boosted ? 9.5 : 8.2;
+          } else if (bl.kind === 'drill') {
+            obj = createRailDrill3D(!!bl.boosted);
+            sc = bl.boosted ? 11.8 : 9.8;
+          } else if (bl.kind === 'boomerang') {
+            obj = createGyroBoomerang3D(!!bl.boosted);
+            sc = bl.boosted ? 13.0 : 10.6;
+          } else if (bl.wave || bl.kind === 'wave') {
             obj = createWaveProjectile(!!bl.boosted);
-            obj.scale.setScalar(Math.max(9.5, (bl.r || 13) * 0.88));
+            sc = Math.max(10.5, (bl.r || 15) * 0.92);
           } else if (bl.kind === 'shell' || bl.aoe > 0) {
             obj = createShellProjectile(!!bl.boosted);
-            obj.scale.setScalar(Math.max(7.2, (bl.r || 7) * 1.05));
+            sc = Math.max(9.2, (bl.r || 8) * 1.18);
           } else {
             obj = createBulletProjectile(bl.kind || 'mg', !!bl.boosted);
-            obj.scale.setScalar(bl.boosted ? 9.2 : 7.6);
+            sc = bl.boosted ? 10.8 : 9.4;
+          }
+          obj.scale.setScalar(sc);
+          if (obj.userData && obj.userData.shadow) {
+            obj.userData.shadow.position.y = -15.5 / sc;
           }
           this.scene.add(obj);
           this.bulletMap.set(bl._gid, obj);
@@ -1893,8 +2116,8 @@
         const bh = getEntityHeight(bl.x, bl.y, seed);
         const ang = Math.atan2(bl.vy, bl.vx);
         obj.position.set(bx, bh + 16, bz);
-        obj.rotation.y = bl.kind === 'boomerang' ? (time * 16) : (Math.PI / 2 - ang);
-        if (obj.userData && obj.userData.flames) animateModel(obj, dt, time, undefined, undefined, {});
+        obj.rotation.y = bl.kind === 'boomerang' ? 0 : (Math.PI / 2 - ang);
+        animateModel(obj, dt, time, undefined, undefined, {});
       }
       for (const [id, obj] of this.bulletMap.entries()) {
         if (!seenBullets.has(id)) { this.scene.remove(obj); this.bulletMap.delete(id); }
@@ -2075,6 +2298,118 @@
         if (!seenFx.has(id)) { this.scene.remove(obj); this.fxMap.delete(id); }
       }
 
+      // 8.5 Sync 3D Orbital Saws, Molotov Fire Craters, Forcefield Dome & Lightning Bolts
+      const seenSaws = new Set();
+      if (G._sawState && G._sawState.active) {
+        const st = G._sawState;
+        for (let s = 0; s < st.count; s++) {
+          const key = `${s}_${st.evo ? 1 : 0}`;
+          seenSaws.add(key);
+          let obj = this.sawMap.get(key);
+          if (!obj) {
+            obj = createOrbitalSaw3D(!!st.evo);
+            const sc = st.evo ? 16.5 : 13.2;
+            obj.scale.setScalar(sc);
+            if (obj.userData && obj.userData.shadow) obj.userData.shadow.position.y = -15 / sc;
+            this.scene.add(obj);
+            this.sawMap.set(key, obj);
+          }
+          const sa = st.ang + (s * Math.PI * 2) / st.count;
+          const sx = G.x + Math.cos(sa) * st.r;
+          const sy = G.y + Math.sin(sa) * st.r;
+          const sh = getEntityHeight(sx, sy, seed);
+          obj.position.set((sx - cX) - halfW, sh + 15, (sy - cY) - halfH);
+          animateModel(obj, dt, time, undefined, undefined, {});
+        }
+      }
+      for (const [k, obj] of this.sawMap.entries()) {
+        if (!seenSaws.has(k)) { this.scene.remove(obj); this.sawMap.delete(k); }
+      }
+
+      const seenZones = new Set();
+      if (G.molotovZones && G.molotovZones.length) {
+        for (let i = 0; i < G.molotovZones.length; i++) {
+          const z = G.molotovZones[i];
+          if (!z._gid) z._gid = this._nextId++;
+          const zx = (z.x - cX) - halfW, zz = (z.y - cY) - halfH;
+          if (Math.abs(zx) > halfW + z.r + 40 || Math.abs(zz) > halfH + z.r + 40) continue;
+          seenZones.add(z._gid);
+          let obj = this.molotovMap.get(z._gid);
+          if (!obj) {
+            obj = createMolotovZone3D(!!z.evo);
+            this.scene.add(obj);
+            this.molotovMap.set(z._gid, obj);
+          }
+          const zh = getEntityHeight(z.x, z.y, seed);
+          obj.position.set(zx, zh + 1.2, zz);
+          obj.scale.set(z.r, Math.max(24, z.r * 0.45), z.r);
+          const fade = Math.min(1, z.life / 0.65);
+          const ud = obj.userData;
+          if (ud) {
+            ud.baseMat.opacity = 0.40 * fade;
+            ud.ringMat.opacity = (0.65 + Math.sin(time * 9 + i) * 0.16) * fade;
+            for (const tg of ud.tongues) {
+              const flick = 0.72 + Math.sin(time * 16 + tg.phase) * 0.34;
+              tg.mesh.scale.y = tg.baseScaleY * flick * fade;
+              tg.mesh.rotation.y += dt * 3.5;
+            }
+          }
+        }
+      }
+      for (const [k, obj] of this.molotovMap.entries()) {
+        if (!seenZones.has(k)) { this.scene.remove(obj); this.molotovMap.delete(k); }
+      }
+
+      if (G._ffRadius > 0) {
+        const evo = !!(G.evos && G.evos.forcefield);
+        if (!this.forcefieldMesh || this.forcefieldEvo !== evo) {
+          if (this.forcefieldMesh) this.scene.remove(this.forcefieldMesh);
+          this.forcefieldMesh = createForcefield3D(evo);
+          this.forcefieldEvo = evo;
+          this.scene.add(this.forcefieldMesh);
+        }
+        const ffR = G._ffRadius;
+        this.forcefieldMesh.position.set(px, ph + 1, pz);
+        this.forcefieldMesh.scale.set(ffR, Math.min(82, ffR * 0.42), ffR);
+        this.forcefieldMesh.rotation.y = time * (evo ? 0.85 : 0.45);
+        const pulse = 0.85 + Math.sin(time * 5.2) * 0.15;
+        if (this.forcefieldMesh.userData) {
+          this.forcefieldMesh.userData.domeMat.opacity = (evo ? 0.16 : 0.12) * pulse;
+          this.forcefieldMesh.userData.wireMat.opacity = (evo ? 0.30 : 0.22) * pulse;
+        }
+      } else if (this.forcefieldMesh) {
+        this.scene.remove(this.forcefieldMesh);
+        this.forcefieldMesh = null;
+        this.forcefieldEvo = null;
+      }
+
+      const seenBolts = new Set();
+      if (G.lightningBolts && G.lightningBolts.length) {
+        for (let i = 0; i < G.lightningBolts.length; i++) {
+          const lb = G.lightningBolts[i];
+          if (!lb._gid) lb._gid = this._nextId++;
+          seenBolts.add(lb._gid);
+          let obj = this.boltMap.get(lb._gid);
+          if (!obj) {
+            obj = createLightningBolt3D(!!lb.evo);
+            obj.scale.setScalar(16);
+            this.scene.add(obj);
+            this.boltMap.set(lb._gid, obj);
+          }
+          const lh = getEntityHeight(lb.x, lb.y, seed);
+          obj.position.set((lb.x - cX) - halfW, lh, (lb.y - cY) - halfH);
+          const alpha = Math.max(0, lb.life / (lb.max || 0.24));
+          if (obj.userData) {
+            obj.userData.mat.opacity = 0.95 * alpha;
+            obj.userData.coreMat.opacity = alpha;
+            obj.userData.ring.scale.setScalar(0.8 + (1 - alpha) * 1.4);
+          }
+        }
+      }
+      for (const [k, obj] of this.boltMap.entries()) {
+        if (!seenBolts.has(k)) { this.scene.remove(obj); this.boltMap.delete(k); }
+      }
+
       this.renderer.render(this.scene, this.camera);
     }
   }
@@ -2121,6 +2456,9 @@
     createPrismPylon,
     createShellProjectile,
     createBulletProjectile,
+    createHomingMissile3D,
+    createRailDrill3D,
+    createGyroBoomerang3D,
     createWaveProjectile,
     createEnemyOrbProjectile,
     createAllyDrone,
@@ -2130,6 +2468,10 @@
     createExplosion3D,
     animateExplosion3D,
     createOrbitalBeam3D,
+    createOrbitalSaw3D,
+    createMolotovZone3D,
+    createForcefield3D,
+    createLightningBolt3D,
     animateModel,
     exportGroupToOBJ,
     GameRenderer
