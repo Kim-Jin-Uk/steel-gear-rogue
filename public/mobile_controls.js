@@ -41,9 +41,9 @@
   fitStage();
 
   const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
-  let touchEnabled = localStorage.getItem('sgr_touch_on') !== null
-    ? localStorage.getItem('sgr_touch_on') === '1'
-    : isTouch;
+  let savedTouch = null;
+  try { savedTouch = localStorage.getItem('sgr_touch_on'); } catch (_) {}
+  let touchEnabled = savedTouch !== null ? savedTouch === '1' : isTouch;
 
   const layer = document.createElement('div');
   layer.id = 'sgrMobileLayer';

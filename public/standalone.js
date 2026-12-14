@@ -1,5 +1,7 @@
 (() => {
   'use strict';
+  if (window.__SGR_STANDALONE_LOADED__) return;
+  window.__SGR_STANDALONE_LOADED__ = true;
 
   // ===========================================================================
   // Steel Gear Rogue v2.0
@@ -1786,9 +1788,35 @@
       glRenderer.syncAndRender(G, dt, G.elapsed, evoCount > 0 ? 1 : 0, G.st.alien, camX, camY);
       ctx.clearRect(0, 0, W, H);
     } else {
-      // Clean 2D fallback if WebGL is unavailable
+      // Full 2D/2.5D fallback when WebGL is unavailable
       ctx.fillStyle = G.st.alien ? '#19142b' : '#213022';
       ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      ctx.translate(-camX, -camY);
+      const gx0 = Math.floor(camX / 80) * 80, gy0 = Math.floor(camY / 80) * 80;
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 1;
+      for (let gx = gx0; gx < camX + W + 80; gx += 80) { ctx.beginPath(); ctx.moveTo(gx, camY); ctx.lineTo(gx, camY + H); ctx.stroke(); }
+      for (let gy = gy0; gy < camY + H + 80; gy += 80) { ctx.beginPath(); ctx.moveTo(camX, gy); ctx.lineTo(camX + W, gy); ctx.stroke(); }
+      for (const o of G.orbs) { ctx.fillStyle = o.big ? '#fbbf24' : '#38bdf8'; ctx.beginPath(); ctx.arc(o.x, o.y, o.big ? 6 : 4, 0, Math.PI * 2); ctx.fill(); }
+      for (const ch of G.chests) { ctx.fillStyle = '#f59e0b'; ctx.fillRect(ch.x - 14, ch.y - 11, 28, 22); }
+      for (const b of G.bullets) { ctx.fillStyle = b.boosted ? '#c084fc' : '#fde047'; ctx.beginPath(); ctx.arc(b.x, b.y, Math.max(3, b.r * 0.65), 0, Math.PI * 2); ctx.fill(); }
+      for (const eb of G.eBullets) { ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(eb.x, eb.y, 5, 0, Math.PI * 2); ctx.fill(); }
+      for (const e of G.enemies) {
+        if (window.SGR3D && window.SGR3D.drawEnemy) {
+          window.SGR3D.drawEnemy(ctx, e.x, e.y, e.model || 'empire', e.ang || 0, e.turAng || 0, e.scale || 7, G.elapsed, false, false);
+        } else {
+          ctx.fillStyle = e.boss ? '#f43f5e' : '#ef4444'; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      if (window.SGR3D && window.SGR3D.drawPlayer) {
+        const mode = (G.ch && G.ch.mode) ? G.ch.mode : 'cannon';
+        const tur = mode === 'blade' ? (G.bladeAng || 0) : (mode === 'command' ? (G.radarAng || 0) : (G.turAng || 0));
+        window.SGR3D.drawPlayer(ctx, G.x, G.y, mode, G.ang || 0, tur, Object.keys(G.evos).length > 0 ? 1 : 0, G.dashActive > 0, G.elapsed);
+      } else {
+        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(G.x, G.y, 18, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
     }
 
     ctx.save();
@@ -1928,13 +1956,20 @@
     ctx.fillStyle = 'rgba(10,16,28,0.84)';
     ctx.strokeStyle = 'rgba(56,189,248,0.55)';
     ctx.lineWidth = 1.5;
+    const rr = (x, y, w, h, r) => {
+      if (typeof ctx.roundRect === 'function') { ctx.roundRect(x, y, w, h, r); return; }
+      ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+    };
     ctx.beginPath();
-    ctx.roundRect(mx, my, mw, mh, 8);
+    rr(mx, my, mw, mh, 8);
     ctx.fill();
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.roundRect(mx + 1, my + 1, mw - 2, mh - 2, 7);
+    rr(mx + 1, my + 1, mw - 2, mh - 2, 7);
     ctx.clip();
 
     const cx = mx + mw / 2, cy = my + mh / 2;
