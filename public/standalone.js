@@ -42,7 +42,9 @@
     getTerrainHeight: () => 0,
     getEntityHeight: () => 0,
     getTerrainInfo: () => ({ h: 0, slope: 0, zone: 'plain', label: '🌿 평원', onBridge: false, inRiver: false, spdMult: 1, dmgMult: 1 }),
-    getNearestRiverInfo: () => ({ dist: 9999, inRiver: false, onBridge: false, riverY: 0 })
+    getNearestRiverInfo: () => ({ dist: 9999, inRiver: false, onBridge: false, riverY: 0 }),
+    getSectorLabel: () => '중앙 기점',
+    getOpenWorldPoisInRange: () => []
   };
 
   let glRenderer = null;
@@ -441,6 +443,17 @@
     g.envObjs = objs;
   }
 
+  // Infinite open-world landmarks / POIs (Supply Outposts, Radar Relays, Mountain Peaks, Bridges)
+  function streamOpenWorldPois(g) {
+    if (!TERRAIN.getOpenWorldPoisInRange) return;
+    const dx = g.x - g.lastPoiX;
+    const dy = g.y - g.lastPoiY;
+    if (dx * dx + dy * dy < 360 * 360 && g.pois.length > 0) return;
+    g.lastPoiX = g.x;
+    g.lastPoiY = g.y;
+    g.pois = TERRAIN.getOpenWorldPoisInRange(g.x, g.y, 2600, g.terrain.seed);
+  }
+
   function startRun() {
     const ch = CHASSIS.find(c => c.id === SAVE.selChassis) || CHASSIS[0];
     const st = STAGES[SAVE.selStage] || STAGES[0];
@@ -508,8 +521,14 @@
       treads: [],
       fx: [],
       envObjs: [],
+      pois: [],
+      visitedPois: new Set(),
       lastChunkX: 999999,
       lastChunkY: 999999,
+      lastPoiX: 1e9,
+      lastPoiY: 1e9,
+      radarBoostT: 0,
+      radarWide: false,
       build: null,
       over: false
     };
@@ -517,6 +536,8 @@
     recalcStats(G, false);
     G.hp = G.maxHp;
     streamEnvChunks(G);
+    streamOpenWorldPois(G);
+    radarCacheState.valid = false;
 
     if (glRenderer) glRenderer.clear();
     overlay.classList.add('hidden');
@@ -1503,8 +1524,9 @@
       G.ang = Math.atan2(my, mx);
     }
 
+    if (G.radarBoostT > 0) G.radarBoostT = Math.max(0, G.radarBoostT - dt);
     const tInfo = TERRAIN.getTerrainInfo(G.x, G.y, G.terrain.seed);
-    const boostMult = G.dashActive > 0 ? 2.45 : 1.0;
+    const boostMult = (G.dashActive > 0 ? 2.45 : 1.0) * (G.radarBoostT > 0 ? 1.18 : 1.0);
     const spd = G.ch.spd * G.build.spdMult * tInfo.spdMult * boostMult;
     G.vx = mx * spd;
     G.vy = my * spd;
@@ -1515,6 +1537,34 @@
     G.camX = G.x - W / 2;
     G.camY = G.y - H / 2;
     streamEnvChunks(G);
+    streamOpenWorldPois(G);
+
+    // Capture infinite open-world Supply Outposts & Radar Relays
+    if (G.pois && G.pois.length) {
+      for (let i = 0; i < G.pois.length; i++) {
+        const p = G.pois[i];
+        if (p.type !== 'supply' && p.type !== 'radar') continue;
+        if (G.visitedPois.has(p.id)) continue;
+        if (Math.hypot(p.x - G.x, p.y - G.y) <= 48) {
+          G.visitedPois.add(p.id);
+          if (p.type === 'supply') {
+            const heal = Math.round(G.maxHp * 0.35);
+            G.hp = Math.min(G.maxHp, G.hp + heal);
+            G.scrap += Math.round(65 * G.build.scrapMult);
+            G.xp += Math.round(45 * G.build.xpMult);
+            G.fx.push({ t: 'ring', x: p.x, y: p.y, r: 85, col: '#4ade80', life: 0.45, max: 0.45 });
+            showToast(`📦 야전 보급 기지 확보! 체력 +${heal} · 고철 +65 · XP +45`, 2800);
+            playSfx('chest');
+          } else {
+            G.radarBoostT = 12.0;
+            G.xp += Math.round(55 * G.build.xpMult);
+            G.fx.push({ t: 'ring', x: p.x, y: p.y, r: 95, col: '#38bdf8', life: 0.45, max: 0.45 });
+            showToast('📡 전술 레이더 기지 점령! 12초간 기동력 +18% · 자력 회수 +45%', 2800);
+            playSfx('level');
+          }
+        }
+      }
+    }
 
     // Track treads & timers
     if (G.dashActive > 0) G.dashActive -= dt;
@@ -1704,7 +1754,7 @@
     }
 
     // 8. Collect XP Orbs
-    const magR = G.build.magnetR;
+    const magR = G.build.magnetR * (G.radarBoostT > 0 ? 1.45 : 1.0);
     for (let i = G.orbs.length - 1; i >= 0; i--) {
       const o = G.orbs[i];
       const dx = G.x - o.x, dy = G.y - o.y;
@@ -1903,6 +1953,30 @@
       ctx.restore();
     }
 
+    // Open-world POI rings & labels (Supply Outposts & Radar Relays)
+    if (G.pois && G.pois.length) {
+      for (const p of G.pois) {
+        if (p.type !== 'supply' && p.type !== 'radar') continue;
+        if (Math.abs(p.x - G.x) > W * 0.65 || Math.abs(p.y - G.y) > H * 0.65) continue;
+        const visited = G.visitedPois && G.visitedPois.has(p.id);
+        const isSupply = p.type === 'supply';
+        const pulse = visited ? 0 : Math.sin(G.elapsed * 4.2) * 3;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 26 + pulse, 0, Math.PI * 2);
+        ctx.fillStyle = visited ? 'rgba(100,116,139,0.12)' : (isSupply ? 'rgba(34,197,94,0.16)' : 'rgba(56,189,248,0.16)');
+        ctx.fill();
+        ctx.lineWidth = visited ? 1.2 : 2.2;
+        ctx.strokeStyle = visited ? 'rgba(148,163,184,0.4)' : (isSupply ? '#4ade80' : '#38bdf8');
+        ctx.stroke();
+        ctx.fillStyle = visited ? '#94a3b8' : (isSupply ? '#86efac' : '#7dd3fc');
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(visited ? (isSupply ? '보급 완료' : '레이더 점령') : (isSupply ? '+ 야전 보급 기지' : '◎ 전술 레이더 기지'), p.x, p.y - 32);
+        ctx.restore();
+      }
+    }
+
     // Boss chest labels
     for (const ch of G.chests) {
       ctx.fillStyle = '#fde047';
@@ -1946,16 +2020,69 @@
     drawRadarMinimap(G);
   }
 
+  const RADAR_RECT = { w: 184, h: 152, mapH: 132, legendH: 20, x: W - 184 - 14, y: 84 };
+  let radarCacheCanvas = null;
+  let radarCacheCtx = null;
+  const radarCacheState = { x: 1e9, y: 1e9, wide: false, seed: -1, valid: false };
+
+  function ensureRadarTerrainCache(g, range) {
+    const mw = RADAR_RECT.w, mapH = RADAR_RECT.mapH;
+    const sx = mw / (range * 2), sy = mapH / (range * 2);
+    const seed = g.terrain.seed;
+    const needRedraw = !radarCacheState.valid ||
+      radarCacheState.wide !== !!g.radarWide ||
+      radarCacheState.seed !== seed ||
+      Math.hypot(g.x - radarCacheState.x, g.y - radarCacheState.y) >= 36;
+
+    if (!radarCacheCanvas && typeof document !== 'undefined' && document.createElement) {
+      radarCacheCanvas = document.createElement('canvas');
+      radarCacheCanvas.width = mw;
+      radarCacheCanvas.height = mapH;
+      radarCacheCtx = radarCacheCanvas.getContext ? radarCacheCanvas.getContext('2d') : null;
+    }
+
+    if (radarCacheCtx && needRedraw) {
+      radarCacheState.x = g.x;
+      radarCacheState.y = g.y;
+      radarCacheState.wide = !!g.radarWide;
+      radarCacheState.seed = seed;
+      radarCacheState.valid = true;
+
+      radarCacheCtx.fillStyle = '#0a111e';
+      radarCacheCtx.fillRect(0, 0, mw, mapH);
+
+      const step = 6;
+      for (let py = 0; py < mapH; py += step) {
+        for (let px = 0; px < mw; px += step) {
+          const wx = g.x + (px + step * 0.5 - mw / 2) / sx;
+          const wy = g.y + (py + step * 0.5 - mapH / 2) / sy;
+          const rv = TERRAIN.getNearestRiverInfo(wx, wy, seed);
+          if (rv.onBridge) radarCacheCtx.fillStyle = 'rgba(245,158,11,0.82)';
+          else if (rv.inRiver) radarCacheCtx.fillStyle = 'rgba(14,165,233,0.72)';
+          else {
+            const h = TERRAIN.getTerrainHeight(wx, wy, seed);
+            if (h >= 62) radarCacheCtx.fillStyle = 'rgba(226,232,240,0.52)';
+            else if (h >= 28) radarCacheCtx.fillStyle = 'rgba(163,230,53,0.28)';
+            else if (h <= -14) radarCacheCtx.fillStyle = 'rgba(15,23,42,0.72)';
+            else radarCacheCtx.fillStyle = 'rgba(34,197,94,0.14)';
+          }
+          radarCacheCtx.fillRect(px, py, step, step);
+        }
+      }
+    }
+    return radarCacheCanvas;
+  }
+
   function drawRadarMinimap(g) {
-    const mw = 148, mh = 112;
-    const mx = W - mw - 14, my = 86;
-    const range = 1450; // world radius shown on radar
-    const sx = mw / (range * 2), sy = mh / (range * 2);
+    const mw = RADAR_RECT.w, mh = RADAR_RECT.h, mapH = RADAR_RECT.mapH;
+    const mx = RADAR_RECT.x, my = RADAR_RECT.y;
+    const range = g.radarWide ? 2400 : 1250;
+    const sx = mw / (range * 2), sy = mapH / (range * 2);
 
     ctx.save();
-    ctx.fillStyle = 'rgba(10,16,28,0.84)';
-    ctx.strokeStyle = 'rgba(56,189,248,0.55)';
-    ctx.lineWidth = 1.5;
+    ctx.fillStyle = 'rgba(9,14,26,0.88)';
+    ctx.strokeStyle = g.radarWide ? 'rgba(250,204,21,0.65)' : 'rgba(56,189,248,0.62)';
+    ctx.lineWidth = 1.6;
     const rr = (x, y, w, h, r) => {
       if (typeof ctx.roundRect === 'function') { ctx.roundRect(x, y, w, h, r); return; }
       ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
@@ -1964,50 +2091,140 @@
       ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
     };
     ctx.beginPath();
-    rr(mx, my, mw, mh, 8);
+    rr(mx, my, mw, mh, 9);
     ctx.fill();
     ctx.stroke();
 
+    // Map viewport clip (top 132px)
+    ctx.save();
     ctx.beginPath();
-    rr(mx + 1, my + 1, mw - 2, mh - 2, 7);
+    rr(mx + 1, my + 1, mw - 2, mapH - 1, 8);
     ctx.clip();
 
-    const cx = mx + mw / 2, cy = my + mh / 2;
-    const seed = g.terrain.seed;
-
-    // Coarse elevation & river radar cells
-    const step = 12;
-    for (let py = 0; py < mh; py += step) {
-      for (let px = 0; px < mw; px += step) {
-        const wx = g.x + (px - mw / 2) / sx;
-        const wy = g.y + (py - mh / 2) / sy;
-        const rv = TERRAIN.getNearestRiverInfo(wx, wy, seed);
-        if (rv.onBridge) ctx.fillStyle = 'rgba(245,158,11,0.55)';
-        else if (rv.inRiver) ctx.fillStyle = 'rgba(14,165,233,0.48)';
-        else {
-          const h = TERRAIN.getTerrainHeight(wx, wy, seed);
-          if (h >= 64) ctx.fillStyle = 'rgba(203,213,225,0.34)';
-          else if (h >= 30) ctx.fillStyle = 'rgba(134,239,172,0.22)';
-          else if (h <= -14) ctx.fillStyle = 'rgba(30,41,59,0.55)';
-          else ctx.fillStyle = 'rgba(34,197,94,0.10)';
+    const cx = mx + mw / 2, cy = my + mapH / 2;
+    const cache = ensureRadarTerrainCache(g, range);
+    if (cache && radarCacheCtx) {
+      const shiftX = (radarCacheState.x - g.x) * sx;
+      const shiftY = (radarCacheState.y - g.y) * sy;
+      ctx.drawImage(cache, mx + shiftX, my + shiftY);
+    } else {
+      const step = 12;
+      for (let py = 0; py < mapH; py += step) {
+        for (let px = 0; px < mw; px += step) {
+          const wx = g.x + (px - mw / 2) / sx;
+          const wy = g.y + (py - mapH / 2) / sy;
+          const rv = TERRAIN.getNearestRiverInfo(wx, wy, g.terrain.seed);
+          if (rv.onBridge) ctx.fillStyle = 'rgba(245,158,11,0.75)';
+          else if (rv.inRiver) ctx.fillStyle = 'rgba(14,165,233,0.65)';
+          else {
+            const h = TERRAIN.getTerrainHeight(wx, wy, g.terrain.seed);
+            ctx.fillStyle = h >= 62 ? 'rgba(226,232,240,0.45)' : h >= 28 ? 'rgba(163,230,53,0.24)' : 'rgba(34,197,94,0.12)';
+          }
+          ctx.fillRect(mx + px, my + py, step, step);
         }
-        ctx.fillRect(mx + px, my + py, step, step);
       }
     }
 
-    // Enemies, bosses, chests on radar
+    // Subtle tactical range rings & crosshair
+    ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 62, 0, Math.PI * 2);
+    ctx.moveTo(mx, cy); ctx.lineTo(mx + mw, cy);
+    ctx.moveTo(cx, my); ctx.lineTo(cx, my + mapH);
+    ctx.stroke();
+
+    // Major open-world terrain landmarks & POIs (bridges, mountain peaks, supply outposts, radar relays)
+    if (g.pois && g.pois.length) {
+      for (const p of g.pois) {
+        const rx = cx + (p.x - g.x) * sx;
+        const ry = cy + (p.y - g.y) * sy;
+        if (rx < mx - 6 || rx > mx + mw + 6 || ry < my - 6 || ry > my + mapH + 6) continue;
+        const visited = g.visitedPois && g.visitedPois.has(p.id);
+        if (p.type === 'bridge') {
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillRect(rx - 3.5, ry - 1.5, 7, 3);
+        } else if (p.type === 'peak') {
+          ctx.fillStyle = '#e2e8f0';
+          ctx.beginPath();
+          ctx.moveTo(rx, ry - 3.8);
+          ctx.lineTo(rx - 3.4, ry + 2.8);
+          ctx.lineTo(rx + 3.4, ry + 2.8);
+          ctx.closePath();
+          ctx.fill();
+        } else if (p.type === 'supply') {
+          ctx.fillStyle = visited ? '#64748b' : '#4ade80';
+          ctx.fillRect(rx - 3.5, ry - 1.2, 7, 2.4);
+          ctx.fillRect(rx - 1.2, ry - 3.5, 2.4, 7);
+        } else if (p.type === 'radar') {
+          ctx.strokeStyle = visited ? '#64748b' : '#38bdf8';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(rx, ry, 3.6, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = visited ? '#64748b' : '#7dd3fc';
+          ctx.beginPath();
+          ctx.arc(rx, ry, 1.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // Nearby enemies, elites, bosses (+ off-radar directional boss arrow) & chests
     for (const e of g.enemies) {
       const rx = cx + (e.x - g.x) * sx;
       const ry = cy + (e.y - g.y) * sy;
-      if (rx < mx || rx > mx + mw || ry < my || ry > my + mh) continue;
-      ctx.fillStyle = e.boss ? '#f43f5e' : (e.elite ? '#fb923c' : '#fca5a5');
-      ctx.beginPath();
-      ctx.arc(rx, ry, e.boss ? 4.2 : (e.elite ? 2.6 : 1.7), 0, Math.PI * 2);
-      ctx.fill();
+      const inside = rx >= mx + 3 && rx <= mx + mw - 3 && ry >= my + 16 && ry <= my + mapH - 3;
+      if (!inside) {
+        if (e.boss) {
+          const ang = Math.atan2(e.y - g.y, e.x - g.x);
+          const ex = Math.max(mx + 8, Math.min(mx + mw - 8, cx + Math.cos(ang) * (mw * 0.46)));
+          const ey = Math.max(my + 20, Math.min(my + mapH - 8, cy + Math.sin(ang) * (mapH * 0.44)));
+          ctx.save();
+          ctx.translate(ex, ey);
+          ctx.rotate(ang);
+          ctx.fillStyle = '#f43f5e';
+          ctx.beginPath();
+          ctx.moveTo(6, 0); ctx.lineTo(-4, -4); ctx.lineTo(-4, 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+        continue;
+      }
+      if (e.boss) {
+        const pulse = 5 + Math.sin(g.elapsed * 8) * 1.8;
+        ctx.strokeStyle = 'rgba(244,63,94,0.85)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(rx, ry, pulse, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.arc(rx, ry, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (e.elite) {
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath();
+        ctx.moveTo(rx, ry - 3.3);
+        ctx.lineTo(rx + 3.3, ry);
+        ctx.lineTo(rx, ry + 3.3);
+        ctx.lineTo(rx - 3.3, ry);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillStyle = e.ranged ? '#f472b6' : '#fca5a5';
+        ctx.beginPath();
+        ctx.arc(rx, ry, e.ranged ? 2.1 : 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
+
     for (const ch of g.chests) {
       const rx = cx + (ch.x - g.x) * sx;
       const ry = cy + (ch.y - g.y) * sy;
+      if (rx < mx || rx > mx + mw || ry < my || ry > my + mapH) continue;
       ctx.fillStyle = '#fde047';
       ctx.fillRect(rx - 3, ry - 3, 6, 6);
     }
@@ -2017,16 +2234,41 @@
     ctx.translate(cx, cy);
     ctx.rotate(g.ang);
     ctx.fillStyle = '#38bdf8';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(6, 0); ctx.lineTo(-4, -4); ctx.lineTo(-4, 4);
+    ctx.moveTo(6.5, 0); ctx.lineTo(-4.5, -4.2); ctx.lineTo(-4.5, 4.2);
     ctx.closePath();
     ctx.fill();
+    ctx.stroke();
     ctx.restore();
 
-    ctx.fillStyle = 'rgba(226,232,240,0.75)';
+    // Top sector & zoom header bar
+    ctx.fillStyle = 'rgba(9,14,26,0.72)';
+    ctx.fillRect(mx, my, mw, 16);
+    const secLabel = TERRAIN.getSectorLabel ? TERRAIN.getSectorLabel(g.x, g.y) : '중앙 기점';
+    ctx.fillStyle = '#e2e8f0';
     ctx.font = 'bold 9.5px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(`RADAR (${Math.round(g.x / 10)}, ${Math.round(g.y / 10)})`, mx + 6, my + 12);
+    ctx.fillText(`${secLabel} · ${g.radarWide ? '2x' : '1x'} [M]`, mx + 6, my + 11.5);
+    ctx.fillStyle = '#94a3b8';
+    ctx.textAlign = 'right';
+    ctx.fillText(`${Math.round(g.x / 10)},${Math.round(g.y / 10)}`, mx + mw - 5, my + 11.5);
+    ctx.restore();
+
+    // Bottom compact legend bar
+    ctx.fillStyle = 'rgba(15,23,42,0.92)';
+    ctx.fillRect(mx + 1, my + mapH, mw - 2, RADAR_RECT.legendH - 1);
+    ctx.strokeStyle = 'rgba(56,189,248,0.28)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(mx + 1, my + mapH);
+    ctx.lineTo(mx + mw - 1, my + mapH);
+    ctx.stroke();
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = 'bold 8.5px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('●적 ◆정예 ★보스 ▬강 ▲산 +보급 ◎레이더', mx + mw / 2, my + mapH + 13);
     ctx.restore();
   }
 
@@ -2047,7 +2289,7 @@
     if ($('hAtk')) $('hAtk').textContent = `ATK ${G.build.atk}`;
     if ($('hLv')) $('hLv').textContent = `LV.${G.level}`;
     if ($('hSlots')) $('hSlots').textContent = `⚔${Object.keys(G.atkTraits).length}/${MAX_ATK_SLOTS} · 🛡${Object.keys(G.supTraits).length}/${MAX_SUP_SLOTS}`;
-    if ($('hTerrain')) $('hTerrain').textContent = tInfo.label;
+    if ($('hTerrain')) $('hTerrain').textContent = `[${TERRAIN.getSectorLabel ? TERRAIN.getSectorLabel(G.x, G.y) : '중앙 기점'}] ${tInfo.label}`;
     if ($('hElapsed')) $('hElapsed').textContent = fmtTime(G.elapsed);
     const waveLeft = Math.max(0, WAVE_DUR - Math.floor(G.elapsed % WAVE_DUR));
     if ($('hTime')) $('hTime').textContent = `${waveLeft}s`;
@@ -2081,10 +2323,18 @@
     }
   }
 
+  function toggleRadarZoom() {
+    if (!G || G.over) return;
+    G.radarWide = !G.radarWide;
+    radarCacheState.valid = false;
+    showToast(G.radarWide ? '🗺 미니맵 2x 광역 레이더 전환' : '🗺 미니맵 1x 근접 레이더 전환', 1400);
+  }
+
   window.addEventListener('keydown', e => {
     keys[e.code] = true;
     if (e.code === 'Space' || e.code === 'ShiftLeft') { e.preventDefault(); triggerDash(); }
     if (e.code === 'Tab' || e.code === 'KeyF') { e.preventDefault(); toggleSpeed(); }
+    if (e.code === 'KeyM') { toggleRadarZoom(); }
     if (e.code === 'KeyI') {
       if (G && !G.over) {
         if (paused && !overlay.classList.contains('hidden')) { overlay.classList.add('hidden'); paused = false; }
@@ -2101,6 +2351,15 @@
     const r = canvas.getBoundingClientRect();
     mouseX = (e.clientX - r.left) * (W / r.width);
     mouseY = (e.clientY - r.top) * (H / r.height);
+  });
+  canvas.addEventListener('click', e => {
+    if (!G || paused || G.over) return;
+    const r = canvas.getBoundingClientRect();
+    const cx = (e.clientX - r.left) * (W / r.width);
+    const cy = (e.clientY - r.top) * (H / r.height);
+    if (cx >= RADAR_RECT.x && cx <= RADAR_RECT.x + RADAR_RECT.w && cy >= RADAR_RECT.y && cy <= RADAR_RECT.y + RADAR_RECT.h) {
+      toggleRadarZoom();
+    }
   });
 
   if ($('spdBtn')) $('spdBtn').addEventListener('click', toggleSpeed);

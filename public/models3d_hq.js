@@ -169,18 +169,79 @@
     return { h, slope, zone: 'plain', label: '🌿 평원', onBridge: false, inRiver: false, spdMult: 1.0, dmgMult: 1.0 };
   }
 
+  // Infinite Open-World Macro-Cell POIs (Supply Outposts, Radar Relays, Mountain Peaks, Bridges)
+  const POI_CELL_SIZE = 960;
+
+  function getSectorLabel(x, y) {
+    const sx = Math.round(x / 1000);
+    const sy = Math.round(y / 1000);
+    if (sx === 0 && sy === 0) return '중앙 기점';
+    const ew = sx >= 0 ? `E${sx}` : `W${Math.abs(sx)}`;
+    const ns = sy <= 0 ? `N${Math.abs(sy)}` : `S${sy}`;
+    return `${ew}·${ns}`;
+  }
+
+  function getOpenWorldPoisInRange(cx, cy, range = 2200, seed = 1337) {
+    const s = seed || 1337;
+    const pois = [];
+    const minGx = Math.floor((cx - range) / POI_CELL_SIZE);
+    const maxGx = Math.floor((cx + range) / POI_CELL_SIZE);
+    const minGy = Math.floor((cy - range) / POI_CELL_SIZE);
+    const maxGy = Math.floor((cy + range) / POI_CELL_SIZE);
+
+    for (let gy = minGy; gy <= maxGy; gy++) {
+      for (let gx = minGx; gx <= maxGx; gx++) {
+        if (gx === 0 && gy === 0) continue;
+        const r1 = hash2(gx, gy, s + 401);
+        const r2 = hash2(gx, gy, s + 509);
+        const r3 = hash2(gx, gy, s + 617);
+        const wx = gx * POI_CELL_SIZE + 140 + r1 * (POI_CELL_SIZE - 280);
+        const wy = gy * POI_CELL_SIZE + 140 + r2 * (POI_CELL_SIZE - 280);
+        if (Math.abs(wx - cx) > range || Math.abs(wy - cy) > range) continue;
+        const rv = getNearestRiverInfo(wx, wy, s);
+        if (rv.dist < RIVER_HALF_W + 95) continue;
+        const h = getTerrainHeight(wx, wy, s);
+        if (h >= 58) {
+          pois.push({ id: `peak_${gx}_${gy}`, type: 'peak', x: wx, y: wy, label: '산맥 고지' });
+        } else if (r3 < 0.44) {
+          pois.push({ id: `supply_${gx}_${gy}`, type: 'supply', x: wx, y: wy, label: '보급 기지' });
+        } else if (r3 < 0.78) {
+          pois.push({ id: `radar_${gx}_${gy}`, type: 'radar', x: wx, y: wy, label: '레이더 기지' });
+        }
+      }
+    }
+
+    const minBand = Math.floor((cy - range - 420) / RIVER_BAND_SPACING);
+    const maxBand = Math.ceil((cy + range - 420) / RIVER_BAND_SPACING);
+    const minBi = Math.floor((cx - range) / BRIDGE_SPACING);
+    const maxBi = Math.ceil((cx + range) / BRIDGE_SPACING);
+    for (let b = minBand; b <= maxBand; b++) {
+      for (let bi = minBi; bi <= maxBi; bi++) {
+        const bx = bi * BRIDGE_SPACING;
+        const by = getRiverY(bx, s, b);
+        if (Math.abs(bx - cx) <= range && Math.abs(by - cy) <= range) {
+          pois.push({ id: `bridge_${b}_${bi}`, type: 'bridge', x: bx, y: by, label: '교량' });
+        }
+      }
+    }
+    return pois;
+  }
+
   window.SGR_TERRAIN = {
     RIVER_BAND_SPACING,
     BRIDGE_SPACING,
     BRIDGE_HALF_W,
     RIVER_HALF_W,
+    POI_CELL_SIZE,
     getRiverY,
     getRiverSlope,
     getNearestRiverInfo,
     getTerrainHeight,
     getEntityHeight,
     getTerrainNormal,
-    getTerrainInfo
+    getTerrainInfo,
+    getSectorLabel,
+    getOpenWorldPoisInRange
   };
 
   function getTacticalGroundTexture() {
@@ -255,7 +316,7 @@
     return tex;
   }
 
-  function sampleBiomeColor(h, slope, stageIdx, alienStage, targetColor) {
+  function sampleBiomeColor(h, slope, stageIdx, alienStage, targetColor, wx = 0, wz = 0, seed = 1337) {
     let r, g, b;
     if (alienStage) {
       if (h < -12) { r = 0.08; g = 0.14; b = 0.26; }
@@ -263,21 +324,29 @@
       else if (h < 32) { r = 0.22; g = 0.18; b = 0.38; }
       else if (h < 64) { r = 0.36; g = 0.24; b = 0.54; }
       else { r = 0.58; g = 0.44; b = 0.78; }
-    } else if (stageIdx % 3 === 1) {
-      // Desert / Mesa Canyon palette
-      if (h < -12) { r = 0.24; g = 0.21; b = 0.17; }
-      else if (h < 4) { r = 0.48; g = 0.41; b = 0.29; }
-      else if (h < 32) { r = 0.58; g = 0.48; b = 0.33; }
-      else if (h < 64) { r = 0.68; g = 0.52; b = 0.34; }
-      else { r = 0.78; g = 0.70; b = 0.58; }
     } else {
-      // Temperate Tactical Highlands palette
-      if (h < -12) { r = 0.17; g = 0.22; b = 0.19; }
-      else if (h < 3) { r = 0.36; g = 0.38; b = 0.28; }
-      else if (h < 30) { r = 0.26; g = 0.40; b = 0.23; }
-      else if (h < 60) { r = 0.40; g = 0.46; b = 0.28; }
-      else if (h < 84) { r = 0.46; g = 0.45; b = 0.42; }
-      else { r = 0.76; g = 0.79; b = 0.82; }
+      // Smooth infinite open-world regional biome shift (temperate <-> arid mesa <-> alpine)
+      const baseDry = (stageIdx % 3 === 1) ? 0.82 : 0.08;
+      const regional = valueNoise2D(wx, wz, 2800, seed + 311);
+      const dryMix = smoothstep((regional - 0.38 + (baseDry - 0.2)) / 0.48);
+      let tr, tg, tb;
+      if (h < -12) { tr = 0.17; tg = 0.22; tb = 0.19; }
+      else if (h < 3) { tr = 0.36; tg = 0.38; tb = 0.28; }
+      else if (h < 30) { tr = 0.26; tg = 0.40; tb = 0.23; }
+      else if (h < 60) { tr = 0.40; tg = 0.46; tb = 0.28; }
+      else if (h < 84) { tr = 0.46; tg = 0.45; tb = 0.42; }
+      else { tr = 0.76; tg = 0.79; tb = 0.82; }
+
+      let dr, dg, db;
+      if (h < -12) { dr = 0.24; dg = 0.21; db = 0.17; }
+      else if (h < 4) { dr = 0.48; dg = 0.41; db = 0.29; }
+      else if (h < 32) { dr = 0.58; dg = 0.48; db = 0.33; }
+      else if (h < 64) { dr = 0.68; dg = 0.52; db = 0.34; }
+      else { dr = 0.78; dg = 0.70; db = 0.58; }
+
+      r = tr * (1 - dryMix) + dr * dryMix;
+      g = tg * (1 - dryMix) + dg * dryMix;
+      b = tb * (1 - dryMix) + db * dryMix;
     }
     // Exposed rocky cliff strata on steep slopes
     if (slope > 0.11) {
@@ -342,6 +411,49 @@
     ring.position.y = 0.12;
     g.add(ring);
     g.userData = { ring, bob: true, body: box, baseY: 0.8 };
+    return g;
+  }
+
+  function createPoi3D(type = 'supply') {
+    const g = new THREE.Group();
+    const isSupply = type === 'supply';
+    const accent = isSupply ? 0x22c55e : 0x38bdf8;
+    const padMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.82, metalness: 0.35 });
+    const glowMat = new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.78, side: THREE.DoubleSide, depthWrite: false });
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.6, 0.45, 8), padMat);
+    pad.position.y = 0.22;
+    g.add(pad);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(3.5, 4.15, 28), glowMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.16;
+    g.add(ring);
+    let spinner = null;
+    if (isSupply) {
+      const crateMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.55, metalness: 0.25 });
+      const crossMat = new THREE.MeshStandardMaterial({ color: 0x86efac, emissive: 0x22c55e, emissiveIntensity: 1.4 });
+      const c1 = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.5, 1.8), crateMat);
+      c1.position.set(0, 1.15, 0);
+      g.add(c1);
+      const bar1 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.25, 0.32), crossMat);
+      bar1.position.set(0, 2.05, 0);
+      g.add(bar1);
+      const bar2 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.25, 1.1), crossMat);
+      bar2.position.set(0, 2.05, 0);
+      g.add(bar2);
+    } else {
+      const mastMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5, metalness: 0.6 });
+      const dishMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x0284c7, emissiveIntensity: 1.3 });
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.55, 3.2, 8), mastMat);
+      mast.position.set(0, 1.8, 0);
+      g.add(mast);
+      spinner = new THREE.Group();
+      spinner.position.set(0, 3.5, 0);
+      const dish = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.85, 0.24), dishMat);
+      dish.rotation.x = -0.35;
+      spinner.add(dish);
+      g.add(spinner);
+    }
+    g.userData = { ring, glowMat, spinner };
     return g;
   }
 
@@ -1480,6 +1592,7 @@
       this.scene.add(this.waterFlowMesh);
 
       this.bridgeMap = new Map();
+      this.poiMap = new Map();
       this.playerMesh = null;
       this.playerKey = '';
       this.entityMap = new Map();
@@ -1518,6 +1631,7 @@
       this._clearMap(this.chestMap);
       this._clearMap(this.fxMap);
       this._clearMap(this.bridgeMap);
+      this._clearMap(this.poiMap);
       this.envStageKey = '';
       this._lastSnapX = 1e9;
       this._lastSnapZ = 1e9;
@@ -1570,13 +1684,17 @@
           pos.setY(i, h);
           const norm = getTerrainNormal(wx, wz, seed);
           const slope = 1 - norm.y;
-          sampleBiomeColor(h, slope, stageIdx, alienStage, this._tmpColor);
+          sampleBiomeColor(h, slope, stageIdx, alienStage, this._tmpColor, wx, wz, seed);
           col.setXYZ(i, this._tmpColor.r, this._tmpColor.g, this._tmpColor.b);
         }
         pos.needsUpdate = true;
         col.needsUpdate = true;
         geo.computeVertexNormals();
-        this.groundTex.offset.set((snapX % 256) / 256, -(snapZ % 256) / 256);
+        const tileW = this.terrainW / 16;
+        const tileH = this.terrainH / 12;
+        const uOff = ((snapX / tileW) % 1 + 1) % 1;
+        const vOff = ((-snapZ / tileH) % 1 + 1) % 1;
+        this.groundTex.offset.set(uOff, vOff);
       }
 
       // Sync infinite 3D bridges over visible river bands
@@ -1880,6 +1998,36 @@
       }
       for (const [id, obj] of this.chestMap.entries()) {
         if (!seenChests.has(id)) { this.scene.remove(obj); this.chestMap.delete(id); }
+      }
+
+      // 7.75 Sync 3D Infinite Open-World POIs (Supply Outposts & Radar Relays)
+      const seenPois = new Set();
+      if (G.pois) {
+        for (let i = 0; i < G.pois.length; i++) {
+          const p = G.pois[i];
+          if (p.type !== 'supply' && p.type !== 'radar') continue;
+          const px2 = (p.x - cX) - halfW, pz2 = (p.y - cY) - halfH;
+          if (Math.abs(px2) > halfW + 140 || Math.abs(pz2) > halfH + 140) continue;
+          seenPois.add(p.id);
+          let obj = this.poiMap.get(p.id);
+          if (!obj) {
+            obj = createPoi3D(p.type);
+            obj.scale.setScalar(11.5);
+            this.scene.add(obj);
+            this.poiMap.set(p.id, obj);
+          }
+          obj.position.set(px2, getEntityHeight(p.x, p.y, seed), pz2);
+          const visited = G.visitedPois && G.visitedPois.has(p.id);
+          if (obj.userData && obj.userData.glowMat) {
+            obj.userData.glowMat.opacity = visited ? 0.18 : (0.55 + Math.sin(time * 4.2 + i) * 0.22);
+          }
+          if (obj.userData && obj.userData.spinner) {
+            obj.userData.spinner.rotation.y = time * (visited ? 0.5 : 2.1);
+          }
+        }
+      }
+      for (const [id, obj] of this.poiMap.entries()) {
+        if (!seenPois.has(id)) { this.scene.remove(obj); this.poiMap.delete(id); }
       }
 
       // 8. Sync 3D Volumetric Explosions & Orbital Laser Pillars
