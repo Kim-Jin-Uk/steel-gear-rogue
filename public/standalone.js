@@ -336,7 +336,7 @@
     // [에픽 1/8] 샤크탱크 (1.5x)
     {
       id: 'shark', name: '🦈 샤크탱크', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'shark',
-      startAtk: 'he_cannon', hp: 248, atk: 36, spd: 218, specMult: 1.5, priceCrystals: 18000,
+      startAtk: 'he_cannon', hp: 248, atk: 36, spd: 218, specMult: 1.5, priceCrystals: 45000,
       riverSpdBonus: 0.50, aoeBonus: 0.30, magnetBonus: 0.30,
       desc: '밀리터리 흑색·남색 스텔스 장갑과 전면 상어 이빨 헤드, V-클로우 수륙양용 궤도를 탑재한 에픽 강습 전차.',
       perks: ['✦ 에픽 1.5배 강화 스펙', '🌊 강물 도하 감속 상쇄 +50%', '💥 모든 폭발 범위 +30% · 🧲 수집 범위 +30%']
@@ -344,7 +344,7 @@
     // [에픽 2/8] 펜리르 울프하운드 (1.5x)
     {
       id: 'wolfhound', name: '🐺 펜리르 울프하운드', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'wolfhound',
-      startAtk: 'shock_dash', hp: 240, atk: 37, spd: 236, specMult: 1.5, priceCrystals: 24000,
+      startAtk: 'shock_dash', hp: 240, atk: 37, spd: 236, specMult: 1.5, priceCrystals: 55000,
       spdBonus: 0.22, dashCdBonus: 0.25, critBonus: 0.12,
       desc: '설원 실버·코발트 장갑과 전면 늑대 송곳니 바이저, 측면 4연장 벡터 터보 팬을 장착한 초고속 기동 추격 전차.',
       perks: ['✦ 에픽 1.5배 강화 스펙', '⚡ 이동속도 +22% · 대시 쿨다운 -25%', '🎯 치명타 확률 +12%']
@@ -352,7 +352,7 @@
     // [에픽 3/8] 데저트 스콜피온 (1.5x)
     {
       id: 'scorpion_king', name: '🦂 데저트 스콜피온', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'scorpion_king',
-      startAtk: 'acid_sprayer', hp: 252, atk: 36, spd: 205, specMult: 1.5, priceCrystals: 26000,
+      startAtk: 'acid_sprayer', hp: 252, atk: 36, spd: 205, specMult: 1.5, priceCrystals: 58000,
       vulnBonus: 0.32, corrodeBonus: 0.25, quicksandImmune: true,
       desc: '전면 기계식 트윈 집게 클로와 후방 다관절 아치형 플라즈마 독침 스팅어 테일을 갖춘 사막 맹독 중전차.',
       perks: ['✦ 에픽 1.5배 강화 스펙', '☣ 디버프·취약 피해 +32% · 적 방패 관통 +25%', '🏜 모래지옥 감속 및 견인 완전 면역']
@@ -360,7 +360,7 @@
     // [에픽 4/8] 골리앗 드론모함 (1.5x)
     {
       id: 'goliath_carrier', name: '🛸 골리앗 드론모함', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'goliath_carrier',
-      startAtk: 'drone', hp: 262, atk: 35, spd: 196, specMult: 1.5, priceCrystals: 28000,
+      startAtk: 'drone', hp: 262, atk: 35, spd: 196, specMult: 1.5, priceCrystals: 64000,
       summonBonus: 0.35, extraDrone: 1, cdBonus: 0.10,
       desc: '좌우 트윈 비행갑판 활주로와 우현 함교 관제 레이더를 탑재해 무인 강습 편대를 지휘하는 육상 항공모함.',
       perks: ['✦ 에픽 1.5배 강화 스펙', '🤖 모든 소환·드론·포탑 화력 +35% · 기본 드론 +1기 추가 출격', '⚡ 전체 무기 쿨다운 -10%']
@@ -368,7 +368,7 @@
     // [에픽 5/8] 이그니스 살라만더 (1.5x)
     {
       id: 'salamander', name: '🔥 이그니스 살라만더', grade: '에픽', tierRank: 2, mode: 'siege', icon: 'salamander',
-      startAtk: 'molotov', hp: 258, atk: 37, spd: 202, specMult: 1.5, priceCrystals: 26000,
+      startAtk: 'molotov', hp: 258, atk: 37, spd: 202, specMult: 1.5, priceCrystals: 58000,
       aoeDmgBonus: 0.30, durBonus: 0.25, lavaImmune: true,
       desc: '전면 용광로 도저 그릴과 배면 4연장 열핵 연료 실린더에서 초고열 플라즈마 화염을 분출하는 화염 공성 전차.',
       perks: ['✦ 에픽 1.5배 강화 스펙', '🔥 광역·폭발·화염 피해 +30% · 장판 지속시간 +25%', '🌋 용암 하천·용암 지대 화상 피해 완전 면역']
@@ -376,7 +376,7 @@
     // [에픽 6/8] 레이스 팬텀 (1.5x)
     {
       id: 'stealth_phantom', name: '👻 레이스 팬텀', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'stealth_phantom',
-      startAtk: 'ricochet_disc', hp: 235, atk: 39, spd: 226, specMult: 1.5, priceCrystals: 30000,
+      startAtk: 'ricochet_disc', hp: 235, atk: 39, spd: 226, specMult: 1.5, priceCrystals: 68000,
       evasionBonus: 0.18, critDmgBonus: 0.45, pierceBonus: 1,
       desc: '카본 블랙 각면체 스텔스 장갑과 네온 바이올렛 위상 델타 윙으로 적의 탄막을 무력화하는 암살 호버 전차.',
       perks: ['✦ 에픽 1.5배 강화 스펙', '💨 기본 피격 회피율 +18% · 투사체 관통 +1', '🎯 치명타 피해 +45%']
@@ -384,7 +384,7 @@
     // [에픽 7/8] 이지스 팔라딘 (1.5x)
     {
       id: 'aegis_paladin', name: '🛡 이지스 팔라딘', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'aegis_paladin',
-      startAtk: 'forcefield', hp: 275, atk: 35, spd: 198, specMult: 1.5, priceCrystals: 30000,
+      startAtk: 'forcefield', hp: 275, atk: 35, spd: 198, specMult: 1.5, priceCrystals: 68000,
       regenBonus: 0.015, shieldBonus: 0.15, aoeBonus: 0.22,
       desc: '순백·로열골드 성기사 장갑과 좌우 십자 에너지 실드 날개, 성배 코어를 탑재한 불침 성역 수호 전차.',
       perks: ['✦ 에픽 1.5배 강화 스펙', '🛡 주기적 최대체력 15% 성역 보호막 + 초당 체력 1.5% 수리', '✨ 역장 및 모든 범위 +22%']
@@ -400,7 +400,7 @@
     // [레전드 1/3] 청룡 아스트랄 드래곤 (2.0x)
     {
       id: 'astral_dragon', name: '🐉 청룡 아스트랄 드래곤', grade: '레전드', tierRank: 3, mode: 'cannon', icon: 'astral_dragon',
-      startAtk: 'lightning', hp: 340, atk: 50, spd: 235, specMult: 2.0, priceCrystals: 120000,
+      startAtk: 'lightning', hp: 340, atk: 50, spd: 235, specMult: 2.0, priceCrystals: 240000,
       critBonus: 0.20, allTerrainImmune: true, dragonBreath: true,
       desc: '청금색 용린 장갑과 좌우 플라즈마 용익, 상부 부유 여의주 리액터를 갖춘 신화급 동방 신수 레전드 기체.',
       perks: ['👑 레전드 2.0배 초월 스펙', '⚡ 4초마다 전방위 천뢰 용숨결 자동 폭격 · 치명타 확률 +20%', '🌊 강물·용암·모래지옥·산악 모든 지형 페널티 완전 면역']
@@ -408,7 +408,7 @@
     // [레전드 2/3] 크로노스 아크 타이탄 (2.0x)
     {
       id: 'chronos_titan', name: '⏳ 크로노스 아크 타이탄', grade: '레전드', tierRank: 3, mode: 'cannon', icon: 'chronos_titan',
-      startAtk: 'twin_autocannon', hp: 355, atk: 48, spd: 228, specMult: 2.0, priceCrystals: 135000,
+      startAtk: 'twin_autocannon', hp: 355, atk: 48, spd: 228, specMult: 2.0, priceCrystals: 270000,
       cdBonus: 0.22, chronoAura: true, extraRevive: 1,
       desc: '상부 이중 회전 아스트롤라베 시계 크라운과 중력 부유 코어로 전장의 시간을 지배하는 시공 초중전차.',
       perks: ['👑 레전드 2.0배 초월 스펙', '⏳ 전체 무기 쿨다운 -22% · 반경 240 내 모든 적 시공 둔화', '♻ 사망 시 시공 역행 부활 +1회 기본 내장 (체력 60% 복원)']
@@ -416,7 +416,7 @@
     // [레전드 3/3] 오메가 세라핌 (2.0x)
     {
       id: 'omega_seraphim', name: '👼 오메가 세라핌', grade: '레전드', tierRank: 3, mode: 'cannon', icon: 'omega_seraphim',
-      startAtk: 'blade', hp: 350, atk: 52, spd: 238, specMult: 2.0, priceCrystals: 150000,
+      startAtk: 'blade', hp: 350, atk: 52, spd: 238, specMult: 2.0, priceCrystals: 300000,
       bonusAtkSlot: 1, evoDmgBonus: 0.30, omniVamp: 2,
       desc: '6익 세라핌 광학 에너지 날개와 태양 헤일로 크라운을 펼치는 인류 최종 결전 병기. 공격 특성칸이 7칸으로 확장됩니다.',
       perks: ['👑 레전드 2.0배 초월 스펙', '⚔ 최대 공격 특성 슬롯 +1칸 확장 (기본 6칸 → 7칸!)', '🌟 모든 무기 타격 시 체력 흡혈 +2 · EVO/초월 무기 화력 +30%']
@@ -1645,8 +1645,76 @@
   let eqCodexSlot = 'weapon';
   let showEqCodex = false;
   let hangarEvoPreview = false;
+  let hangarPreviewChassisId = null;
   let showChassisGallery = false;
   let rankSubTab = 'power';
+
+  // ★ 7-Day New Commander Initial Attendance Supply (Replaces 1-shot Welcome Event: splits 30,000💎 + bonus gear across 7 days!)
+  const WELCOME_ATTENDANCE_DAYS = [
+    { day: 1, crystals: 2500, samples: 1500, blueprints: 0,  bonusKind: null,    title: '1일차 출석', badge: '💎2,500 + 🧪1,500' },
+    { day: 2, crystals: 3000, samples: 0,    blueprints: 15, bonusKind: null,    title: '2일차 출석', badge: '💎3,000 + 📘15' },
+    { day: 3, crystals: 3500, samples: 0,    blueprints: 0,  bonusKind: 'gearA', title: '3일차 출석', badge: '💎3,500 + A장비' },
+    { day: 4, crystals: 4000, samples: 3000, blueprints: 0,  bonusKind: null,    title: '4일차 출석', badge: '💎4,000 + 🧪3,000' },
+    { day: 5, crystals: 4500, samples: 0,    blueprints: 0,  bonusKind: 'gearS', title: '5일차 출석', badge: '💎4,500 + S장비' },
+    { day: 6, crystals: 5000, samples: 0,    blueprints: 35, bonusKind: null,    title: '6일차 출석', badge: '💎5,000 + 📘35' },
+    { day: 7, crystals: 7500, samples: 0,    blueprints: 0,  bonusKind: 'sPlus', title: '7일차 완주!', badge: '💎7,500 + ✦S+선택권' }
+  ];
+
+  function getTodayDateKey() {
+    const d = new Date();
+    const offset = (SAVE.attendance && SAVE.attendance.testDayOffset) || 0;
+    if (offset > 0) d.setDate(d.getDate() + offset);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function getAttendanceState() {
+    if (!SAVE.attendance || typeof SAVE.attendance !== 'object') {
+      const legacyDone = !!(SAVE.claimedEvents && SAVE.claimedEvents.welcome);
+      SAVE.attendance = { claimedDays: legacyDone ? 7 : 0, lastClaimDate: legacyDone ? 'legacy' : '', testDayOffset: 0 };
+    }
+    const claimed = Math.max(0, Math.min(7, SAVE.attendance.claimedDays || 0));
+    const today = getTodayDateKey();
+    const allDone = claimed >= 7;
+    const claimedToday = !allDone && SAVE.attendance.lastClaimDate === today;
+    const canClaim = !allDone && !claimedToday;
+    return { claimed, today, allDone, claimedToday, canClaim, nextDayIdx: Math.min(6, claimed) };
+  }
+
+  function claimWelcomeAttendanceDay() {
+    const st = getAttendanceState();
+    if (!st.canClaim) return false;
+    const rw = WELCOME_ATTENDANCE_DAYS[st.claimed];
+    if (!rw) return false;
+    SAVE.crystals = (SAVE.crystals || 0) + rw.crystals;
+    if (testModeActive) SAVE.normalCrystals = (SAVE.normalCrystals || 0) + rw.crystals;
+    if (rw.samples > 0) SAVE.samples = (SAVE.samples || 0) + rw.samples;
+    if (rw.blueprints > 0) SAVE.blueprints = (SAVE.blueprints || 0) + rw.blueprints;
+    let extraMsg = '';
+    if (rw.bonusKind === 'gearA') {
+      const sl = EQ_SLOTS[Math.floor(Math.random() * EQ_SLOTS.length)].id;
+      const it = makeItem(sl, 2, 1, null, false);
+      SAVE.inventory.push(it);
+      extraMsg = ` · 🎖 ${it.name}`;
+    } else if (rw.bonusKind === 'gearS') {
+      const sl = EQ_SLOTS[Math.floor(Math.random() * EQ_SLOTS.length)].id;
+      const it = makeItem(sl, 3, 1, null, false);
+      SAVE.inventory.push(it);
+      extraMsg = ` · 👑 ${it.name}`;
+    } else if (rw.bonusKind === 'sPlus') {
+      SAVE.sPlusTickets = (SAVE.sPlusTickets || 0) + 1;
+      extraMsg = ' · ✦ S+ 장비 선택권 +1매';
+    }
+    SAVE.attendance.claimedDays = st.claimed + 1;
+    SAVE.attendance.lastClaimDate = st.today;
+    enforceTestInfiniteGems();
+    persistSave();
+    playSfx(rw.day === 7 ? 'evo' : 'chest');
+    showToast(`📅 [초기 출석 ${rw.day}/7일차] 💎+${rw.crystals.toLocaleString()}${rw.samples ? ` · 🧪+${rw.samples.toLocaleString()}` : ''}${rw.blueprints ? ` · 📘+${rw.blueprints}` : ''}${extraMsg} 수령 완료!`, 3600);
+    return true;
+  }
   let testModeActive = TEST_MODE || !!SAVE.testMode;
 
   function enforceTestInfiniteGems() {
@@ -3786,7 +3854,7 @@
 
     const pitySLeft = Math.max(1, 10 - (SAVE.pityS || 0));
     const pitySPLeft = Math.max(1, 50 - (SAVE.pitySPlus || 0));
-    const welcomeClaimed = !!(SAVE.claimedEvents && SAVE.claimedEvents.welcome);
+    const attState = getAttendanceState();
 
     let bodyHtml = '';
 
@@ -3868,6 +3936,10 @@
         </div>
 
         <div class="sio-diff-row">${diffCardsHtml}</div>
+        ${attState.canClaim ? `<div style="margin:8px 0;padding:8px 11px;border-radius:10px;background:linear-gradient(90deg,rgba(245,158,11,0.22),rgba(14,165,233,0.18));border:1px solid #fbbf24;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:11.8px;color:#fef08a;font-weight:800">📅 신임 지휘관 7일 초기 출석 (${attState.claimed + 1}/7일차) 보급 도착! (${WELCOME_ATTENDANCE_DAYS[attState.nextDayIdx].badge})</span>
+          <button class="gold" data-claim-att="1" style="padding:5px 12px;font-size:11.5px">🎁 오늘 출석 보상 받기</button>
+        </div>` : ''}
 
         <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:10px 0">
           <button id="startRunBtn" class="sio-start-btn">🚀 ${curSt.name} [${curDiff.label}] 전투 시작!</button>
@@ -3917,20 +3989,23 @@
             </div>
             ${testModeActive ? `<button id="simAllClearBtn" class="sec" style="font-size:11px">🧪 테스트: 전 스테이지 올클리어 해금 테스트</button>` : ''}
           </div>
-          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(265px,1fr))">
+          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(275px,1fr))">
             ${CHASSIS.map(c => {
               const owned = unlockedList.includes(c.id);
               const isSel = SAVE.selChassis === c.id;
+              const active3DId = hangarPreviewChassisId || selCh.id;
+              const isPrev3D = active3DId === c.id;
               let actionBtn = '';
               if (owned) {
-                actionBtn = `<button class="tab-btn ${isSel ? 'active' : ''}" data-ch="${c.id}" style="width:100%">${isSel ? '✓ 현재 탑승 기체 (3D 표시중)' : '이 기체 탑승'}</button>`;
+                actionBtn = `<button class="tab-btn ${isSel ? 'active' : ''}" data-ch="${c.id}" style="flex:1">${isSel ? '✓ 현재 탑승중' : '이 기체 탑승'}</button>`;
               } else if (c.unlockRule === 'easy_all') {
-                actionBtn = `<button class="sec" disabled style="width:100%">🔒 전 스테이지 [쉬움] 올클리어 시 획득</button>`;
+                actionBtn = `<button class="sec" disabled style="flex:1;font-size:10.8px">🔒 [쉬움] 올클리어 보상</button>`;
               } else if (c.unlockRule === 'hard_all') {
-                actionBtn = `<button class="sec" disabled style="width:100%">🔒 전 스테이지 [어려움] 올클리어 시 획득</button>`;
+                actionBtn = `<button class="sec" disabled style="flex:1;font-size:10.8px">🔒 [어려움] 올클리어 보상</button>`;
               } else {
-                actionBtn = `<button class="gold" data-buy-ch="${c.id}" style="width:100%" ${(SAVE.crystals || 0) >= c.priceCrystals ? '' : 'disabled'}>💎 ${c.priceCrystals.toLocaleString()} 크리스탈로 해금</button>`;
+                actionBtn = `<button class="gold" data-buy-ch="${c.id}" style="flex:1" ${(SAVE.crystals || 0) >= c.priceCrystals ? '' : 'disabled'}>💎 ${c.priceCrystals.toLocaleString()} 해금</button>`;
               }
+              const prevBtn = `<button class="tab-btn ${isPrev3D ? 'active' : ''}" data-preview-ch="${c.id}" style="padding:6px 9px;font-size:11px" title="상단 3D 턴테이블에서 이 기체의 3D 모델링을 회전하며 확인합니다">${isPrev3D ? '👁 3D 표시중' : '🔍 3D 보기'}</button>`;
               return `<div class="card ${c.grade === '레전드' ? 't-transcend' : (c.grade === '에픽' ? 't-evo' : '')}" style="cursor:default">
                 ${UI.chassisConceptHtml ? UI.chassisConceptHtml(c.id) : ''}
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px">
@@ -3940,7 +4015,7 @@
                 <h3 style="margin-top:3px;font-size:15px">${c.name}</h3>
                 <p style="margin:4px 0 6px">${c.desc}</p>
                 <div style="font-size:10.5px;color:#bae6fd;margin-bottom:8px;line-height:1.4">${(c.perks || []).join('<br>')}</div>
-                ${actionBtn}
+                <div style="display:flex;gap:5px;align-items:stretch">${actionBtn}${prevBtn}</div>
               </div>`;
             }).join('')}
           </div>
@@ -4056,18 +4131,25 @@
         <div class="sio-equip-layout">
           <div style="display:flex;flex-direction:column;gap:8px">${leftSlotsHtml}</div>
           <div class="sio-hero-box">
-            <div>
+            ${(() => {
+              const dispCh = (hangarPreviewChassisId && CHASSIS.find(c => c.id === hangarPreviewChassisId)) || selCh;
+              const isPreviewOnly = dispCh.id !== selCh.id;
+              return `<div>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
-                ${UI.chassisTierBadgeHtml ? UI.chassisTierBadgeHtml(selCh.grade) : `<span class="badge">${selCh.grade}</span>`}
-                <span class="badge" style="margin:0;background:rgba(250,204,21,0.18);color:#fde047">전투력 ${computeCombatPower().toLocaleString()} · ×${specM.toFixed(2)}</span>
+                ${UI.chassisTierBadgeHtml ? UI.chassisTierBadgeHtml(dispCh.grade) : `<span class="badge">${dispCh.grade}</span>`}
+                <span class="badge" style="margin:0;background:rgba(250,204,21,0.18);color:#fde047">${isPreviewOnly ? `🔍 3D 미리보기 · ×${dispCh.specMult.toFixed(2)}` : `전투력 ${computeCombatPower().toLocaleString()} · ×${specM.toFixed(2)}`}</span>
               </div>
               <div id="hangarTankWrap" title="마우스 드래그로 3D 전차 회전 (주무장 변경 시 주포 외형 실시간 변경!)">
-                <canvas id="hangarTankCanvas" width="280" height="178"></canvas>
-                <span style="position:absolute;bottom:5px;right:8px;font-size:9.8px;color:#7dd3fc;background:rgba(9,13,22,.72);padding:1px 6px;border-radius:99px">🔄 3D 드래그 회전 · 주포 연동</span>
+                <canvas id="hangarTankCanvas" width="280" height="186"></canvas>
+                <span style="position:absolute;bottom:5px;right:8px;font-size:9.8px;color:#7dd3fc;background:rgba(9,13,22,.78);padding:1px 6px;border-radius:99px;pointer-events:none">🔄 3D 드래그 회전 · 주포 연동</span>
               </div>
-              <h3 style="font-size:15.5px;color:#f8fafc">${selCh.name}</h3>
-              <p style="font-size:10.6px;color:#94a3b8;margin:2px 0 6px">${selCh.desc}</p>
-            </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+                <h3 style="font-size:15.5px;color:#f8fafc;margin:0">${dispCh.name}</h3>
+                ${isPreviewOnly ? `<button id="resetPreviewChBtn" class="sec" style="padding:2px 7px;font-size:10px">↩ 탑승 기체로</button>` : ''}
+              </div>
+              <p style="font-size:10.6px;color:#94a3b8;margin:2px 0 6px">${dispCh.desc}</p>
+            </div>`;
+            })()}
             <div style="background:rgba(9,14,26,0.75);border:1px solid #263248;border-radius:9px;padding:7px 8px;font-size:11.2px;text-align:left;margin-bottom:7px">
               <div style="display:flex;justify-content:space-between"><span>⚔ 총 공격력</span><strong style="color:#fda4af">${totalAtk}</strong></div>
               <div style="display:flex;justify-content:space-between"><span>❤ 총 최대체력</span><strong style="color:#86efac">${totalHp}</strong></div>
@@ -4175,10 +4257,36 @@
           </div>
         </div>
 
+        <div class="card" style="cursor:default;margin-top:10px;border-color:#38bdf8">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <div>
+              <h2 style="margin:0;color:#7dd3fc">📅 신임 지휘관 7일 초기 출석 보급 (${attState.claimed}/7일 수령 · 누적 30,000💎 + ✦S+선택권)</h2>
+              <p class="sub" style="margin:2px 0 0">기존 단발성 웰컴 보급을 7일 초기 출석으로 개편! 매일 접속 시 크리스탈과 전술 장비·설계도가 단계별로 지급됩니다.</p>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="gold" data-claim-att="1" ${attState.canClaim ? '' : 'disabled'}>${attState.allDone ? '✓ 7일 초기 출석 완주 완료' : (attState.canClaim ? `🎁 ${attState.claimed + 1}일차 출석 보상 받기` : `✓ 오늘(${attState.claimed}일차) 수령 완료 · 내일 해금`)}</button>
+              ${testModeActive && !attState.allDone && !attState.canClaim ? `<button id="testNextAttDayBtn" class="sec" style="font-size:11px">🧪 테스트: 다음 출석일 해금</button>` : ''}
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px">
+            ${WELCOME_ATTENDANCE_DAYS.map((d, idx) => {
+              const done = idx < attState.claimed;
+              const isToday = idx === attState.claimed && attState.canClaim;
+              const isDay7 = d.day === 7;
+              const borderCol = done ? '#22c55e' : (isToday ? '#fde047' : (isDay7 ? '#c084fc' : '#263248'));
+              const bgCol = done ? 'rgba(22,163,74,0.16)' : (isToday ? 'rgba(250,204,21,0.18)' : (isDay7 ? 'rgba(168,85,247,0.16)' : 'rgba(15,23,42,0.72)'));
+              return `<div style="padding:7px 8px;border-radius:9px;border:1.5px solid ${borderCol};background:${bgCol};text-align:center">
+                <div style="font-size:10.5px;font-weight:800;color:${isDay7 ? '#fde047' : '#cbd5e1'}">${d.title}</div>
+                <div style="font-size:11.5px;font-weight:900;color:${done ? '#86efac' : '#f8fafc'};margin:4px 0">${d.badge}</div>
+                <div style="font-size:9.8px;color:${done ? '#4ade80' : (isToday ? '#fde047' : '#94a3b8')};font-weight:700">${done ? '✓ 수령 완료' : (isToday ? '⚡ 수령 가능!' : '🔒 대기중')}</div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+
         <div class="card" style="cursor:default;margin-top:10px;border-color:#fbbf24">
           <h2 style="margin:0 0 6px;color:#fde047">💎 크리스탈 상시 보급소 (다이아 제공량 10배 상향 적용!)</h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button id="evWelcomeBtn" class="gold" ${welcomeClaimed ? 'disabled' : ''}>${welcomeClaimed ? '✓ 오픈 웰컴 보급 수령 완료' : '🎉 웰컴 이벤트 보상 (+30,000💎 무료)'}</button>
             <button id="shopPack1Btn" class="sec">💳 스타터 팩 +6,000💎 (₩5,500)</button>
             <button id="shopPack2Btn" class="sec">💳 전술 보급 팩 +30,000💎 (₩29,000)</button>
             <button id="shopPack3Btn" class="sec">💳 지휘관 마스터 팩 +65,000💎 (₩59,000)</button>
@@ -4460,9 +4568,23 @@
       const cid = el.dataset.ch;
       if ((SAVE.unlockedChassis || ['vanguard']).includes(cid)) {
         SAVE.selChassis = cid;
+        hangarPreviewChassisId = null;
         persistSave(); playSfx('level'); renderHangar();
       }
     }));
+    panel.querySelectorAll('[data-preview-ch]').forEach(btn => btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const cid = btn.dataset.previewCh;
+      hangarPreviewChassisId = cid === selCh.id ? null : cid;
+      playSfx('hit');
+      renderHangar();
+      const wrapEl = $('hangarTankWrap');
+      if (wrapEl) wrapEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }));
+    if ($('resetPreviewChBtn')) $('resetPreviewChBtn').addEventListener('click', () => {
+      hangarPreviewChassisId = null;
+      renderHangar();
+    });
     panel.querySelectorAll('[data-buy-ch]').forEach(btn => btn.addEventListener('click', (ev) => {
       ev.stopPropagation();
       const cid = btn.dataset.buyCh;
@@ -4607,12 +4729,14 @@
     if ($('premDraw1Btn')) $('premDraw1Btn').addEventListener('click', () => doPremiumDraw(1, 300));
     if ($('premDraw10Btn')) $('premDraw10Btn').addEventListener('click', () => doPremiumDraw(10, 2680));
 
-    if ($('evWelcomeBtn')) $('evWelcomeBtn').addEventListener('click', () => {
-      if (SAVE.claimedEvents && SAVE.claimedEvents.welcome) return;
-      SAVE.claimedEvents = Object.assign({}, SAVE.claimedEvents, { welcome: true });
-      SAVE.crystals = (SAVE.crystals || 0) + 30000;
-      persistSave(); playSfx('chest');
-      showToast('🎉 오픈 웰컴 이벤트 보상: 💎 퀀텀 크리스탈 +30,000 수령!', 2800);
+    panel.querySelectorAll('[data-claim-att]').forEach(btn => btn.addEventListener('click', () => {
+      if (claimWelcomeAttendanceDay()) renderHangar();
+    }));
+    if ($('testNextAttDayBtn')) $('testNextAttDayBtn').addEventListener('click', () => {
+      getAttendanceState();
+      SAVE.attendance.testDayOffset = ((SAVE.attendance.testDayOffset) || 0) + 1;
+      persistSave();
+      showToast(`🧪 테스트 출석 일자 +1일 경과! (${(SAVE.attendance.claimedDays || 0) + 1}일차 보상 수령 가능)`, 2200);
       renderHangar();
     });
     const buyCrystalPack = (amount, label) => {
@@ -4658,10 +4782,12 @@
     });
     if ($('openSPlusTicketShopBtn')) $('openSPlusTicketShopBtn').addEventListener('click', openSPlusSelectorModal);
 
-    // Equip Tab Live 3D Tank Preview + Concept Art Gallery Toggles
-    if ($('hangarTankCanvas') && window.MODELS3D && window.MODELS3D.mountHangarTankPreview) {
-      window.MODELS3D.mountHangarTankPreview($('hangarTankCanvas'), {
-        chassisId: selCh.id,
+    // Equip Tab Live 3D Tank Preview (Fixed: uses window.SGR3D_HQ + supports previewing any of the 13 chassis!)
+    const M3D = window.SGR3D_HQ || window.MODELS3D;
+    if ($('hangarTankWrap') && M3D && typeof M3D.mountHangarTankPreview === 'function') {
+      const previewId = (hangarPreviewChassisId && CHASSIS.some(c => c.id === hangarPreviewChassisId)) ? hangarPreviewChassisId : selCh.id;
+      M3D.mountHangarTankPreview($('hangarTankWrap'), {
+        chassisId: previewId,
         evoPreview: hangarEvoPreview,
         weaponItem: SAVE.equipped && SAVE.equipped.weapon
       });
@@ -5947,22 +6073,38 @@
 
     // 2D fallback world VFX (rendered 100% in 3D PBR by models3d_hq.js when WebGL is active)
     if (!glRenderer) {
-      // Track treads (Skin-specific: Shark Tank leaves V-chevron hydro-claw marks)
+      // Track treads & hover wakes (13 Skin-specific styles)
+      const TREAD_2D_COLS = {
+        vanguard: 'rgba(54,83,20,0.36)', rhino_bastion: 'rgba(217,119,6,0.42)', shark: 'rgba(56,189,248,0.45)',
+        wolfhound: 'rgba(34,211,238,0.45)', scorpion_king: 'rgba(132,204,22,0.46)', goliath_carrier: 'rgba(250,204,21,0.40)',
+        salamander: 'rgba(249,115,22,0.48)', stealth_phantom: 'rgba(192,132,252,0.45)', aegis_paladin: 'rgba(251,191,36,0.44)',
+        nemesis_prime: 'rgba(244,63,94,0.48)', astral_dragon: 'rgba(34,211,238,0.50)', chronos_titan: 'rgba(103,232,249,0.48)',
+        omega_seraphim: 'rgba(254,240,138,0.50)'
+      };
       for (const tr of G.treads) {
         ctx.save();
         ctx.translate(tr.x, tr.y);
         ctx.rotate(tr.ang);
-        if (tr.skin === 'shark') {
-          ctx.strokeStyle = 'rgba(30,64,175,0.45)';
+        const sk = tr.skin || 'vanguard';
+        const col = TREAD_2D_COLS[sk] || TREAD_2D_COLS.vanguard;
+        ctx.strokeStyle = col;
+        ctx.fillStyle = col;
+        if (sk === 'shark' || sk === 'wolfhound' || sk === 'nemesis_prime') {
           ctx.lineWidth = 2.2;
           ctx.beginPath();
-          ctx.moveTo(-12, -14); ctx.lineTo(-7, -11); ctx.lineTo(-12, -8);
-          ctx.moveTo(-12, 8); ctx.lineTo(-7, 11); ctx.lineTo(-12, 14);
+          ctx.moveTo(-12, -14); ctx.lineTo(-6, -11); ctx.lineTo(-12, -8);
+          ctx.moveTo(-12, 8); ctx.lineTo(-6, 11); ctx.lineTo(-12, 14);
+          ctx.stroke();
+        } else if (sk === 'stealth_phantom' || sk === 'astral_dragon' || sk === 'chronos_titan' || sk === 'omega_seraphim') {
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(-9, -11, 3.5, 0, Math.PI * 2);
+          ctx.arc(-9, 11, 3.5, 0, Math.PI * 2);
           ctx.stroke();
         } else {
-          ctx.fillStyle = 'rgba(15,23,42,0.28)';
-          ctx.fillRect(-10, -13, 6, 4);
-          ctx.fillRect(-10, 9, 6, 4);
+          const w = sk === 'rhino_bastion' || sk === 'goliath_carrier' ? 8 : 6;
+          ctx.fillRect(-10, -13, w, 4.5);
+          ctx.fillRect(-10, 9, w, 4.5);
         }
         ctx.restore();
       }

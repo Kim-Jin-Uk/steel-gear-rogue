@@ -410,81 +410,247 @@
   };
 
   // ===========================================================================
-  // 13 Chassis Concept Art Blueprint Posters (320×118 Wide Illustrated Cards!)
+  // 13 Bespoke High-Detail Chassis Concept Art Sheets (360×156 Multi-Layer Blueprints!)
   // ===========================================================================
   const CHASSIS_CONCEPT_THEMES = {
-    vanguard:        { bg: '#0c1912', grid: '#22c55e', pri: '#4d7c0f', sec: '#1e293b', acc: '#4ade80', tag: 'SGR-01 // STANDARD MBT', sil: 'tank' },
-    rhino_bastion:   { bg: '#111a28', grid: '#38bdf8', pri: '#64748b', sec: '#334155', acc: '#f59e0b', tag: 'SGR-04 // SIEGE DOZER [RARE]', sil: 'dozer' },
-    shark:           { bg: '#071124', grid: '#38bdf8', pri: '#172554', sec: '#0f172a', acc: '#ef4444', tag: 'SGR-X2 // HYDRO PREDATOR [EPIC]', sil: 'shark' },
-    wolfhound:       { bg: '#0b172a', grid: '#60a5fa', pri: '#cbd5e1', sec: '#1e3a8a', acc: '#38bdf8', tag: 'SGR-W7 // ARCTIC PURSUIT [EPIC]', sil: 'wolf' },
-    scorpion_king:   { bg: '#1f1306', grid: '#f59e0b', pri: '#b45309', sec: '#27272a', acc: '#a3e635', tag: 'SGR-S9 // VENOM STINGER [EPIC]', sil: 'scorpion' },
-    goliath_carrier: { bg: '#08182b', grid: '#38bdf8', pri: '#1e3a5f', sec: '#0f172a', acc: '#fde047', tag: 'SGR-C8 // DRONE CARRIER [EPIC]', sil: 'carrier' },
-    salamander:      { bg: '#22090b', grid: '#fb923c', pri: '#991b1b', sec: '#1c1917', acc: '#fde047', tag: 'SGR-F5 // THERMO INFERNO [EPIC]', sil: 'pyro' },
-    stealth_phantom: { bg: '#0d091a', grid: '#c084fc', pri: '#18181b', sec: '#3b0764', acc: '#e879f9', tag: 'SGR-P6 // PHASE STEALTH [EPIC]', sil: 'stealth' },
-    aegis_paladin:   { bg: '#171c2b', grid: '#fde047', pri: '#f8fafc', sec: '#1e3a8a', acc: '#fbbf24', tag: 'SGR-A3 // SANCTUARY AEGIS [EPIC]', sil: 'paladin' },
-    nemesis_prime:   { bg: '#1b071e', grid: '#f43f5e', pri: '#18181b', sec: '#881337', acc: '#fde047', tag: 'XENO-00 // HARD CLEAR OVERLORD [EPIC+]', sil: 'nemesis' },
-    astral_dragon:   { bg: '#051e2e', grid: '#22d3ee', pri: '#0e7490', sec: '#164e63', acc: '#fde047', tag: 'MYTH-01 // AZURE DRAGON [LEGEND]', sil: 'dragon' },
-    chronos_titan:   { bg: '#0d1528', grid: '#67e8f9', pri: '#e2e8f0', sec: '#0284c7', acc: '#fde047', tag: 'MYTH-02 // CHRONOS ASTROLABE [LEGEND]', sil: 'chronos' },
-    omega_seraphim:  { bg: '#220612', grid: '#fde047', pri: '#fff1f2', sec: '#be123c', acc: '#fde047', tag: 'MYTH-03 // SIX-WING SERAPH [LEGEND]', sil: 'seraph' }
+    vanguard:        { bg1: '#071510', bg2: '#132a1e', grid: '#22c55e', pri: '#4d7c0f', mid: '#365314', sec: '#1e293b', acc: '#4ade80', code: 'SGR-01', title: 'VANGUARD MBT', cls: 'STANDARD ARMOR // 1.00x', spec: '120MM SMOOTHBORE · COMPOSITE ERA' },
+    rhino_bastion:   { bg1: '#1c1309', bg2: '#362413', grid: '#f59e0b', pri: '#a16207', mid: '#713f12', sec: '#334155', acc: '#fbbf24', code: 'SGR-04R', title: 'RHINO BASTION', cls: 'EASY ALL-CLEAR // RARE 1.25x', spec: 'V-DOZER SIEGE RAM · HEAVY ERA' },
+    shark:           { bg1: '#040b1a', bg2: '#0c2348', grid: '#38bdf8', pri: '#172554', mid: '#0f172a', sec: '#1e3a8a', acc: '#38bdf8', code: 'SGR-X2', title: 'SHARK PREDATOR', cls: 'AMPHIBIOUS ASSAULT // EPIC 1.50x', spec: 'HYDRO-JAW BOW · DORSAL SONAR FIN' },
+    wolfhound:       { bg1: '#071122', bg2: '#132c4e', grid: '#22d3ee', pri: '#94a3b8', mid: '#475569', sec: '#0f172a', acc: '#38bdf8', code: 'SGR-W7', title: 'WOLFHOUND NITRO', cls: 'HIGH-SPEED PURSUIT // EPIC 1.50x', spec: 'QUAD NITRO TURBO · TWIN AUTOCANNON' },
+    scorpion_king:   { bg1: '#141107', bg2: '#29220b', grid: '#84cc16', pri: '#854d0e', mid: '#422006', sec: '#18181b', acc: '#a3e635', code: 'SGR-S9', title: 'SCORPION KING', cls: 'BIO-VENOM MECH // EPIC 1.50x', spec: 'PLASMA STINGER TAIL · CRUSHER CLAWS' },
+    goliath_carrier: { bg1: '#061325', bg2: '#102a49', grid: '#38bdf8', pri: '#1e3a5f', mid: '#0f2540', sec: '#1e293b', acc: '#facc15', code: 'SGR-C8', title: 'GOLIATH CARRIER', cls: 'LAND AIRCRAFT CARRIER // EPIC 1.50x', spec: 'TWIN CATAPULT DECK · UAV SQUADRON' },
+    salamander:      { bg1: '#1a0605', bg2: '#3f110a', grid: '#fb923c', pri: '#991b1b', mid: '#7f1d1d', sec: '#1c1917', acc: '#fb923c', code: 'SGR-F5', title: 'INFERNO SALAMANDER', cls: 'THERMOBARIC PYRO // EPIC 1.50x', spec: 'NAPALM FUEL TANKS · TWIN TORCH' },
+    stealth_phantom: { bg1: '#090514', bg2: '#1e1038', grid: '#c084fc', pri: '#18181b', mid: '#27272a', sec: '#4c1d95', acc: '#e879f9', code: 'SGR-P6', title: 'STEALTH PHANTOM', cls: 'OPTICAL CAMO HOVER // EPIC 1.50x', spec: 'FACETED RAM HULL · TWIN RAILGUN' },
+    aegis_paladin:   { bg1: '#101626', bg2: '#233152', grid: '#fde047', pri: '#f1f5f9', mid: '#cbd5e1', sec: '#1e3a8a', acc: '#fbbf24', code: 'SGR-A3', title: 'AEGIS PALADIN', cls: 'SANCTUARY GUARDIAN // EPIC 1.50x', spec: 'BULWARK SHIELDS · HALO EMITTER' },
+    nemesis_prime:   { bg1: '#16040b', bg2: '#38091a', grid: '#f43f5e', pri: '#18181b', mid: '#4c0519', sec: '#881337', acc: '#fb7185', code: 'XENO-00', title: 'NEMESIS PRIME', cls: 'HARD ALL-CLEAR // EPIC+ 1.65x', spec: 'CRIMSON SPIKE HOVER · REAPER RAILS' },
+    astral_dragon:   { bg1: '#041428', bg2: '#0b365c', grid: '#22d3ee', pri: '#0369a1', mid: '#0c4a6e', sec: '#1e1b4b', acc: '#fde047', code: 'MYTH-01', title: 'ASTRAL DRAGON', cls: 'CELESTIAL WYRM // LEGEND 2.00x', spec: 'DRAGON BREATH MAW · ASTRAL WINGS' },
+    chronos_titan:   { bg1: '#0c1222', bg2: '#1e2c4a', grid: '#67e8f9', pri: '#d6d3d1', mid: '#78716c', sec: '#0c4a6e', acc: '#67e8f9', code: 'MYTH-02', title: 'CHRONOS TITAN', cls: 'TEMPORAL SINGULARITY // LEGEND 2.00x', spec: 'DUAL GYRO ASTROLABE · TIME FIELD' },
+    omega_seraphim:  { bg1: '#1d0714', bg2: '#3f1029', grid: '#fde047', pri: '#fff1f2', mid: '#fecdd3', sec: '#9f1239', acc: '#fde047', code: 'MYTH-03', title: 'OMEGA SERAPHIM', cls: 'SIX-WING ARCHANGEL // LEGEND 2.00x', spec: '6 SERAPH LIGHT-WINGS · HOLY LANCE' }
   };
 
   function chassisConceptHtml(chassisId) {
     const C = CHASSIS_CONCEPT_THEMES[chassisId] || CHASSIS_CONCEPT_THEMES.vanguard;
-    let body = '';
-    if (C.sil === 'shark') {
-      body = `<path d="M52 84c18-26 92-32 154-12-12 22-48 30-154 24z" fill="${C.pri}" stroke="#38bdf8" stroke-width="2.2"/>
-        <polygon points="115,30 142,58 102,58" fill="#1e3a8a" stroke="#38bdf8" stroke-width="1.8"/>
-        <path d="M152 76l9 9 9-9 9 9 9-9" stroke="#ffffff" stroke-width="3" fill="#dc2626"/>
-        <rect x="148" y="48" width="84" height="8" rx="3" fill="#94a3b8" stroke="#090d16" stroke-width="1.8"/>
-        <circle cx="174" cy="64" r="5" fill="#ef4444"/>`;
-    } else if (C.sil === 'scorpion') {
-      body = `<rect x="74" y="68" width="118" height="26" rx="8" fill="${C.pri}" stroke="#090d16" stroke-width="2.2"/>
-        <path d="M88 68C58 40 76 16 132 20l18 8" fill="none" stroke="#f59e0b" stroke-width="9" stroke-linecap="round"/>
-        <polygon points="148,22 172,28 152,36" fill="${C.acc}"/>
-        <polygon points="190,74 232,62 216,82 232,92 190,86" fill="#fde047" stroke="#090d16" stroke-width="1.8"/>`;
-    } else if (C.sil === 'carrier') {
-      body = `<polygon points="48,66 226,60 242,88 58,92" fill="${C.pri}" stroke="#38bdf8" stroke-width="2"/>
-        <line x1="66" y1="73" x2="224" y2="69" stroke="#fde047" stroke-width="2.4" stroke-dasharray="8 5"/>
-        <rect x="96" y="36" width="46" height="26" rx="4" fill="#334155" stroke="#38bdf8" stroke-width="1.8"/>
-        <polygon points="182,34 214,44 186,49" fill="#38bdf8"/><polygon points="150,42 176,50 153,54" fill="#fde047"/>`;
-    } else if (C.sil === 'dragon') {
-      body = `<polygon points="62,24 134,54 88,66" fill="#22d3ee" opacity="0.85"/>
-        <polygon points="132,20 202,42 156,58" fill="#fde047" opacity="0.85"/>
-        <path d="M62 84c28-24 98-28 156-10-18 20-72 24-156 18z" fill="${C.pri}" stroke="#fde047" stroke-width="2.4"/>
-        <rect x="156" y="48" width="88" height="10" rx="4" fill="#fde047" stroke="#090d16" stroke-width="1.8"/>
-        <circle cx="136" cy="34" r="9" fill="#fef08a" stroke="#22d3ee" stroke-width="2.5"/>`;
-    } else if (C.sil === 'chronos') {
-      body = `<circle cx="146" cy="44" r="28" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="9 4"/>
-        <circle cx="146" cy="44" r="18" fill="none" stroke="#67e8f9" stroke-width="2"/>
-        <rect x="64" y="66" width="146" height="26" rx="9" fill="${C.pri}" stroke="#0284c7" stroke-width="2.2"/>
-        <rect x="158" y="48" width="84" height="9" rx="3" fill="#67e8f9" stroke="#090d16" stroke-width="1.8"/>`;
-    } else if (C.sil === 'seraph') {
-      body = `<polygon points="44,24 128,56 72,66" fill="#fde047"/><polygon points="246,22 164,56 218,66" fill="#fde047"/>
-        <polygon points="56,48 128,66 78,84" fill="#fb7185"/><polygon points="236,48 164,66 212,84" fill="#fb7185"/>
-        <circle cx="146" cy="36" r="16" fill="none" stroke="#fde047" stroke-width="3"/>
-        <rect x="84" y="64" width="124" height="26" rx="8" fill="${C.pri}" stroke="#be123c" stroke-width="2.2"/>
-        <rect x="156" y="50" width="86" height="9" rx="4" fill="#fde047"/>`;
-    } else if (C.sil === 'stealth') {
-      body = `<polygon points="48,82 126,42 238,72 138,94" fill="#18181b" stroke="#c084fc" stroke-width="2.4"/>
-        <polygon points="116,52 204,70 134,82" fill="#4c1d95"/>
-        <line x1="148" y1="56" x2="244" y2="48" stroke="#e879f9" stroke-width="5"/>`;
-    } else if (C.sil === 'dozer') {
-      body = `<rect x="62" y="66" width="132" height="26" rx="8" fill="${C.pri}" stroke="#090d16" stroke-width="2.2"/>
-        <rect x="96" y="44" width="66" height="24" rx="5" fill="${C.sec}" stroke="#38bdf8" stroke-width="1.8"/>
-        <rect x="160" y="50" width="68" height="9" rx="3" fill="#cbd5e1" stroke="#090d16" stroke-width="1.8"/>
-        <polygon points="196,58 236,92 194,92" fill="#f59e0b" stroke="#090d16" stroke-width="2"/>`;
+    const gid = `cg_${chassisId}`;
+    const callout = (x1, y1, x2, y2, txt, align = 'start') => {
+      const tx = align === 'end' ? x2 - 3 : x2 + 3;
+      return `<circle cx="${x1}" cy="${y1}" r="2.3" fill="${C.acc}"/><polyline points="${x1},${y1} ${x2},${y2} ${align === 'end' ? x2 - 26 : x2 + 26},${y2}" fill="none" stroke="${C.acc}" stroke-width="1" stroke-opacity="0.85"/><text x="${tx}" y="${y2 - 3}" fill="#f8fafc" font-size="7.3" font-weight="700" font-family="monospace" text-anchor="${align}">${txt}</text>`;
+    };
+    const trackBase = (col1, col2, rimCol, wheels = 5) => {
+      let ws = '';
+      for (let i = 0; i < wheels; i++) {
+        const cx = 88 + i * (134 / Math.max(1, wheels - 1));
+        ws += `<circle cx="${cx}" cy="121" r="10.5" fill="#0f172a" stroke="${rimCol}" stroke-width="2"/><circle cx="${cx}" cy="121" r="4" fill="${rimCol}"/>`;
+      }
+      return `<rect x="68" y="106" width="174" height="29" rx="14" fill="#090d16" stroke="${col2}" stroke-width="2.2"/>
+        <rect x="73" y="103" width="164" height="10" rx="3" fill="${col1}" stroke="#090d16" stroke-width="1.5"/>${ws}`;
+    };
+    const hoverBase = (podCol, glowCol) => `
+      <ellipse cx="156" cy="131" rx="96" ry="9" fill="${glowCol}" opacity="0.22"/>
+      <polygon points="68,112 132,106 124,124 58,123" fill="${podCol}" stroke="${glowCol}" stroke-width="1.8"/>
+      <polygon points="148,108 242,110 232,125 140,124" fill="${podCol}" stroke="${glowCol}" stroke-width="1.8"/>
+      <rect x="68" y="121" width="52" height="4" rx="2" fill="${glowCol}"/><rect x="150" y="122" width="76" height="4" rx="2" fill="${glowCol}"/>`;
+
+    let sceneBg = '';
+    let art = '';
+
+    if (chassisId === 'vanguard') {
+      sceneBg = `<polygon points="0,128 58,92 118,114 195,82 268,108 360,86 360,156 0,156" fill="#0d2016" opacity="0.55"/>`;
+      art = `${trackBase('#365314', '#4d7c0f', '#94a3b8', 5)}
+        <polygon points="64,104 88,82 224,82 248,104" fill="${C.pri}" stroke="#090d16" stroke-width="2.2"/>
+        <rect x="82" y="88" width="26" height="12" rx="2" fill="${C.mid}" stroke="#84cc16" stroke-width="1"/>
+        <rect x="112" y="88" width="26" height="12" rx="2" fill="${C.mid}" stroke="#84cc16" stroke-width="1"/>
+        <rect x="142" y="88" width="26" height="12" rx="2" fill="${C.mid}" stroke="#84cc16" stroke-width="1"/>
+        <polygon points="104,82 120,56 188,56 202,82" fill="${C.pri}" stroke="#090d16" stroke-width="2.2"/>
+        <rect x="196" y="63" width="106" height="9" rx="3" fill="#64748b" stroke="#090d16" stroke-width="1.8"/>
+        <rect x="234" y="61" width="24" height="13" rx="2" fill="${C.mid}" stroke="#4ade80" stroke-width="1.2"/>
+        <rect x="294" y="60" width="14" height="15" rx="2" fill="#334155" stroke="#090d16" stroke-width="1.6"/>
+        <rect x="126" y="46" width="22" height="10" rx="2" fill="#1e293b" stroke="#4ade80" stroke-width="1.3"/>
+        <line x1="114" y1="56" x2="108" y2="30" stroke="#94a3b8" stroke-width="1.6"/>
+        <circle cx="236" cy="93" r="4.5" fill="#fef08a"/>
+        ${callout(246, 63, 266, 38, '120MM SMOOTHBORE')}
+        ${callout(126, 92, 62, 62, 'ERA ARMOR', 'end')}`;
+    } else if (chassisId === 'rhino_bastion') {
+      sceneBg = `<polygon points="0,132 76,96 156,118 245,88 360,115 360,156 0,156" fill="#2b1b0c" opacity="0.6"/>`;
+      art = `${trackBase('#713f12', '#f59e0b', '#fbbf24', 6)}
+        <polygon points="58,104 82,76 218,76 236,104" fill="${C.pri}" stroke="#090d16" stroke-width="2.2"/>
+        <rect x="74" y="82" width="128" height="16" rx="3" fill="${C.mid}" stroke="#fbbf24" stroke-width="1.2"/>
+        <polygon points="98,76 114,48 192,48 206,76" fill="#475569" stroke="#fbbf24" stroke-width="2"/>
+        <rect x="198" y="55" width="92" height="13" rx="3" fill="#94a3b8" stroke="#090d16" stroke-width="2"/>
+        <rect x="278" y="52" width="18" height="19" rx="3" fill="#f59e0b" stroke="#090d16" stroke-width="1.8"/>
+        <polygon points="228,74 274,98 286,132 224,128" fill="#f59e0b" stroke="#090d16" stroke-width="2.4"/>
+        <line x1="236" y1="90" x2="268" y2="106" stroke="#78350f" stroke-width="3"/>
+        <line x1="234" y1="106" x2="274" y2="122" stroke="#78350f" stroke-width="3"/>
+        ${callout(262, 108, 286, 82, 'V-SIEGE DOZER RAM')}
+        ${callout(152, 54, 88, 36, 'BASTION TURRET', 'end')}`;
+    } else if (chassisId === 'shark') {
+      sceneBg = `<path d="M0 124 Q 90 112 180 124 T 360 124 L360 156 L0 156 Z" fill="#07264a" opacity="0.65"/>
+        <circle cx="296" cy="52" r="24" fill="none" stroke="#38bdf8" stroke-opacity="0.2" stroke-width="1.2"/><circle cx="296" cy="52" r="13" fill="none" stroke="#38bdf8" stroke-opacity="0.3" stroke-width="1"/>`;
+      art = `${trackBase('#0f172a', '#38bdf8', '#38bdf8', 5)}
+        <path d="M52,104 C68,72 152,66 254,84 C244,104 212,112 52,106 Z" fill="${C.pri}" stroke="#38bdf8" stroke-width="2.2"/>
+        <polygon points="122,34 156,70 108,72" fill="#1e3a8a" stroke="#38bdf8" stroke-width="2"/>
+        <polygon points="54,96 32,74 44,106" fill="#1e3a8a" stroke="#38bdf8" stroke-width="1.6"/>
+        <path d="M188,88 L244,86 L236,104 L188,102 Z" fill="#991b1b" stroke="#090d16" stroke-width="1.5"/>
+        <polyline points="190,89 197,98 204,89 211,98 218,89 225,98 232,89 239,98" fill="#ffffff" stroke="#090d16" stroke-width="1"/>
+        <polyline points="193,102 200,95 207,102 214,95 221,102 228,95 235,102" fill="#ffffff" stroke="#090d16" stroke-width="1"/>
+        <circle cx="212" cy="79" r="5" fill="#ef4444" stroke="#fecaca" stroke-width="1.4"/>
+        <line x1="142" y1="84" x2="136" y2="98" stroke="#38bdf8" stroke-width="2.2"/><line x1="152" y1="84" x2="146" y2="98" stroke="#38bdf8" stroke-width="2.2"/><line x1="162" y1="84" x2="156" y2="98" stroke="#38bdf8" stroke-width="2.2"/>
+        <rect x="174" y="56" width="112" height="10" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
+        ${callout(224, 95, 266, 118, 'SHARK-MAW BOW')}
+        ${callout(134, 46, 78, 36, 'SONAR DORSAL FIN', 'end')}`;
+    } else if (chassisId === 'wolfhound') {
+      sceneBg = `<line x1="10" y1="92" x2="96" y2="92" stroke="#22d3ee" stroke-width="2.5" stroke-opacity="0.55"/><line x1="22" y1="104" x2="84" y2="104" stroke="#38bdf8" stroke-width="1.8" stroke-opacity="0.45"/>`;
+      art = `${trackBase('#1e3a8a', '#38bdf8', '#22d3ee', 5)}
+        <polygon points="44,90 68,84 68,104 38,100" fill="#22d3ee" opacity="0.85"/>
+        <polygon points="62,102 96,76 232,78 262,98 228,106 66,106" fill="${C.pri}" stroke="#090d16" stroke-width="2.2"/>
+        <polygon points="94,88 188,84 242,96 94,98" fill="#1e3a8a"/>
+        <polygon points="116,76 134,50 194,52 214,78" fill="#cbd5e1" stroke="#090d16" stroke-width="2"/>
+        <polygon points="124,52 114,30 138,48" fill="#1e3a8a" stroke="#38bdf8" stroke-width="1.6"/>
+        <polygon points="142,50 136,28 156,48" fill="#1e3a8a" stroke="#38bdf8" stroke-width="1.6"/>
+        <rect x="206" y="57" width="96" height="6" rx="2" fill="#e2e8f0" stroke="#090d16" stroke-width="1.5"/>
+        <rect x="206" y="66" width="96" height="6" rx="2" fill="#38bdf8" stroke="#090d16" stroke-width="1.5"/>
+        <rect x="54" y="80" width="18" height="18" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+        ${callout(128, 34, 76, 34, 'WOLF-EAR SENSORS', 'end')}
+        ${callout(52, 92, 52, 62, 'QUAD NITRO JET')}`;
+    } else if (chassisId === 'scorpion_king') {
+      sceneBg = `<circle cx="94" cy="48" r="34" fill="#84cc16" opacity="0.08"/><circle cx="242" cy="96" r="44" fill="#a3e635" opacity="0.07"/>`;
+      art = `${trackBase('#422006', '#a3e635', '#f59e0b', 5)}
+        <path d="M90,82 C52,62 46,24 98,20 C134,18 158,24 176,32" fill="none" stroke="#b45309" stroke-width="13" stroke-linecap="round"/>
+        <path d="M90,82 C52,62 46,24 98,20 C134,18 158,24 176,32" fill="none" stroke="#f59e0b" stroke-width="7" stroke-dasharray="10 6" stroke-linecap="round"/>
+        <polygon points="172,22 208,30 180,44 184,32" fill="#a3e635" stroke="#090d16" stroke-width="1.8"/>
+        <circle cx="176" cy="32" r="5.5" fill="#ecfccb"/>
+        <polygon points="74,104 94,76 218,76 234,104" fill="${C.pri}" stroke="#090d16" stroke-width="2.2"/>
+        <polygon points="116,76 130,54 188,54 202,76" fill="${C.mid}" stroke="#a3e635" stroke-width="1.8"/>
+        <rect x="196" y="60" width="76" height="8" rx="3" fill="#84cc16" stroke="#090d16" stroke-width="1.6"/>
+        <polygon points="224,90 278,74 298,86 266,94 296,104 274,114 224,102" fill="#d97706" stroke="#090d16" stroke-width="2"/>
+        ${callout(196, 30, 248, 28, 'VENOM PLASMA STINGER')}
+        ${callout(282, 96, 292, 128, 'HYDRAULIC PINCERS')}`;
+    } else if (chassisId === 'goliath_carrier') {
+      sceneBg = `<polygon points="236,30 258,36 240,42" fill="#38bdf8"/><polygon points="274,40 296,46 278,52" fill="#facc15"/><polygon points="198,24 216,29 201,34" fill="#38bdf8"/>`;
+      art = `${trackBase('#0f2540', '#38bdf8', '#facc15', 6)}
+        <polygon points="46,84 268,76 286,98 58,104" fill="${C.pri}" stroke="#38bdf8" stroke-width="2.2"/>
+        <polygon points="56,78 264,70 276,84 64,90" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"/>
+        <line x1="72" y1="80" x2="262" y2="74" stroke="#facc15" stroke-width="2.6" stroke-dasharray="10 6"/>
+        <line x1="76" y1="85" x2="256" y2="79" stroke="#38bdf8" stroke-width="1.6"/>
+        <rect x="96" y="42" width="46" height="32" rx="3" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.8"/>
+        <rect x="102" y="48" width="34" height="8" rx="2" fill="#7dd3fc"/>
+        <line x1="118" y1="42" x2="118" y2="24" stroke="#facc15" stroke-width="2"/><rect x="108" y="24" width="20" height="5" fill="#38bdf8"/>
+        <rect x="164" y="56" width="84" height="9" rx="3" fill="#64748b" stroke="#090d16" stroke-width="1.6"/>
+        ${callout(118, 44, 66, 36, 'ISLAND COMMAND', 'end')}
+        ${callout(248, 36, 280, 26, 'STRIKE UAV SQUAD')}`;
+    } else if (chassisId === 'salamander') {
+      sceneBg = `<circle cx="294" cy="64" r="34" fill="#ea580c" opacity="0.22"/><circle cx="316" cy="62" r="22" fill="#fde047" opacity="0.20"/>`;
+      art = `${trackBase('#450a0a', '#fb923c', '#f97316', 5)}
+        <polygon points="62,104 84,78 222,78 242,104" fill="${C.pri}" stroke="#090d16" stroke-width="2.2"/>
+        <rect x="68" y="64" width="56" height="22" rx="10" fill="#ea580c" stroke="#fde047" stroke-width="1.8"/>
+        <rect x="76" y="60" width="40" height="8" rx="4" fill="#fef08a"/>
+        <polygon points="126,78 140,52 198,52 212,78" fill="${C.mid}" stroke="#fb923c" stroke-width="2"/>
+        <rect x="204" y="57" width="68" height="12" rx="4" fill="#44403c" stroke="#fb923c" stroke-width="1.8"/>
+        <path d="M274,63 C296,46 334,48 350,63 C334,78 296,80 274,63 Z" fill="#f97316" opacity="0.9"/>
+        <path d="M274,63 C292,54 316,55 330,63 C316,71 292,72 274,63 Z" fill="#fef08a"/>
+        ${callout(94, 64, 68, 38, 'NAPALM CYLINDER', 'end')}
+        ${callout(298, 58, 286, 34, 'THERMO TORCH JET')}`;
+    } else if (chassisId === 'stealth_phantom') {
+      sceneBg = `<polygon points="44,108 156,34 294,104" fill="#7e22ce" opacity="0.12"/>`;
+      art = `${hoverBase('#18181b', '#c084fc')}
+        <polygon points="48,104 118,68 264,92 184,112" fill="#09090b" stroke="#c084fc" stroke-width="2.2"/>
+        <polygon points="118,68 176,84 106,102" fill="#27272a" stroke="#a855f7" stroke-width="1.2"/>
+        <polygon points="116,68 154,46 216,66 178,84" fill="#18181b" stroke="#e879f9" stroke-width="2"/>
+        <line x1="196" y1="58" x2="308" y2="52" stroke="#e879f9" stroke-width="5" stroke-linecap="round"/>
+        <line x1="196" y1="67" x2="302" y2="61" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+        <polygon points="146,56 174,56 182,64 140,64" fill="#e879f9"/>
+        ${callout(156, 50, 96, 32, 'FACETED RAM STEALTH', 'end')}
+        ${callout(274, 54, 278, 32, 'PHASE RAIL LANCE')}`;
+    } else if (chassisId === 'aegis_paladin') {
+      sceneBg = `<circle cx="156" cy="64" r="52" fill="#fde047" opacity="0.09"/><circle cx="156" cy="64" r="46" fill="none" stroke="#fde047" stroke-opacity="0.3" stroke-dasharray="6 4"/>`;
+      art = `${trackBase('#1e3a8a', '#fbbf24', '#fde047', 5)}
+        <ellipse cx="156" cy="36" rx="46" ry="10" fill="none" stroke="#fde047" stroke-width="3.2"/>
+        <polygon points="66,104 86,76 226,76 244,104" fill="${C.pri}" stroke="#fbbf24" stroke-width="2.2"/>
+        <path d="M108,74 L136,74 L136,98 L122,108 L108,98 Z" fill="#1e3a8a" stroke="#fde047" stroke-width="2"/>
+        <line x1="122" y1="78" x2="122" y2="102" stroke="#fde047" stroke-width="2.4"/><line x1="113" y1="88" x2="131" y2="88" stroke="#fde047" stroke-width="2.4"/>
+        <polygon points="112,76 126,50 188,50 202,76" fill="#f8fafc" stroke="#fbbf24" stroke-width="2.2"/>
+        <rect x="198" y="57" width="96" height="10" rx="4" fill="#fde047" stroke="#1e3a8a" stroke-width="1.8"/>
+        <circle cx="294" cy="62" r="6" fill="#38bdf8" stroke="#fde047" stroke-width="2"/>
+        ${callout(156, 26, 92, 26, 'SANCTUARY HALO', 'end')}
+        ${callout(122, 96, 66, 72, 'CRUSADER BULWARK', 'end')}`;
+    } else if (chassisId === 'nemesis_prime') {
+      sceneBg = `<polyline points="54,22 68,48 58,54 78,86" fill="none" stroke="#f43f5e" stroke-width="1.8" opacity="0.45"/>
+        <polyline points="288,20 274,46 286,52 268,82" fill="none" stroke="#f43f5e" stroke-width="1.8" opacity="0.45"/>`;
+      art = `${hoverBase('#18181b', '#f43f5e')}
+        <polygon points="50,102 88,74 234,74 274,100 226,112 72,110" fill="#09090b" stroke="#f43f5e" stroke-width="2.4"/>
+        <polygon points="74,78 52,48 96,74" fill="#9f1239" stroke="#fb7185" stroke-width="1.6"/>
+        <polygon points="104,76 86,44 126,74" fill="#9f1239" stroke="#fb7185" stroke-width="1.6"/>
+        <polygon points="118,74 136,46 198,46 216,74" fill="#18181b" stroke="#f43f5e" stroke-width="2.2"/>
+        <circle cx="168" cy="60" r="8" fill="#f43f5e"/><circle cx="168" cy="60" r="4" fill="#fef08a"/>
+        <rect x="208" y="52" width="104" height="6" rx="2" fill="#f43f5e" stroke="#090d16" stroke-width="1.4"/>
+        <rect x="208" y="62" width="104" height="6" rx="2" fill="#fda4af" stroke="#090d16" stroke-width="1.4"/>
+        ${callout(88, 48, 68, 30, 'OBSIDIAN SPIKES', 'end')}
+        ${callout(278, 54, 286, 32, 'TWIN REAPER RAILS')}`;
+    } else if (chassisId === 'astral_dragon') {
+      sceneBg = `<circle cx="72" cy="36" r="2" fill="#fde047"/><circle cx="114" cy="24" r="1.8" fill="#67e8f9"/><circle cx="262" cy="28" r="2.2" fill="#fde047"/><circle cx="312" cy="44" r="1.6" fill="#67e8f9"/>`;
+      art = `${hoverBase('#0c4a6e', '#22d3ee')}
+        <polygon points="44,28 134,64 98,84 34,56" fill="#22d3ee" opacity="0.82" stroke="#fde047" stroke-width="1.6"/>
+        <polygon points="64,18 146,56 118,72" fill="#38bdf8" opacity="0.7" stroke="#fde047" stroke-width="1.4"/>
+        <path d="M66,104 C96,76 184,72 254,90 C234,110 166,114 66,106 Z" fill="${C.pri}" stroke="#fde047" stroke-width="2.4"/>
+        <polygon points="154,54 126,24 168,46" fill="#fde047" stroke="#090d16" stroke-width="1.5"/>
+        <polygon points="170,52 150,22 184,46" fill="#fde047" stroke="#090d16" stroke-width="1.5"/>
+        <polygon points="148,76 166,44 232,48 248,68 214,78" fill="#0284c7" stroke="#fde047" stroke-width="2.2"/>
+        <circle cx="214" cy="56" r="4.5" fill="#fef08a"/>
+        <path d="M248,58 L334,48 L318,62 L338,72 L246,66 Z" fill="#22d3ee" opacity="0.9"/>
+        <path d="M248,60 L312,56 L308,64 L248,64 Z" fill="#fef08a"/>
+        ${callout(76, 36, 86, 22, 'ASTRAL WYRM WINGS')}
+        ${callout(296, 56, 286, 30, 'DRAGON PLASMA BREATH')}`;
+    } else if (chassisId === 'chronos_titan') {
+      sceneBg = `<circle cx="158" cy="56" r="46" fill="none" stroke="#fde047" stroke-opacity="0.22" stroke-width="1.4"/><circle cx="158" cy="56" r="36" fill="none" stroke="#67e8f9" stroke-opacity="0.25" stroke-dasharray="4 4"/>`;
+      art = `${hoverBase('#1e293b', '#67e8f9')}
+        <ellipse cx="158" cy="48" rx="52" ry="18" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="12 5" transform="rotate(-14 158 48)"/>
+        <ellipse cx="158" cy="48" rx="44" ry="15" fill="none" stroke="#67e8f9" stroke-width="2.2" transform="rotate(16 158 48)"/>
+        <polygon points="158,22 165,34 158,46 151,34" fill="#fef08a" stroke="#0284c7" stroke-width="1.5"/>
+        <polygon points="84,48 90,58 84,68 78,58" fill="#67e8f9"/><polygon points="232,46 238,56 232,66 226,56" fill="#67e8f9"/>
+        <rect x="70" y="80" width="176" height="28" rx="10" fill="${C.pri}" stroke="#0284c7" stroke-width="2.4"/>
+        <rect x="114" y="58" width="88" height="24" rx="6" fill="#334155" stroke="#fde047" stroke-width="2"/>
+        <rect x="202" y="64" width="104" height="10" rx="3" fill="#67e8f9" stroke="#090d16" stroke-width="1.8"/>
+        <ellipse cx="268" cy="69" rx="6" ry="14" fill="none" stroke="#fde047" stroke-width="2.2"/>
+        ${callout(158, 26, 90, 24, 'DUAL CHRONO GYRO', 'end')}
+        ${callout(268, 64, 282, 34, 'TIME-RIFT CANNON')}`;
     } else {
-      body = `<rect x="64" y="66" width="138" height="26" rx="9" fill="${C.sec}" stroke="${C.acc}" stroke-width="2"/>
-        <rect x="96" y="42" width="74" height="25" rx="6" fill="${C.pri}" stroke="#090d16" stroke-width="2"/>
-        <rect x="164" y="49" width="76" height="9" rx="3" fill="${C.acc}" stroke="#090d16" stroke-width="1.8"/>
-        <circle cx="94" cy="80" r="8" fill="#cbd5e1"/><circle cx="132" cy="80" r="8" fill="#cbd5e1"/><circle cx="170" cy="80" r="8" fill="#cbd5e1"/>`;
+      // omega_seraphim
+      sceneBg = `<circle cx="156" cy="58" r="56" fill="#fde047" opacity="0.12"/>`;
+      art = `${hoverBase('#fff1f2', '#fde047')}
+        <polygon points="28,22 126,62 84,74" fill="#fde047" stroke="#be123c" stroke-width="1.4"/>
+        <polygon points="22,52 124,74 78,92" fill="#fb7185" stroke="#fde047" stroke-width="1.4"/>
+        <polygon points="40,82 124,86 84,106" fill="#67e8f9" stroke="#fde047" stroke-width="1.2"/>
+        <polygon points="284,20 188,62 230,74" fill="#fde047" stroke="#be123c" stroke-width="1.4"/>
+        <polygon points="292,50 190,74 236,92" fill="#fb7185" stroke="#fde047" stroke-width="1.4"/>
+        <polygon points="274,80 190,86 230,106" fill="#67e8f9" stroke="#fde047" stroke-width="1.2"/>
+        <circle cx="156" cy="32" r="15" fill="none" stroke="#fde047" stroke-width="3.4"/>
+        <polygon points="156,12 161,24 156,30 151,24" fill="#ffffff"/>
+        <polygon points="88,104 108,76 206,76 226,104" fill="#fff1f2" stroke="#be123c" stroke-width="2.2"/>
+        <polygon points="120,76 134,52 180,52 194,76" fill="#ffe4e6" stroke="#fde047" stroke-width="2.2"/>
+        <polygon points="190,58 326,55 344,62 326,69 190,66" fill="#fde047" stroke="#be123c" stroke-width="1.6"/>
+        <line x1="198" y1="62" x2="334" y2="62" stroke="#ffffff" stroke-width="2.6"/>
+        ${callout(52, 34, 62, 22, '6-WING SERAPH BLADES')}
+        ${callout(304, 58, 286, 32, 'HOLY JUDGMENT LANCE')}`;
     }
-    return `<svg viewBox="0 0 280 108" style="width:100%;height:auto;border-radius:8px;display:block" xmlns="http://www.w3.org/2000/svg">
-      <rect x="1" y="1" width="278" height="106" rx="8" fill="${C.bg}" stroke="${C.grid}" stroke-opacity="0.55" stroke-width="1.6"/>
-      <path d="M0 27h280M0 54h280M0 81h280M56 0v108M112 0v108M168 0v108M224 0v108" stroke="${C.grid}" stroke-opacity="0.12" stroke-width="1"/>
-      <text x="10" y="16" fill="${C.acc}" font-size="9.2" font-weight="800" font-family="monospace">${C.tag}</text>
-      <ellipse cx="145" cy="93" rx="92" ry="7" fill="rgba(0,0,0,0.5)"/>
-      ${body}
+
+    return `<svg viewBox="0 0 360 156" style="width:100%;height:auto;border-radius:10px;display:block;box-shadow:inset 0 0 18px rgba(0,0,0,0.65)" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${C.bg1}"/>
+          <stop offset="100%" stop-color="${C.bg2}"/>
+        </linearGradient>
+      </defs>
+      <rect x="1" y="1" width="358" height="154" rx="10" fill="url(#${gid})" stroke="${C.grid}" stroke-opacity="0.62" stroke-width="1.8"/>
+      <path d="M0 32h360M0 64h360M0 96h360M0 128h360M60 0v156M120 0v156M180 0v156M240 0v156M300 0v156" stroke="${C.grid}" stroke-opacity="0.11" stroke-width="1"/>
+      ${sceneBg}
+      <rect x="8" y="7" width="54" height="14" rx="3" fill="${C.acc}" fill-opacity="0.18" stroke="${C.acc}" stroke-width="1"/>
+      <text x="35" y="17" fill="${C.acc}" font-size="8.5" font-weight="900" font-family="monospace" text-anchor="middle">${C.code}</text>
+      <text x="68" y="17" fill="#f8fafc" font-size="9.5" font-weight="900" font-family="monospace">${C.title}</text>
+      <text x="350" y="16" fill="${C.acc}" font-size="7.8" font-weight="800" font-family="monospace" text-anchor="end">${C.cls}</text>
+      <ellipse cx="158" cy="133" rx="104" ry="8" fill="rgba(0,0,0,0.55)"/>
+      ${art}
+      <rect x="8" y="139" width="344" height="12" rx="3" fill="rgba(2,6,23,0.68)"/>
+      <text x="14" y="148" fill="#cbd5e1" font-size="7.5" font-weight="700" font-family="monospace">SPEC // ${C.spec}</text>
+      <text x="346" y="148" fill="${C.acc}" font-size="7.5" font-weight="800" font-family="monospace" text-anchor="end">BLUEPRINT REV.4.2</text>
     </svg>`;
   }
 
