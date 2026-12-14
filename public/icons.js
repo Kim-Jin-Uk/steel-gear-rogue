@@ -4,17 +4,18 @@
   // ===========================================================================
 
   const EQ_GRADES = [
-    { id: 'c',   idx: 0,  label: 'C 일반',  short: 'C',   sPlusShort: 'C',    color: '#cbd5e1', bg: 'linear-gradient(180deg,#334155,#1e293b)', border: '#64748b', mult: 1.00 },
-    { id: 'b',   idx: 1,  label: 'B 고급',  short: 'B',   sPlusShort: 'B',    color: '#86efac', bg: 'linear-gradient(180deg,#166534,#052e16)', border: '#22c55e', mult: 1.32 },
-    { id: 'a',   idx: 2,  label: 'A 희귀',  short: 'A',   sPlusShort: 'A',    color: '#7dd3fc', bg: 'linear-gradient(180deg,#0369a1,#082f49)', border: '#38bdf8', mult: 1.72 },
-    { id: 's',   idx: 3,  label: 'S 에픽',  short: 'S',   sPlusShort: 'S+',   color: '#e9d5ff', bg: 'linear-gradient(180deg,#7e22ce,#3b0764)', border: '#c084fc', mult: 2.25 },
-    { id: 's1',  idx: 4,  label: 'S1',      short: 'S1',  sPlusShort: 'S1+',  color: '#f0abfc', bg: 'linear-gradient(180deg,#9333ea,#4a044e)', border: '#d946ef', mult: 2.68 },
-    { id: 's2',  idx: 5,  label: 'S2',      short: 'S2',  sPlusShort: 'S2+',  color: '#f5d0fe', bg: 'linear-gradient(180deg,#a21caf,#4a044e)', border: '#e879f9', mult: 3.18 },
-    { id: 'ss',  idx: 6,  label: 'SS 전설', short: 'SS',  sPlusShort: 'SS+',  color: '#fef08a', bg: 'linear-gradient(180deg,#d97706,#78350f)', border: '#fbbf24', mult: 3.82 },
-    { id: 'ss1', idx: 7,  label: 'SS1',     short: 'SS1', sPlusShort: 'SS1+', color: '#fef08a', bg: 'linear-gradient(180deg,#ea580c,#7c2d12)', border: '#f59e0b', mult: 4.35 },
-    { id: 'ss2', idx: 8,  label: 'SS2',     short: 'SS2', sPlusShort: 'SS2+', color: '#fef9c3', bg: 'linear-gradient(180deg,#eab308,#713f12)', border: '#facc15', mult: 4.92 },
-    { id: 'ss3', idx: 9,  label: 'SS3',     short: 'SS3', sPlusShort: 'SS3+', color: '#ffffff', bg: 'linear-gradient(180deg,#f59e0b,#78350f)', border: '#fde047', mult: 5.55 },
-    { id: 'ur',  idx: 10, label: 'UR 신화', short: 'UR',  sPlusShort: 'UR+',  color: '#ffe4e6', bg: 'linear-gradient(180deg,#e11d48,#4c0519)', border: '#fb7185', mult: 6.45 }
+    { id: 'c',     idx: 0,  label: 'C 일반',     short: 'C',    sPlusShort: 'C',    color: '#cbd5e1', bg: '#1e2734', border: '#526071', mult: 1.00 },
+    { id: 'b',     idx: 1,  label: 'B 고급',     short: 'B',    sPlusShort: 'B',    color: '#86efac', bg: '#12291c', border: '#2ea043', mult: 1.32 },
+    { id: 'a',     idx: 2,  label: 'A 희귀',     short: 'A',    sPlusShort: 'A',    color: '#93c5fd', bg: '#13253a', border: '#3898ec', mult: 1.72 },
+    { id: 's',     idx: 3,  label: 'S 에픽',     short: 'S',    sPlusShort: 'S+',   color: '#67e8f9', bg: '#0f2937', border: '#06b6d4', mult: 2.25 },
+    { id: 's1',    idx: 4,  label: 'S1',         short: 'S1',   sPlusShort: 'S1+',  color: '#5eead4', bg: '#0f2c2e', border: '#14b8a6', mult: 2.68 },
+    { id: 's2',    idx: 5,  label: 'S2',         short: 'S2',   sPlusShort: 'S2+',  color: '#99f6e4', bg: '#113231', border: '#2dd4bf', mult: 3.18 },
+    { id: 'ss',    idx: 6,  label: 'SS 전설',    short: 'SS',   sPlusShort: 'SS+',  color: '#fde68a', bg: '#2b1e0d', border: '#d97706', mult: 3.82 },
+    { id: 'ss1',   idx: 7,  label: 'SS1',        short: 'SS1',  sPlusShort: 'SS1+', color: '#fde68a', bg: '#30200c', border: '#e09f3e', mult: 4.35 },
+    { id: 'ss2',   idx: 8,  label: 'SS2',        short: 'SS2',  sPlusShort: 'SS2+', color: '#fef08a', bg: '#36230b', border: '#eab308', mult: 4.92 },
+    { id: 'ss3',   idx: 9,  label: 'SS3',        short: 'SS3',  sPlusShort: 'SS3+', color: '#fef9c3', bg: '#3d270a', border: '#facc15', mult: 5.55 },
+    { id: 'ur',    idx: 10, label: 'UR 신화',    short: 'UR',   sPlusShort: 'UR+',  color: '#fecdd3', bg: '#311118', border: '#e5484d', mult: 6.45 },
+    { id: 'ur_pp', idx: 11, label: 'UR++ 레이드', short: 'UR++', sPlusShort: 'UR++', color: '#fef08a', bg: 'linear-gradient(135deg,#3b1016,#2c1e0c)', border: '#f3c669', mult: 8.40 }
   ];
 
   const ATTR_THEME = {
@@ -413,19 +414,20 @@
   // 13 Bespoke High-Detail Chassis Concept Art Sheets (360×156 Multi-Layer Blueprints!)
   // ===========================================================================
   const CHASSIS_CONCEPT_THEMES = {
-    vanguard:        { bg1: '#071510', bg2: '#132a1e', grid: '#22c55e', pri: '#4d7c0f', mid: '#365314', sec: '#1e293b', acc: '#4ade80', code: 'SGR-01', title: 'VANGUARD MBT', cls: 'STANDARD ARMOR // 1.00x', spec: '120MM SMOOTHBORE · COMPOSITE ERA' },
-    rhino_bastion:   { bg1: '#1c1309', bg2: '#362413', grid: '#f59e0b', pri: '#a16207', mid: '#713f12', sec: '#334155', acc: '#fbbf24', code: 'SGR-04R', title: 'RHINO BASTION', cls: 'EASY ALL-CLEAR // RARE 1.25x', spec: 'V-DOZER SIEGE RAM · HEAVY ERA' },
-    shark:           { bg1: '#040b1a', bg2: '#0c2348', grid: '#38bdf8', pri: '#172554', mid: '#0f172a', sec: '#1e3a8a', acc: '#38bdf8', code: 'SGR-X2', title: 'SHARK PREDATOR', cls: 'AMPHIBIOUS ASSAULT // EPIC 1.50x', spec: 'HYDRO-JAW BOW · DORSAL SONAR FIN' },
-    wolfhound:       { bg1: '#071122', bg2: '#132c4e', grid: '#22d3ee', pri: '#94a3b8', mid: '#475569', sec: '#0f172a', acc: '#38bdf8', code: 'SGR-W7', title: 'WOLFHOUND NITRO', cls: 'HIGH-SPEED PURSUIT // EPIC 1.50x', spec: 'QUAD NITRO TURBO · TWIN AUTOCANNON' },
-    scorpion_king:   { bg1: '#141107', bg2: '#29220b', grid: '#84cc16', pri: '#854d0e', mid: '#422006', sec: '#18181b', acc: '#a3e635', code: 'SGR-S9', title: 'SCORPION KING', cls: 'BIO-VENOM MECH // EPIC 1.50x', spec: 'PLASMA STINGER TAIL · CRUSHER CLAWS' },
-    goliath_carrier: { bg1: '#061325', bg2: '#102a49', grid: '#38bdf8', pri: '#1e3a5f', mid: '#0f2540', sec: '#1e293b', acc: '#facc15', code: 'SGR-C8', title: 'GOLIATH CARRIER', cls: 'LAND AIRCRAFT CARRIER // EPIC 1.50x', spec: 'TWIN CATAPULT DECK · UAV SQUADRON' },
-    salamander:      { bg1: '#1a0605', bg2: '#3f110a', grid: '#fb923c', pri: '#991b1b', mid: '#7f1d1d', sec: '#1c1917', acc: '#fb923c', code: 'SGR-F5', title: 'INFERNO SALAMANDER', cls: 'THERMOBARIC PYRO // EPIC 1.50x', spec: 'NAPALM FUEL TANKS · TWIN TORCH' },
-    stealth_phantom: { bg1: '#090514', bg2: '#1e1038', grid: '#c084fc', pri: '#18181b', mid: '#27272a', sec: '#4c1d95', acc: '#e879f9', code: 'SGR-P6', title: 'STEALTH PHANTOM', cls: 'OPTICAL CAMO HOVER // EPIC 1.50x', spec: 'FACETED RAM HULL · TWIN RAILGUN' },
-    aegis_paladin:   { bg1: '#101626', bg2: '#233152', grid: '#fde047', pri: '#f1f5f9', mid: '#cbd5e1', sec: '#1e3a8a', acc: '#fbbf24', code: 'SGR-A3', title: 'AEGIS PALADIN', cls: 'SANCTUARY GUARDIAN // EPIC 1.50x', spec: 'BULWARK SHIELDS · HALO EMITTER' },
-    nemesis_prime:   { bg1: '#16040b', bg2: '#38091a', grid: '#f43f5e', pri: '#18181b', mid: '#4c0519', sec: '#881337', acc: '#fb7185', code: 'XENO-00', title: 'NEMESIS PRIME', cls: 'HARD ALL-CLEAR // EPIC+ 1.65x', spec: 'CRIMSON SPIKE HOVER · REAPER RAILS' },
-    astral_dragon:   { bg1: '#041428', bg2: '#0b365c', grid: '#22d3ee', pri: '#0369a1', mid: '#0c4a6e', sec: '#1e1b4b', acc: '#fde047', code: 'MYTH-01', title: 'ASTRAL DRAGON', cls: 'CELESTIAL WYRM // LEGEND 2.00x', spec: 'DRAGON BREATH MAW · ASTRAL WINGS' },
-    chronos_titan:   { bg1: '#0c1222', bg2: '#1e2c4a', grid: '#67e8f9', pri: '#d6d3d1', mid: '#78716c', sec: '#0c4a6e', acc: '#67e8f9', code: 'MYTH-02', title: 'CHRONOS TITAN', cls: 'TEMPORAL SINGULARITY // LEGEND 2.00x', spec: 'DUAL GYRO ASTROLABE · TIME FIELD' },
-    omega_seraphim:  { bg1: '#1d0714', bg2: '#3f1029', grid: '#fde047', pri: '#fff1f2', mid: '#fecdd3', sec: '#9f1239', acc: '#fde047', code: 'MYTH-03', title: 'OMEGA SERAPHIM', cls: 'SIX-WING ARCHANGEL // LEGEND 2.00x', spec: '6 SERAPH LIGHT-WINGS · HOLY LANCE' }
+    vanguard:        { bg1: '#071510', bg2: '#132a1e', grid: '#22c55e', pri: '#4d7c0f', mid: '#365314', sec: '#1e293b', acc: '#4ade80', code: 'SGR-01', title: 'VANGUARD MBT', cls: 'NORMAL // SPEC 1.0x', spec: '120MM SMOOTHBORE · COMPOSITE ERA' },
+    rhino_bastion:   { bg1: '#1c1309', bg2: '#362413', grid: '#f59e0b', pri: '#a16207', mid: '#713f12', sec: '#334155', acc: '#fbbf24', code: 'SGR-04R', title: 'RHINO BASTION', cls: 'RARE // SPEC 1.5x', spec: 'V-DOZER SIEGE RAM · HEAVY ERA' },
+    shark:           { bg1: '#040b1a', bg2: '#0c2348', grid: '#38bdf8', pri: '#172554', mid: '#0f172a', sec: '#1e3a8a', acc: '#38bdf8', code: 'SGR-X2', title: 'SHARK PREDATOR', cls: 'EPIC // SPEC 2.0x', spec: 'HYDRO-JAW BOW · DORSAL SONAR FIN' },
+    wolfhound:       { bg1: '#071122', bg2: '#132c4e', grid: '#22d3ee', pri: '#94a3b8', mid: '#475569', sec: '#0f172a', acc: '#38bdf8', code: 'SGR-W7', title: 'WOLFHOUND NITRO', cls: 'EPIC // SPEC 2.0x', spec: 'QUAD NITRO TURBO · TWIN AUTOCANNON' },
+    scorpion_king:   { bg1: '#141107', bg2: '#29220b', grid: '#84cc16', pri: '#854d0e', mid: '#422006', sec: '#18181b', acc: '#a3e635', code: 'SGR-S9', title: 'SCORPION KING', cls: 'EPIC // SPEC 2.0x', spec: 'PLASMA STINGER TAIL · CRUSHER CLAWS' },
+    goliath_carrier: { bg1: '#061325', bg2: '#102a49', grid: '#38bdf8', pri: '#1e3a5f', mid: '#0f2540', sec: '#1e293b', acc: '#facc15', code: 'SGR-C8', title: 'GOLIATH CARRIER', cls: 'EPIC // SPEC 2.0x', spec: 'TWIN CATAPULT DECK · UAV SQUADRON' },
+    salamander:      { bg1: '#1a0605', bg2: '#3f110a', grid: '#fb923c', pri: '#991b1b', mid: '#7f1d1d', sec: '#1c1917', acc: '#fb923c', code: 'SGR-F5', title: 'INFERNO SALAMANDER', cls: 'EPIC // SPEC 2.0x', spec: 'NAPALM FUEL TANKS · TWIN TORCH' },
+    stealth_phantom: { bg1: '#090d14', bg2: '#162130', grid: '#38bdf8', pri: '#18181b', mid: '#27272a', sec: '#0f172a', acc: '#38bdf8', code: 'SGR-P6', title: 'STEALTH PHANTOM', cls: 'EPIC // SPEC 2.0x', spec: 'FACETED RAM HULL · TWIN RAILGUN' },
+    aegis_paladin:   { bg1: '#101626', bg2: '#233152', grid: '#fde047', pri: '#f1f5f9', mid: '#cbd5e1', sec: '#1e3a8a', acc: '#fbbf24', code: 'SGR-A3', title: 'AEGIS PALADIN', cls: 'EPIC // SPEC 2.0x', spec: 'BULWARK SHIELDS · HALO EMITTER' },
+    nemesis_prime:   { bg1: '#16040b', bg2: '#38091a', grid: '#f43f5e', pri: '#18181b', mid: '#4c0519', sec: '#881337', acc: '#fb7185', code: 'XENO-00', title: 'NEMESIS PRIME', cls: 'EPIC (HARD CLEAR) // SPEC 2.0x', spec: 'CRIMSON SPIKE HOVER · REAPER RAILS' },
+    astral_dragon:   { bg1: '#041428', bg2: '#0b365c', grid: '#22d3ee', pri: '#0369a1', mid: '#0c4a6e', sec: '#1e1b4b', acc: '#fde047', code: 'LGND-01', title: 'ASTRAL DRAGON', cls: 'LEGEND // SPEC 3.0x', spec: 'DRAGON BREATH MAW · ASTRAL WINGS' },
+    chronos_titan:   { bg1: '#0c1222', bg2: '#1e2c4a', grid: '#67e8f9', pri: '#d6d3d1', mid: '#78716c', sec: '#0c4a6e', acc: '#67e8f9', code: 'LGND-02', title: 'CHRONOS TITAN', cls: 'LEGEND // SPEC 3.0x', spec: '3-AXIS ASTROLABE · TIME FIELD' },
+    omega_seraphim:  { bg1: '#1d0714', bg2: '#3f1029', grid: '#fde047', pri: '#fff1f2', mid: '#fecdd3', sec: '#9f1239', acc: '#fde047', code: 'LGND-03', title: 'OMEGA SERAPHIM', cls: 'LEGEND // SPEC 3.0x', spec: '6 SERAPH LIGHT-WINGS · HOLY LANCE' },
+    mythic_unknown:  { bg1: '#050608', bg2: '#12090c', grid: '#e5484d', pri: '#090b0f', mid: '#11151d', sec: '#000000', acc: '#e5484d', code: 'MYTH-??', title: 'PROJECT: [REDACTED]', cls: 'MYTHIC // UNRELEASED', spec: '[CLASSIFIED — UNDER BLACK-OPS DEVELOPMENT]' }
   };
 
   function chassisConceptHtml(chassisId) {
@@ -612,6 +614,24 @@
         <ellipse cx="268" cy="69" rx="6" ry="14" fill="none" stroke="#fde047" stroke-width="2.2"/>
         ${callout(158, 26, 90, 24, 'DUAL CHRONO GYRO', 'end')}
         ${callout(268, 64, 282, 34, 'TIME-RIFT CANNON')}`;
+    } else if (chassisId === 'mythic_unknown') {
+      // Classified Unreleased Mythic Tier Chassis — Black-Ops Silhouette & Rim-Light Only!
+      sceneBg = `<polygon points="90,0 146,0 208,136 48,136" fill="#e5484d" opacity="0.07"/>
+        <polygon points="224,0 272,0 326,136 168,136" fill="#f3c669" opacity="0.05"/>`;
+      art = `<polygon points="22,42 118,68 78,86 16,66" fill="#07090d" stroke="#2c3646" stroke-width="1.4"/>
+        <polygon points="36,22 132,56 96,72" fill="#06080c" stroke="#3b181e" stroke-width="1.4"/>
+        <polygon points="298,20 202,56 238,72" fill="#06080c" stroke="#3b181e" stroke-width="1.4"/>
+        <polygon points="314,42 216,68 256,86 318,66" fill="#07090d" stroke="#2c3646" stroke-width="1.4"/>
+        <polygon points="46,116 84,82 132,68 168,36 204,68 258,82 296,116 244,128 88,128" fill="#05070a" stroke="#334155" stroke-width="1.8"/>
+        <polygon points="168,26 338,54 322,64 188,68" fill="#05070a" stroke="#3f1d24" stroke-width="1.6"/>
+        <polygon points="152,58 164,61 154,64" fill="#e5484d"/>
+        <polygon points="184,58 172,61 182,64" fill="#e5484d"/>
+        <circle cx="168" cy="88" r="9" fill="none" stroke="#e5484d" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.75"/>
+        <circle cx="168" cy="88" r="3" fill="#f3c669" opacity="0.85"/>
+        <g transform="rotate(-11 180 84)">
+          <rect x="84" y="68" width="192" height="28" rx="3" fill="rgba(9,12,16,0.88)" stroke="#e5484d" stroke-width="1.6"/>
+          <text x="180" y="86" fill="#f8fafc" font-size="11" font-weight="900" font-family="monospace" letter-spacing="2" text-anchor="middle">CLASSIFIED // MYTHIC</text>
+        </g>`;
     } else {
       // omega_seraphim
       sceneBg = `<circle cx="156" cy="58" r="56" fill="#fde047" opacity="0.12"/>`;
@@ -632,33 +652,58 @@
         ${callout(304, 58, 286, 32, 'HOLY JUDGMENT LANCE')}`;
     }
 
-    return `<svg viewBox="0 0 360 156" style="width:100%;height:auto;border-radius:10px;display:block;box-shadow:inset 0 0 18px rgba(0,0,0,0.65)" xmlns="http://www.w3.org/2000/svg">
+    return `<svg viewBox="0 0 360 156" style="width:100%;height:auto;border-radius:6px;display:block;box-shadow:inset 0 0 18px rgba(0,0,0,0.65)" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stop-color="${C.bg1}"/>
           <stop offset="100%" stop-color="${C.bg2}"/>
         </linearGradient>
       </defs>
-      <rect x="1" y="1" width="358" height="154" rx="10" fill="url(#${gid})" stroke="${C.grid}" stroke-opacity="0.62" stroke-width="1.8"/>
-      <path d="M0 32h360M0 64h360M0 96h360M0 128h360M60 0v156M120 0v156M180 0v156M240 0v156M300 0v156" stroke="${C.grid}" stroke-opacity="0.11" stroke-width="1"/>
+      <rect x="1" y="1" width="358" height="154" rx="6" fill="url(#${gid})" stroke="${C.grid}" stroke-opacity="0.55" stroke-width="1.4"/>
+      <path d="M0 32h360M0 64h360M0 96h360M0 128h360M60 0v156M120 0v156M180 0v156M240 0v156M300 0v156" stroke="${C.grid}" stroke-opacity="0.10" stroke-width="1"/>
       ${sceneBg}
-      <rect x="8" y="7" width="54" height="14" rx="3" fill="${C.acc}" fill-opacity="0.18" stroke="${C.acc}" stroke-width="1"/>
-      <text x="35" y="17" fill="${C.acc}" font-size="8.5" font-weight="900" font-family="monospace" text-anchor="middle">${C.code}</text>
-      <text x="68" y="17" fill="#f8fafc" font-size="9.5" font-weight="900" font-family="monospace">${C.title}</text>
+      <rect x="8" y="7" width="56" height="14" rx="2" fill="${C.acc}" fill-opacity="0.16" stroke="${C.acc}" stroke-width="1"/>
+      <text x="36" y="17" fill="${C.acc}" font-size="8.5" font-weight="800" font-family="monospace" text-anchor="middle">${C.code}</text>
+      <text x="70" y="17" fill="#f8fafc" font-size="9.5" font-weight="800" font-family="monospace">${C.title}</text>
       <text x="350" y="16" fill="${C.acc}" font-size="7.8" font-weight="800" font-family="monospace" text-anchor="end">${C.cls}</text>
       <ellipse cx="158" cy="133" rx="104" ry="8" fill="rgba(0,0,0,0.55)"/>
       ${art}
-      <rect x="8" y="139" width="344" height="12" rx="3" fill="rgba(2,6,23,0.68)"/>
+      <rect x="8" y="139" width="344" height="12" rx="2" fill="rgba(2,6,23,0.72)"/>
       <text x="14" y="148" fill="#cbd5e1" font-size="7.5" font-weight="700" font-family="monospace">SPEC // ${C.spec}</text>
-      <text x="346" y="148" fill="${C.acc}" font-size="7.5" font-weight="800" font-family="monospace" text-anchor="end">BLUEPRINT REV.4.2</text>
+      <text x="346" y="148" fill="${C.acc}" font-size="7.5" font-weight="800" font-family="monospace" text-anchor="end">REV.5.0</text>
     </svg>`;
   }
 
   function chassisTierBadgeHtml(tier) {
-    if (tier === '레전드') return `<span class="rbadge" style="color:#fef08a;background:linear-gradient(90deg,#b45309,#be123c);border:1px solid #fde047">👑 레전드</span>`;
-    if (tier === '에픽') return `<span class="rbadge" style="color:#f3e8ff;background:linear-gradient(90deg,#6b21a8,#1d4ed8);border:1px solid #c084fc">✦ 에픽</span>`;
-    if (tier === '레어') return `<span class="rbadge" style="color:#bae6fd;background:rgba(2,132,199,0.32);border:1px solid #38bdf8">◆ 레어</span>`;
-    return `<span class="rbadge" style="color:#cbd5e1;background:rgba(51,65,85,0.5);border:1px solid #94a3b8">● 일반</span>`;
+    if (tier === '신화') return `<span class="rbadge" style="color:#fca5a5;background:#240d11;border:1px solid #e5484d">신화 · 미공개</span>`;
+    if (tier === '레전드' || tier === '전설') return `<span class="rbadge" style="color:#fef08a;background:#2b1e0d;border:1px solid #e09f3e">전설 · 3.0x</span>`;
+    if (tier === '에픽') return `<span class="rbadge" style="color:#7dd3fc;background:#102538;border:1px solid #3898ec">에픽 · 2.0x</span>`;
+    if (tier === '레어') return `<span class="rbadge" style="color:#86efac;background:#11261b;border:1px solid #2ea043">레어 · 1.5x</span>`;
+    return `<span class="rbadge" style="color:#cbd5e1;background:#1b2330;border:1px solid #475569">일반 · 1.0x</span>`;
+  }
+
+  // Clean Vector Command Icons (Replaces AI emoji clutter in non-ingame UI)
+  const UI_GLYPHS = {
+    deploy: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.5"/><path d="M8 1v3M8 12v3M1 8h3M12 8h3"/><circle cx="8" cy="8" r="1.5" fill="currentColor"/></svg>`,
+    equip: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1.5l5.5 2.2v4.1c0 3.5-2.3 5.7-5.5 6.8-3.2-1.1-5.5-3.3-5.5-6.8V3.7L8 1.5z"/></svg>`,
+    shop: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4.5" width="12" height="9.5" rx="1.5"/><path d="M5.5 4.5V3.2a2.5 2.5 0 015 0v1.3M2 8.5h12"/></svg>`,
+    codex: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2.5h7.5L13 5v8.5H3V2.5z"/><path d="M5.5 7h5M5.5 10h5"/></svg>`,
+    raid: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="8,1.5 14,5 14,11 8,14.5 2,11 2,5"/><circle cx="8" cy="8" r="2.2"/></svg>`,
+    pass: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="4" width="13" height="8" rx="1.5"/><path d="M5.5 4v8M8.5 6.5h3.5M8.5 9.5h2.5"/></svg>`,
+    rank: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 13.5h12M3.5 13.5V8h2.5v5.5M6.8 13.5V3.5h2.5v10M10.2 13.5V6h2.5v7.5"/></svg>`,
+    mail: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.2L8 8.8l6-4.6"/></svg>`,
+    cube3d: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="8,1.5 14,4.8 14,11.2 8,14.5 2,11.2 2,4.8"/><path d="M2 4.8L8 8l6-3.2M8 8v6.5"/></svg>`,
+    crystal: `<svg viewBox="0 0 16 16" fill="none"><polygon points="8,1.2 13.5,6 8,14.8 2.5,6" fill="#e09f3e" stroke="#fef08a" stroke-width="1.1"/><polygon points="8,1.2 10.5,6 8,14.8" fill="#f3c669" opacity="0.6"/></svg>`,
+    sample: `<svg viewBox="0 0 16 16" fill="none" stroke="#3898ec" stroke-width="1.4"><path d="M6 2h4M7 2v3.5L3.5 12a1.5 1.5 0 001.3 2.2h6.4a1.5 1.5 0 001.3-2.2L9 5.5V2"/><path d="M4.8 10.5h6.4" stroke="#7dd3fc"/></svg>`,
+    blueprint: `<svg viewBox="0 0 16 16" fill="none" stroke="#60a5fa" stroke-width="1.4"><rect x="2.5" y="2" width="11" height="12" rx="1.2" fill="rgba(56,152,236,0.16)"/><path d="M5 5.5h6M5 8.2h6M5 10.8h4"/></svg>`,
+    ticket: `<svg viewBox="0 0 16 16" fill="none" stroke="#f3c669" stroke-width="1.4"><path d="M1.5 4.5h13v2.3a1.4 1.4 0 000 2.4v2.3h-13V9.2a1.4 1.4 0 000-2.4V4.5z" fill="rgba(224,159,62,0.18)"/><path d="M6 4.5v7"/></svg>`,
+    lock: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg>`,
+    check: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8.3l3.2 3.2L13 4.8"/></svg>`
+  };
+
+  function uiIcon(name, size = 14) {
+    const svg = UI_GLYPHS[name] || UI_GLYPHS.deploy;
+    return `<span class="ui-ico" style="width:${size}px;height:${size}px">${svg}</span>`;
   }
 
   function iconHtml(key, size = 34) {
@@ -667,26 +712,26 @@
   }
 
   function starsHtml(lv, isEvo = false, isTranscend = false) {
-    if (isTranscend) return `<span style="color:#fde047;font-weight:900;letter-spacing:0.5px">🌌 듀얼 EVO 초월 (2칸 차지)</span>`;
-    if (isEvo) return `<span style="color:#fb7185;font-weight:800;letter-spacing:0.5px">🔴 EVO 각성</span>`;
+    if (isTranscend) return `<span style="color:#f3c669;font-weight:800;letter-spacing:0.3px">초월 융합 (2칸)</span>`;
+    if (isEvo) return `<span style="color:#f87171;font-weight:800;letter-spacing:0.3px">EVO 각성</span>`;
     let out = '';
     for (let i = 1; i <= 5; i++) {
-      out += `<span style="color:${i <= lv ? '#fbbf24' : '#475569'}">★</span>`;
+      out += `<span style="color:${i <= lv ? '#e09f3e' : '#334155'}">★</span>`;
     }
     return `<span style="letter-spacing:1px;font-size:12px">${out}</span>`;
   }
 
   function traitBadgeHtml(kind, extra = '') {
     if (kind === 'transcend') {
-      return `<span class="rbadge" style="color:#fef08a;background:linear-gradient(90deg,rgba(168,85,247,0.45),rgba(245,158,11,0.45));border:1px solid #fde047">🌟 초월 융합 · 2칸 차지${extra ? ' · ' + extra : ''}</span>`;
+      return `<span class="rbadge" style="color:#fef08a;background:#291f0e;border:1px solid #e09f3e">초월 융합 · 2칸${extra ? ' · ' + extra : ''}</span>`;
     }
     if (kind === 'evo') {
-      return `<span class="rbadge" style="color:#fecdd3;background:rgba(244,63,94,0.28);border:1px solid #f43f5e">🔥 1:1 융합 각성 EVO${extra ? ' · ' + extra : ''}</span>`;
+      return `<span class="rbadge" style="color:#fecdd3;background:#2c1218;border:1px solid #e5484d">1:1 융합 각성${extra ? ' · ' + extra : ''}</span>`;
     }
     if (kind === 'atk') {
-      return `<span class="rbadge" style="color:#bae6fd;background:rgba(14,165,233,0.20);border:1px solid #0284c7">⚔ 공격 무기${extra ? ' · ' + extra : ''}</span>`;
+      return `<span class="rbadge" style="color:#bae6fd;background:#112436;border:1px solid #3898ec">공격 무기${extra ? ' · ' + extra : ''}</span>`;
     }
-    return `<span class="rbadge" style="color:#bbf7d0;background:rgba(34,197,94,0.20);border:1px solid #16a34a">🛡 지원 특성${extra ? ' · ' + extra : ''}</span>`;
+    return `<span class="rbadge" style="color:#bbf7d0;background:#11261b;border:1px solid #2ea043">지원 특성${extra ? ' · ' + extra : ''}</span>`;
   }
 
   function gradeLabel(gradeIdx, isSPlus = false) {
@@ -696,12 +741,13 @@
 
   function gradeBadgeHtml(gradeIdx, extra = '', isSPlus = false) {
     const g = EQ_GRADES[Math.max(0, Math.min(EQ_GRADES.length - 1, gradeIdx || 0))];
-    const lbl = (isSPlus && g.idx >= 3) ? `✦ ${g.sPlusShort}` : g.label;
+    const lbl = g.idx === 11 ? 'UR++' : ((isSPlus && g.idx >= 3) ? `S+ · ${g.sPlusShort}` : g.label);
     return `<span class="rbadge" style="color:${g.color};background:${g.bg};border:1px solid ${g.border}">${lbl}${extra ? ' · ' + extra : ''}</span>`;
   }
 
   window.SGR_UI = {
     EQ_GRADES,
+    uiIcon,
     iconHtml,
     equipIconHtml,
     chassisConceptHtml,

@@ -321,107 +321,117 @@
     // [일반] 기본 지급 (1.0x)
     {
       id: 'vanguard', name: 'SGR-01 뱅가드', grade: '일반', tierRank: 0, mode: 'cannon', icon: 'cannon',
-      startAtk: 'he_cannon', hp: 165, atk: 24, spd: 182, specMult: 1.0, priceCrystals: 0,
-      desc: '밀리터리 초록·검정 정식 도색이 적용된 표준 주력 전차. 주무기 장비 변경 시 포신 외형이 실시간 교체됩니다.',
-      perks: ['● 일반 등급 기준 스펙 (1.0×)', '🎨 밀리터리 그린 & 매트 블랙 정식 도색']
+      startAtk: 'he_cannon', hp: 165, atk: 24, spd: 182, specMult: 1.0, priceCrystals: 0, codexGems: 300,
+      desc: '밀리터리 올리브 그린·매트 블랙 정식 제식 도색이 적용된 표준 주력 전차. 주무장 변경 시 포신 외형이 실시간 교체됩니다.',
+      perks: ['일반 기준 스펙 (1.0×)', '제식 올리브 그린 & 매트 블랙 도색']
     },
-    // [레어] 모든 스테이지(1~20) 쉬움 난이도 클리어 보상 (1.25x)
+    // [레어] 스테이지 1~20 쉬움 난이도 전체 클리어 보상 (1.5x)
     {
-      id: 'rhino_bastion', name: '🦏 라이노 바스티온', grade: '레어', tierRank: 1, mode: 'siege', icon: 'rhino_bastion',
-      startAtk: 'seismic_hammer', hp: 215, atk: 30, spd: 192, specMult: 1.25, priceCrystals: 0, unlockRule: 'easy_all',
+      id: 'rhino_bastion', name: '라이노 바스티온', grade: '레어', tierRank: 1, mode: 'siege', icon: 'rhino_bastion',
+      startAtk: 'seismic_hammer', hp: 248, atk: 36, spd: 192, specMult: 1.5, priceCrystals: 0, unlockRule: 'easy_all', codexGems: 800,
       drBonus: 0.15, terrainResBonus: 0.60,
-      desc: '[전 스테이지 쉬움 올클리어 보상] 전면 초중량 공성 도저 블레이드와 경사 ERA 반응장갑을 두른 레어 돌파 전차.',
-      perks: ['◆ 레어 1.25배 강화 스펙', '🛡 기본 피해 경감 +15% · 산악/험지 감속 상쇄 +60%', '🏆 획득 조건: 스테이지 1~20 [쉬움] 이상 전체 클리어']
+      desc: '전면 V-유압 공성 도저 블레이드와 중앙 돌파 뿔, 이중 ERA 반응장갑을 장착한 중장갑 돌파 전차.',
+      perks: ['레어 1.5× 강화 스펙', '기본 피해 경감 +15% · 산악/험지 감속 상쇄 +60%', '획득 조건: 스테이지 1~20 [쉬움] 이상 전체 클리어']
     },
-    // [에픽 1/8] 샤크탱크 (1.5x)
+    // [에픽 1/8] 샤크탱크 (2.0x, +20% 가격 = 54,000)
     {
-      id: 'shark', name: '🦈 샤크탱크', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'shark',
-      startAtk: 'he_cannon', hp: 248, atk: 36, spd: 218, specMult: 1.5, priceCrystals: 45000,
+      id: 'shark', name: '샤크탱크', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'shark',
+      startAtk: 'he_cannon', hp: 330, atk: 48, spd: 218, specMult: 2.0, priceCrystals: 54000, codexGems: 1800,
       riverSpdBonus: 0.50, aoeBonus: 0.30, magnetBonus: 0.30,
-      desc: '밀리터리 흑색·남색 스텔스 장갑과 전면 상어 이빨 헤드, V-클로우 수륙양용 궤도를 탑재한 에픽 강습 전차.',
-      perks: ['✦ 에픽 1.5배 강화 스펙', '🌊 강물 도하 감속 상쇄 +50%', '💥 모든 폭발 범위 +30% · 🧲 수집 범위 +30%']
+      desc: '미드나잇 네이비·매트 블랙 스텔스 장갑과 전면 상어 이빨 헤드, 수륙양용 V-클로우 궤도를 탑재한 에픽 강습 전차.',
+      perks: ['에픽 2.0× 강화 스펙', '강물 도하 감속 상쇄 +50%', '모든 폭발 범위 +30% · 수집 범위 +30%']
     },
-    // [에픽 2/8] 펜리르 울프하운드 (1.5x)
+    // [에픽 2/8] 펜리르 울프하운드 (2.0x, +20% 가격 = 66,000)
     {
-      id: 'wolfhound', name: '🐺 펜리르 울프하운드', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'wolfhound',
-      startAtk: 'shock_dash', hp: 240, atk: 37, spd: 236, specMult: 1.5, priceCrystals: 55000,
+      id: 'wolfhound', name: '펜리르 울프하운드', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'wolfhound',
+      startAtk: 'shock_dash', hp: 320, atk: 49, spd: 238, specMult: 2.0, priceCrystals: 66000, codexGems: 1800,
       spdBonus: 0.22, dashCdBonus: 0.25, critBonus: 0.12,
-      desc: '설원 실버·코발트 장갑과 전면 늑대 송곳니 바이저, 측면 4연장 벡터 터보 팬을 장착한 초고속 기동 추격 전차.',
-      perks: ['✦ 에픽 1.5배 강화 스펙', '⚡ 이동속도 +22% · 대시 쿨다운 -25%', '🎯 치명타 확률 +12%']
+      desc: '사이버 울프 하악·6연장 티타늄 송곳니 스나우트, 포탑 센서 이어, 4기의 측면 슈라우드 VTOL 터보팬을 갖춘 고속 추격 전차.',
+      perks: ['에픽 2.0× 강화 스펙', '이동속도 +22% · 대시 쿨다운 -25%', '치명타 확률 +12%']
     },
-    // [에픽 3/8] 데저트 스콜피온 (1.5x)
+    // [에픽 3/8] 데저트 스콜피온 (2.0x, +20% 가격 = 69,600)
     {
-      id: 'scorpion_king', name: '🦂 데저트 스콜피온', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'scorpion_king',
-      startAtk: 'acid_sprayer', hp: 252, atk: 36, spd: 205, specMult: 1.5, priceCrystals: 58000,
+      id: 'scorpion_king', name: '데저트 스콜피온', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'scorpion_king',
+      startAtk: 'acid_sprayer', hp: 336, atk: 48, spd: 206, specMult: 2.0, priceCrystals: 69600, codexGems: 1800,
       vulnBonus: 0.32, corrodeBonus: 0.25, quicksandImmune: true,
-      desc: '전면 기계식 트윈 집게 클로와 후방 다관절 아치형 플라즈마 독침 스팅어 테일을 갖춘 사막 맹독 중전차.',
-      perks: ['✦ 에픽 1.5배 강화 스펙', '☣ 디버프·취약 피해 +32% · 적 방패 관통 +25%', '🏜 모래지옥 감속 및 견인 완전 면역']
+      desc: '전면 다관절 유압 집게 클로 암과 후방 7절 아치형 플라즈마 스팅어 테일을 탑재한 사막 화학전 중전차.',
+      perks: ['에픽 2.0× 강화 스펙', '디버프·취약 피해 +32% · 적 방패 관통 +25%', '모래지옥 감속 및 견인 완전 면역']
     },
-    // [에픽 4/8] 골리앗 드론모함 (1.5x)
+    // [에픽 4/8] 골리앗 드론모함 (2.0x, +20% 가격 = 76,800)
     {
-      id: 'goliath_carrier', name: '🛸 골리앗 드론모함', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'goliath_carrier',
-      startAtk: 'drone', hp: 262, atk: 35, spd: 196, specMult: 1.5, priceCrystals: 64000,
+      id: 'goliath_carrier', name: '골리앗 드론모함', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'goliath_carrier',
+      startAtk: 'drone', hp: 348, atk: 47, spd: 198, specMult: 2.0, priceCrystals: 76800, codexGems: 1800,
       summonBonus: 0.35, extraDrone: 1, cdBonus: 0.10,
-      desc: '좌우 트윈 비행갑판 활주로와 우현 함교 관제 레이더를 탑재해 무인 강습 편대를 지휘하는 육상 항공모함.',
-      perks: ['✦ 에픽 1.5배 강화 스펙', '🤖 모든 소환·드론·포탑 화력 +35% · 기본 드론 +1기 추가 출격', '⚡ 전체 무기 쿨다운 -10%']
+      desc: '좌우 전자기 캐터펄트 비행갑판과 대기 쿼드드론 4기, 우현 다층 함교 아일랜드 및 회전 위상배열 레이더를 갖춘 육상 강습모함.',
+      perks: ['에픽 2.0× 강화 스펙', '소환·드론·포탑 화력 +35% · 기본 드론 +1기 추가 출격', '전체 무기 쿨다운 -10%']
     },
-    // [에픽 5/8] 이그니스 살라만더 (1.5x)
+    // [에픽 5/8] 이그니스 살라만더 (2.0x, +20% 가격 = 69,600)
     {
-      id: 'salamander', name: '🔥 이그니스 살라만더', grade: '에픽', tierRank: 2, mode: 'siege', icon: 'salamander',
-      startAtk: 'molotov', hp: 258, atk: 37, spd: 202, specMult: 1.5, priceCrystals: 58000,
+      id: 'salamander', name: '이그니스 살라만더', grade: '에픽', tierRank: 2, mode: 'siege', icon: 'salamander',
+      startAtk: 'molotov', hp: 342, atk: 49, spd: 204, specMult: 2.0, priceCrystals: 69600, codexGems: 1800,
       aoeDmgBonus: 0.30, durBonus: 0.25, lavaImmune: true,
-      desc: '전면 용광로 도저 그릴과 배면 4연장 열핵 연료 실린더에서 초고열 플라즈마 화염을 분출하는 화염 공성 전차.',
-      perks: ['✦ 에픽 1.5배 강화 스펙', '🔥 광역·폭발·화염 피해 +30% · 장판 지속시간 +25%', '🌋 용암 하천·용암 지대 화상 피해 완전 면역']
+      desc: '전면 용광로 슬릿 램과 배면 4연장 가압 네이팜 실린더, 수직 화염 배기 연통을 탑재한 열핵 공성 전차.',
+      perks: ['에픽 2.0× 강화 스펙', '광역·폭발·화염 피해 +30% · 장판 지속시간 +25%', '용암 하천·용암 지대 화상 완전 면역']
     },
-    // [에픽 6/8] 레이스 팬텀 (1.5x)
+    // [에픽 6/8] 레이스 팬텀 (2.0x, +20% 가격 = 81,600)
     {
-      id: 'stealth_phantom', name: '👻 레이스 팬텀', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'stealth_phantom',
-      startAtk: 'ricochet_disc', hp: 235, atk: 39, spd: 226, specMult: 1.5, priceCrystals: 68000,
+      id: 'stealth_phantom', name: '레이스 팬텀', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'stealth_phantom',
+      startAtk: 'ricochet_disc', hp: 315, atk: 51, spd: 228, specMult: 2.0, priceCrystals: 81600, codexGems: 1800,
       evasionBonus: 0.18, critDmgBonus: 0.45, pierceBonus: 1,
-      desc: '카본 블랙 각면체 스텔스 장갑과 네온 바이올렛 위상 델타 윙으로 적의 탄막을 무력화하는 암살 호버 전차.',
-      perks: ['✦ 에픽 1.5배 강화 스펙', '💨 기본 피격 회피율 +18% · 투사체 관통 +1', '🎯 치명타 피해 +45%']
+      desc: '다각면 매트 옵시디언 스텔스 델타 윙과 포탑 상부 부유 위상 프리즘 코어를 결합한 스텔스 호버 전차.',
+      perks: ['에픽 2.0× 강화 스펙', '기본 피격 회피율 +18% · 투사체 관통 +1', '치명타 피해 +45%']
     },
-    // [에픽 7/8] 이지스 팔라딘 (1.5x)
+    // [에픽 7/8] 이지스 팔라딘 (2.0x, +20% 가격 = 81,600)
     {
-      id: 'aegis_paladin', name: '🛡 이지스 팔라딘', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'aegis_paladin',
-      startAtk: 'forcefield', hp: 275, atk: 35, spd: 198, specMult: 1.5, priceCrystals: 68000,
+      id: 'aegis_paladin', name: '이지스 팔라딘', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'aegis_paladin',
+      startAtk: 'forcefield', hp: 360, atk: 46, spd: 200, specMult: 2.0, priceCrystals: 81600, codexGems: 1800,
       regenBonus: 0.015, shieldBonus: 0.15, aoeBonus: 0.22,
-      desc: '순백·로열골드 성기사 장갑과 좌우 십자 에너지 실드 날개, 성배 코어를 탑재한 불침 성역 수호 전차.',
-      perks: ['✦ 에픽 1.5배 강화 스펙', '🛡 주기적 최대체력 15% 성역 보호막 + 초당 체력 1.5% 수리', '✨ 역장 및 모든 범위 +22%']
+      desc: '아이보리·로열 네이비·골드 3톤 성역 장갑과 좌우 대형 십자 이지스 윙 실드, 회전 워드 헤일로를 갖춘 수호 전차.',
+      perks: ['에픽 2.0× 강화 스펙', '주기적 최대체력 15% 성역 보호막 + 초당 체력 1.5% 수리', '역장 및 모든 범위 +22%']
     },
-    // [에픽 8/8 — 난이도 해금] 모든 스테이지(1~20) 어려움 난이도 클리어 보상 (1.65x 특급 에픽!)
+    // [에픽 8/8 — 난이도 해금] 스테이지 1~20 어려움 전체 클리어 보상 (2.0x)
     {
-      id: 'nemesis_prime', name: '😈 네메시스 오버로드', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'nemesis_prime',
-      startAtk: 'laser', hp: 285, atk: 42, spd: 222, specMult: 1.65, priceCrystals: 0, unlockRule: 'hard_all',
+      id: 'nemesis_prime', name: '네메시스 오버로드', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'nemesis_prime',
+      startAtk: 'laser', hp: 350, atk: 52, spd: 224, specMult: 2.0, priceCrystals: 0, unlockRule: 'hard_all', codexGems: 1800,
       bossDmgBonus: 0.35, skillPowBonus: 0.20, voidChainKill: true,
-      desc: '[전 스테이지 어려움 올클리어 보상] 외계 아콘 총독의 기함을 노획·개조한 4연장 부유 핀 판넬 탑재 특급 에픽 기체.',
-      perks: ['✦ 특급 에픽 1.65배 강화 스펙', '👑 보스 피해 +35% · 모든 무기 화력 +20% · 적 처치 시 공허 유폭', '🏆 획득 조건: 스테이지 1~20 [어려움] 전체 클리어']
+      desc: '외계 아콘 기함을 노획·개조해 6연장 부유 핀 판넬과 전면 사이드 아웃리거, 노출 특이점 코어를 장착한 에픽 결전 기체.',
+      perks: ['에픽 2.0× 강화 스펙', '보스 피해 +35% · 모든 무기 화력 +20% · 처치 시 연쇄 유폭', '획득 조건: 스테이지 1~20 [어려움] 전체 클리어']
     },
-    // [레전드 1/3] 청룡 아스트랄 드래곤 (2.0x)
+    // [전설 1/3] 청룡 아스트랄 드래곤 (3.0x, +20% 가격 = 288,000)
     {
-      id: 'astral_dragon', name: '🐉 청룡 아스트랄 드래곤', grade: '레전드', tierRank: 3, mode: 'cannon', icon: 'astral_dragon',
-      startAtk: 'lightning', hp: 340, atk: 50, spd: 235, specMult: 2.0, priceCrystals: 240000,
+      id: 'astral_dragon', name: '청룡 아스트랄 드래곤', grade: '전설', tierRank: 3, mode: 'cannon', icon: 'astral_dragon',
+      startAtk: 'lightning', hp: 495, atk: 72, spd: 238, specMult: 3.0, priceCrystals: 288000, codexGems: 3000,
       critBonus: 0.20, allTerrainImmune: true, dragonBreath: true,
-      desc: '청금색 용린 장갑과 좌우 플라즈마 용익, 상부 부유 여의주 리액터를 갖춘 신화급 동방 신수 레전드 기체.',
-      perks: ['👑 레전드 2.0배 초월 스펙', '⚡ 4초마다 전방위 천뢰 용숨결 자동 폭격 · 치명타 확률 +20%', '🌊 강물·용암·모래지옥·산악 모든 지형 페널티 완전 면역']
+      desc: '비취 청옥·심해 남색·황실 금장·백옥 용각 4톤 도색, 전면 포효 용두와 여의주, 6연장 등지느러미 용린과 3기 뇌전 보주 위성을 거느린 전설 기체.',
+      perks: ['전설 3.0× 초월 스펙', '4초마다 전방 나선 승천 청룡 숨결 & 천뢰 폭격 · 치명타 확률 +20%', '강물·용암·모래지옥·산악 모든 지형 페널티 완전 면역']
     },
-    // [레전드 2/3] 크로노스 아크 타이탄 (2.0x)
+    // [전설 2/3] 크로노스 아크 타이탄 (3.0x, +20% 가격 = 324,000)
     {
-      id: 'chronos_titan', name: '⏳ 크로노스 아크 타이탄', grade: '레전드', tierRank: 3, mode: 'cannon', icon: 'chronos_titan',
-      startAtk: 'twin_autocannon', hp: 355, atk: 48, spd: 228, specMult: 2.0, priceCrystals: 270000,
+      id: 'chronos_titan', name: '크로노스 아크 타이탄', grade: '전설', tierRank: 3, mode: 'cannon', icon: 'chronos_titan',
+      startAtk: 'twin_autocannon', hp: 515, atk: 70, spd: 230, specMult: 3.0, priceCrystals: 324000, codexGems: 3000,
       cdBonus: 0.22, chronoAura: true, extraRevive: 1,
-      desc: '상부 이중 회전 아스트롤라베 시계 크라운과 중력 부유 코어로 전장의 시간을 지배하는 시공 초중전차.',
-      perks: ['👑 레전드 2.0배 초월 스펙', '⏳ 전체 무기 쿨다운 -22% · 반경 240 내 모든 적 시공 둔화', '♻ 사망 시 시공 역행 부활 +1회 기본 내장 (체력 60% 복원)']
+      desc: '플래티넘 마블·아스트랄 네이비·앤티크 골드 4톤 도색, 측면 맞물림 태엽 코그, 12시각 대형 아스트롤라베 시계반과 4기 모래시계 위성을 탑재한 전설 기체.',
+      perks: ['전설 3.0× 초월 스펙', '전체 무기 쿨다운 -22% · 반경 240 내 모든 적 시공 둔화', '사망 시 시공 역행 부활 +1회 기본 내장 (체력 60% 복원)']
     },
-    // [레전드 3/3] 오메가 세라핌 (2.0x)
+    // [전설 3/3] 오메가 세라핌 (3.0x, +20% 가격 = 360,000)
     {
-      id: 'omega_seraphim', name: '👼 오메가 세라핌', grade: '레전드', tierRank: 3, mode: 'cannon', icon: 'omega_seraphim',
-      startAtk: 'blade', hp: 350, atk: 52, spd: 238, specMult: 2.0, priceCrystals: 300000,
+      id: 'omega_seraphim', name: '오메가 세라핌', grade: '전설', tierRank: 3, mode: 'cannon', icon: 'omega_seraphim',
+      startAtk: 'blade', hp: 505, atk: 75, spd: 240, specMult: 3.0, priceCrystals: 360000, codexGems: 3000,
       bonusAtkSlot: 1, evoDmgBonus: 0.30, omniVamp: 2,
-      desc: '6익 세라핌 광학 에너지 날개와 태양 헤일로 크라운을 펼치는 인류 최종 결전 병기. 공격 특성칸이 7칸으로 확장됩니다.',
-      perks: ['👑 레전드 2.0배 초월 스펙', '⚔ 최대 공격 특성 슬롯 +1칸 확장 (기본 6칸 → 7칸!)', '🌟 모든 무기 타격 시 체력 흡혈 +2 · EVO/초월 무기 화력 +30%']
+      desc: '알라바스터 펄·로열 크림슨·소버린 골드 4톤 도색, 6익 다중 깃털 세라핌 에너지 윙과 이중 태양 헤일로, 4기 세라프 랜스 위성을 갖춘 전설 결전 기체.',
+      perks: ['전설 3.0× 초월 스펙', '최대 공격 특성 슬롯 +1칸 확장 (기본 6칸 → 7칸)', '모든 무기 타격 시 체력 흡혈 +2 · EVO/초월 무기 화력 +30%']
     }
   ];
+
+  const MYTHIC_TEASER_CHASSIS = {
+    id: 'mythic_unknown',
+    name: 'PROJECT: APOCALYPSE [미공개]',
+    grade: '신화',
+    tierRank: 4,
+    unreleased: true,
+    desc: '최고사령부 극비 개발 중인 차세대 신화(MYTHIC) 등급 결전 기체입니다. 현재 외곽 장갑 컨셉아트 실루엣만 기밀 해제되었습니다.',
+    perks: ['신화(MYTHIC) 등급 · 전투 스펙 추후 공개', '컨셉아트 암전 실루엣 선행 공개 · 정식 업데이트 예정']
+  };
 
   // 24 Stage-Progressive Enemy Archetypes (S1~S10 Earth/Rift + S11~S20 Alien War)
   const ENEMY_TYPES = {
@@ -859,9 +869,10 @@
   ];
   const EQ_SLOT_BY_ID = Object.fromEntries(EQ_SLOTS.map(s => [s.id, s]));
 
-  const GRADE_SUB_CURVE = [1.0, 1.35, 1.75, 2.35, 2.75, 3.20, 3.85, 4.30, 4.80, 5.35, 6.10];
+  const GRADE_SUB_CURVE = [1.0, 1.35, 1.75, 2.35, 2.75, 3.20, 3.85, 4.30, 4.80, 5.35, 6.10, 7.65];
   function getSlotSubStatSummary(slotId, grade = 0) {
-    const m = GRADE_SUB_CURVE[Math.max(0, Math.min(10, grade || 0))];
+    const maxIdx = slotId === 'weapon' ? 11 : 10;
+    const m = GRADE_SUB_CURVE[Math.max(0, Math.min(maxIdx, grade || 0))];
     if (slotId === 'weapon')  return `무기 화력 증폭 +${(3.2 * m).toFixed(1)}% (착용 시 전차 주포 외형 변경)`;
     if (slotId === 'optics')  return `치명타 확률 +${(2.8 * m).toFixed(1)}%`;
     if (slotId === 'servo')   return `쿨다운 감소 +${(2.4 * m).toFixed(1)}%`;
@@ -1153,6 +1164,7 @@
   }
 
   function itemTierName(slot, grade, isSPlus) {
+    if (slot === 'weapon' && grade >= 11) return 'UR++ 아포칼립스 결전 주포';
     const names = {
       weapon:  ['표준 강선포', '고압 레일포', '중장갑 공성포', '아르콘 플라즈마포', '타이탄 공성포', '신화 오메가 주포'],
       optics:  ['광학 조준경', '열화상 FCS', '양자 락온 모듈', '초시공 조준 코어', '아스트랄 FCS', '신화 전지 조준기'],
@@ -1163,16 +1175,29 @@
     };
     const arr = names[slot] || ['표준 장비'];
     const tierIdx = grade <= 2 ? grade : (grade <= 5 ? 3 : (grade <= 9 ? 4 : 5));
-    return (isSPlus && grade >= 3 ? 'S+ ' : '') + arr[tierIdx];
+    return (isSPlus && grade >= 3 && grade < 11 ? 'S+ ' : '') + arr[tierIdx];
+  }
+
+  // Equipment Codex Tier Key Helper (C, B, A, S, S+, SS, UR, UR++[weapon only])
+  function getGearCodexTierKey(slot, grade, isSPlus) {
+    if (slot === 'weapon' && grade >= 11) return `${slot}__urpp`;
+    if (grade >= 10) return `${slot}__ur`;
+    if (grade >= 6) return `${slot}__ss`;
+    if (grade >= 3 && isSPlus) return `${slot}__splus`;
+    if (grade >= 3) return `${slot}__s`;
+    if (grade === 2) return `${slot}__a`;
+    if (grade === 1) return `${slot}__b`;
+    return `${slot}__c`;
   }
 
   function makeItem(slot, grade = 0, lv = 1, attr = null, isSPlus = false) {
-    const g = Math.max(0, Math.min(10, grade || 0));
+    const maxG = slot === 'weapon' ? 11 : 10;
+    const g = Math.max(0, Math.min(maxG, grade || 0));
     const chosenAttr = (attr && EQ_ATTR_BY_ID[attr]) ? attr : EQ_ATTRS[Math.floor(Math.random() * EQ_ATTRS.length)].id;
-    const sPlusFlag = g >= 3 && !!isSPlus;
+    const sPlusFlag = g >= 11 ? true : (g >= 3 && !!isSPlus);
     const attrMeta = EQ_ATTR_BY_ID[chosenAttr];
     const name = `${attrMeta.label} ${itemTierName(slot, g, sPlusFlag)}`;
-    return {
+    const created = {
       uid: `eq_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
       slot,
       grade: g,
@@ -1181,6 +1206,18 @@
       isSPlus: sPlusFlag,
       name
     };
+    try {
+      if (typeof SAVE !== 'undefined' && SAVE && SAVE.codexSeen && SAVE.codexSeen.gear) {
+        SAVE.codexSeen.gear[getGearCodexTierKey(slot, g, sPlusFlag)] = true;
+      }
+    } catch (_) {}
+    return created;
+  }
+
+  // ★ Raid Top-Tier Exclusive UR++ Random Weapon Generator (Weapon slot ONLY, random among 7 attributes)
+  function rollRandomUrPlusPlusWeapon() {
+    const randAttr = EQ_ATTRS[Math.floor(Math.random() * EQ_ATTRS.length)].id;
+    return makeItem('weapon', 11, 1, randAttr, true);
   }
 
   function getSlotAttrOptionList(slotId, attrId, useSPlus = false) {
@@ -1216,10 +1253,19 @@
         stat: {}, unlocked: true, isSPlus: true
       });
     }
+    if (slotId === 'weapon' && (item.grade || 0) >= 11) {
+      list.unshift({
+        minG: 11, tier: 'UR++ 결전',
+        label: '★ UR++ 레이드 초월 주포: 최종 무기 화력 +65% · 치명타 피해 +80% · 모든 공격 관통 +2',
+        stat: { skillPow: 0.65, critDmg: 0.80, pierce: 2 },
+        unlocked: true,
+        isSPlus: true
+      });
+    }
     if (slotId === 'armor' && attrId === 'support') {
       list.push({
         minG: 3, tier: 'S 고유',
-        label: '🛡 지원 복합 장갑 고유: 1회 긴급 부활 (HP 50% + 2.2초 무적 + 충격파)',
+        label: '지원 복합 장갑 고유: 1회 긴급 부활 (HP 50% + 2.2초 무적 + 충격파)',
         stat: { revive: 1 },
         unlocked: (item.grade || 0) >= 3,
         isSPlus: true
@@ -1238,7 +1284,9 @@
       else if (grade === 5) { grade = 6; isSPlus = false; }
       else if (grade >= 6) { grade = 10; isSPlus = true; }
     }
-    grade = Math.max(0, Math.min(10, grade));
+    const maxG = slot === 'weapon' ? 11 : 10;
+    grade = Math.max(0, Math.min(maxG, grade));
+    if (grade >= 11) isSPlus = true;
     if (grade < 3) isSPlus = false;
     const lv = Math.max(1, Number(it.lv) || 1);
     const attr = (it.attr && EQ_ATTR_BY_ID[it.attr]) ? it.attr : EQ_ATTRS[Math.floor(Math.random() * EQ_ATTRS.length)].id;
@@ -1273,6 +1321,18 @@
       claimedEvents: {},
       firstBuys: {},
       sPlusTickets: 0,
+      battlePassPaid: false,
+      battlePassFreeClaimed: {},
+      battlePassPaidClaimed: {},
+      codexSeen: { enemy: {}, trait: {}, transcend: {}, gear: {}, chassis: { vanguard: true } },
+      codexClaimed: {},
+      raidBestDamage: 0,
+      raidCores: 0,
+      raidRuns: 0,
+      raidPreset: null,
+      mailbox: [],
+      lastWeeklyCycleKey: '',
+      testWeekdayOffset: 0,
       commanderName: '지휘관-' + Math.floor(1000 + Math.random() * 9000),
       endlessBestSec: 0,
       endlessBestScore: 0,
@@ -1304,13 +1364,31 @@
       merged.claimedEvents = Object.assign({}, parsed.claimedEvents || {});
       merged.firstBuys = Object.assign({}, parsed.firstBuys || {});
       merged.sPlusTickets = Math.max(0, Number(parsed.sPlusTickets) || 0);
+      merged.battlePassPaid = !!parsed.battlePassPaid;
+      merged.battlePassFreeClaimed = Object.assign({}, parsed.battlePassFreeClaimed || {});
+      merged.battlePassPaidClaimed = Object.assign({}, parsed.battlePassPaidClaimed || {});
+      const cs = parsed.codexSeen || {};
+      merged.codexSeen = {
+        enemy: Object.assign({}, cs.enemy || {}),
+        trait: Object.assign({}, cs.trait || {}),
+        transcend: Object.assign({}, cs.transcend || {}),
+        gear: Object.assign({}, cs.gear || {}),
+        chassis: Object.assign({ vanguard: true }, cs.chassis || {})
+      };
+      merged.codexClaimed = Object.assign({}, parsed.codexClaimed || {});
+      merged.raidBestDamage = Math.max(0, Number(parsed.raidBestDamage) || 0);
+      merged.raidCores = Math.max(0, Number(parsed.raidCores) || 0);
+      merged.raidRuns = Math.max(0, Number(parsed.raidRuns) || 0);
+      merged.raidPreset = parsed.raidPreset || null;
+      merged.mailbox = Array.isArray(parsed.mailbox) ? parsed.mailbox : [];
+      merged.lastWeeklyCycleKey = parsed.lastWeeklyCycleKey || '';
+      merged.testWeekdayOffset = Number(parsed.testWeekdayOffset) || 0;
       merged.commanderName = parsed.commanderName || ('지휘관-' + Math.floor(1000 + Math.random() * 9000));
       merged.endlessBestSec = Math.max(0, Number(parsed.endlessBestSec) || 0);
       merged.endlessBestScore = Math.max(0, Number(parsed.endlessBestScore) || 0);
       merged.evoCards = Object.assign({ tutorial_pick: 1 }, parsed.evoCards || {});
       if (!merged.evoCards.tutorial_pick) merged.evoCards.tutorial_pick = 1;
 
-      // Migrate old Hangar Upgrades into Unified Account Level + 100% Sample Refund!
       if (parsed.hangar && (!parsed.mergeVer || parsed.mergeVer < 3)) {
         let refundedSamples = 0;
         let totalHangarLvs = 0;
@@ -1347,15 +1425,35 @@
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (_) {}
   }
 
+  function syncCodexFromOwned() {
+    if (!SAVE.codexSeen) SAVE.codexSeen = { enemy: {}, trait: {}, transcend: {}, gear: {}, chassis: { vanguard: true } };
+    (SAVE.unlockedChassis || ['vanguard']).forEach(cid => { SAVE.codexSeen.chassis[cid] = true; });
+    Object.values(SAVE.equipped || {}).forEach(it => {
+      if (it) SAVE.codexSeen.gear[getGearCodexTierKey(it.slot, it.grade || 0, !!it.isSPlus)] = true;
+    });
+    (SAVE.inventory || []).forEach(it => {
+      if (it) SAVE.codexSeen.gear[getGearCodexTierKey(it.slot, it.grade || 0, !!it.isSPlus)] = true;
+    });
+  }
+  syncCodexFromOwned();
+
+  function recordCodexDiscovery(cat, id) {
+    if (!id || !SAVE || !SAVE.codexSeen || !SAVE.codexSeen[cat]) return;
+    if (!SAVE.codexSeen[cat][id]) {
+      SAVE.codexSeen[cat][id] = true;
+      persistSave();
+    }
+  }
+
   function itemStatValue(item) {
     if (!item) return 0;
     const slot = EQ_SLOT_BY_ID[item.slot];
     const g = UI.EQ_GRADES[item.grade || 0] || UI.EQ_GRADES[0];
-    const sPlusMult = (item.isSPlus && (item.grade || 0) >= 3) ? ((item.grade || 0) >= 10 ? 1.20 : 1.18) : 1.0;
+    const sPlusMult = ((item.grade || 0) >= 11) ? 1.28 : ((item.isSPlus && (item.grade || 0) >= 3) ? ((item.grade || 0) >= 10 ? 1.20 : 1.18) : 1.0);
     return Math.round((slot.base + (item.lv - 1) * slot.perLv) * g.mult * sPlusMult);
   }
 
-  // Survivor.io-based Equipment Merge Formula (C->B->A->S/S+->S1->S2->SS->SS1->SS2->SS3->UR)
+  // Survivor.io-based Equipment Merge Formula (C->B->A->S/S+->S1->S2->SS->SS1->SS2->SS3->UR; UR++ is Raid Exclusive)
   function getMergeRecipe(item) {
     if (!item || item.grade >= 10) return null;
     const g = item.grade || 0;
@@ -1592,29 +1690,58 @@
     return 0;
   }
 
-  function rollPremiumItem() {
+  // ★ Weekday Attribute-Specific Premium Pickup Schedule (Mon=범위, Tue=지속, Wed=근접, Thu=보조무기, Fri=기동, Sat=소환, Sun=지원)
+  const WEEKDAY_PICKUP_SCHEDULE = [
+    { dayIdx: 0, dayShort: '일', dayLabel: '일요일', attrId: 'support' },
+    { dayIdx: 1, dayShort: '월', dayLabel: '월요일', attrId: 'aoe' },
+    { dayIdx: 2, dayShort: '화', dayLabel: '화요일', attrId: 'debuff' },
+    { dayIdx: 3, dayShort: '수', dayLabel: '수요일', attrId: 'melee' },
+    { dayIdx: 4, dayShort: '목', dayLabel: '목요일', attrId: 'sub' },
+    { dayIdx: 5, dayShort: '금', dayLabel: '금요일', attrId: 'mobility' },
+    { dayIdx: 6, dayShort: '토', dayLabel: '토요일', attrId: 'summon' }
+  ];
+  function getTodayPickupInfo() {
+    const rawDay = new Date().getDay();
+    const effDay = ((rawDay + (Number(SAVE.testWeekdayOffset) || 0)) % 7 + 7) % 7;
+    const row = WEEKDAY_PICKUP_SCHEDULE[effDay] || WEEKDAY_PICKUP_SCHEDULE[1];
+    const attrMeta = EQ_ATTR_BY_ID[row.attrId] || EQ_ATTRS[0];
+    return { ...row, attrMeta };
+  }
+
+  // ★ Calibrated Premium Gacha: S+ Selector Ticket 0.5% (NO PITY!), S+ Gear 2.0% (50-pull pity), S Gear 7.5% (10-pull pity), A Gear 90.0%
+  function rollPremiumItem(forcedAttr = null) {
+    const r = Math.random();
+    // 1. S+ Selector Ticket: exact 0.5% independent roll, ZERO pity counter interaction!
+    if (r < 0.005) {
+      SAVE.sPlusTickets = (SAVE.sPlusTickets || 0) + 1;
+      return { isTicket: true, name: '✦ S+ 장비 선택권' };
+    }
+    // 2. Equipment rolls advance S (10) & S+ (50) equipment pity
     SAVE.pityS = (SAVE.pityS || 0) + 1;
     SAVE.pitySPlus = (SAVE.pitySPlus || 0) + 1;
-    let grade = 1, isSPlus = false;
+    let grade = 2, isSPlus = false;
     if (SAVE.pitySPlus >= 50) {
       grade = 3; isSPlus = true;
       SAVE.pitySPlus = 0; SAVE.pityS = 0;
     } else if (SAVE.pityS >= 10) {
-      grade = 3; isSPlus = Math.random() < 0.25;
+      grade = 3;
+      isSPlus = Math.random() < (2.0 / 9.5);
       SAVE.pityS = 0;
       if (isSPlus) SAVE.pitySPlus = 0;
     } else {
-      const r = Math.random();
-      let acc = 0;
-      for (const row of PREMIUM_EQ_TABLE) {
-        acc += row.prob;
-        if (r <= acc) { grade = row.grade; isSPlus = row.isSPlus; break; }
+      // r is in [0.005, 1.0): [0.005, 0.025) = 2.0% S+, [0.025, 0.100) = 7.5% S, [0.100, 1.000) = 90.0% A
+      if (r < 0.025) {
+        grade = 3; isSPlus = true;
+      } else if (r < 0.100) {
+        grade = 3; isSPlus = false;
+      } else {
+        grade = 2; isSPlus = false;
       }
       if (grade >= 3) SAVE.pityS = 0;
       if (isSPlus) SAVE.pitySPlus = 0;
     }
     const slot = EQ_SLOTS[Math.floor(Math.random() * EQ_SLOTS.length)].id;
-    return makeItem(slot, grade, 1, null, isSPlus);
+    return makeItem(slot, grade, 1, forcedAttr, isSPlus);
   }
 
   // ===========================================================================
@@ -1901,22 +2028,59 @@
     g.pois = TERRAIN.getOpenWorldPoisInRange(g.x, g.y, 2600, g.terrain.seed);
   }
 
-  function startRun(openTest = false, endlessMode = false) {
+  function spawnRaidBoss(g, phase = 1) {
+    const hp = Math.round(68000 * Math.pow(1.65, phase - 1));
+    const dmg = Math.round(38 * Math.pow(1.22, phase - 1));
+    const bossModels = ['boss_overlord', 'boss_monolith', 'boss_colossus', 'boss_leviathan'];
+    g.enemies.push({
+      x: g.x, y: g.y - 310, r: 46, scale: 14.8,
+      hp, maxHp: hp,
+      spd: 92 + phase * 4,
+      dmg,
+      xp: 0,
+      boss: true, isRaidBoss: true, raidPhase: phase, bossTier: 'final',
+      bossName: `레이드 결전 보스 [PHASE ${phase}]: 아콘 아포칼립스 타이탄`,
+      bossGimmickText: `페이즈 ${phase} · 격파 시 다음 페이즈 즉시 강림 · 누적 피해량 레이드 랭킹 집계`,
+      typeId: 'void_reaper',
+      model: bossModels[(phase - 1) % bossModels.length],
+      gimmick: 'boss',
+      ang: Math.PI / 2,
+      shootCd: 1.5,
+      phaseCd: 4.2,
+      flash: 0
+    });
+    if (window.SGR_BGM && window.SGR_BGM.playBossStinger) window.SGR_BGM.playBossStinger();
+  }
+
+  function startRun(openTest = false, endlessMode = false, raidPreset = null) {
+    const isRaid = !!raidPreset;
     const ch = CHASSIS.find(c => c.id === SAVE.selChassis) || CHASSIS[0];
-    const st = endlessMode ? STAGES[19] : (STAGES[SAVE.selStage] || STAGES[0]);
-    const diff = endlessMode ? DIFFS[2] : (DIFFS[SAVE.selDiff] || DIFFS[0]);
+    const st = (endlessMode || isRaid) ? STAGES[19] : (STAGES[SAVE.selStage] || STAGES[0]);
+    const diff = isRaid ? DIFFS[1] : (endlessMode ? DIFFS[2] : (DIFFS[SAVE.selDiff] || DIFFS[0]));
     const meta = computeMetaBonuses();
     const eqW = SAVE.equipped && SAVE.equipped.weapon;
+
+    const initAtk = isRaid ? Object.assign({}, raidPreset.atkTraits || { [ch.startAtk]: 1 }) : { [ch.startAtk]: 1 };
+    const initSup = isRaid ? Object.assign({}, raidPreset.supTraits || {}) : {};
+    const initEvos = isRaid ? Object.assign({}, raidPreset.evos || {}) : {};
+    const initTrans = isRaid ? Object.assign({}, raidPreset.transcends || {}) : {};
+    Object.keys(initAtk).forEach(k => recordCodexDiscovery('trait', k));
+    Object.keys(initSup).forEach(k => recordCodexDiscovery('trait', k));
+    Object.keys(initTrans).forEach(k => { if (initTrans[k]) recordCodexDiscovery('transcend', k); });
 
     G = {
       ch,
       endless: !!endlessMode,
+      raidMode: isRaid,
+      raidTimeLimit: 180,
+      raidTotalDamage: 0,
+      raidPhase: 1,
       nextEndlessBossAt: 300,
       equippedWeaponVisual: eqW ? { attr: eqW.attr, grade: eqW.grade || 0, isSPlus: !!eqW.isSPlus } : null,
       bossIntro: null,
       crisisCd: 0,
       tDrop: 45,
-      tDragonBreath: 4.0,
+      tDragonBreath: 2.2,
       stageIdx: st.id,
       st,
       diff,
@@ -1934,9 +2098,9 @@
       camY: -H / 2,
       hp: 100,
       maxHp: 100,
-      level: 1,
+      level: isRaid ? 30 : 1,
       xp: 0,
-      xpNeed: 36,
+      xpNeed: isRaid ? Math.round(36 + 30 * 18 + Math.pow(30, 1.38) * 5.2) : 36,
       scrap: meta.acc ? meta.acc.startScrap : 0,
       rerollsLeft: meta.acc ? meta.acc.rerolls : 0,
       revivesLeft: (meta.eqRevive || 0) + (ch.extraRevive || 0),
@@ -1948,7 +2112,7 @@
       maxDash: 2,
       dashCd: 0,
       dashActive: 0,
-      invuln: 0.4,
+      invuln: 0.6,
       hitFlash: 0,
       playerSlowT: 0,
       godMode: !!openTest,
@@ -1963,10 +2127,10 @@
       bladeSwingT: 0,
       bladeSwingDir: 1,
       bladeSwingBase: 0,
-      atkTraits: { [ch.startAtk]: 1 },
-      supTraits: {},
-      evos: {},
-      transcends: {},
+      atkTraits: initAtk,
+      supTraits: initSup,
+      evos: initEvos,
+      transcends: initTrans,
       promptedTranscends: {},
       shieldHp: 0,
       tShield: 0,
@@ -1990,6 +2154,7 @@
       lavaBurnCd: 0,
       lightningBolts: [],
       bladeArcs: [],
+      dragonBreaths: [],
       treads: [],
       fx: [],
       envObjs: [],
@@ -2013,9 +2178,10 @@
     }
     streamEnvChunks(G);
     streamOpenWorldPois(G);
+    if (isRaid) spawnRaidBoss(G, 1);
     radarCacheState.valid = false;
 
-    if (window.SGR_BGM) window.SGR_BGM.startStageBgm(st.id, false);
+    if (window.SGR_BGM) window.SGR_BGM.startStageBgm(st.id, isRaid);
     const bw = $('bossWarningBanner');
     if (bw) bw.style.display = 'none';
     if (glRenderer) glRenderer.clear();
@@ -2026,11 +2192,15 @@
     if (jb) jb.style.display = (TEST_MODE || testModeActive) ? 'inline-block' : 'none';
     if (openTest) {
       toggleTestDrawer(true);
-      showToast(`🧪 테스트장 출격! ${st.name} · 💎 보석 무한 · 무적 ON`, 3200);
+      showToast(`테스트장 출격: ${st.name} · 보석 무한 · 무적 활성화`, 3200);
+    } else if (isRaid) {
+      toggleTestDrawer(false);
+      G.dashCharges = G.maxDash;
+      showToast(`강습 레이드 개시 — LV.30 자율 편성 완료 · 180초간 최대 피해를 기록하세요`, 3400);
     } else {
       toggleTestDrawer(false);
       G.dashCharges = G.maxDash;
-      showToast(`출격! ${st.name} · ${st.biomeName || ''} [${diff.label}]`, 2800);
+      showToast(`작전 개시: ${st.name} · ${st.biomeName || ''} [${diff.label}]`, 2800);
       if (meta.acc && meta.acc.startWeaponPick) {
         openLevelUpModal(G, true);
       }
@@ -2074,6 +2244,7 @@
     const critMult = crit ? (g.build.critMult || 1.65) : 1;
     const dmg = Math.max(1, Math.round(rawDmg * tInfo.dmgMult * shieldMult * bossMult * vulnMult * berserkMult * meleeMult * summonMult * evoMult * critMult));
     e.hp -= dmg;
+    if (g.raidMode) g.raidTotalDamage = (g.raidTotalDamage || 0) + dmg;
     const execRatio = (g.meta && g.meta.acc && g.meta.acc.reaperExecPct) || 0;
     if (!e.boss && execRatio > 0 && e.hp > 0 && (e.hp / Math.max(1, e.maxHp)) <= execRatio) {
       e.hp = 0;
@@ -2127,6 +2298,13 @@
 
   function onEnemyKilled(g, e) {
     g.kills++;
+    if (e && e.typeId) recordCodexDiscovery('enemy', e.typeId);
+    if (e && e.isRaidBoss && g.raidMode && !g.over) {
+      g.raidPhase = (g.raidPhase || 1) + 1;
+      g.raidTotalDamage = (g.raidTotalDamage || 0) + Math.round(e.maxHp * 0.20);
+      showToast(`레이드 페이즈 ${g.raidPhase - 1} 격파 보너스! PHASE ${g.raidPhase} 강림`, 2600);
+      setTimeout(() => { if (G === g && !g.over) spawnRaidBoss(g, g.raidPhase); }, 450);
+    }
     const bountyM = (e.boss || e.elite) ? (1 + ((g.meta && g.meta.acc && g.meta.acc.eliteBountyPct) || 0)) : 1.0;
     const scrapGain = Math.round((e.boss ? 45 : (e.elite ? 10 : 2)) * g.build.scrapMult * bountyM);
     g.scrap += scrapGain;
@@ -3048,6 +3226,7 @@
     const roster = (g.st && g.st.roster && g.st.roster.length) ? g.st.roster : ['scout_buggy', 'empire', 'mortar_crawler', 'shield_walker'];
     const typeId = (overrideType && ENEMY_TYPES[overrideType]) ? overrideType : roster[Math.floor(Math.random() * roster.length)];
     const def = ENEMY_TYPES[typeId] || ENEMY_TYPES.empire;
+    recordCodexDiscovery('enemy', def.id);
     const isRanged = def.gimmick === 'sniper' || def.gimmick === 'flame' || def.gimmick === 'cryo' || def.gimmick === 'mortar'
       || def.gimmick === 'acid_pool' || def.gimmick === 'ally_shield' || def.gimmick === 'chrono_field'
       || def.gimmick === 'laser_cross' || def.gimmick === 'siphon_beam';
@@ -3075,6 +3254,12 @@
   }
 
   function checkBossMilestones(g) {
+    if (g.raidMode) {
+      if (g.elapsed >= (g.raidTimeLimit || 180)) {
+        finishRun(true, false);
+      }
+      return;
+    }
     if (g.endless) {
       if (g.elapsed >= (g.nextEndlessBossAt || 180)) {
         const cycle = Math.floor(g.elapsed / 180);
@@ -3155,9 +3340,10 @@
       delete g.evos[reqId];
     }
     g.transcends[tf.id] = true;
+    recordCodexDiscovery('transcend', tf.id);
     playSfx('evo');
     recalcStats(g, true);
-    showToast(`🌟 초월 융합 완성! [${tf.name}] (공격 특성칸 2칸 차지)`, 3400);
+    showToast(`초월 융합 완성: [${tf.name}] (공격 특성칸 2칸 차지)`, 3400);
   }
 
   function openTranscendPromptModal(g, tf) {
@@ -3285,15 +3471,17 @@
       const prevLv = g.atkTraits[c.id] || 0;
       const newLv = Math.min(5, prevLv + 1);
       g.atkTraits[c.id] = newLv;
+      recordCodexDiscovery('trait', c.id);
       awakened = tryAwakenWeaponOnHitLv5(g, c.id, prevLv, newLv, false);
     } else if (c.kind === 'sup') {
       const prevSupLv = g.supTraits[c.id] || 0;
       const newSupLv = Math.min(5, prevSupLv + 1);
       g.supTraits[c.id] = newSupLv;
+      recordCodexDiscovery('trait', c.id);
       const st = SUP_BY_ID[c.id];
       const atk = st ? ATK_BY_ID[st.partner] : null;
       if (prevSupLv === 0 && atk && (g.atkTraits[atk.id] || 0) >= 5 && !g.evos[atk.id]) {
-        showToast(`🔗 [${atk.name}] 1:1 융합 조건 달성! (다음 레벨업·보스 상자에서 EVO 각성 가능)`, 2800);
+        showToast(`[${atk.name}] 1:1 융합 조건 달성 — 다음 레벨업·보스 상자에서 EVO 각성 가능`, 2800);
       }
     } else if (c.kind === 'heal') {
       g.hp = Math.min(g.maxHp, g.hp + Math.round(g.maxHp * 0.35));
@@ -3647,21 +3835,21 @@
   }
 
   const SERVER_RIVALS = [
-    { name: '아스트랄황제', ch: '👼 오메가 세라핌',   power: 482000, stars: 60, endlessSec: 2540, endlessScore: 964000 },
-    { name: '크로노스사령관', ch: '⏳ 크로노스 타이탄', power: 415000, stars: 60, endlessSec: 2290, endlessScore: 842000 },
-    { name: '청룡기갑사단', ch: '🐉 아스트랄 드래곤', power: 368000, stars: 60, endlessSec: 2050, endlessScore: 731000 },
-    { name: '발키리선봉장', ch: '😈 네메시스 오버로드',power: 294000, stars: 60, endlessSec: 1810, endlessScore: 615000 },
-    { name: '강철의샤크',   ch: '🦈 샤크탱크',        power: 242000, stars: 58, endlessSec: 1640, endlessScore: 528000 },
-    { name: '레이스암살단', ch: '👻 레이스 팬텀',     power: 198000, stars: 55, endlessSec: 1490, endlessScore: 451000 },
-    { name: '사막의독침',   ch: '🦂 데저트 스콜피온', power: 164000, stars: 51, endlessSec: 1320, endlessScore: 389000 },
-    { name: '성역의팔라딘', ch: '🛡 이지스 팔라딘',   power: 135000, stars: 47, endlessSec: 1180, endlessScore: 324000 },
-    { name: '설원울프팩',   ch: '🐺 펜리르 울프하운드',power: 108000, stars: 43, endlessSec: 1020, endlessScore: 268000 },
-    { name: '골리앗함대장', ch: '🛸 골리앗 드론모함', power: 86000,  stars: 38, endlessSec: 910,  endlessScore: 215000 },
-    { name: '용광로돌격병', ch: '🔥 이그니스 살라만더',power: 64000,  stars: 32, endlessSec: 780,  endlessScore: 162000 },
-    { name: '라이노공성대', ch: '🦏 라이노 바스티온', power: 45000,  stars: 24, endlessSec: 640,  endlessScore: 118000 },
-    { name: '전선지휘관K',  ch: '🦈 샤크탱크',        power: 31000,  stars: 17, endlessSec: 510,  endlessScore: 84000 },
-    { name: '네온뱅가드',   ch: 'SGR-01 뱅가드',      power: 19500,  stars: 10, endlessSec: 380,  endlessScore: 49000 },
-    { name: '신임기갑병77', ch: 'SGR-01 뱅가드',      power: 9800,   stars: 4,  endlessSec: 210,  endlessScore: 18000 }
+    { name: '아스트랄황제', ch: '오메가 세라핌',       power: 685000, stars: 60, endlessSec: 2540, endlessScore: 964000, raidDamage: 9850000 },
+    { name: '크로노스사령관', ch: '크로노스 아크 타이탄', power: 590000, stars: 60, endlessSec: 2290, endlessScore: 842000, raidDamage: 8120000 },
+    { name: '청룡기갑사단', ch: '청룡 아스트랄 드래곤', power: 512000, stars: 60, endlessSec: 2050, endlessScore: 731000, raidDamage: 6940000 },
+    { name: '발키리선봉장', ch: '네메시스 오버로드',   power: 394000, stars: 60, endlessSec: 1810, endlessScore: 615000, raidDamage: 5420000 },
+    { name: '강철의샤크',   ch: '샤크탱크',           power: 312000, stars: 58, endlessSec: 1640, endlessScore: 528000, raidDamage: 4380000 },
+    { name: '레이스암살단', ch: '레이스 팬텀',        power: 258000, stars: 55, endlessSec: 1490, endlessScore: 451000, raidDamage: 3560000 },
+    { name: '사막의독침',   ch: '데저트 스콜피온',    power: 214000, stars: 51, endlessSec: 1320, endlessScore: 389000, raidDamage: 2890000 },
+    { name: '성역의팔라딘', ch: '이지스 팔라딘',      power: 175000, stars: 47, endlessSec: 1180, endlessScore: 324000, raidDamage: 2340000 },
+    { name: '설원울프팩',   ch: '펜리르 울프하운드',   power: 138000, stars: 43, endlessSec: 1020, endlessScore: 268000, raidDamage: 1820000 },
+    { name: '골리앗함대장', ch: '골리앗 드론모함',    power: 106000, stars: 38, endlessSec: 910,  endlessScore: 215000, raidDamage: 1390000 },
+    { name: '용광로돌격병', ch: '이그니스 살라만더',   power: 78000,  stars: 32, endlessSec: 780,  endlessScore: 162000, raidDamage: 960000 },
+    { name: '라이노공성대', ch: '라이노 바스티온',    power: 52000,  stars: 24, endlessSec: 640,  endlessScore: 118000, raidDamage: 640000 },
+    { name: '전선지휘관K',  ch: '샤크탱크',           power: 35000,  stars: 17, endlessSec: 510,  endlessScore: 84000,  raidDamage: 410000 },
+    { name: '스틸뱅가드',   ch: 'SGR-01 뱅가드',      power: 21500,  stars: 10, endlessSec: 380,  endlessScore: 49000,  raidDamage: 240000 },
+    { name: '신임기갑병77', ch: 'SGR-01 뱅가드',      power: 9800,   stars: 4,  endlessSec: 210,  endlessScore: 18000,  raidDamage: 110000 }
   ];
 
   function getServerRankingSnapshot(mode = 'power') {
@@ -3675,13 +3863,16 @@
       power: myPower,
       stars: prog.stars,
       endlessSec: SAVE.endlessBestSec || 0,
-      endlessScore: SAVE.endlessBestScore || 0
+      endlessScore: SAVE.endlessBestScore || 0,
+      raidDamage: SAVE.raidBestDamage || 0
     };
     const rows = [...SERVER_RIVALS.map(r => ({ ...r, isMe: false })), me];
     if (mode === 'progress') {
       rows.sort((a, b) => (b.stars - a.stars) || (b.power - a.power));
     } else if (mode === 'endless') {
       rows.sort((a, b) => (b.endlessScore - a.endlessScore) || (b.endlessSec - a.endlessSec));
+    } else if (mode === 'raid') {
+      rows.sort((a, b) => (b.raidDamage - a.raidDamage) || (b.power - a.power));
     } else {
       rows.sort((a, b) => b.power - a.power);
     }
@@ -3690,11 +3881,108 @@
     return { rows, myRow };
   }
 
+  // ★ Weekly Settlement Rewards by Mode (Progress ranking gives NO reward by design!)
+  function getWeeklyRankRewardByModeAndRank(mode, rank) {
+    if (mode === 'progress') {
+      return { noReward: true, tickets: 0, crystals: 0, raidCores: 0, urppWeapon: 0, shortLabel: '보상 없음 (명예 순위)', label: '스테이지 진행도 랭킹은 주간 보상이 지급되지 않습니다.' };
+    }
+    if (mode === 'raid') {
+      if (rank === 1) return { tickets: 0, crystals: 25000, raidCores: 60, urppWeapon: 1, shortLabel: 'UR++ 랜덤 무기 ×1 · 코어 60 · 25,000 크리스탈', label: '강습 레이드 1위 정산 (UR++ 랜덤 무기 ×1 · 레이드 코어 60 · 25,000 크리스탈)' };
+      if (rank <= 3)  return { tickets: 0, crystals: 16000, raidCores: 70, urppWeapon: 0, shortLabel: '레이드 코어 70 · 16,000 크리스탈', label: '강습 레이드 2~3위 정산 (레이드 코어 70 · 16,000 크리스탈 — 2주 유지 시 UR++ 무기 확정)' };
+      if (rank <= 10) return { tickets: 0, crystals: 10000, raidCores: 45, urppWeapon: 0, shortLabel: '레이드 코어 45 · 10,000 크리스탈', label: '강습 레이드 4~10위 정산 (레이드 코어 45 · 10,000 크리스탈 — 상위권 누적 시 UR++ 무기 교환)' };
+      return { tickets: 0, crystals: 5000, raidCores: 25, urppWeapon: 0, shortLabel: '레이드 코어 25 · 5,000 크리스탈', label: '강습 레이드 주간 참가 정산 (레이드 코어 25 · 5,000 크리스탈)' };
+    }
+    if (mode === 'endless') {
+      if (rank === 1) return { tickets: 3, crystals: 25000, raidCores: 0, urppWeapon: 0, shortLabel: 'S+ 선택권 ×3 · 25,000 크리스탈', label: '무한모드 1위 정산 (S+ 장비 선택권 ×3 · 25,000 크리스탈)' };
+      if (rank <= 3)  return { tickets: 2, crystals: 15000, raidCores: 0, urppWeapon: 0, shortLabel: 'S+ 선택권 ×2 · 15,000 크리스탈', label: '무한모드 2~3위 정산 (S+ 장비 선택권 ×2 · 15,000 크리스탈)' };
+      if (rank <= 10) return { tickets: 1, crystals: 8000,  raidCores: 0, urppWeapon: 0, shortLabel: 'S+ 선택권 ×1 · 8,000 크리스탈', label: '무한모드 4~10위 정산 (S+ 장비 선택권 ×1 · 8,000 크리스탈)' };
+      return { tickets: 1, crystals: 4000, raidCores: 0, urppWeapon: 0, shortLabel: 'S+ 선택권 ×1 · 4,000 크리스탈', label: '무한모드 주간 정산 (S+ 장비 선택권 ×1 · 4,000 크리스탈)' };
+    }
+    // Default: Combat Power Ranking
+    if (rank === 1) return { tickets: 3, crystals: 30000, raidCores: 0, urppWeapon: 0, shortLabel: 'S+ 선택권 ×3 · 30,000 크리스탈', label: '전투력 1위 정산 (S+ 장비 선택권 ×3 · 30,000 크리스탈)' };
+    if (rank <= 3)  return { tickets: 2, crystals: 18000, raidCores: 0, urppWeapon: 0, shortLabel: 'S+ 선택권 ×2 · 18,000 크리스탈', label: '전투력 2~3위 정산 (S+ 장비 선택권 ×2 · 18,000 크리스탈)' };
+    if (rank <= 10) return { tickets: 1, crystals: 10000, raidCores: 0, urppWeapon: 0, shortLabel: 'S+ 선택권 ×1 · 10,000 크리스탈', label: '전투력 4~10위 정산 (S+ 장비 선택권 ×1 · 10,000 크리스탈)' };
+    return { tickets: 1, crystals: 5000, raidCores: 0, urppWeapon: 0, shortLabel: 'S+ 선택권 ×1 · 5,000 크리스탈', label: '전투력 주간 정산 (S+ 장비 선택권 ×1 · 5,000 크리스탈)' };
+  }
   function getWeeklyRankRewardByRank(rank) {
-    if (rank === 1) return { tickets: 3, crystals: 30000, label: '1위 주간 챔피언 보상 (✦ S+ 장비 선택권 ×3 · 💎30,000)' };
-    if (rank <= 3)  return { tickets: 2, crystals: 18000, label: '2~3위 최상위 랭커 보상 (✦ S+ 장비 선택권 ×2 · 💎18,000)' };
-    if (rank <= 10) return { tickets: 1, crystals: 10000, label: '4~10위 상위 랭커 보상 (✦ S+ 장비 선택권 ×1 · 💎10,000)' };
-    return { tickets: 1, crystals: 5000, label: '11위~ 주간 랭킹 정산 보상 (✦ S+ 장비 선택권 ×1 · 💎5,000)' };
+    return getWeeklyRankRewardByModeAndRank('power', rank);
+  }
+
+  // ★ Monday 09:00 KST/Local Weekly Epoch Calculation & Automatic Mailbox Settlement
+  function getMonday09CycleInfo(now = new Date()) {
+    const d = new Date(now.getTime());
+    const day = d.getDay(); // 0=Sun, 1=Mon..6=Sat
+    const diffToMon = day === 0 ? -6 : (1 - day);
+    const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() + diffToMon, 9, 0, 0, 0);
+    if (d.getTime() < mon.getTime()) mon.setDate(mon.getDate() - 7);
+    const nextMon = new Date(mon.getTime());
+    nextMon.setDate(nextMon.getDate() + 7);
+    const pad = (n) => String(n).padStart(2, '0');
+    const cycleKey = `${mon.getFullYear()}-${pad(mon.getMonth() + 1)}-${pad(mon.getDate())}_09`;
+    const nextLabel = `${pad(nextMon.getMonth() + 1)}/${pad(nextMon.getDate())}(월) 09:00`;
+    return { cycleKey, nextLabel };
+  }
+
+  function pushMailItem(mail) {
+    if (!Array.isArray(SAVE.mailbox)) SAVE.mailbox = [];
+    SAVE.mailbox.unshift({
+      id: `mail_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+      title: mail.title,
+      body: mail.body,
+      sentAt: mail.sentAt || new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
+      rewards: Object.assign({ crystals: 0, samples: 0, blueprints: 0, tickets: 0, raidCores: 0, urppWeapon: 0 }, mail.rewards || {}),
+      claimed: false
+    });
+    if (SAVE.mailbox.length > 40) SAVE.mailbox.length = 40;
+  }
+
+  function checkMonday09WeeklySettlement(forceSimulate = false) {
+    const info = getMonday09CycleInfo();
+    if (!SAVE.lastWeeklyCycleKey && !forceSimulate) {
+      SAVE.lastWeeklyCycleKey = info.cycleKey;
+      persistSave();
+      return 0;
+    }
+    if (!forceSimulate && SAVE.lastWeeklyCycleKey === info.cycleKey) return 0;
+    SAVE.lastWeeklyCycleKey = info.cycleKey;
+
+    let sentCount = 0;
+    // 1. Combat Power Ranking Settlement (Always active)
+    const pSnap = getServerRankingSnapshot('power');
+    const pRew = getWeeklyRankRewardByModeAndRank('power', pSnap.myRow.rank);
+    pushMailItem({
+      title: `[주간 정산] 전투력 랭킹 #${pSnap.myRow.rank}위 보상`,
+      body: `월요일 09:00 주간 전투력 랭킹 정산 보상입니다. (${pRew.shortLabel})`,
+      rewards: { crystals: pRew.crystals, tickets: pRew.tickets }
+    });
+    sentCount++;
+
+    // 2. Endless Survival Ranking Settlement (Paid when commander has an Endless record or forceSimulate)
+    if ((SAVE.endlessBestScore || 0) > 0 || forceSimulate) {
+      const eSnap = getServerRankingSnapshot('endless');
+      const eRew = getWeeklyRankRewardByModeAndRank('endless', eSnap.myRow.rank);
+      pushMailItem({
+        title: `[주간 정산] 무한모드 랭킹 #${eSnap.myRow.rank}위 보상`,
+        body: `월요일 09:00 주간 무한모드 랭킹 정산 보상입니다. (${eRew.shortLabel})`,
+        rewards: { crystals: eRew.crystals, tickets: eRew.tickets }
+      });
+      sentCount++;
+    }
+
+    // 3. Assault Raid Ranking Settlement (Paid when commander has a Raid record or forceSimulate)
+    if ((SAVE.raidBestDamage || 0) > 0 || forceSimulate) {
+      const rSnap = getServerRankingSnapshot('raid');
+      const rRew = getWeeklyRankRewardByModeAndRank('raid', rSnap.myRow.rank);
+      pushMailItem({
+        title: `[주간 정산] 강습 레이드 #${rSnap.myRow.rank}위 보상`,
+        body: `월요일 09:00 주간 레이드 랭킹 정산 보상입니다. (${rRew.shortLabel})`,
+        rewards: { crystals: rRew.crystals, raidCores: rRew.raidCores, urppWeapon: rRew.urppWeapon }
+      });
+      sentCount++;
+    }
+    // Note: Stage Progress Ranking intentionally sends ZERO reward mail.
+    persistSave();
+    return sentCount;
   }
 
   function openSPlusSelectorModal() {
@@ -3760,7 +4048,51 @@
     paused = true;
     const bw = $('bossWarningBanner');
     if (bw) bw.style.display = 'none';
-    const boosterM = (SAVE.firstBuys && SAVE.firstBuys.boosterPass) ? 1.30 : 1.0;
+    const hasBooster = !!(SAVE.firstBuys && (SAVE.firstBuys.boosterPass || SAVE.firstBuys.fb39000 || SAVE.firstBuys.fb99000));
+    const boosterM = hasBooster ? 1.30 : 1.0;
+
+    if (G.raidMode) {
+      const dmgTotal = Math.max(0, Math.round(G.raidTotalDamage || 0));
+      const isNewRaidRec = dmgTotal > (SAVE.raidBestDamage || 0);
+      if (isNewRaidRec) SAVE.raidBestDamage = dmgTotal;
+      SAVE.raidRuns = (SAVE.raidRuns || 0) + 1;
+      const earnedCores = Math.max(12, Math.min(95, Math.round(12 + Math.pow(dmgTotal / 25000, 0.58) * 6)));
+      const earnedSamples = Math.round((420 + dmgTotal * 0.0012) * boosterM);
+      const earnedBp = Math.max(4, Math.round(4 + (G.raidPhase || 1) * 3));
+      const earnedAccXp = Math.round((320 + (G.raidPhase || 1) * 95) * boosterM);
+      SAVE.raidCores = (SAVE.raidCores || 0) + earnedCores;
+      SAVE.samples += earnedSamples;
+      SAVE.blueprints += earnedBp;
+      SAVE.accountXp = (SAVE.accountXp || 0) + earnedAccXp;
+      let lvUps = 0;
+      while (SAVE.accountXp >= accountXpNeed(SAVE.accountLv)) {
+        SAVE.accountXp -= accountXpNeed(SAVE.accountLv);
+        SAVE.accountLv++;
+        lvUps++;
+      }
+      syncCodexFromOwned();
+      persistSave();
+      panel.innerHTML = `
+        <h1>강습 레이드 정산 완료</h1>
+        <p class="sub">최종 도달 페이즈 <strong>PHASE ${G.raidPhase || 1}</strong> · 누적 총 피해량 <strong style="color:#fbbf24">${dmgTotal.toLocaleString()}</strong> · 교전 시간 <strong>${fmtTime(G.elapsed)}</strong></p>
+        ${isNewRaidRec ? `<div class="stat-banner" style="border-color:#e09f3e">신규 레이드 최고 피해 기록 갱신: <strong>${dmgTotal.toLocaleString()}</strong> (주간 레이드 랭킹 즉시 반영)</div>` : ''}
+        <div class="stat-banner">
+          <span class="stat-chip">레이드 코어 +${earnedCores} (보유 ${SAVE.raidCores})</span>
+          <span class="stat-chip">연구 샘플 +${earnedSamples.toLocaleString()}</span>
+          <span class="stat-chip">장비 설계도 +${earnedBp}</span>
+          <span class="stat-chip">지휘관 XP +${earnedAccXp}${lvUps > 0 ? ` (+${lvUps} LV)` : ''}</span>
+        </div>
+        <div class="row">
+          <button id="retryRaidBtn" class="gold">자율 편성 후 재출격</button>
+          <button id="goRaidHangarBtn" class="sec">레이드 무기고 복귀</button>
+        </div>
+      `;
+      overlay.classList.remove('hidden');
+      $('retryRaidBtn').addEventListener('click', () => { G = null; if (glRenderer) glRenderer.clear(); activeTab = 'raid'; openRaidLoadoutModal(); });
+      $('goRaidHangarBtn').addEventListener('click', () => { G = null; toggleTestDrawer(false); if (glRenderer) glRenderer.clear(); activeTab = 'raid'; renderHangar(); });
+      return;
+    }
+
     const rewM = G.diff.rewM * (victory ? 1.5 : 1.0) * boosterM;
     const earnedSamples = Math.max(15, Math.round((G.scrap * 0.65 + G.elapsed * 0.24 + G.kills * 0.55) * rewM));
     const earnedBp = Math.max(1, Math.round((G.elapsed / 115 + (victory ? 6 : 0)) * G.diff.rewM));
@@ -3798,28 +4130,29 @@
       }
     }
     const unlockedRewards = checkAndGrantDifficultyChassis();
+    syncCodexFromOwned();
     persistSave();
 
     const unlockBannerHtml = unlockedRewards.map(ch =>
-      `<div class="stat-banner" style="border-color:#fde047;background:rgba(120,53,15,0.35)">🏆 난이도 올클리어 특전 기체 해금! ${UI.chassisTierBadgeHtml(ch.grade)} <strong style="color:#fde047">${ch.name} (${ch.specMult}x 스펙)</strong> 획득!</div>`
+      `<div class="stat-banner" style="border-color:#e09f3e">난이도 올클리어 특전 기체 해금: ${UI.chassisTierBadgeHtml(ch.grade)} <strong style="color:#fbbf24">${ch.name} (${ch.specMult.toFixed(1)}× 스펙)</strong></div>`
     ).join('');
 
-    const dropHtml = unlockBannerHtml + (endlessNewRec ? `<div class="stat-banner" style="border-color:#c084fc">♾ 무한모드 최고 랭킹 기록 경신! <strong>${(SAVE.endlessBestScore || 0).toLocaleString()}점 (${fmtTime(SAVE.endlessBestSec)})</strong></div>` : '') + (droppedItem
-      ? `<div class="stat-banner">🎁 전리품 장비 획득: ${UI.equipIconHtml(droppedItem.slot, droppedItem.attr, droppedItem.grade, droppedItem.isSPlus, 28)} ${UI.gradeBadgeHtml(droppedItem.grade)} ${attrPillHtml(droppedItem.attr)} <strong>${droppedItem.name}</strong></div>`
+    const dropHtml = unlockBannerHtml + (endlessNewRec ? `<div class="stat-banner" style="border-color:#3898ec">무한모드 최고 기록 경신: <strong>${(SAVE.endlessBestScore || 0).toLocaleString()}점 (${fmtTime(SAVE.endlessBestSec)})</strong></div>` : '') + (droppedItem
+      ? `<div class="stat-banner">노획 전리품 장비: ${UI.equipIconHtml(droppedItem.slot, droppedItem.attr, droppedItem.grade, droppedItem.isSPlus, 28)} ${UI.gradeBadgeHtml(droppedItem.grade)} ${attrPillHtml(droppedItem.attr)} <strong>${droppedItem.name}</strong></div>`
       : '');
 
     panel.innerHTML = `
-      <h1>${victory ? '🏆 작전 승리!' : (retreated ? '↩ 작전 철수' : '💥 기체 대파')}</h1>
-      <p class="sub">${G.st.name} [${G.diff.label}] · 생존 시간 <strong>${fmtTime(G.elapsed)}</strong> · 처치 <strong>${G.kills}</strong> · 달성 레벨 <strong>LV.${G.level}</strong> · EVO <strong>${Object.keys(G.evos).length}개</strong></p>
+      <h1>${victory ? '작전 목표 달성' : (retreated ? '작전 철수 완료' : '기체 손실 · 작전 종료')}</h1>
+      <p class="sub">${G.st.name} [${G.diff.label}] · 교전 시간 <strong>${fmtTime(G.elapsed)}</strong> · 격파 <strong>${G.kills}</strong> · 달성 레벨 <strong>LV.${G.level}</strong> · EVO <strong>${Object.keys(G.evos).length}개</strong></p>
       <div class="stat-banner">
-        <span class="stat-chip">🎖 지휘관 XP +${earnedAccXp} (Lv.${SAVE.accountLv}${lvUps > 0 ? ` ⬆+${lvUps} UP!` : ''})</span>
-        <span class="stat-chip">🧪 연구 샘플 +${earnedSamples} (보유 ${SAVE.samples})</span>
-        <span class="stat-chip">📘 장비 설계도 +${earnedBp} (보유 ${SAVE.blueprints})</span>
+        <span class="stat-chip">지휘관 XP +${earnedAccXp} (Lv.${SAVE.accountLv}${lvUps > 0 ? ` +${lvUps} UP` : ''})</span>
+        <span class="stat-chip">연구 샘플 +${earnedSamples.toLocaleString()} (보유 ${SAVE.samples.toLocaleString()})</span>
+        <span class="stat-chip">장비 설계도 +${earnedBp} (보유 ${SAVE.blueprints.toLocaleString()})</span>
       </div>
       ${dropHtml}
       <div class="row">
-        <button id="retryBtn">다시 출격</button>
-        <button id="goHangarBtn" class="sec">격납고 · 장비 정비</button>
+        <button id="retryBtn" class="gold">동일 전선 재출격</button>
+        <button id="goHangarBtn" class="sec">사령부 격납고 복귀</button>
       </div>
     `;
     overlay.classList.remove('hidden');
@@ -3828,11 +4161,1721 @@
   }
 
   // ===========================================================================
-  // 9. Hangar UI (Deploy / 7-Attr Equipment / Upgrades / Trait Codex)
+  // 9. Tactical Armory Hangar UI (design-taste-frontend Anti-Slop System)
   // ===========================================================================
+  const FIRST_BUY_PACKS = [
+    { id: 'fb3900',  priceWon: 3900,  title: '초회 선봉 보급 패키지',       tag: '1회 한정 · 초회 입문', crystals: 12000,  samples: 10000,  blueprints: 0,    tickets: 0, bonusSPlusWeapon: true,  booster: false, desc: '12,000 크리스탈 + S+ 주무기(랜덤 속성) 1정 + 연구 샘플 10,000' },
+    { id: 'fb9900',  priceWon: 9900,  title: '초회 전술 기동 패키지',       tag: '1회 한정 · S+ 선택권', crystals: 35000,  samples: 0,      blueprints: 150,  tickets: 1, bonusSPlusWeapon: false, booster: false, desc: '35,000 크리스탈 + S+ 장비 선택권 1매 + 장비 설계도 150' },
+    { id: 'fb39000', priceWon: 39000, title: '초회 기갑 사단장 패키지',     tag: '1회 한정 · 영구 보상 +30%', crystals: 145000, samples: 50000,  blueprints: 350,  tickets: 2, bonusSPlusWeapon: false, booster: true,  desc: '145,000 크리스탈 + S+ 장비 선택권 2매 + 샘플 50,000 · 설계도 350 + 영구 전투보상 +30%' },
+    { id: 'fb99000', priceWon: 99000, title: '초회 최고사령부 결전 패키지', tag: '1회 한정 · 최고 효율', crystals: 380000, samples: 150000, blueprints: 1000, tickets: 5, bonusSPlusWeapon: false, booster: true,  desc: '380,000 크리스탈 + S+ 장비 선택권 5매 + 샘플 150,000 · 설계도 1,000 + 영구 전투보상 +30%' }
+  ];
+
+  const REGULAR_CRYSTAL_PACKS = [
+    { id: 'reg5k',   crystals: 5000,   priceWon: 5500,   title: '5,000 크리스탈 보급' },
+    { id: 'reg25k',  crystals: 25000,  priceWon: 27500,  title: '25,000 크리스탈 보급' },
+    { id: 'reg50k',  crystals: 50000,  priceWon: 55000,  title: '50,000 크리스탈 보급' },
+    { id: 'reg100k', crystals: 100000, priceWon: 109000, title: '100,000 크리스탈 보급' }
+  ];
+
+  const FREE_CURRENCY_EXCHANGES = [
+    { id: 'ex_smp_s', costCrystals: 500,  samples: 5000,  blueprints: 0,   title: '연구 샘플 5,000 교환',    sub: '단품 물자 보급' },
+    { id: 'ex_smp_l', costCrystals: 2000, samples: 22000, blueprints: 0,   title: '연구 샘플 22,000 교환',   sub: '대량 교환 +10%' },
+    { id: 'ex_bp_s',  costCrystals: 500,  samples: 0,     blueprints: 35,  title: '장비 설계도 35장 교환',    sub: '단품 도면 보급' },
+    { id: 'ex_bp_l',  costCrystals: 2000, samples: 0,     blueprints: 155, title: '장비 설계도 155장 교환',   sub: '대량 교환 +10%' }
+  ];
+
+  const FREE_RESOURCE_BUNDLES = [
+    { id: 'fr_pkg_1', costCrystals: 1500,  samples: 16000,  blueprints: 85,  title: '현장 정비 물자 소형 패키지', desc: '연구 샘플 16,000 + 장비 설계도 85장 합본' },
+    { id: 'fr_pkg_2', costCrystals: 4500,  samples: 54000,  blueprints: 290, title: '군수 정비 물자 중형 패키지', desc: '연구 샘플 54,000 + 장비 설계도 290장 합본' },
+    { id: 'fr_pkg_3', costCrystals: 12000, samples: 165000, blueprints: 920, title: '기갑창 종합 물자 대형 패키지', desc: '연구 샘플 165,000 + 장비 설계도 920장 합본' }
+  ];
+
+  // Stage 1 ~ Stage 10 Battle Pass: Free = 3,000💎 × 10 (30,000💎); Paid (₩19,000) = 300,000💎 equivalent total value
+  // (180,000💎 direct crystals + 2× S+ Selector Tickets [60,000💎 value] + 300,000 Samples & 2,100 Blueprints [60,000💎 value] = 300,000💎!)
+  const BATTLE_PASS_TIERS = [
+    { stageIdx: 0, step: 1,  freeGems: 3000, paidGems: 15000, paidSamples: 25000, paidBp: 180, paidTickets: 0 },
+    { stageIdx: 1, step: 2,  freeGems: 3000, paidGems: 15000, paidSamples: 25000, paidBp: 180, paidTickets: 0 },
+    { stageIdx: 2, step: 3,  freeGems: 3000, paidGems: 15000, paidSamples: 30000, paidBp: 200, paidTickets: 0 },
+    { stageIdx: 3, step: 4,  freeGems: 3000, paidGems: 15000, paidSamples: 30000, paidBp: 200, paidTickets: 0 },
+    { stageIdx: 4, step: 5,  freeGems: 3000, paidGems: 20000, paidSamples: 35000, paidBp: 240, paidTickets: 1 },
+    { stageIdx: 5, step: 6,  freeGems: 3000, paidGems: 17500, paidSamples: 30000, paidBp: 200, paidTickets: 0 },
+    { stageIdx: 6, step: 7,  freeGems: 3000, paidGems: 17500, paidSamples: 30000, paidBp: 200, paidTickets: 0 },
+    { stageIdx: 7, step: 8,  freeGems: 3000, paidGems: 17500, paidSamples: 30000, paidBp: 220, paidTickets: 0 },
+    { stageIdx: 8, step: 9,  freeGems: 3000, paidGems: 17500, paidSamples: 30000, paidBp: 220, paidTickets: 0 },
+    { stageIdx: 9, step: 10, freeGems: 3000, paidGems: 30000, paidSamples: 35000, paidBp: 260, paidTickets: 1 }
+  ];
+
+  const GEAR_CODEX_TIERS = [
+    { key: 'c',     label: 'C 등급',    grade: 0,  isSPlus: false, gems: 100,  weaponOnly: false },
+    { key: 'b',     label: 'B 등급',    grade: 1,  isSPlus: false, gems: 200,  weaponOnly: false },
+    { key: 'a',     label: 'A 등급',    grade: 2,  isSPlus: false, gems: 400,  weaponOnly: false },
+    { key: 's',     label: 'S 등급',    grade: 3,  isSPlus: false, gems: 800,  weaponOnly: false },
+    { key: 'splus', label: 'S+ 등급',   grade: 3,  isSPlus: true,  gems: 1400, weaponOnly: false },
+    { key: 'ss',    label: 'SS 등급',   grade: 6,  isSPlus: false, gems: 1900, weaponOnly: false },
+    { key: 'ur',    label: 'UR 등급',   grade: 10, isSPlus: false, gems: 2500, weaponOnly: false },
+    { key: 'urpp',  label: 'UR++ 등급', grade: 11, isSPlus: true,  gems: 3000, weaponOnly: true  }
+  ];
+
+  let codexSectionTab = 'gear';
+
+  function isStageClearedAnyDiff(stageIdx) {
+    return DIFFS.some(d => !!(SAVE.cleared && SAVE.cleared[`${stageIdx}_${d.id}`]));
+  }
+
+  function buildCodexEntries() {
+    syncCodexFromOwned();
+    const entries = [];
+    // 1. Gear Codex (6 slots × 7 grades + weapon UR++ = 43 entries, 100 ~ 3,000💎)
+    for (const sl of EQ_SLOTS) {
+      for (const gt of GEAR_CODEX_TIERS) {
+        if (gt.weaponOnly && sl.id !== 'weapon') continue;
+        const k = `${sl.id}__${gt.key}`;
+        const claimKey = `gear:${k}`;
+        entries.push({
+          section: 'gear', claimKey, id: k,
+          title: `${sl.name} [${gt.label}]`,
+          sub: gt.weaponOnly ? '강습 레이드 상위권·코어 전용 무기 (7속성 랜덤)' : `${sl.bonusDesc}`,
+          gems: gt.gems,
+          seen: !!(SAVE.codexSeen.gear && SAVE.codexSeen.gear[k]),
+          claimed: !!SAVE.codexClaimed[claimKey],
+          slot: sl.id, grade: gt.grade, isSPlus: gt.isSPlus
+        });
+      }
+    }
+    // 2. Enemy Codex (24 archetypes, 100💎 each)
+    for (const et of Object.values(ENEMY_TYPES)) {
+      const claimKey = `enemy:${et.id}`;
+      entries.push({
+        section: 'enemy', claimKey, id: et.id,
+        title: et.name,
+        sub: et.desc,
+        gems: 100,
+        seen: !!(SAVE.codexSeen.enemy && SAVE.codexSeen.enemy[et.id]),
+        claimed: !!SAVE.codexClaimed[claimKey]
+      });
+    }
+    // 3. Normal Traits (Attack 28 + Support 28 = 56, 100💎 each)
+    for (const t of ATTACK_TRAITS) {
+      const claimKey = `trait:${t.id}`;
+      entries.push({
+        section: 'trait', kind: 'atk', attr: t.attr, claimKey, id: t.id,
+        title: t.name, sub: t.desc, partnerText: `${SUP_BY_ID[t.partner].name} → ${t.evoName}`,
+        gems: 100,
+        seen: !!(SAVE.codexSeen.trait && SAVE.codexSeen.trait[t.id]),
+        claimed: !!SAVE.codexClaimed[claimKey]
+      });
+    }
+    for (const t of SUPPORT_TRAITS) {
+      const claimKey = `trait:${t.id}`;
+      entries.push({
+        section: 'trait', kind: 'sup', attr: t.attr, claimKey, id: t.id,
+        title: t.name, sub: `${t.stat} — ${t.desc}`, partnerText: `${ATK_BY_ID[t.partner].name} → ${ATK_BY_ID[t.partner].evoName}`,
+        gems: 100,
+        seen: !!(SAVE.codexSeen.trait && SAVE.codexSeen.trait[t.id]),
+        claimed: !!SAVE.codexClaimed[claimKey]
+      });
+    }
+    // 4. Transcend Fusions (7 fusions, 1,000💎 each)
+    for (const tf of TRANSCEND_FUSIONS) {
+      const claimKey = `transcend:${tf.id}`;
+      entries.push({
+        section: 'transcend', attr: tf.attr, claimKey, id: tf.id,
+        title: tf.name, sub: tf.desc, recipeLabel: tf.recipeLabel,
+        gems: 1000,
+        seen: !!(SAVE.codexSeen.transcend && SAVE.codexSeen.transcend[tf.id]),
+        claimed: !!SAVE.codexClaimed[claimKey]
+      });
+    }
+    // 5. Chassis Codex (13 chassis, 300 ~ 3,000💎)
+    for (const ch of CHASSIS) {
+      const claimKey = `chassis:${ch.id}`;
+      entries.push({
+        section: 'chassis', claimKey, id: ch.id, ch,
+        title: ch.name, sub: ch.desc,
+        gems: ch.codexGems || 1000,
+        seen: !!(SAVE.codexSeen.chassis && SAVE.codexSeen.chassis[ch.id]),
+        claimed: !!SAVE.codexClaimed[claimKey]
+      });
+    }
+    return entries;
+  }
+
+  function getUnclaimedCounts() {
+    const codexAll = buildCodexEntries();
+    const codexReady = codexAll.filter(e => e.seen && !e.claimed);
+    let passReady = 0;
+    for (const tier of BATTLE_PASS_TIERS) {
+      if (isStageClearedAnyDiff(tier.stageIdx)) {
+        if (!SAVE.battlePassFreeClaimed[tier.step]) passReady++;
+        if (SAVE.battlePassPaid && !SAVE.battlePassPaidClaimed[tier.step]) passReady++;
+      }
+    }
+    const unreadMail = (SAVE.mailbox || []).filter(m => !m.claimed).length;
+    return { codexReadyCount: codexReady.length, codexReadyGems: codexReady.reduce((s, e) => s + e.gems, 0), passReady, unreadMail };
+  }
+
+  // ★ Interactive Large 3D Chassis Studio Preview Modal
+  function openChassis3DPreviewModal(initialId) {
+    let curId = CHASSIS.some(c => c.id === initialId) ? initialId : (SAVE.selChassis || 'vanguard');
+    let modalEvo = hangarEvoPreview;
+    let modalAutoRot = true;
+    let modalWepMode = 'equipped'; // 'equipped' | 'urpp_aoe' | attrId
+
+    const drawModal = (resetCam = false) => {
+      const idx = Math.max(0, CHASSIS.findIndex(c => c.id === curId));
+      const ch = CHASSIS[idx] || CHASSIS[0];
+      const owned = (SAVE.unlockedChassis || ['vanguard']).includes(ch.id);
+      let previewWep = SAVE.equipped && SAVE.equipped.weapon;
+      if (modalWepMode !== 'equipped') {
+        const isUrpp = modalWepMode.startsWith('urpp_');
+        const attr = isUrpp ? modalWepMode.slice(5) : modalWepMode;
+        previewWep = { slot: 'weapon', attr, grade: isUrpp ? 11 : 6, isSPlus: true };
+      }
+      const wepBtns = [
+        `<button class="tab-btn ${modalWepMode === 'equipped' ? 'active' : ''}" data-mwep="equipped" style="padding:4px 8px;font-size:11px">현재 장착 주포</button>`,
+        ...EQ_ATTRS.map(a => `<button class="tab-btn ${modalWepMode === 'urpp_' + a.id ? 'active' : ''}" data-mwep="urpp_${a.id}" style="padding:4px 8px;font-size:11px">UR++ ${a.label}</button>`)
+      ].join('');
+
+      panel.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <div style="display:flex;align-items:center;gap:8px">
+            ${UI.chassisTierBadgeHtml(ch.grade)}
+            <h2 style="margin:0;font-size:18px">${ch.name} — 3D 정밀 모델링 뷰어</h2>
+            <span class="badge">스펙 ×${ch.specMult.toFixed(1)}</span>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button id="m3dPrevCh" class="sec" style="padding:5px 10px;font-size:11.5px">◀ 이전 기체</button>
+            <button id="m3dNextCh" class="sec" style="padding:5px 10px;font-size:11.5px">다음 기체 ▶</button>
+            <button id="m3dCloseBtn" class="gold" style="padding:5px 12px;font-size:11.5px">닫기</button>
+          </div>
+        </div>
+        <div id="modalTankPreviewWrap">
+          <div style="position:absolute;top:10px;left:12px;display:flex;gap:6px;z-index:2">
+            <button id="m3dToggleEvo" class="tab-btn ${modalEvo ? 'active' : ''}" style="padding:4px 10px;font-size:11px">각성 외형 ${modalEvo ? 'ON' : 'OFF'}</button>
+            <button id="m3dToggleRot" class="tab-btn ${modalAutoRot ? 'active' : ''}" style="padding:4px 10px;font-size:11px">자동 회전 ${modalAutoRot ? 'ON' : 'OFF'}</button>
+            <button id="m3dResetCam" class="sec" style="padding:4px 10px;font-size:11px">시점 초기화</button>
+          </div>
+          <span style="position:absolute;bottom:8px;right:12px;font-size:11px;color:#8fa0b5;background:rgba(9,12,16,0.82);padding:3px 9px;border-radius:4px;border:1px solid #263345;pointer-events:none">드래그: 상하좌우 회전 · 휠: 확대/축소 (${idx + 1}/${CHASSIS.length})</span>
+        </div>
+        <div style="margin-bottom:8px">
+          <div style="font-size:11px;color:#8fa0b5;margin-bottom:4px">주포 외형 시착 (기체별 맞춤 도색 & UR++ 크라운 실시간 반영)</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">${wepBtns}</div>
+        </div>
+        <div class="card" style="cursor:default">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <div>
+              <div style="font-size:12.5px;color:#eef2f7;margin-bottom:4px">${ch.desc}</div>
+              <div style="font-size:11.5px;color:#8fa0b5">${(ch.perks || []).join(' · ')}</div>
+            </div>
+            <div>
+              ${owned
+                ? `<button id="m3dEquipChBtn" class="gold" ${SAVE.selChassis === ch.id ? 'disabled' : ''}>${SAVE.selChassis === ch.id ? '현재 탑승 중' : '이 기체 탑승하기'}</button>`
+                : (ch.priceCrystals > 0
+                  ? `<button id="m3dBuyChBtn" class="gold" ${(SAVE.crystals || 0) >= ch.priceCrystals ? '' : 'disabled'}>${ch.priceCrystals.toLocaleString()} 크리스탈로 해금</button>`
+                  : `<span class="badge">${ch.unlockRule === 'easy_all' ? '쉬움 올클리어 해금' : '어려움 올클리어 해금'}</span>`)}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const M3D = window.SGR3D_HQ || window.MODELS3D;
+      if ($('modalTankPreviewWrap') && M3D && typeof M3D.mountHangarTankPreview === 'function') {
+        M3D.mountHangarTankPreview($('modalTankPreviewWrap'), {
+          studioModal: true,
+          heightPx: 300,
+          chassisId: ch.id,
+          evoPreview: modalEvo,
+          autoRotate: modalAutoRot,
+          resetView: resetCam,
+          weaponItem: previewWep
+        });
+      }
+
+      $('m3dCloseBtn').addEventListener('click', () => renderHangar());
+      $('m3dPrevCh').addEventListener('click', () => { curId = CHASSIS[(idx - 1 + CHASSIS.length) % CHASSIS.length].id; drawModal(true); });
+      $('m3dNextCh').addEventListener('click', () => { curId = CHASSIS[(idx + 1) % CHASSIS.length].id; drawModal(true); });
+      $('m3dToggleEvo').addEventListener('click', () => { modalEvo = !modalEvo; drawModal(false); });
+      $('m3dToggleRot').addEventListener('click', () => { modalAutoRot = !modalAutoRot; drawModal(false); });
+      $('m3dResetCam').addEventListener('click', () => drawModal(true));
+      panel.querySelectorAll('[data-mwep]').forEach(b => b.addEventListener('click', () => { modalWepMode = b.dataset.mwep; drawModal(false); }));
+      if ($('m3dEquipChBtn')) $('m3dEquipChBtn').addEventListener('click', () => {
+        SAVE.selChassis = ch.id; hangarPreviewChassisId = null; persistSave(); renderHangar();
+      });
+      if ($('m3dBuyChBtn')) $('m3dBuyChBtn').addEventListener('click', () => {
+        enforceTestInfiniteGems();
+        if ((SAVE.crystals || 0) < ch.priceCrystals) return;
+        if (!testModeActive) SAVE.crystals -= ch.priceCrystals;
+        if (!SAVE.unlockedChassis.includes(ch.id)) SAVE.unlockedChassis.push(ch.id);
+        recordCodexDiscovery('chassis', ch.id);
+        SAVE.selChassis = ch.id;
+        persistSave(); playSfx('evo');
+        showToast(`[${ch.grade}] ${ch.name} 해금 및 탑승 완료`, 2800);
+        drawModal(false);
+      });
+    };
+    drawModal(true);
+  }
+
+  // ★ Mailbox Modal (Monday 09:00 Weekly Ranking Rewards Delivery)
+  function openMailboxModal() {
+    const claimOneMail = (m) => {
+      if (!m || m.claimed) return [];
+      m.claimed = true;
+      const rw = m.rewards || {};
+      const logs = [];
+      if (rw.crystals > 0) { SAVE.crystals = (SAVE.crystals || 0) + rw.crystals; logs.push(`크리스탈 +${rw.crystals.toLocaleString()}`); }
+      if (rw.samples > 0) { SAVE.samples = (SAVE.samples || 0) + rw.samples; logs.push(`샘플 +${rw.samples.toLocaleString()}`); }
+      if (rw.blueprints > 0) { SAVE.blueprints = (SAVE.blueprints || 0) + rw.blueprints; logs.push(`설계도 +${rw.blueprints}`); }
+      if (rw.tickets > 0) { SAVE.sPlusTickets = (SAVE.sPlusTickets || 0) + rw.tickets; logs.push(`S+ 선택권 +${rw.tickets}매`); }
+      if (rw.raidCores > 0) { SAVE.raidCores = (SAVE.raidCores || 0) + rw.raidCores; logs.push(`레이드 코어 +${rw.raidCores}`); }
+      if (rw.urppWeapon > 0) {
+        for (let k = 0; k < rw.urppWeapon; k++) {
+          const w = rollRandomUrPlusPlusWeapon();
+          SAVE.inventory.push(w);
+          logs.push(`[UR++] ${w.name}`);
+        }
+      }
+      return logs;
+    };
+
+    const drawMail = () => {
+      const list = SAVE.mailbox || [];
+      const unread = list.filter(m => !m.claimed).length;
+      const info = getMonday09CycleInfo();
+      const rowsHtml = list.length ? list.map((m, idx) => {
+        const rw = m.rewards || {};
+        const chips = [];
+        if (rw.urppWeapon > 0) chips.push(`<span class="splus-pill">UR++ 랜덤 무기 ×${rw.urppWeapon}</span>`);
+        if (rw.tickets > 0) chips.push(`<span class="splus-pill">S+ 선택권 ×${rw.tickets}</span>`);
+        if (rw.raidCores > 0) chips.push(`<span class="badge">레이드 코어 +${rw.raidCores}</span>`);
+        if (rw.crystals > 0) chips.push(`<span class="badge">크리스탈 +${rw.crystals.toLocaleString()}</span>`);
+        if (rw.samples > 0) chips.push(`<span class="badge">샘플 +${rw.samples.toLocaleString()}</span>`);
+        return `<div class="mail-row ${m.claimed ? '' : 'unread'}">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <strong style="font-size:13px;color:${m.claimed ? '#8fa0b5' : '#eef2f7'}">${m.title}</strong>
+              <span style="font-size:10.5px;color:#5c6d82">${m.sentAt || ''}</span>
+            </div>
+            <div style="font-size:11.5px;color:#8fa0b5;margin:3px 0 5px">${m.body}</div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap">${chips.join('')}</div>
+          </div>
+          <div>
+            <button class="${m.claimed ? 'sec' : 'gold'}" data-claim-mail="${idx}" ${m.claimed ? 'disabled' : ''}>${m.claimed ? '수령 완료' : '보상 수령'}</button>
+          </div>
+        </div>`;
+      }).join('') : `<div class="card" style="cursor:default;text-align:center;padding:26px"><p style="color:#8fa0b5">도착한 우편이 없습니다. 주간 랭킹(전투력·무한모드·레이드) 정산 보상은 매주 월요일 09:00에 우편함으로 지급됩니다.</p></div>`;
+
+      panel.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <div>
+            <h2 style="margin:0;font-size:18px">사령부 우편함 (미수령 ${unread}건)</h2>
+            <p class="sub" style="margin:2px 0 0">주간 랭킹 보상은 매주 월요일 09:00 정산 후 우편함으로 발송됩니다. (다음 정산: ${info.nextLabel})</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${testModeActive ? `<button id="simMon09Btn" class="sec" style="font-size:11px">테스트: 월요일 09:00 정산 발송</button>` : ''}
+            <button id="claimAllMailBtn" class="gold" ${unread > 0 ? '' : 'disabled'}>전체 일괄 수령 (${unread})</button>
+            <button id="cleanReadMailBtn" class="sec" ${list.some(m => m.claimed) ? '' : 'disabled'}>수령 완료 정리</button>
+            <button id="closeMailBtn" class="sec">닫기</button>
+          </div>
+        </div>
+        <div style="max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px">${rowsHtml}</div>
+      `;
+
+      $('closeMailBtn').addEventListener('click', () => renderHangar());
+      if ($('simMon09Btn')) $('simMon09Btn').addEventListener('click', () => {
+        const cnt = checkMonday09WeeklySettlement(true);
+        playSfx('chest');
+        showToast(`월요일 09:00 주간 정산 우편 ${cnt}건 발송 완료 (전투력·무한·레이드)`, 3000);
+        drawMail();
+      });
+      panel.querySelectorAll('[data-claim-mail]').forEach(b => b.addEventListener('click', () => {
+        const m = SAVE.mailbox[Number(b.dataset.claimMail)];
+        const logs = claimOneMail(m);
+        if (logs.length) {
+          syncCodexFromOwned(); persistSave(); playSfx('evo');
+          showToast(`우편 수령 완료: ${logs.join(', ')}`, 3200);
+        }
+        drawMail();
+      }));
+      $('claimAllMailBtn').addEventListener('click', () => {
+        const allLogs = [];
+        (SAVE.mailbox || []).forEach(m => { if (!m.claimed) allLogs.push(...claimOneMail(m)); });
+        if (allLogs.length) {
+          syncCodexFromOwned(); persistSave(); playSfx('evo');
+          showToast(`우편 일괄 수령 완료 (${allLogs.slice(0, 4).join(', ')}${allLogs.length > 4 ? ' 외' : ''})`, 3400);
+        }
+        drawMail();
+      });
+      $('cleanReadMailBtn').addEventListener('click', () => {
+        SAVE.mailbox = (SAVE.mailbox || []).filter(m => !m.claimed);
+        persistSave(); drawMail();
+      });
+    };
+    drawMail();
+  }
+
+  // ★ Raid Lv.30 Autonomous Trait Loadout Builder Modal (29 Free Skill Points + Free EVO & 2-Slot Transcend Toggles)
+  function openRaidLoadoutModal() {
+    const ch = CHASSIS.find(c => c.id === SAVE.selChassis) || CHASSIS[0];
+    const maxAtkSlots = MAX_ATK_SLOTS + (ch.bonusAtkSlot || 0);
+    const TOTAL_PTS = 29; // Lv.1 base weapon + 29 level-ups = Lv.30!
+    let preset = SAVE.raidPreset ? JSON.parse(JSON.stringify(SAVE.raidPreset)) : {
+      atkTraits: { [ch.startAtk]: 5 },
+      supTraits: { [ATK_BY_ID[ch.startAtk]?.partner || 'high_explosive']: 1 },
+      evos: { [ch.startAtk]: true },
+      transcends: {}
+    };
+    if (!preset.atkTraits || !Object.keys(preset.atkTraits).length) preset.atkTraits = { [ch.startAtk]: 1 };
+    let filterAttr = 'all';
+
+    const sanitizePreset = () => {
+      // Validate transcends & evos
+      for (const tf of TRANSCEND_FUSIONS) {
+        if (preset.transcends[tf.id]) {
+          const ok = tf.reqs.every(rid => (preset.atkTraits[rid] || 0) >= 5 && (preset.supTraits[ATK_BY_ID[rid].partner] || 0) >= 1);
+          if (!ok) delete preset.transcends[tf.id];
+        }
+      }
+      for (const k of Object.keys(preset.evos)) {
+        const at = ATK_BY_ID[k];
+        if (!at || (preset.atkTraits[k] || 0) < 5 || (preset.supTraits[at.partner] || 0) < 1) delete preset.evos[k];
+      }
+    };
+
+    const calcPointsAndSlots = () => {
+      sanitizePreset();
+      let totalLv = 0;
+      Object.values(preset.atkTraits).forEach(v => { totalLv += v; });
+      Object.values(preset.supTraits).forEach(v => { totalLv += v; });
+      const usedPts = Math.max(0, totalLv - 1); // 1 base point from starting weapon
+      // Each active transcend consumes its 2 constituent Lv.5 weapons into 1 transcend (occupies 2 atk slots total, same as the 2 weapons)
+      const atkSlotsUsed = Object.keys(preset.atkTraits).filter(k => preset.atkTraits[k] > 0).length;
+      const supSlotsUsed = Object.keys(preset.supTraits).filter(k => preset.supTraits[k] > 0).length;
+      return { usedPts, remPts: TOTAL_PTS - usedPts, atkSlotsUsed, supSlotsUsed };
+    };
+
+    const drawBuilder = () => {
+      const st = calcPointsAndSlots();
+      const attrFilterBtns = [
+        `<button class="tab-btn ${filterAttr === 'all' ? 'active' : ''}" data-rfattr="all" style="padding:4px 9px;font-size:11px">전체 속성</button>`,
+        ...EQ_ATTRS.map(a => `<button class="tab-btn ${filterAttr === a.id ? 'active' : ''}" data-rfattr="${a.id}" style="padding:4px 9px;font-size:11px">${a.label}</button>`)
+      ].join('');
+
+      const atkRows = ATTACK_TRAITS.filter(t => filterAttr === 'all' || t.attr === filterAttr).map(t => {
+        const lv = preset.atkTraits[t.id] || 0;
+        const supLv = preset.supTraits[t.partner] || 0;
+        const canEvo = lv >= 5 && supLv >= 1;
+        const isEvo = !!preset.evos[t.id];
+        const canAdd = lv < 5 && st.remPts > 0 && (lv > 0 || st.atkSlotsUsed < maxAtkSlots);
+        const minLv = t.id === ch.startAtk && Object.keys(preset.atkTraits).length === 1 ? 1 : 0;
+        return `<div class="card" style="cursor:default;padding:8px 10px;border-color:${isEvo ? '#e09f3e' : (lv > 0 ? '#3898ec' : '#1f2a38')}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+            <div style="display:flex;align-items:center;gap:7px;min-width:0">
+              ${UI.iconHtml(t.id, 30)}
+              <div style="min-width:0">
+                <div style="font-size:12px;font-weight:700;color:#eef2f7">${t.name} <span style="color:#fbbf24">Lv.${lv}/5</span></div>
+                <div style="font-size:10px;color:#8fa0b5">파트너: ${SUP_BY_ID[t.partner].name} (Lv.${supLv})</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:4px;align-items:center">
+              <button class="sec" data-ratk-dec="${t.id}" style="padding:3px 8px;font-size:12px" ${lv > minLv ? '' : 'disabled'}>-</button>
+              <button class="tab-btn" data-ratk-inc="${t.id}" style="padding:3px 8px;font-size:12px" ${canAdd ? '' : 'disabled'}>+</button>
+              <button class="${isEvo ? 'gold' : 'sec'}" data-ratk-evo="${t.id}" style="padding:3px 7px;font-size:10.5px" ${canEvo ? '' : 'disabled'}>${isEvo ? 'EVO 활성' : 'EVO'}</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+
+      const supRows = SUPPORT_TRAITS.filter(t => filterAttr === 'all' || t.attr === filterAttr).map(t => {
+        const lv = preset.supTraits[t.id] || 0;
+        const canAdd = lv < 5 && st.remPts > 0 && (lv > 0 || st.supSlotsUsed < MAX_SUP_SLOTS);
+        return `<div class="card" style="cursor:default;padding:8px 10px;border-color:${lv > 0 ? '#2ea043' : '#1f2a38'}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+            <div style="display:flex;align-items:center;gap:7px;min-width:0">
+              ${UI.iconHtml(t.id, 30)}
+              <div style="min-width:0">
+                <div style="font-size:12px;font-weight:700;color:#eef2f7">${t.name} <span style="color:#4ade80">Lv.${lv}/5</span></div>
+                <div style="font-size:10px;color:#8fa0b5">${t.stat} (EVO: ${ATK_BY_ID[t.partner].name})</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:4px">
+              <button class="sec" data-rsup-dec="${t.id}" style="padding:3px 8px;font-size:12px" ${lv > 0 ? '' : 'disabled'}>-</button>
+              <button class="tab-btn" data-rsup-inc="${t.id}" style="padding:3px 8px;font-size:12px" ${canAdd ? '' : 'disabled'}>+</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+
+      const transRows = TRANSCEND_FUSIONS.map(tf => {
+        const ready = tf.reqs.every(rid => !!preset.evos[rid]);
+        const active = !!preset.transcends[tf.id];
+        return `<button class="tab-btn ${active ? 'active' : ''}" data-rtrans="${tf.id}" style="padding:5px 9px;font-size:11px" ${ready ? '' : 'disabled'}>${active ? '★ 초월 활성: ' : '초월 융합(2칸): '}${tf.name} (${tf.recipeLabel})</button>`;
+      }).join('');
+
+      panel.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <div>
+            <h2 style="margin:0;font-size:18px">강습 레이드 — LV.30 자율 특성 편성 보드</h2>
+            <p class="sub" style="margin:2px 0 0">전차 레벨 30 상태로 즉시 투입됩니다. 남은 특성 포인트: <strong style="color:#fbbf24">${st.remPts} / ${TOTAL_PTS} PT</strong> · 공격 슬롯 <strong>${st.atkSlotsUsed}/${maxAtkSlots}</strong> · 지원 슬롯 <strong>${st.supSlotsUsed}/${MAX_SUP_SLOTS}</strong></p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button id="raidPresetAutoBtn" class="sec" style="font-size:11px">추천 결전 프리셋</button>
+            <button id="raidPresetResetBtn" class="sec" style="font-size:11px">편성 초기화</button>
+            <button id="raidCancelBtn" class="sec" style="font-size:11px">취소</button>
+            <button id="raidLaunchNowBtn" class="gold">LV.30 레이드 전투 개시</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px">${attrFilterBtns}</div>
+        <div style="margin-bottom:8px;padding:7px 9px;background:#101620;border:1px solid #1f2a38;border-radius:6px">
+          <div style="font-size:11px;color:#8fa0b5;margin-bottom:4px">2칸 초월 융합 (두 파트너 무기가 모두 EVO 활성 상태일 때 무료 전환 가능)</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">${transRows}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:360px;overflow-y:auto;padding-right:4px">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:#eef2f7;margin-bottom:6px">공격 무기 특성 (${st.atkSlotsUsed}/${maxAtkSlots}칸)</div>
+            <div style="display:flex;flex-direction:column;gap:5px">${atkRows}</div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:#eef2f7;margin-bottom:6px">지원 패시브 특성 (${st.supSlotsUsed}/${MAX_SUP_SLOTS}칸)</div>
+            <div style="display:flex;flex-direction:column;gap:5px">${supRows}</div>
+          </div>
+        </div>
+      `;
+
+      panel.querySelectorAll('[data-rfattr]').forEach(b => b.addEventListener('click', () => { filterAttr = b.dataset.rfattr; drawBuilder(); }));
+      panel.querySelectorAll('[data-ratk-inc]').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.ratkInc;
+        preset.atkTraits[id] = Math.min(5, (preset.atkTraits[id] || 0) + 1);
+        if (preset.atkTraits[id] >= 5 && (preset.supTraits[ATK_BY_ID[id].partner] || 0) >= 1) preset.evos[id] = true;
+        drawBuilder();
+      }));
+      panel.querySelectorAll('[data-ratk-dec]').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.ratkDec;
+        const next = Math.max(0, (preset.atkTraits[id] || 0) - 1);
+        if (next <= 0) delete preset.atkTraits[id]; else preset.atkTraits[id] = next;
+        if (!Object.keys(preset.atkTraits).length) preset.atkTraits[ch.startAtk] = 1;
+        drawBuilder();
+      }));
+      panel.querySelectorAll('[data-ratk-evo]').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.ratkEvo;
+        if (preset.evos[id]) delete preset.evos[id]; else preset.evos[id] = true;
+        drawBuilder();
+      }));
+      panel.querySelectorAll('[data-rsup-inc]').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.rsupInc;
+        preset.supTraits[id] = Math.min(5, (preset.supTraits[id] || 0) + 1);
+        const partnerAtk = SUP_BY_ID[id]?.partner;
+        if (partnerAtk && (preset.atkTraits[partnerAtk] || 0) >= 5) preset.evos[partnerAtk] = true;
+        drawBuilder();
+      }));
+      panel.querySelectorAll('[data-rsup-dec]').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.rsupDec;
+        const next = Math.max(0, (preset.supTraits[id] || 0) - 1);
+        if (next <= 0) delete preset.supTraits[id]; else preset.supTraits[id] = next;
+        drawBuilder();
+      }));
+      panel.querySelectorAll('[data-rtrans]').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.rtrans;
+        if (preset.transcends[id]) delete preset.transcends[id]; else preset.transcends[id] = true;
+        drawBuilder();
+      }));
+      $('raidPresetResetBtn').addEventListener('click', () => {
+        preset = { atkTraits: { [ch.startAtk]: 1 }, supTraits: {}, evos: {}, transcends: {} };
+        drawBuilder();
+      });
+      $('raidPresetAutoBtn').addEventListener('click', () => {
+        // Allocate 30 total levels (29 pts): 4 Lv.5 weapons (20) + 4 partner supports Lv.2~3 (10) = 30 total levels, 4 EVOs + 1 Transcend!
+        const tf = TRANSCEND_FUSIONS[0];
+        const [a1, a2] = tf.reqs;
+        const a3 = ch.startAtk !== a1 && ch.startAtk !== a2 ? ch.startAtk : 'he_cannon';
+        const a4 = a3 !== 'laser' ? 'laser' : 'missile';
+        preset = {
+          atkTraits: { [a1]: 5, [a2]: 5, [a3]: 5, [a4]: 5 },
+          supTraits: {
+            [ATK_BY_ID[a1].partner]: 3,
+            [ATK_BY_ID[a2].partner]: 3,
+            [ATK_BY_ID[a3].partner]: 2,
+            [ATK_BY_ID[a4].partner]: 2
+          },
+          evos: { [a1]: true, [a2]: true, [a3]: true, [a4]: true },
+          transcends: { [tf.id]: true }
+        };
+        drawBuilder();
+      });
+      $('raidCancelBtn').addEventListener('click', () => renderHangar());
+      $('raidLaunchNowBtn').addEventListener('click', () => {
+        sanitizePreset();
+        SAVE.raidPreset = JSON.parse(JSON.stringify(preset));
+        persistSave();
+        // Convert active transcends into actual runtime state (consume the 2 constituent weapons into G.transcends)
+        const runPreset = JSON.parse(JSON.stringify(preset));
+        for (const tf of TRANSCEND_FUSIONS) {
+          if (runPreset.transcends[tf.id]) {
+            for (const rid of tf.reqs) {
+              delete runPreset.atkTraits[rid];
+              delete runPreset.evos[rid];
+            }
+          }
+        }
+        startRun(false, false, runPreset);
+      });
+    };
+    drawBuilder();
+  }
+
   function renderHangar() {
     paused = true;
     toggleTestDrawer(false);
+    enforceTestInfiniteGems();
+    checkAndGrantDifficultyChassis();
+    syncCodexFromOwned();
+    checkMonday09WeeklySettlement(false);
+    if (window.SGR_BGM) window.SGR_BGM.startStageBgm(-1, false);
+    const bw = $('bossWarningBanner');
+    if (bw) bw.style.display = 'none';
+    if (!['deploy', 'equip', 'shop', 'pass', 'raid', 'evo', 'rank'].includes(activeTab)) activeTab = 'deploy';
+
+    const meta = computeMetaBonuses();
+    const acc = meta.acc;
+    const selCh = CHASSIS.find(c => c.id === SAVE.selChassis) || CHASSIS[0];
+    const specM = selCh.specMult || 1.0;
+    const totalAtk = Math.round((24 + meta.eqAtk + acc.atkFlat) * specM * (1 + (meta.eqSkillPow || 0)));
+    const totalHp = Math.round((165 + meta.eqHp + acc.hpFlat) * specM * (1 + (meta.eqMaxHpPct || 0)));
+    const totalCritRate = Math.min(85, Math.round((0.08 + meta.eqCrit + acc.critChance) * 1000) / 10);
+    const totalCritDmg = Math.round((1.65 + meta.eqCritDmg + acc.critDmg) * 100);
+    const accNeed = accountXpNeed(SAVE.accountLv);
+    const accPct = Math.min(100, Math.round(((SAVE.accountXp || 0) / Math.max(1, accNeed)) * 100));
+    const ticketState = getEvoTicketState(SAVE);
+    const pitySLeft = Math.max(1, 10 - (SAVE.pityS || 0));
+    const pitySPLeft = Math.max(1, 50 - (SAVE.pitySPlus || 0));
+    const attState = getAttendanceState();
+    const alerts = getUnclaimedCounts();
+    const ic = (name, sz = 14) => (UI.uiIcon ? UI.uiIcon(name, sz) : '');
+
+    let bodyHtml = '';
+
+    // =========================================================================
+    // TAB 1: 작전 출격 (Deploy)
+    // =========================================================================
+    if (activeTab === 'deploy') {
+      const curSt = STAGES[SAVE.selStage] || STAGES[0];
+      const curDiff = DIFFS[SAVE.selDiff] || DIFFS[0];
+      const curSb = STAGE_BOSSES[curSt.id] || STAGE_BOSSES[0];
+      const sigEnemy = ENEMY_TYPES[curSt.newEnemy];
+
+      const chapterBtns = STAGE_CHAPTERS.map(chp =>
+        `<button class="tab-btn ${stageChapterFilter === chp.id ? 'active' : ''}" data-stchap="${chp.id}" style="padding:4px 10px;font-size:11px">${chp.label}</button>`
+      ).join('');
+
+      const rosterBadges = (curSt.roster || []).map(id => {
+        const et = ENEMY_TYPES[id];
+        if (!et) return '';
+        const isSig = id === curSt.newEnemy;
+        return `<span class="badge" style="${isSig ? 'border-color:#e5534b;color:#fca5a5' : ''}">${isSig ? '주력 · ' : ''}${et.name}</span>`;
+      }).join(' ');
+
+      const diffCardsHtml = DIFFS.map(d => {
+        const isSel = SAVE.selDiff === d.id;
+        const isClr = !!SAVE.cleared[`${curSt.id}_${d.id}`];
+        const col = d.id === 0 ? '#4ade80' : (d.id === 1 ? '#6cb6ff' : '#f87171');
+        return `<div class="sio-diff-card ${isSel ? 'sel' : ''}" data-st="${curSt.id}" data-df="${d.id}">
+          <div style="font-size:13px;font-weight:800;color:${col}">${d.label} ${isClr ? '· 클리어' : ''}</div>
+          <div style="font-size:10.5px;color:#8fa0b5;margin-top:2px">적 전투력 ×${d.hpM.toFixed(2)} · 보상 ×${d.rewM.toFixed(2)}</div>
+        </div>`;
+      }).join('');
+
+      const visibleStages = STAGES.filter(s => stageChapterFilter === 'all' || s.act === stageChapterFilter);
+      const miniStageStrip = visibleStages.map(s => {
+        const isCur = s.id === curSt.id;
+        const anyClr = isStageClearedAnyDiff(s.id);
+        return `<button class="tab-btn ${isCur ? 'active' : ''}" data-st="${s.id}" data-df="${SAVE.selDiff}" style="padding:5px 9px;font-size:11px;${anyClr && !isCur ? 'border-color:#2ea043;color:#86efac' : ''}">S${s.id + 1}${anyClr ? ' ✓' : ''}</button>`;
+      }).join('');
+
+      bodyHtml = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+          <div style="display:flex;gap:5px;flex-wrap:wrap">${chapterBtns}</div>
+          <span style="font-size:11.5px;color:#8fa0b5">탑승 기체 <strong style="color:#eef2f7">${selCh.name} (${specM.toFixed(1)}×)</strong> · 공격력 <strong style="color:#eef2f7">${totalAtk.toLocaleString()}</strong> · 내구도 <strong style="color:#eef2f7">${totalHp.toLocaleString()}</strong> · 치명타 <strong style="color:#fbbf24">${totalCritRate}% (${totalCritDmg}%)</strong></span>
+        </div>
+
+        <div class="sio-stage-hero">
+          <div class="sio-carousel">
+            <button class="sio-arrow" id="prevStageBtn" ${curSt.id <= 0 ? 'disabled' : ''} title="이전 전선">◀</button>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px">
+                <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+                  <span class="badge" style="color:#fbbf24;border-color:#8a6220">STAGE ${curSt.id + 1} / 20</span>
+                  <span class="badge">${curSt.actName}</span>
+                  <span class="badge">${curSt.biomeName || curSt.planet}</span>
+                </div>
+                <span style="font-size:11px;color:#8fa0b5">작전 구역: ${curSt.planet}</span>
+              </div>
+              <h2 style="font-size:19px;color:#eef2f7;margin:2px 0 6px">${curSt.name} <span style="font-size:12.5px;color:#8fa0b5;font-weight:600">[${curDiff.label}]</span></h2>
+              <p style="font-size:12px;color:#c8d3e0;line-height:1.5;margin-bottom:8px">${curSt.story}</p>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px">
+                <span class="attr-pill">BGM: ${window.SGR_BGM ? window.SGR_BGM.getTrackName(curSt.id) : `Stage ${curSt.id + 1}`}</span>
+                <span class="attr-pill">기상: ${curSt.weatherLabel || '맑음'}</span>
+                <span class="attr-pill">지형 기믹: ${curSt.hazardLabel || '표준 전장'}</span>
+                ${sigEnemy ? `<span class="attr-pill">주력 적성체: ${sigEnemy.name} (${sigEnemy.desc})</span>` : ''}
+              </div>
+              <div style="margin-bottom:6px">${rosterBadges}</div>
+              <div style="font-size:11px;color:#8fa0b5;display:flex;gap:14px;flex-wrap:wrap">
+                <span>5/15분 중보스: <strong style="color:#eef2f7">${curSb.mid.name.split(': ')[1]}</strong></span>
+                <span>10분 정예보스: <strong style="color:#fbbf24">${curSb.elite.name.split(': ')[1]}</strong></span>
+                <span>20분 최종보스: <strong style="color:#fca5a5">${curSb.final.name.split(': ')[1]}</strong></span>
+              </div>
+            </div>
+            <button class="sio-arrow" id="nextStageBtn" ${curSt.id >= STAGES.length - 1 ? 'disabled' : ''} title="다음 전선">▶</button>
+          </div>
+        </div>
+
+        <div class="sio-diff-row">${diffCardsHtml}</div>
+        ${attState.canClaim ? `<div class="stat-banner" style="border-color:#8a6220;justify-content:space-between">
+          <span>신임 지휘관 7일 초기 출석 (${attState.claimed + 1}/7일차) 보급 대기 중 — <strong>${WELCOME_ATTENDANCE_DAYS[attState.nextDayIdx].badge}</strong></span>
+          <button class="gold" data-claim-att="1" style="padding:5px 12px;font-size:11.5px">오늘 출석 수령</button>
+        </div>` : ''}
+
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:10px 0">
+          <button id="startRunBtn" class="sio-start-btn">${ic('deploy', 17)} ${curSt.name} [${curDiff.label}] 작전 출격</button>
+          <button id="startTestBtn" class="sec" style="font-size:12.5px;font-weight:700">테스트 전장 출격 (무적·크리스탈 무한)</button>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;padding-top:6px;border-top:1px solid #1f2a38">${miniStageStrip}</div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 2: 정비창 · 기체 (Equip & Chassis + Mythic Teaser + Large 3D Viewer)
+    // =========================================================================
+    else if (activeTab === 'equip') {
+      const renderSlotCard = (s) => {
+        const it = SAVE.equipped[s.id];
+        const g = it ? it.grade : 0;
+        const val = itemStatValue(it);
+        return `<div class="eq-slot eq-g${g} ${it.isSPlus ? 'eq-splus' : ''} ${selectedEqSlot === s.id ? 'sel' : ''}" data-eqslot="${s.id}">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
+            ${UI.equipIconHtml(s.id, it.attr, g, it.isSPlus, 38)}
+            <div style="min-width:0;flex:1">
+              <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${UI.gradeBadgeHtml(g, `Lv.${it.lv}`, it.isSPlus)}${attrPillHtml(it.attr)}</div>
+              <div style="font-size:12px;font-weight:700;color:#eef2f7;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.name}</div>
+            </div>
+          </div>
+          <div style="font-size:10.8px;color:#c8d3e0;font-weight:600">${s.name} · ${s.statType === 'atk' ? 'ATK' : 'HP'} +${val.toLocaleString()}</div>
+          <div style="font-size:10px;color:#8fa0b5;margin-top:1px">${getSlotSubStatSummary(s.id, g)}</div>
+        </div>`;
+      };
+
+      const leftSlotsHtml = EQ_SLOTS.filter(s => s.col === 'left').map(renderSlotCard).join('');
+      const rightSlotsHtml = EQ_SLOTS.filter(s => s.col === 'right').map(renderSlotCard).join('');
+      const unlockedList = Array.isArray(SAVE.unlockedChassis) ? SAVE.unlockedChassis : ['vanguard'];
+      const dispCh = (hangarPreviewChassisId && CHASSIS.find(c => c.id === hangarPreviewChassisId)) || selCh;
+
+      const mythicCardHtml = `<div class="card" style="cursor:default;border-color:#7f1d1d;background:#0b0e13">
+        ${UI.chassisConceptHtml ? UI.chassisConceptHtml('mythic_unknown') : ''}
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px">
+          ${UI.chassisTierBadgeHtml('신화')}
+          <strong style="font-size:11px;color:#fca5a5">스펙 기밀 (추후 공개)</strong>
+        </div>
+        <h3 style="margin-top:4px;font-size:14.5px;color:#fca5a5">${MYTHIC_TEASER_CHASSIS.name}</h3>
+        <p style="margin:4px 0 6px">${MYTHIC_TEASER_CHASSIS.desc}</p>
+        <div style="font-size:10.5px;color:#8fa0b5;margin-bottom:8px">${MYTHIC_TEASER_CHASSIS.perks.join('<br>')}</div>
+        <button class="sec" disabled style="width:100%">미공개 신화 기체 · 실루엣 선행 공개</button>
+      </div>`;
+
+      const chassisGalleryHtml = showChassisGallery ? `
+        <div class="card" style="cursor:default;margin:10px 0;border-color:#8a6220">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+            <div>
+              <h2 style="margin:0">기갑 기체 격납고 & 컨셉아트 (보유 ${unlockedList.length}/${CHASSIS.length}종 + 신화 미공개 1종)</h2>
+              <p class="sub" style="margin:2px 0 0">기체 스펙 배율: 일반 1.0× · 레어 1.5× · 에픽 2.0× · 전설 3.0× · 신화(미공개 실루엣)</p>
+            </div>
+            ${testModeActive ? `<button id="simAllClearBtn" class="sec" style="font-size:11px">테스트: 전 스테이지 올클리어 해금</button>` : ''}
+          </div>
+          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(272px,1fr))">
+            ${CHASSIS.map(c => {
+              const owned = unlockedList.includes(c.id);
+              const isSel = SAVE.selChassis === c.id;
+              let actionBtn = '';
+              if (owned) {
+                actionBtn = `<button class="tab-btn ${isSel ? 'active' : ''}" data-ch="${c.id}" style="flex:1">${isSel ? '현재 탑승 중' : '기체 탑승'}</button>`;
+              } else if (c.unlockRule === 'easy_all') {
+                actionBtn = `<button class="sec" disabled style="flex:1;font-size:10.8px">쉬움 올클리어 해금</button>`;
+              } else if (c.unlockRule === 'hard_all') {
+                actionBtn = `<button class="sec" disabled style="flex:1;font-size:10.8px">어려움 올클리어 해금</button>`;
+              } else {
+                actionBtn = `<button class="gold" data-buy-ch="${c.id}" style="flex:1" ${(SAVE.crystals || 0) >= c.priceCrystals ? '' : 'disabled'}>${c.priceCrystals.toLocaleString()} 크리스탈 해금</button>`;
+              }
+              const prevBtn = `<button class="sec" data-modal3d-ch="${c.id}" style="padding:6px 9px;font-size:11px">${ic('cube3d', 13)} 3D 뷰어</button>`;
+              return `<div class="card ${c.grade === '전설' ? 't-transcend' : (c.grade === '에픽' ? 't-evo' : '')}" style="cursor:default">
+                ${UI.chassisConceptHtml ? UI.chassisConceptHtml(c.id) : ''}
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px">
+                  ${UI.chassisTierBadgeHtml(c.grade)}
+                  <strong style="font-size:11.5px;color:#fbbf24">스펙 ×${c.specMult.toFixed(1)}</strong>
+                </div>
+                <h3 style="margin-top:4px;font-size:14.5px">${c.name}</h3>
+                <p style="margin:4px 0 6px">${c.desc}</p>
+                <div style="font-size:10.5px;color:#8fa0b5;margin-bottom:8px;line-height:1.45">${(c.perks || []).join('<br>')}</div>
+                <div style="display:flex;gap:5px;align-items:stretch">${actionBtn}${prevBtn}</div>
+              </div>`;
+            }).join('')}
+            ${mythicCardHtml}
+          </div>
+        </div>
+      ` : '';
+
+      const curItem = SAVE.equipped[selectedEqSlot];
+      const curSlot = EQ_SLOT_BY_ID[selectedEqSlot];
+      const upCostSamples = 30 + curItem.lv * 20;
+      const upCostBp = 1 + Math.floor(curItem.lv / 3);
+      const canUp = SAVE.samples >= upCostSamples && SAVE.blueprints >= upCostBp;
+      const { recipe: mergeRecipe, matches: mergeMatches } = findMergeCandidates(curItem, SAVE.inventory);
+      const canMerge = !!(mergeRecipe && mergeMatches.length >= mergeRecipe.needCount);
+      const mergeBtnText = mergeRecipe
+        ? `합성 승급 → ${mergeRecipe.nextLabel} (${mergeMatches.length}/${mergeRecipe.needCount})`
+        : (curItem.grade >= 11 ? 'UR++ 결전 등급 (MAX)' : '합성 최고 등급 (UR)');
+      const batchPreview = simulateBatchMerge(SAVE.inventory);
+      const optListHtml = getItemOptions(curItem).map(o => `
+        <div class="opt-row ${o.unlocked ? 'unlocked' : ''} ${o.isSPlus ? 'splus' : ''}" style="display:flex;justify-content:space-between;gap:8px">
+          <span><strong>[${o.tier}]</strong> ${o.label}</span>
+          <span style="white-space:nowrap">${o.unlocked ? '활성' : `${o.tier} 해금`}</span>
+        </div>
+      `).join('');
+
+      const slotCounts = { all: SAVE.inventory.length };
+      for (const s of EQ_SLOTS) slotCounts[s.id] = 0;
+      SAVE.inventory.forEach(it => { slotCounts[it.slot] = (slotCounts[it.slot] || 0) + 1; });
+      const invFilterBarHtml = [
+        `<button class="tab-btn ${invSlotFilter === 'all' ? 'active' : ''}" data-invfilter="all" style="padding:4px 9px;font-size:11px">전체 (${slotCounts.all})</button>`,
+        ...EQ_SLOTS.map(s => `<button class="tab-btn ${invSlotFilter === s.id ? 'active' : ''}" data-invfilter="${s.id}" style="padding:4px 9px;font-size:11px">${s.name} (${slotCounts[s.id] || 0})</button>`)
+      ].join('');
+      const invSortBarHtml = [
+        { id: 'grade_desc', label: '등급 높은순' },
+        { id: 'grade_asc',  label: '등급 낮은순' },
+        { id: 'lv_desc',    label: '강화 레벨순' },
+        { id: 'attr',       label: '속성순' }
+      ].map(sm => `<button class="tab-btn ${invSortMode === sm.id ? 'active' : ''}" data-invsort="${sm.id}" style="padding:4px 9px;font-size:11px">${sm.label}</button>`).join('');
+
+      const filteredInv = SAVE.inventory
+        .map((it, realIdx) => ({ it, realIdx }))
+        .filter(entry => invSlotFilter === 'all' || entry.it.slot === invSlotFilter)
+        .sort((a, b) => {
+          const rankA = a.it.grade * 10 + (a.it.isSPlus ? 5 : 0);
+          const rankB = b.it.grade * 10 + (b.it.isSPlus ? 5 : 0);
+          if (invSortMode === 'grade_desc') return (rankB - rankA) || (b.it.lv - a.it.lv);
+          if (invSortMode === 'grade_asc') return (rankA - rankB) || (b.it.lv - a.it.lv);
+          if (invSortMode === 'lv_desc') return (b.it.lv - a.it.lv) || (rankB - rankA);
+          return (a.it.attr || '').localeCompare(b.it.attr || '') || (rankB - rankA);
+        });
+
+      const invHtml = filteredInv.map(({ it, realIdx }) => {
+        const s = EQ_SLOT_BY_ID[it.slot];
+        return `<div class="eq-slot eq-g${it.grade} ${it.isSPlus ? 'eq-splus' : ''}" data-inv="${realIdx}">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap">
+            ${UI.equipIconHtml(it.slot, it.attr, it.grade, it.isSPlus, 30)}
+            ${UI.gradeBadgeHtml(it.grade, `Lv.${it.lv}`, it.isSPlus)}
+            ${attrPillHtml(it.attr)}
+          </div>
+          <div style="font-size:11.5px;font-weight:700;color:#eef2f7">${it.name}</div>
+          <div style="font-size:10px;color:#8fa0b5">${s.name} · +${itemStatValue(it).toLocaleString()} · ${getSlotSubStatSummary(s.id, it.grade)}</div>
+        </div>`;
+      }).join('') || `<p class="sub">표시할 예비 장비가 없습니다.</p>`;
+
+      bodyHtml = `
+        <div class="sio-equip-layout">
+          <div style="display:flex;flex-direction:column;gap:8px">${leftSlotsHtml}</div>
+          <div class="sio-hero-box">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+                ${UI.chassisTierBadgeHtml(dispCh.grade)}
+                <span class="badge">전투력 ${computeCombatPower().toLocaleString()} · ×${dispCh.specMult.toFixed(1)}</span>
+              </div>
+              <div id="hangarTankWrap" title="드래그하여 3D 기체 회전">
+                <canvas id="hangarTankCanvas" width="280" height="186"></canvas>
+                <button id="openStudio3DBtn" class="sec" style="position:absolute;bottom:6px;right:6px;padding:3px 8px;font-size:10.5px">${ic('cube3d', 12)} 3D 상세 뷰어</button>
+              </div>
+              <h3 style="font-size:15px;color:#eef2f7;margin:0">${dispCh.name}</h3>
+              <p style="font-size:10.5px;color:#8fa0b5;margin:2px 0 6px">${dispCh.desc}</p>
+            </div>
+            <div style="background:#0c1118;border:1px solid #1f2a38;border-radius:6px;padding:7px 9px;font-size:11.2px;text-align:left;margin-bottom:7px">
+              <div style="display:flex;justify-content:space-between"><span>총 공격력</span><strong style="color:#eef2f7">${totalAtk.toLocaleString()}</strong></div>
+              <div style="display:flex;justify-content:space-between"><span>총 내구도</span><strong style="color:#eef2f7">${totalHp.toLocaleString()}</strong></div>
+              <div style="display:flex;justify-content:space-between"><span>치명타 확률 / 피해</span><strong style="color:#fbbf24">${totalCritRate}% / ${totalCritDmg}%</strong></div>
+              <div style="display:flex;justify-content:space-between"><span>쿨다운 / 험지저항</span><strong style="color:#6cb6ff">${Math.round(Math.min(0.72, meta.eqCd + acc.cdPct + (selCh.cdBonus || 0)) * 100)}% / ${selCh.allTerrainImmune ? '면역' : `${Math.round(Math.min(0.95, (meta.eqTerrainRes || 0) + (selCh.terrainResBonus || 0)) * 100)}%`}</strong></div>
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap">
+              <button class="tab-btn ${hangarEvoPreview ? 'active' : ''}" id="toggleEvo3DBtn" style="flex:1;padding:5px 7px;font-size:11px">각성 외형 ${hangarEvoPreview ? 'ON' : 'OFF'}</button>
+              <button class="gold" id="toggleChassisGalBtn" style="flex:1.4;padding:5px 8px;font-size:11px">기체 격납고 (${unlockedList.length}/${CHASSIS.length})</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">${rightSlotsHtml}</div>
+        </div>
+        ${chassisGalleryHtml}
+
+        <div class="eq-detail" style="flex-direction:column;align-items:stretch">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${UI.equipIconHtml(curItem.slot, curItem.attr, curItem.grade, curItem.isSPlus, 38)} <strong>${curItem.name}</strong> ${UI.gradeBadgeHtml(curItem.grade, `Lv.${curItem.lv}`, curItem.isSPlus)} ${attrPillHtml(curItem.attr)}</div>
+              <p class="sub" style="margin:4px 0 0">${curSlot.name} · 주능력치 <strong>${curSlot.statType === 'atk' ? 'ATK' : 'HP'} +${itemStatValue(curItem).toLocaleString()}</strong> · ${getSlotSubStatSummary(curSlot.id, curItem.grade)}${mergeRecipe ? ` · 승급 조건: ${mergeRecipe.ruleDesc}` : ''}</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button id="eqUpBtn" ${canUp ? '' : 'disabled'}>강화 (샘플 ${upCostSamples} · 설계도 ${upCostBp})</button>
+              <button id="eqMergeBtn" class="gold" ${canMerge ? '' : 'disabled'}>${mergeBtnText}</button>
+            </div>
+          </div>
+          <div class="opt-list">${optListHtml}</div>
+        </div>
+
+        <div class="row" style="margin-top:6px;margin-bottom:6px;justify-content:space-between">
+          <h2 style="margin:0">보유 인벤토리 (${filteredInv.length}/${SAVE.inventory.length})</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button id="eqBatchMergeBtn" class="tab-btn active" ${batchPreview.totalMerges > 0 ? '' : 'disabled'}>C→S 일괄 합성 (${batchPreview.totalMerges}건)</button>
+            <button id="eqClearInvBtn" class="sec" ${SAVE.inventory.length ? '' : 'disabled'}>인벤토리 정리</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding:7px 9px;background:#101620;border:1px solid #1f2a38;border-radius:6px">
+          <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${invFilterBarHtml}</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${invSortBarHtml}</div>
+        </div>
+        <div class="inv-grid">${invHtml}</div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 3: 군수 보급소 (Gacha + Weekday Pickup + 4 First-Buy + 4 Regular + Crystal->Free Exchange & Bundles)
+    // =========================================================================
+    else if (activeTab === 'shop') {
+      const bulkCnt = Math.min(200, Math.floor((SAVE.samples || 0) / 54));
+      const bulkCost = bulkCnt * 54;
+      const fb = SAVE.firstBuys || {};
+      const todayPick = getTodayPickupInfo();
+
+      const weekdayBarHtml = WEEKDAY_PICKUP_SCHEDULE.map(w => {
+        const isToday = w.dayIdx === todayPick.dayIdx;
+        const am = EQ_ATTR_BY_ID[w.attrId];
+        return `<span class="badge" style="${isToday ? 'border-color:#e09f3e;color:#fbbf24;background:rgba(224,159,62,0.16)' : ''}">${w.dayShort}: ${am.label}</span>`;
+      }).join(' ');
+
+      const ticketBanner = (SAVE.sPlusTickets || 0) > 0 ? `
+        <div class="stat-banner" style="border-color:#8a6220;justify-content:space-between">
+          <span>보유 중인 <strong>[S+ 장비 선택권]</strong>: <strong style="color:#fbbf24">${SAVE.sPlusTickets}매</strong> (원하는 부위 및 속성 직접 지정)</span>
+          <button id="openSPlusTicketShopBtn" class="gold">S+ 장비 선택권 사용</button>
+        </div>
+      ` : '';
+
+      const firstBuyCardsHtml = FIRST_BUY_PACKS.map(pk => {
+        const bought = !!fb[pk.id];
+        return `<div class="first-buy-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+            <span class="splus-pill">${pk.tag}</span>
+            <strong style="font-size:12.5px;color:#fbbf24">₩${pk.priceWon.toLocaleString()}</strong>
+          </div>
+          <h3 style="margin:6px 0 4px;font-size:14px;color:#eef2f7">${pk.title}</h3>
+          <p style="margin:0 0 10px;font-size:11.5px;color:#8fa0b5;min-height:32px">${pk.desc}</p>
+          <button class="${bought ? 'sec' : 'gold'}" data-buy-fb="${pk.id}" style="width:100%" ${bought ? 'disabled' : ''}>${bought ? '초회 구매 완료' : `초회 구매 (₩${pk.priceWon.toLocaleString()})`}</button>
+        </div>`;
+      }).join('');
+
+      const regularCrystalHtml = REGULAR_CRYSTAL_PACKS.map(rc => `
+        <div class="card" style="cursor:default">
+          <span class="badge">상시 크리스탈 보급</span>
+          <h3 style="margin:6px 0 3px;font-size:15px;color:#eef2f7">${rc.crystals.toLocaleString()} 크리스탈</h3>
+          <p style="margin:0 0 9px;font-size:11px;color:#8fa0b5">즉시 지급 · 상시 구매 가능</p>
+          <button class="tab-btn active" data-buy-reg="${rc.id}" style="width:100%">₩${rc.priceWon.toLocaleString()} 구매</button>
+        </div>
+      `).join('');
+
+      const freeExHtml = FREE_CURRENCY_EXCHANGES.map(ex => `
+        <div class="card" style="cursor:default">
+          <span class="badge">${ex.sub}</span>
+          <h3 style="margin:5px 0 4px;font-size:13.5px">${ex.title}</h3>
+          <button class="sec" data-buy-ex="${ex.id}" style="width:100%;margin-top:4px" ${(SAVE.crystals || 0) >= ex.costCrystals ? '' : 'disabled'}>${ex.costCrystals.toLocaleString()} 크리스탈 교환</button>
+        </div>
+      `).join('');
+
+      const freePkgHtml = FREE_RESOURCE_BUNDLES.map(pkg => `
+        <div class="card" style="cursor:default;border-color:#263345">
+          <span class="splus-pill">무료 재화 합본 패키지</span>
+          <h3 style="margin:6px 0 3px;font-size:14px">${pkg.title}</h3>
+          <p style="margin:0 0 9px;font-size:11.5px;color:#8fa0b5">${pkg.desc}</p>
+          <button class="gold" data-buy-frpkg="${pkg.id}" style="width:100%" ${(SAVE.crystals || 0) >= pkg.costCrystals ? '' : 'disabled'}>${pkg.costCrystals.toLocaleString()} 크리스탈 구매</button>
+        </div>
+      `).join('');
+
+      bodyHtml = `
+        ${ticketBanner}
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr))">
+          <div class="card" style="cursor:default;border-color:#8a6220">
+            <div class="card-head">${UI.equipIconHtml('weapon', 'melee', 6, true, 44)}<div class="card-head-text"><span class="splus-pill">전 속성 통합 고급 보급</span><h3 style="font-size:15.5px">상시 S+ 고급 군수 보급함</h3></div></div>
+            <p style="margin:6px 0;font-size:11.5px;line-height:1.5">확률: <strong style="color:#fbbf24">S+ 선택권 0.5%</strong> (천장 없음) · <strong style="color:#fbbf24">S+ 장비 2.0%</strong> · <strong>S 장비 7.5%</strong> · A 장비 90.0%<br>장비 천장: S 이상 <strong>${pitySLeft}회</strong> / S+ 장비 확정 <strong>${pitySPLeft}회</strong></p>
+            <div class="row" style="margin-top:8px">
+              <button id="premDraw1Btn" class="sec" style="flex:1" ${SAVE.crystals >= 300 ? '' : 'disabled'}>1회 보급 (300)</button>
+              <button id="premDraw10Btn" class="gold" style="flex:1" ${SAVE.crystals >= 2680 ? '' : 'disabled'}>10회 보급 (2,680)</button>
+            </div>
+          </div>
+
+          <div class="card" style="cursor:default;border-color:#2a5a8c">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
+              <div class="card-head">${UI.equipIconHtml('weapon', todayPick.attrId, 6, true, 44)}<div class="card-head-text"><span class="badge" style="color:#6cb6ff;border-color:#2a5a8c">${todayPick.dayLabel} 속성 특화 픽업</span><h3 style="font-size:15.5px">[${todayPick.attrMeta.label}] 속성 전용 고급 뽑기</h3></div></div>
+              ${testModeActive ? `<button id="cycleWeekdayBtn" class="sec" style="padding:3px 7px;font-size:10.5px">요일 전환</button>` : ''}
+            </div>
+            <p style="margin:6px 0 5px;font-size:11.5px">획득하는 모든 장비가 <strong style="color:#6cb6ff">[${todayPick.attrMeta.label}]</strong> 속성으로 100% 출현합니다. (선택권 0.5% · S+ 2% · S 7.5% · A 90%)</p>
+            <div style="margin-bottom:8px;display:flex;gap:3px;flex-wrap:wrap">${weekdayBarHtml}</div>
+            <div class="row">
+              <button id="attrDraw1Btn" class="sec" style="flex:1" ${SAVE.crystals >= 300 ? '' : 'disabled'}>${todayPick.attrMeta.label} 1회 (300)</button>
+              <button id="attrDraw10Btn" class="gold" style="flex:1" ${SAVE.crystals >= 2680 ? '' : 'disabled'}>${todayPick.attrMeta.label} 10회 (2,680)</button>
+            </div>
+          </div>
+
+          <div class="card" style="cursor:default">
+            <div class="card-head">${UI.equipIconHtml('armor', 'support', 2, false, 44)}<div class="card-head-text"><span class="badge">무료 재화 보급</span><h3 style="font-size:15.5px">일반 전술 보급 상자</h3></div></div>
+            <p style="margin:6px 0;font-size:11.5px">확률: C 66% · B 23% · A 8.5% · S 2.5%<br>전량 일괄 보급 시 회당 연구 샘플 54 적용</p>
+            <div class="row" style="margin-top:8px">
+              <button id="draw1Btn" class="sec" style="flex:1" ${SAVE.samples >= 60 ? '' : 'disabled'}>1회 (60)</button>
+              <button id="draw5Btn" class="sec" style="flex:1" ${SAVE.samples >= 270 ? '' : 'disabled'}>5회 (270)</button>
+              <button id="drawBulkFreeBtn" class="tab-btn active" style="flex:1.4" ${bulkCnt >= 1 ? '' : 'disabled'}>일괄 (${bulkCnt}회 · ${bulkCost.toLocaleString()})</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="cursor:default;margin-top:10px;border-color:#8a6220">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+            <h2 style="margin:0">초회 한정 패키지 (₩3,900 / ₩9,900 / ₩39,000 / ₩99,000 · 계정당 1회)</h2>
+            <span class="splus-pill">4-TIER FIRST PURCHASE</span>
+          </div>
+          <div class="first-buy-grid">${firstBuyCardsHtml}</div>
+        </div>
+
+        <div class="card" style="cursor:default;margin-top:10px">
+          <h2 style="margin:0 0 8px">상시 크리스탈 보급소 (5,000 / 25,000 / 50,000 / 100,000)</h2>
+          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(195px,1fr))">${regularCrystalHtml}</div>
+        </div>
+
+        <div class="card" style="cursor:default;margin-top:10px">
+          <h2 style="margin:0 0 4px">무료 재화 물자 교환소 & 합본 패키지 (크리스탈 구매)</h2>
+          <p class="sub" style="margin:0 0 8px">보유 크리스탈로 연구 샘플과 장비 설계도를 단품 교환하거나 할인 합본 패키지로 구매할 수 있습니다.</p>
+          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-bottom:8px">${freePkgHtml}</div>
+          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(185px,1fr))">${freeExHtml}</div>
+        </div>
+
+        <div class="card" style="cursor:default;margin-top:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <div>
+              <h2 style="margin:0">신임 지휘관 7일 초기 출석 보급 (${attState.claimed}/7일차)</h2>
+              <p class="sub" style="margin:2px 0 0">7일간 누적 30,000 크리스탈 및 S+ 장비 선택권 단계별 지급</p>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button class="gold" data-claim-att="1" ${attState.canClaim ? '' : 'disabled'}>${attState.allDone ? '7일 출석 완료' : (attState.canClaim ? `${attState.claimed + 1}일차 수령` : '오늘 수령 완료')}</button>
+              ${testModeActive && !attState.allDone && !attState.canClaim ? `<button id="testNextAttDayBtn" class="sec" style="font-size:11px">다음 출석일 해금</button>` : ''}
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px">
+            ${WELCOME_ATTENDANCE_DAYS.map((d, idx) => {
+              const done = idx < attState.claimed;
+              const isToday = idx === attState.claimed && attState.canClaim;
+              const borderCol = done ? '#2ea043' : (isToday ? '#e09f3e' : '#1f2a38');
+              return `<div style="padding:7px 8px;border-radius:6px;border:1px solid ${borderCol};background:#101620;text-align:center">
+                <div style="font-size:10.5px;font-weight:700;color:#8fa0b5">${d.title}</div>
+                <div style="font-size:11.2px;font-weight:800;color:#eef2f7;margin:4px 0">${d.badge}</div>
+                <div style="font-size:10px;color:${done ? '#4ade80' : (isToday ? '#fbbf24' : '#5c6d82')}">${done ? '수령 완료' : (isToday ? '수령 가능' : '대기')}</div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 4: 작전 패스 (Battle Pass: Stage 1 ~ Stage 10)
+    // =========================================================================
+    else if (activeTab === 'pass') {
+      const clearedCount = BATTLE_PASS_TIERS.filter(t => isStageClearedAnyDiff(t.stageIdx)).length;
+      const rowsHtml = BATTLE_PASS_TIERS.map(tier => {
+        const unlocked = isStageClearedAnyDiff(tier.stageIdx);
+        const fDone = !!SAVE.battlePassFreeClaimed[tier.step];
+        const pDone = !!SAVE.battlePassPaidClaimed[tier.step];
+        const paidSummary = `${tier.paidGems.toLocaleString()} 크리스탈 · 샘플 ${(tier.paidSamples / 1000).toFixed(0)}K · 설계도 ${tier.paidBp}${tier.paidTickets ? ` · S+ 선택권 ×${tier.paidTickets}` : ''}`;
+        return `<div class="pass-row ${unlocked ? 'unlocked' : ''}">
+          <div>
+            <strong style="font-size:12.5px;color:${unlocked ? '#fbbf24' : '#8fa0b5'}">STAGE ${tier.step}</strong>
+            <div style="font-size:10.5px;color:${unlocked ? '#4ade80' : '#5c6d82'}">${unlocked ? '클리어 달성' : '미클리어'}</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 9px;background:#0c1118;border:1px solid #1f2a38;border-radius:4px">
+            <div>
+              <div style="font-size:10px;color:#8fa0b5">무료 트랙</div>
+              <strong style="font-size:12px;color:#eef2f7">${tier.freeGems.toLocaleString()} 크리스탈</strong>
+            </div>
+            <button class="${fDone ? 'sec' : 'tab-btn active'}" data-bp-free="${tier.step}" style="padding:4px 9px;font-size:11px" ${unlocked && !fDone ? '' : 'disabled'}>${fDone ? '수령됨' : (unlocked ? '수령' : '잠금')}</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 9px;background:#0c1118;border:1px solid ${SAVE.battlePassPaid ? '#8a6220' : '#1f2a38'};border-radius:4px">
+            <div>
+              <div style="font-size:10px;color:#fbbf24">프리미엄 패스 트랙</div>
+              <strong style="font-size:11.8px;color:#eef2f7">${paidSummary}</strong>
+            </div>
+            <button class="${pDone ? 'sec' : 'gold'}" data-bp-paid="${tier.step}" style="padding:4px 9px;font-size:11px" ${SAVE.battlePassPaid && unlocked && !pDone ? '' : 'disabled'}>${pDone ? '수령됨' : (!SAVE.battlePassPaid ? '패스 필요' : (unlocked ? '수령' : '잠금'))}</button>
+          </div>
+          <div style="text-align:right;font-size:11px;color:#8fa0b5">${STAGES[tier.stageIdx].name.split(' ')[1] || ''}</div>
+        </div>`;
+      }).join('');
+
+      bodyHtml = `
+        <div class="card" style="cursor:default;border-color:#8a6220;margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>
+              <h2 style="margin:0">제1전역 작전 전투 패스 (Stage 1 ~ Stage 10 · 진행도 ${clearedCount}/10)</h2>
+              <p class="sub" style="margin:3px 0 0">스테이지 클리어마다 단계 해금 — 무료 보상: <strong>3,000 크리스탈 × 10회 (총 30,000)</strong> · 유료 패스(₩19,000): <strong>총 300,000 크리스탈 가치</strong> (180,000 크리스탈 + S+ 선택권 2매 + 샘플 30만 & 설계도 2,100장)</p>
+            </div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap">
+              <button id="buyBattlePassBtn" class="${SAVE.battlePassPaid ? 'sec' : 'gold'}" ${SAVE.battlePassPaid ? 'disabled' : ''}>${SAVE.battlePassPaid ? '프리미엄 패스 활성화됨' : '프리미엄 패스 개방 (₩19,000)'}</button>
+              <button id="claimAllPassBtn" class="tab-btn active" ${alerts.passReady > 0 ? '' : 'disabled'}>해금 보상 일괄 수령 (${alerts.passReady})</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;max-height:420px;overflow-y:auto;padding-right:4px">${rowsHtml}</div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 5: 강습 레이드 (Lv.30 Autonomous Loadout + Raid Boss + UR++ Weapon Exchange)
+    // =========================================================================
+    else if (activeTab === 'raid') {
+      const raidSnap = getServerRankingSnapshot('raid');
+      const raidRew = getWeeklyRankRewardByModeAndRank('raid', raidSnap.myRow.rank);
+      const urppOwned = SAVE.inventory.filter(i => i.grade >= 11).length + (SAVE.equipped.weapon && SAVE.equipped.weapon.grade >= 11 ? 1 : 0);
+
+      bodyHtml = `
+        <div class="card" style="cursor:default;border-color:#9e2a2b;margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>
+              <span class="splus-pill">LV.30 AUTONOMOUS LOADOUT RAID</span>
+              <h2 style="margin:5px 0 3px">강습 레이드: 아콘 아포칼립스 타이탄</h2>
+              <p class="sub" style="margin:0">전투 시작 즉시 <strong>전차 레벨 30</strong>으로 돌입하며, 29 특성 포인트를 공격·지원·EVO·초월 특성에 자율 배분한 뒤 180초간 보스 누적 피해량을 겨룹니다.</p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+              <button id="openRaidBuilderBtn" class="gold" style="padding:10px 18px;font-size:13.5px">${ic('raid', 15)} LV.30 특성 자율 편성 & 레이드 출격</button>
+              <span style="font-size:11px;color:#8fa0b5">최고 기록: <strong style="color:#fbbf24">${(SAVE.raidBestDamage || 0).toLocaleString()}</strong> (현재 레이드 #${raidSnap.myRow.rank}위)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-banner" style="justify-content:space-between">
+          <span>보유 레이드 코어: <strong style="color:#fbbf24">${(SAVE.raidCores || 0).toLocaleString()}개</strong> · 보유 UR++ 무기: <strong>${urppOwned}정</strong> · 주간 예상 정산(월 09:00 우편): <strong>${raidRew.shortLabel}</strong></span>
+          ${testModeActive ? `<button id="testAddRaidCoresBtn" class="sec" style="padding:4px 10px;font-size:11px">테스트: 레이드 코어 +100</button>` : ''}
+        </div>
+
+        <div class="card" style="cursor:default;margin-top:8px">
+          <h2 style="margin:0 0 4px">레이드 무기고 교환소 (꾸준한 상위권 유지 → UR++ 결전 무기 확정 획득)</h2>
+          <p class="sub" style="margin:0 0 10px"><strong>UR++ 등급은 오직 주무기(Weapon) 슬롯만 존재</strong>하며, 개봉 시 7가지 속성(근접·범위·지속·보조·기동·소환·지원) 중 랜덤으로 부여됩니다.</p>
+          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(235px,1fr))">
+            <div class="card" style="cursor:default;border-color:#e09f3e">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+                ${UI.equipIconHtml('weapon', 'melee', 11, true, 42)}
+                <div>
+                  <span class="splus-pill">WEAPON ONLY · 7속성 랜덤</span>
+                  <h3 style="margin:3px 0 0;font-size:14.5px;color:#fbbf24">UR++ 결전 무기 랜덤 보급함</h3>
+                </div>
+              </div>
+              <p style="font-size:11.2px;margin-bottom:9px">최종 무기 화력 +65% · 치명타 피해 +80% · 관통 +2 고유 옵션 및 전용 UR++ 3D 포신 크라운 적용</p>
+              <button id="buyUrppWeaponBtn" class="gold" style="width:100%" ${(SAVE.raidCores || 0) >= 100 ? '' : 'disabled'}>레이드 코어 100개 교환</button>
+            </div>
+            <div class="card" style="cursor:default">
+              <span class="badge">정밀 장비 지정</span>
+              <h3 style="margin:6px 0 4px;font-size:14.5px">S+ 장비 선택권 1매</h3>
+              <p style="font-size:11.2px;margin-bottom:9px">원하는 부위와 속성의 S+ 장비를 직접 선택하여 수령합니다.</p>
+              <button id="buyRaidTicketBtn" class="tab-btn active" style="width:100%" ${(SAVE.raidCores || 0) >= 55 ? '' : 'disabled'}>레이드 코어 55개 교환</button>
+            </div>
+            <div class="card" style="cursor:default">
+              <span class="badge">정비 물자 보급</span>
+              <h3 style="margin:6px 0 4px;font-size:14.5px">연구 샘플 25,000 + 설계도 150장</h3>
+              <p style="font-size:11.2px;margin-bottom:9px">장비 레벨 강화를 위한 고농축 정비 패키지입니다.</p>
+              <button id="buyRaidSupplyBtn" class="sec" style="width:100%" ${(SAVE.raidCores || 0) >= 20 ? '' : 'disabled'}>레이드 코어 20개 교환</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 6: 전술 도감 · 지휘관 성장 (Codex First-Discovery Crystal Rewards + Account Growth)
+    // =========================================================================
+    else if (activeTab === 'evo') {
+      const allCodex = buildCodexEntries();
+      const secCounts = { gear: [0, 0], enemy: [0, 0], trait: [0, 0], transcend: [0, 0], chassis: [0, 0] };
+      allCodex.forEach(e => {
+        secCounts[e.section][1]++;
+        if (e.seen) secCounts[e.section][0]++;
+      });
+      const secEntries = allCodex.filter(e => e.section === codexSectionTab);
+
+      const secTabsHtml = [
+        { id: 'gear',      label: `장비 도감 (${secCounts.gear[0]}/${secCounts.gear[1]} · 등급별 ~3,000)` },
+        { id: 'chassis',   label: `기체 도감 (${secCounts.chassis[0]}/${secCounts.chassis[1]} · 등급별 ~3,000)` },
+        { id: 'trait',     label: `일반 특성 (${secCounts.trait[0]}/${secCounts.trait[1]} · 각 100)` },
+        { id: 'transcend', label: `초월 특성 (${secCounts.transcend[0]}/${secCounts.transcend[1]} · 각 1,000)` },
+        { id: 'enemy',     label: `적성체 도감 (${secCounts.enemy[0]}/${secCounts.enemy[1]} · 각 100)` }
+      ].map(s => `<button class="tab-btn ${codexSectionTab === s.id ? 'active' : ''}" data-csec="${s.id}" style="padding:5px 10px;font-size:11.2px">${s.label}</button>`).join('');
+
+      let codexGridHtml = secEntries.map(e => {
+        const btnHtml = e.claimed
+          ? `<span class="badge" style="color:#4ade80;border-color:#2ea043">수령 완료 (+${e.gems.toLocaleString()})</span>`
+          : (e.seen
+            ? `<button class="gold" data-claim-codex="${e.claimKey}" style="padding:4px 10px;font-size:11px">최초 보상 +${e.gems.toLocaleString()}</button>`
+            : `<span class="badge">미획득 · 보상 ${e.gems.toLocaleString()}</span>`);
+        const visualHtml = e.section === 'gear'
+          ? UI.equipIconHtml(e.slot, 'aoe', e.grade, e.isSPlus, 34)
+          : (e.section === 'trait' || e.section === 'transcend' ? UI.iconHtml(e.id, 34) : '');
+        const extra3DBtn = e.section === 'chassis'
+          ? `<button class="sec" data-modal3d-ch="${e.id}" style="padding:4px 8px;font-size:10.5px">${ic('cube3d', 12)} 3D 뷰어</button>`
+          : '';
+        return `<div class="card" style="cursor:default;opacity:${e.seen ? '1' : '0.68'};border-color:${e.seen && !e.claimed ? '#e09f3e' : '#1f2a38'}">
+          ${e.section === 'chassis' && UI.chassisConceptHtml ? UI.chassisConceptHtml(e.id) : ''}
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:${e.section === 'chassis' ? '6px' : '0'}">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0">
+              ${visualHtml}
+              <div style="min-width:0">
+                <div style="font-size:12.5px;font-weight:700;color:#eef2f7">${e.title}</div>
+                <div style="font-size:10.8px;color:#8fa0b5">${e.sub}</div>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px">${btnHtml}${extra3DBtn}</div>
+        </div>`;
+      }).join('');
+
+      if (codexSectionTab === 'chassis') {
+        codexGridHtml += `<div class="card" style="cursor:default;border-color:#7f1d1d;background:#0b0e13">
+          ${UI.chassisConceptHtml ? UI.chassisConceptHtml('mythic_unknown') : ''}
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+            ${UI.chassisTierBadgeHtml('신화')}
+            <span class="badge" style="color:#fca5a5">미공개 실루엣</span>
+          </div>
+          <h3 style="margin:4px 0;font-size:13.5px;color:#fca5a5">${MYTHIC_TEASER_CHASSIS.name}</h3>
+          <p style="font-size:11px">${MYTHIC_TEASER_CHASSIS.desc}</p>
+        </div>`;
+      }
+
+      const evoCardsHtml = EVO_CARDS.map(c => {
+        const lv = (SAVE.evoCards && SAVE.evoCards[c.id]) || 0;
+        const isMax = lv >= c.maxLv && c.maxLv < 900;
+        return `<div class="evo-perk ${c.kind === 'key' ? 'key' : ''} ${lv > 0 ? 'unlocked' : ''}">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+            ${UI.iconHtml(c.icon, 30)}
+            <div style="min-width:0;flex:1">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span class="badge" style="margin:0">${c.kind === 'key' ? '핵심 전술' : '기본 스탯'}</span>
+                <strong style="font-size:11px;color:${isMax ? '#4ade80' : '#fbbf24'}">${c.maxLv >= 900 ? `Lv.${lv}` : `Lv.${lv}/${c.maxLv}`}</strong>
+              </div>
+              <div style="font-size:12px;font-weight:700;color:#eef2f7;margin-top:2px">${c.name}</div>
+            </div>
+          </div>
+          <p style="font-size:10.8px;color:#8fa0b5">${c.desc}</p>
+        </div>`;
+      }).join('');
+
+      bodyHtml = `
+        <div class="card" style="cursor:default;border-color:#8a6220;margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+            <div>
+              <h2 style="margin:0">통합 전술 도감 (최초 획득 유료 크리스탈 보상)</h2>
+              <p class="sub" style="margin:2px 0 0">적 100 · 일반 특성 100 · 초월 특성 1,000 · 장비 등급별 최대 3,000 · 기체 등급별 최대 3,000 크리스탈 지급</p>
+            </div>
+            <button id="claimAllCodexBtn" class="gold" ${alerts.codexReadyCount > 0 ? '' : 'disabled'}>미수령 도감 일괄 수령 (${alerts.codexReadyCount}건 · +${alerts.codexReadyGems.toLocaleString()})</button>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px">${secTabsHtml}</div>
+          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(245px,1fr));max-height:360px;overflow-y:auto;padding-right:4px">${codexGridHtml}</div>
+        </div>
+
+        <div class="card" style="cursor:default">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>
+              <h2 style="margin:0">지휘관 전술 카드 & 한도 초과 치명타 전환 (보유 티켓 ${ticketState.avail}장)</h2>
+              <p class="sub" style="margin:2px 0 0">계정 치명타 보너스: 확률 +${(acc.critChance * 100).toFixed(1)}% · 피해 +${Math.round(acc.critDmg * 100)}% (리롤 5회 상한 이후 자동 전환)</p>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button id="evoDraw1Btn" class="gold" ${ticketState.avail > 0 ? '' : 'disabled'}>카드 1장 뽑기 (${ticketState.avail})</button>
+              <button id="evoDrawAllBtn" class="sec" ${ticketState.avail > 1 ? '' : 'disabled'}>전량 뽑기</button>
+            </div>
+          </div>
+          <div class="evo-card-grid">${evoCardsHtml}</div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 7: 서버 랭킹 (전투력·무한·레이드 = 월요일 09:00 우편함 정산 / 진행도 = 무보상 순위 전용)
+    // =========================================================================
+    else if (activeTab === 'rank') {
+      const snap = getServerRankingSnapshot(rankSubTab);
+      const allCleared = isAllStagesClearedAtDiff(0);
+      const endlessUnlocked = allCleared || testModeActive;
+      const cycleInfo = getMonday09CycleInfo();
+      const myExpected = getWeeklyRankRewardByModeAndRank(rankSubTab, snap.myRow.rank);
+
+      const rankListHtml = snap.rows.slice(0, 16).map(r => {
+        const cls = r.isMe ? 'me' : (r.rank === 1 ? 'top1' : (r.rank <= 3 ? 'top3' : ''));
+        const valText = rankSubTab === 'progress'
+          ? `클리어 ${r.stars} / 60`
+          : (rankSubTab === 'endless'
+            ? `${r.endlessScore.toLocaleString()}점 (${fmtTime(r.endlessSec)})`
+            : (rankSubTab === 'raid'
+              ? `누적 피해 ${(r.raidDamage || 0).toLocaleString()}`
+              : `전투력 ${r.power.toLocaleString()}`));
+        const rowRew = getWeeklyRankRewardByModeAndRank(rankSubTab, r.rank);
+        return `<div class="rank-row ${cls}">
+          <strong style="color:${r.rank <= 3 ? '#fbbf24' : '#8fa0b5'}">#${r.rank}</strong>
+          <div><strong style="color:${r.isMe ? '#fbbf24' : '#eef2f7'}">${r.name}${r.isMe ? ' (나)' : ''}</strong><div style="font-size:10.5px;color:#8fa0b5">${r.ch}</div></div>
+          <strong style="color:#eef2f7">${valText}</strong>
+          <span style="font-size:11px;color:${rowRew.noReward ? '#5c6d82' : '#fbbf24'};text-align:right">${rowRew.shortLabel}</span>
+        </div>`;
+      }).join('');
+
+      bodyHtml = `
+        <div class="card" style="cursor:default;border-color:#8a6220;margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>
+              <h2 style="margin:0">통합 서버 랭킹 (현재 #${snap.myRow.rank}위 · ${SAVE.commanderName})</h2>
+              <p class="sub" style="margin:3px 0 0">매주 <strong>월요일 09:00</strong> 정산 후 <strong>우편함</strong>으로 보상 지급 (다음 정산: ${cycleInfo.nextLabel})<br>보상 지급 부문: <strong>전투력 · 무한모드 · 강습 레이드</strong> / <strong>스테이지 진행도 랭킹은 보상 없이 순위만 집계</strong>됩니다.</p>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button id="editCmdNameBtn" class="sec" style="font-size:11.5px">콜사인 변경</button>
+              <button id="openRankMailBtn" class="gold" style="font-size:11.5px">${ic('mail', 13)} 우편함 확인 (${alerts.unreadMail})</button>
+              ${testModeActive ? `<button id="simRankSettleBtn" class="sec" style="font-size:11px">월요일 09:00 정산 테스트</button>` : ''}
+            </div>
+          </div>
+          <div style="margin-top:7px;font-size:11.5px;color:${myExpected.noReward ? '#8fa0b5' : '#fbbf24'}">현재 부문 예상 정산: <strong>${myExpected.label}</strong></div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="tab-btn ${rankSubTab === 'power' ? 'active' : ''}" data-rksub="power">전투력 랭킹 (보상)</button>
+            <button class="tab-btn ${rankSubTab === 'endless' ? 'active' : ''}" data-rksub="endless">무한모드 랭킹 (보상)</button>
+            <button class="tab-btn ${rankSubTab === 'raid' ? 'active' : ''}" data-rksub="raid">강습 레이드 랭킹 (UR++ 보상)</button>
+            <button class="tab-btn ${rankSubTab === 'progress' ? 'active' : ''}" data-rksub="progress">스테이지 진행도 (순위 전용)</button>
+          </div>
+          <div>
+            ${rankSubTab === 'raid'
+              ? `<button id="goRaidFromRankBtn" class="gold">강습 레이드 출격</button>`
+              : (endlessUnlocked
+                ? `<button id="startEndlessBtn" class="gold">무한 생존 모드 출격 (최고 ${fmtTime(SAVE.endlessBestSec || 0)})</button>`
+                : `<span style="font-size:11px;color:#8fa0b5">스테이지 1~20 올클리어 시 무한모드 개방</span>`)}
+          </div>
+        </div>
+        <div style="max-height:340px;overflow-y:auto;padding-right:4px">${rankListHtml}</div>
+      `;
+    }
+
+    const crystalReadout = testModeActive ? '무한(TEST)' : SAVE.crystals.toLocaleString();
+    panel.innerHTML = `
+      <div class="sio-topbar">
+        <div class="sio-lvbox">
+          <div class="sio-lvbadge"><span style="font-size:9px">LV</span><span style="font-size:15px">${SAVE.accountLv}</span></div>
+          <div style="flex:1;min-width:145px">
+            <div style="display:flex;justify-content:space-between;font-size:11.2px;font-weight:700;margin-bottom:3px">
+              <span style="color:#eef2f7">${SAVE.commanderName} (카드 ${ticketState.avail})</span>
+              <span style="color:#8fa0b5">${SAVE.accountXp || 0}/${accNeed} XP</span>
+            </div>
+            <div class="acc-track" style="width:100%"><div class="acc-fill" style="width:${accPct}%"></div></div>
+          </div>
+          <button id="accLvUpBtn" class="sec" style="padding:4px 8px;font-size:11px">Lv+1</button>
+          <button id="accResetBtn" class="sec" style="padding:4px 7px;font-size:10.5px">초기화</button>
+        </div>
+        <div class="sio-curbar">
+          <span class="sio-pill">${ic('sample', 13)} 샘플 ${SAVE.samples.toLocaleString()}</span>
+          <span class="sio-pill">${ic('blueprint', 13)} 설계도 ${SAVE.blueprints.toLocaleString()}</span>
+          <span class="sio-pill" style="border-color:#8a6220;color:#fbbf24">${ic('crystal', 13)} ${crystalReadout}</span>
+          <button id="openTopMailBtn" class="sec" style="padding:5px 10px;font-size:11.5px;position:relative">${ic('mail', 13)} 우편함${alerts.unreadMail > 0 ? ` (${alerts.unreadMail})` : ''}</button>
+          <button id="hangarTestModeBtn" class="${testModeActive ? 'gold' : 'sec'}" style="padding:5px 10px;font-size:11px">테스트 ${testModeActive ? 'ON' : 'OFF'}</button>
+        </div>
+      </div>
+
+      <div class="sio-nav">
+        <button class="sio-navbtn ${activeTab === 'deploy' ? 'active' : ''}" data-tab="deploy">${ic('deploy', 14)} 작전 출격</button>
+        <button class="sio-navbtn ${activeTab === 'equip' ? 'active' : ''}" data-tab="equip">${ic('equip', 14)} 정비·기체</button>
+        <button class="sio-navbtn ${activeTab === 'shop' ? 'active' : ''}" data-tab="shop">${ic('shop', 14)} 보급소${(SAVE.sPlusTickets || 0) > 0 ? '<span class="nav-dot"></span>' : ''}</button>
+        <button class="sio-navbtn ${activeTab === 'pass' ? 'active' : ''}" data-tab="pass">${ic('pass', 14)} 작전 패스${alerts.passReady > 0 ? '<span class="nav-dot"></span>' : ''}</button>
+        <button class="sio-navbtn ${activeTab === 'raid' ? 'active' : ''}" data-tab="raid">${ic('raid', 14)} 강습 레이드</button>
+        <button class="sio-navbtn ${activeTab === 'evo' ? 'active' : ''}" data-tab="evo">${ic('codex', 14)} 전술 도감${(alerts.codexReadyCount > 0 || ticketState.avail > 0) ? '<span class="nav-dot"></span>' : ''}</button>
+        <button class="sio-navbtn ${activeTab === 'rank' ? 'active' : ''}" data-tab="rank">${ic('rank', 14)} 서버 랭킹${alerts.unreadMail > 0 ? '<span class="nav-dot"></span>' : ''}</button>
+      </div>
+
+      ${bodyHtml}
+    `;
+    overlay.classList.remove('hidden');
+
+    // Topbar & Navigation Events
+    if ($('openTopMailBtn')) $('openTopMailBtn').addEventListener('click', openMailboxModal);
+    if ($('openRankMailBtn')) $('openRankMailBtn').addEventListener('click', openMailboxModal);
+    if ($('accLvUpBtn')) $('accLvUpBtn').addEventListener('click', () => {
+      SAVE.accountLv = (SAVE.accountLv || 1) + 1;
+      SAVE.accountXp = 0;
+      persistSave(); playSfx('level');
+      showToast(`지휘관 Lv.${SAVE.accountLv} 달성 — 전술 카드 티켓 +1`, 2400);
+      renderHangar();
+    });
+    if ($('accResetBtn')) $('accResetBtn').addEventListener('click', () => {
+      SAVE.accountLv = 1; SAVE.accountXp = 0; SAVE.evoCards = { tutorial_pick: 1 }; SAVE.lastDrawnCard = 'tutorial_pick';
+      persistSave(); renderHangar();
+    });
+    if ($('hangarTestModeBtn')) $('hangarTestModeBtn').addEventListener('click', () => {
+      setTestModeActive(!testModeActive); renderHangar();
+    });
+    panel.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { activeTab = b.dataset.tab; renderHangar(); }));
+
+    // Deploy Tab Events
+    panel.querySelectorAll('[data-stchap]').forEach(b => b.addEventListener('click', () => {
+      stageChapterFilter = b.dataset.stchap;
+      const firstMatch = STAGES.find(s => stageChapterFilter === 'all' || s.act === stageChapterFilter);
+      if (firstMatch && stageChapterFilter !== 'all' && (STAGES[SAVE.selStage]?.act !== stageChapterFilter)) {
+        SAVE.selStage = firstMatch.id; persistSave();
+      }
+      renderHangar();
+    }));
+    if ($('prevStageBtn')) $('prevStageBtn').addEventListener('click', () => { if (SAVE.selStage > 0) { SAVE.selStage--; persistSave(); renderHangar(); } });
+    if ($('nextStageBtn')) $('nextStageBtn').addEventListener('click', () => { if (SAVE.selStage < STAGES.length - 1) { SAVE.selStage++; persistSave(); renderHangar(); } });
+    panel.querySelectorAll('[data-st]').forEach(el => el.addEventListener('click', () => {
+      SAVE.selStage = Number(el.dataset.st); SAVE.selDiff = Number(el.dataset.df); persistSave(); renderHangar();
+    }));
+    if ($('startRunBtn')) $('startRunBtn').addEventListener('click', () => startRun(false));
+    if ($('startTestBtn')) $('startTestBtn').addEventListener('click', () => startRun(true));
+
+    // Equip & Chassis Events
+    const M3D = window.SGR3D_HQ || window.MODELS3D;
+    if ($('hangarTankWrap') && M3D && typeof M3D.mountHangarTankPreview === 'function') {
+      const previewId = (hangarPreviewChassisId && CHASSIS.some(c => c.id === hangarPreviewChassisId)) ? hangarPreviewChassisId : selCh.id;
+      M3D.mountHangarTankPreview($('hangarTankWrap'), {
+        chassisId: previewId,
+        evoPreview: hangarEvoPreview,
+        weaponItem: SAVE.equipped && SAVE.equipped.weapon
+      });
+    }
+    if ($('openStudio3DBtn')) $('openStudio3DBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openChassis3DPreviewModal(hangarPreviewChassisId || selCh.id);
+    });
+    panel.querySelectorAll('[data-modal3d-ch]').forEach(b => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openChassis3DPreviewModal(b.dataset.modal3dCh);
+    }));
+    if ($('toggleEvo3DBtn')) $('toggleEvo3DBtn').addEventListener('click', () => { hangarEvoPreview = !hangarEvoPreview; renderHangar(); });
+    if ($('toggleChassisGalBtn')) $('toggleChassisGalBtn').addEventListener('click', () => { showChassisGallery = !showChassisGallery; renderHangar(); });
+    if ($('simAllClearBtn')) $('simAllClearBtn').addEventListener('click', () => {
+      for (let s = 0; s < STAGES.length; s++) for (let d = 0; d < DIFFS.length; d++) SAVE.cleared[`${s}_${d}`] = true;
+      checkAndGrantDifficultyChassis(); syncCodexFromOwned(); persistSave(); playSfx('evo');
+      showToast('전 스테이지 클리어 처리 및 특전 기체·전투 패스 해금 완료', 3000);
+      renderHangar();
+    });
+    panel.querySelectorAll('[data-ch]').forEach(el => el.addEventListener('click', () => {
+      const cid = el.dataset.ch;
+      if ((SAVE.unlockedChassis || ['vanguard']).includes(cid)) {
+        SAVE.selChassis = cid; hangarPreviewChassisId = null; persistSave(); playSfx('level'); renderHangar();
+      }
+    }));
+    panel.querySelectorAll('[data-buy-ch]').forEach(btn => btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const ch = CHASSIS.find(c => c.id === btn.dataset.buyCh);
+      enforceTestInfiniteGems();
+      if (!ch || (SAVE.crystals || 0) < ch.priceCrystals) return;
+      if (!testModeActive) SAVE.crystals -= ch.priceCrystals;
+      if (!SAVE.unlockedChassis.includes(ch.id)) SAVE.unlockedChassis.push(ch.id);
+      recordCodexDiscovery('chassis', ch.id);
+      SAVE.selChassis = ch.id;
+      persistSave(); playSfx('evo');
+      showToast(`[${ch.grade}] ${ch.name} (${ch.specMult.toFixed(1)}× 스펙) 해금 완료`, 2800);
+      renderHangar();
+    }));
+    panel.querySelectorAll('[data-eqslot]').forEach(el => el.addEventListener('click', () => {
+      const clickedSlot = el.dataset.eqslot;
+      if (selectedEqSlot === clickedSlot && invSlotFilter === clickedSlot) invSlotFilter = 'all';
+      else { selectedEqSlot = clickedSlot; invSlotFilter = clickedSlot; }
+      renderHangar();
+    }));
+    panel.querySelectorAll('[data-invfilter]').forEach(b => b.addEventListener('click', () => {
+      invSlotFilter = b.dataset.invfilter;
+      if (invSlotFilter !== 'all') selectedEqSlot = invSlotFilter;
+      renderHangar();
+    }));
+    panel.querySelectorAll('[data-invsort]').forEach(b => b.addEventListener('click', () => { invSortMode = b.dataset.invsort; renderHangar(); }));
+    if ($('eqUpBtn')) $('eqUpBtn').addEventListener('click', () => {
+      const it = SAVE.equipped[selectedEqSlot];
+      const cs = 30 + it.lv * 20, cb = 1 + Math.floor(it.lv / 3);
+      if (SAVE.samples >= cs && SAVE.blueprints >= cb) {
+        SAVE.samples -= cs; SAVE.blueprints -= cb; it.lv++;
+        persistSave(); playSfx('level'); renderHangar();
+      }
+    });
+    if ($('eqMergeBtn')) $('eqMergeBtn').addEventListener('click', () => {
+      const it = SAVE.equipped[selectedEqSlot];
+      const { recipe, matches } = findMergeCandidates(it, SAVE.inventory);
+      if (!recipe || matches.length < recipe.needCount) return;
+      const toRemove = new Set(matches.slice(0, recipe.needCount));
+      SAVE.inventory = SAVE.inventory.filter((_, idx) => !toRemove.has(idx));
+      it.grade = recipe.nextGrade;
+      it.isSPlus = recipe.nextIsSPlus;
+      it.name = makeItem(it.slot, it.grade, it.lv, it.attr, it.isSPlus).name;
+      syncCodexFromOwned(); persistSave(); playSfx('evo');
+      showToast(`장비 합성 승급 완료: [${recipe.nextLabel}] ${it.name}`, 2800);
+      renderHangar();
+    });
+    if ($('eqBatchMergeBtn')) $('eqBatchMergeBtn').addEventListener('click', () => {
+      const res = simulateBatchMerge(SAVE.inventory);
+      if (res.totalMerges <= 0) return;
+      SAVE.inventory = res.pool;
+      syncCodexFromOwned(); persistSave(); playSfx('evo');
+      showToast(`C→S 일괄 합성 ${res.totalMerges}건 완료`, 2600);
+      renderHangar();
+    });
+    if ($('eqClearInvBtn')) $('eqClearInvBtn').addEventListener('click', () => {
+      if (!SAVE.inventory.length) return;
+      SAVE.inventory = []; persistSave(); renderHangar();
+    });
+    panel.querySelectorAll('[data-inv]').forEach(el => el.addEventListener('click', () => {
+      const idx = Number(el.dataset.inv);
+      const picked = SAVE.inventory[idx];
+      if (!picked) return;
+      const prev = SAVE.equipped[picked.slot];
+      const keepLv = Math.max(prev.lv, picked.lv);
+      picked.lv = keepLv; prev.lv = 1;
+      SAVE.equipped[picked.slot] = picked;
+      SAVE.inventory.splice(idx, 1, prev);
+      selectedEqSlot = picked.slot;
+      persistSave(); renderHangar();
+    }));
+
+    // Shop & Gacha Events
+    const doNormalDraw = (count, cost) => {
+      if (SAVE.samples < cost) return;
+      SAVE.samples -= cost;
+      const got = [];
+      for (let i = 0; i < count; i++) {
+        const slot = EQ_SLOTS[Math.floor(Math.random() * EQ_SLOTS.length)].id;
+        const grade = rollNormalGrade();
+        const item = makeItem(slot, grade, 1, null, false);
+        SAVE.inventory.push(item);
+        got.push(`[${UI.gradeLabel(grade, false)}] ${item.name}`);
+      }
+      syncCodexFromOwned(); persistSave(); playSfx('chest');
+      showToast(`일반 보급 완료: ${got.slice(0, 4).join(', ')}${got.length > 4 ? ' 외' : ''}`, 2800);
+      renderHangar();
+    };
+    if ($('draw1Btn')) $('draw1Btn').addEventListener('click', () => doNormalDraw(1, 60));
+    if ($('draw5Btn')) $('draw5Btn').addEventListener('click', () => doNormalDraw(5, 270));
+    if ($('drawBulkFreeBtn')) $('drawBulkFreeBtn').addEventListener('click', () => {
+      const cnt = Math.min(200, Math.floor((SAVE.samples || 0) / 54));
+      if (cnt <= 0) return;
+      SAVE.samples -= cnt * 54;
+      const counts = { 0: 0, 1: 0, 2: 0, 3: 0 };
+      for (let i = 0; i < cnt; i++) {
+        const slot = EQ_SLOTS[Math.floor(Math.random() * EQ_SLOTS.length)].id;
+        const g = rollNormalGrade();
+        counts[g] = (counts[g] || 0) + 1;
+        SAVE.inventory.push(makeItem(slot, g, 1, null, false));
+      }
+      syncCodexFromOwned(); persistSave(); playSfx('chest');
+      showToast(`일괄 보급 ${cnt}회 완료 (S:${counts[3]} · A:${counts[2]} · B:${counts[1]} · C:${counts[0]})`, 3400);
+      renderHangar();
+    });
+
+    const doPremiumDraw = (count, cost, forcedAttr = null) => {
+      enforceTestInfiniteGems();
+      if ((SAVE.crystals || 0) < cost) return;
+      if (!testModeActive) SAVE.crystals -= cost;
+      const got = [];
+      let gotSPlus = 0, gotTickets = 0;
+      for (let i = 0; i < count; i++) {
+        const res = rollPremiumItem(forcedAttr);
+        if (res.isTicket) {
+          gotTickets++;
+          got.push('[0.5% 당첨] S+ 장비 선택권 ×1');
+        } else {
+          SAVE.inventory.push(res);
+          if (res.isSPlus) gotSPlus++;
+          got.push(`[${UI.gradeLabel(res.grade, res.isSPlus)}] ${res.name}`);
+        }
+      }
+      syncCodexFromOwned(); persistSave(); playSfx((gotSPlus || gotTickets) ? 'evo' : 'chest');
+      const headTag = forcedAttr ? `[${EQ_ATTR_BY_ID[forcedAttr].label} 픽업] ` : '';
+      const summary = count > 3 ? `총 ${count}회 (선택권 ${gotTickets}매 · S+ ${gotSPlus}개) — ${got.slice(0, 3).join(', ')} ...` : got.join(', ');
+      showToast(`${headTag}고급 보급 결과: ${summary}`, 3600);
+      renderHangar();
+    };
+    if ($('premDraw1Btn')) $('premDraw1Btn').addEventListener('click', () => doPremiumDraw(1, 300, null));
+    if ($('premDraw10Btn')) $('premDraw10Btn').addEventListener('click', () => doPremiumDraw(10, 2680, null));
+    if ($('attrDraw1Btn')) $('attrDraw1Btn').addEventListener('click', () => doPremiumDraw(1, 300, getTodayPickupInfo().attrId));
+    if ($('attrDraw10Btn')) $('attrDraw10Btn').addEventListener('click', () => doPremiumDraw(10, 2680, getTodayPickupInfo().attrId));
+    if ($('cycleWeekdayBtn')) $('cycleWeekdayBtn').addEventListener('click', () => {
+      SAVE.testWeekdayOffset = ((Number(SAVE.testWeekdayOffset) || 0) + 1) % 7;
+      persistSave(); renderHangar();
+    });
+    if ($('openSPlusTicketShopBtn')) $('openSPlusTicketShopBtn').addEventListener('click', openSPlusSelectorModal);
+
+    // First-Buy 4 Packs, Regular 4 Packs, Free Currency Exchanges & Bundles
+    panel.querySelectorAll('[data-buy-fb]').forEach(b => b.addEventListener('click', () => {
+      const pk = FIRST_BUY_PACKS.find(x => x.id === b.dataset.buyFb);
+      if (!pk || (SAVE.firstBuys && SAVE.firstBuys[pk.id])) return;
+      SAVE.firstBuys = Object.assign({}, SAVE.firstBuys, { [pk.id]: true });
+      if (pk.booster) SAVE.firstBuys.boosterPass = true;
+      SAVE.crystals = (SAVE.crystals || 0) + pk.crystals;
+      SAVE.samples = (SAVE.samples || 0) + pk.samples;
+      SAVE.blueprints = (SAVE.blueprints || 0) + pk.blueprints;
+      SAVE.sPlusTickets = (SAVE.sPlusTickets || 0) + pk.tickets;
+      if (pk.bonusSPlusWeapon) SAVE.inventory.push(makeItem('weapon', 3, 1, null, true));
+      syncCodexFromOwned(); persistSave(); playSfx('evo');
+      showToast(`[${pk.title}] 수령 완료 — 크리스탈 +${pk.crystals.toLocaleString()}`, 3200);
+      renderHangar();
+    }));
+    panel.querySelectorAll('[data-buy-reg]').forEach(b => b.addEventListener('click', () => {
+      const rc = REGULAR_CRYSTAL_PACKS.find(x => x.id === b.dataset.buyReg);
+      if (!rc) return;
+      SAVE.crystals = (SAVE.crystals || 0) + rc.crystals;
+      if (testModeActive) SAVE.normalCrystals = (SAVE.normalCrystals || 0) + rc.crystals;
+      persistSave(); playSfx('chest');
+      showToast(`상시 보급 완료: 크리스탈 +${rc.crystals.toLocaleString()}`, 2600);
+      renderHangar();
+    }));
+    panel.querySelectorAll('[data-buy-ex]').forEach(b => b.addEventListener('click', () => {
+      const ex = FREE_CURRENCY_EXCHANGES.find(x => x.id === b.dataset.buyEx);
+      enforceTestInfiniteGems();
+      if (!ex || (SAVE.crystals || 0) < ex.costCrystals) return;
+      if (!testModeActive) SAVE.crystals -= ex.costCrystals;
+      SAVE.samples = (SAVE.samples || 0) + ex.samples;
+      SAVE.blueprints = (SAVE.blueprints || 0) + ex.blueprints;
+      persistSave(); playSfx('chest');
+      showToast(`${ex.title} 완료`, 2400);
+      renderHangar();
+    }));
+    panel.querySelectorAll('[data-buy-frpkg]').forEach(b => b.addEventListener('click', () => {
+      const pkg = FREE_RESOURCE_BUNDLES.find(x => x.id === b.dataset.buyFrpkg);
+      enforceTestInfiniteGems();
+      if (!pkg || (SAVE.crystals || 0) < pkg.costCrystals) return;
+      if (!testModeActive) SAVE.crystals -= pkg.costCrystals;
+      SAVE.samples = (SAVE.samples || 0) + pkg.samples;
+      SAVE.blueprints = (SAVE.blueprints || 0) + pkg.blueprints;
+      persistSave(); playSfx('evo');
+      showToast(`[${pkg.title}] 구매 완료 (샘플 +${pkg.samples.toLocaleString()} · 설계도 +${pkg.blueprints})`, 3000);
+      renderHangar();
+    }));
+    panel.querySelectorAll('[data-claim-att]').forEach(btn => btn.addEventListener('click', () => { if (claimWelcomeAttendanceDay()) renderHangar(); }));
+    if ($('testNextAttDayBtn')) $('testNextAttDayBtn').addEventListener('click', () => {
+      getAttendanceState();
+      SAVE.attendance.testDayOffset = ((SAVE.attendance.testDayOffset) || 0) + 1;
+      persistSave(); renderHangar();
+    });
+
+    // Battle Pass Events
+    if ($('buyBattlePassBtn')) $('buyBattlePassBtn').addEventListener('click', () => {
+      if (SAVE.battlePassPaid) return;
+      SAVE.battlePassPaid = true;
+      persistSave(); playSfx('evo');
+      showToast('프리미엄 작전 패스(₩19,000 · 총 300,000 크리스탈 가치) 활성화 완료', 3200);
+      renderHangar();
+    });
+    const claimPassTier = (step, track) => {
+      const tier = BATTLE_PASS_TIERS.find(t => t.step === step);
+      if (!tier || !isStageClearedAnyDiff(tier.stageIdx)) return false;
+      if (track === 'free' && !SAVE.battlePassFreeClaimed[step]) {
+        SAVE.battlePassFreeClaimed[step] = true;
+        SAVE.crystals = (SAVE.crystals || 0) + tier.freeGems;
+        return true;
+      }
+      if (track === 'paid' && SAVE.battlePassPaid && !SAVE.battlePassPaidClaimed[step]) {
+        SAVE.battlePassPaidClaimed[step] = true;
+        SAVE.crystals = (SAVE.crystals || 0) + tier.paidGems;
+        SAVE.samples = (SAVE.samples || 0) + tier.paidSamples;
+        SAVE.blueprints = (SAVE.blueprints || 0) + tier.paidBp;
+        SAVE.sPlusTickets = (SAVE.sPlusTickets || 0) + tier.paidTickets;
+        return true;
+      }
+      return false;
+    };
+    panel.querySelectorAll('[data-bp-free]').forEach(b => b.addEventListener('click', () => {
+      if (claimPassTier(Number(b.dataset.bpFree), 'free')) { persistSave(); playSfx('chest'); showToast('작전 패스 무료 보상 +3,000 크리스탈 수령', 2200); renderHangar(); }
+    }));
+    panel.querySelectorAll('[data-bp-paid]').forEach(b => b.addEventListener('click', () => {
+      if (claimPassTier(Number(b.dataset.bpPaid), 'paid')) { persistSave(); playSfx('evo'); showToast('작전 패스 프리미엄 보상 수령 완료', 2400); renderHangar(); }
+    }));
+    if ($('claimAllPassBtn')) $('claimAllPassBtn').addEventListener('click', () => {
+      let cnt = 0;
+      for (const tier of BATTLE_PASS_TIERS) {
+        if (claimPassTier(tier.step, 'free')) cnt++;
+        if (claimPassTier(tier.step, 'paid')) cnt++;
+      }
+      if (cnt > 0) { persistSave(); playSfx('evo'); showToast(`작전 패스 보상 ${cnt}건 일괄 수령 완료`, 2800); renderHangar(); }
+    });
+
+    // Raid Tab Events
+    if ($('openRaidBuilderBtn')) $('openRaidBuilderBtn').addEventListener('click', openRaidLoadoutModal);
+    if ($('testAddRaidCoresBtn')) $('testAddRaidCoresBtn').addEventListener('click', () => {
+      SAVE.raidCores = (SAVE.raidCores || 0) + 100;
+      persistSave(); renderHangar();
+    });
+    if ($('buyUrppWeaponBtn')) $('buyUrppWeaponBtn').addEventListener('click', () => {
+      if ((SAVE.raidCores || 0) < 100) return;
+      SAVE.raidCores -= 100;
+      const w = rollRandomUrPlusPlusWeapon();
+      SAVE.inventory.push(w);
+      syncCodexFromOwned(); persistSave(); playSfx('evo');
+      showToast(`[UR++ 결전 무기 획득] ${w.name} 인벤토리 지급 완료`, 3600);
+      renderHangar();
+    });
+    if ($('buyRaidTicketBtn')) $('buyRaidTicketBtn').addEventListener('click', () => {
+      if ((SAVE.raidCores || 0) < 55) return;
+      SAVE.raidCores -= 55; SAVE.sPlusTickets = (SAVE.sPlusTickets || 0) + 1;
+      persistSave(); playSfx('evo'); showToast('S+ 장비 선택권 1매 교환 완료', 2500); renderHangar();
+    });
+    if ($('buyRaidSupplyBtn')) $('buyRaidSupplyBtn').addEventListener('click', () => {
+      if ((SAVE.raidCores || 0) < 20) return;
+      SAVE.raidCores -= 20; SAVE.samples += 25000; SAVE.blueprints += 150;
+      persistSave(); playSfx('chest'); showToast('연구 샘플 25,000 + 설계도 150장 교환 완료', 2500); renderHangar();
+    });
+
+    // Codex & Commander Evolution Card Events
+    panel.querySelectorAll('[data-csec]').forEach(b => b.addEventListener('click', () => { codexSectionTab = b.dataset.csec; renderHangar(); }));
+    panel.querySelectorAll('[data-claim-codex]').forEach(b => b.addEventListener('click', () => {
+      const ck = b.dataset.claimCodex;
+      const entry = buildCodexEntries().find(e => e.claimKey === ck);
+      if (!entry || !entry.seen || SAVE.codexClaimed[ck]) return;
+      SAVE.codexClaimed[ck] = true;
+      SAVE.crystals = (SAVE.crystals || 0) + entry.gems;
+      persistSave(); playSfx('chest');
+      showToast(`도감 최초 획득 보상: [${entry.title}] +${entry.gems.toLocaleString()} 크리스탈`, 2600);
+      renderHangar();
+    }));
+    if ($('claimAllCodexBtn')) $('claimAllCodexBtn').addEventListener('click', () => {
+      const ready = buildCodexEntries().filter(e => e.seen && !e.claimed);
+      if (!ready.length) return;
+      let sum = 0;
+      ready.forEach(e => { SAVE.codexClaimed[e.claimKey] = true; sum += e.gems; });
+      SAVE.crystals = (SAVE.crystals || 0) + sum;
+      persistSave(); playSfx('evo');
+      showToast(`도감 보상 ${ready.length}건 일괄 수령: +${sum.toLocaleString()} 크리스탈`, 3200);
+      renderHangar();
+    });
+    if ($('evoDraw1Btn')) $('evoDraw1Btn').addEventListener('click', () => {
+      const card = drawOneEvolutionCard();
+      if (!card) return;
+      persistSave(); playSfx('evo'); showToast(`전술 카드 획득: [${card.name}] Lv.${SAVE.evoCards[card.id]}`, 2600); renderHangar();
+    });
+    if ($('evoDrawAllBtn')) $('evoDrawAllBtn').addEventListener('click', () => {
+      let cnt = 0, last = null;
+      while (getEvoTicketState(SAVE).avail > 0 && cnt < 200) { last = drawOneEvolutionCard(); if (!last) break; cnt++; }
+      if (cnt > 0) { persistSave(); playSfx('evo'); showToast(`전술 카드 ${cnt}장 일괄 획득 완료`, 2600); renderHangar(); }
+    });
+
+    // Ranking Events
+    panel.querySelectorAll('[data-rksub]').forEach(b => b.addEventListener('click', () => { rankSubTab = b.dataset.rksub; renderHangar(); }));
+    if ($('editCmdNameBtn')) $('editCmdNameBtn').addEventListener('click', () => {
+      const next = prompt('서버 랭킹에 표시할 지휘관 콜사인을 입력하세요 (2~12자):', SAVE.commanderName || '');
+      if (next && next.trim().length >= 2) { SAVE.commanderName = next.trim().slice(0, 12); persistSave(); renderHangar(); }
+    });
+    if ($('simRankSettleBtn')) $('simRankSettleBtn').addEventListener('click', () => {
+      const cnt = checkMonday09WeeklySettlement(true);
+      playSfx('evo');
+      showToast(`월요일 09:00 주간 정산 우편 ${cnt}건이 우편함으로 발송되었습니다`, 3000);
+      renderHangar();
+    });
+    if ($('goRaidFromRankBtn')) $('goRaidFromRankBtn').addEventListener('click', () => { activeTab = 'raid'; renderHangar(); });
+    if ($('startEndlessBtn')) $('startEndlessBtn').addEventListener('click', () => startRun(false, true));
+  }
+
+  function _legacyHangarRetired() {
+    if (true) return;
     enforceTestInfiniteGems();
     checkAndGrantDifficultyChassis();
     if (window.SGR_BGM) window.SGR_BGM.startStageBgm(-1, false);
@@ -5096,18 +7139,63 @@
         showToast(`📦 정기 궤도 보급 도착! 체력 +${heal} 수리 & 자력 회수 가동!`, 2400);
       }
     }
+    // ★ Legend Azure Astral Dragon: Coiling 3D Azure Dragon Breath Torrent & Golden Thunder Arcs!
     if (G.ch && G.ch.dragonBreath) {
-      G.tDragonBreath = (G.tDragonBreath || 4.0) - dt;
+      if (!G.dragonBreaths) G.dragonBreaths = [];
+      G.tDragonBreath = (G.tDragonBreath || 3.8) - dt;
       if (G.tDragonBreath <= 0) {
-        G.tDragonBreath = 4.0;
-        G.fx.push({ t: 'ring', x: G.x, y: G.y, r: 220, col: '#22d3ee', life: 0.36, max: 0.36 });
-        for (let di = 0; di < 8; di++) {
-          const da = G.turAng + (di * Math.PI * 2) / 8;
-          G.bullets.push({
-            kind: 'wave', x: G.x, y: G.y, vx: Math.cos(da) * 620, vy: Math.sin(da) * 620,
-            r: 22, dmg: G.build.atk * 2.8, aoe: 64, pierce: 6, life: 1.15, boosted: true
-          });
+        G.tDragonBreath = 3.8;
+        const target = G.enemies.find(e => e.boss && e.hp > 0) || findNearestEnemy(G, G.x, G.y, 520);
+        const aimA = target ? Math.atan2(target.y - G.y, target.x - G.x) : G.turAng;
+        G.dragonBreaths.push({
+          x: G.x, y: G.y, a: aimA,
+          len: 390, halfArc: 0.44,
+          t: 0.96, maxT: 0.96, tickCd: 0
+        });
+        G.fx.push({ t: 'ring', x: G.x, y: G.y, r: 145, col: '#22d3ee', life: 0.38, max: 0.38 });
+        playSfx('evo');
+      }
+      for (let bi = G.dragonBreaths.length - 1; bi >= 0; bi--) {
+        const db = G.dragonBreaths[bi];
+        db.t -= dt;
+        db.x = G.x;
+        db.y = G.y;
+        const liveTarget = G.enemies.find(e => e.boss && e.hp > 0) || findNearestEnemy(G, G.x, G.y, 520);
+        if (liveTarget) {
+          const desired = Math.atan2(liveTarget.y - G.y, liveTarget.x - G.x);
+          let diffA = desired - db.a;
+          while (diffA > Math.PI) diffA -= Math.PI * 2;
+          while (diffA < -Math.PI) diffA += Math.PI * 2;
+          db.a += Math.max(-1.8 * dt, Math.min(1.8 * dt, diffA));
         }
+        db.tickCd -= dt;
+        if (db.tickCd <= 0) {
+          db.tickCd = 0.16;
+          const cosA = Math.cos(db.a), sinA = Math.sin(db.a);
+          let chained = 0;
+          for (let ei = G.enemies.length - 1; ei >= 0; ei--) {
+            const e = G.enemies[ei];
+            if (!e || e.hp <= 0) continue;
+            const dx = e.x - db.x, dy = e.y - db.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist > db.len + e.r) continue;
+            const angDiff = Math.abs(Math.atan2(dx * sinA - dy * cosA, dx * cosA + dy * sinA));
+            if (dist < 48 + e.r || angDiff <= db.halfArc) {
+              e.slowT = Math.max(e.slowT || 0, 1.2);
+              dealDamage(G, e, G.build.atk * 1.55, '#67e8f9', 6, db.x, db.y, { isDebuff: true, isEvo: true });
+              if (chained < 3 && G.lightningBolts.length < 40) {
+                chained++;
+                G.lightningBolts.push({
+                  x1: db.x + cosA * Math.min(db.len, dist * 0.55),
+                  y1: db.y + sinA * Math.min(db.len, dist * 0.55),
+                  x2: e.x, y2: e.y,
+                  col: '#fde047', life: 0.16, max: 0.16
+                });
+              }
+            }
+          }
+        }
+        if (db.t <= 0) G.dragonBreaths.splice(bi, 1);
       }
     }
     if (G.ch && G.ch.chronoAura) {
@@ -6207,6 +8295,40 @@
       }
     }
 
+    // 2D Fallback Rendering for Coiling Azure Dragon Breath Torrent (3D mesh rendered by GameRenderer when WebGL active)
+    if (!glRenderer && G.dragonBreaths && G.dragonBreaths.length) {
+      for (const db of G.dragonBreaths) {
+        const prog = 1 - Math.max(0, db.t) / Math.max(0.05, db.maxT || 0.96);
+        const alpha = prog < 0.15 ? (prog / 0.15) : (prog > 0.72 ? (1 - prog) / 0.28 : 1);
+        ctx.save();
+        ctx.translate(db.x, db.y);
+        ctx.rotate(db.a);
+        const grad = ctx.createLinearGradient(0, 0, db.len, 0);
+        grad.addColorStop(0, `rgba(224,242,254,${0.85 * alpha})`);
+        grad.addColorStop(0.55, `rgba(6,182,212,${0.62 * alpha})`);
+        grad.addColorStop(1, 'rgba(250,204,21,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, -14);
+        ctx.lineTo(db.len, -Math.tan(db.halfArc) * db.len * 0.55);
+        ctx.lineTo(db.len, Math.tan(db.halfArc) * db.len * 0.55);
+        ctx.lineTo(0, 14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = `rgba(250,204,21,${0.85 * alpha})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let s = 0; s <= 18; s++) {
+          const u = s / 18;
+          const xx = u * db.len;
+          const yy = Math.sin(u * 14 - G.elapsed * 18) * (10 + u * 26);
+          if (s === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
     // Open-world POI floating labels (3D beacon structure rendered by WebGL; 2D ring only on fallback)
     if (G.pois && G.pois.length) {
       for (const p of G.pois) {
@@ -6895,31 +9017,36 @@
     if (!G) return;
     const tInfo = TERRAIN.getTerrainInfo(G.x, G.y, G.terrain.seed, G.stageIdx);
     const td = getTimeDifficulty(G.elapsed);
-    if ($('hStage')) $('hStage').textContent = `${G.st.name.split(' ')[0]} [${G.diff.label}] W${G.wave}/10 · 위협×${td.hpM.toFixed(1)}`;
+    if ($('hStage')) $('hStage').textContent = G.raidMode
+      ? `강습 레이드 [PHASE ${G.raidPhase || 1}] · 누적 피해 ${(G.raidTotalDamage || 0).toLocaleString()}`
+      : `${G.st.name.split(' ')[0]} [${G.diff.label}] W${G.wave}/10 · 위협×${td.hpM.toFixed(1)}`;
     if ($('hChassis')) $('hChassis').textContent = G.ch.name;
-    if ($('hHp')) $('hHp').textContent = `HP ${Math.ceil(G.hp)}/${G.maxHp}${G.shieldHp > 0 ? `+🛡${Math.ceil(G.shieldHp)}` : ''}`;
+    if ($('hHp')) $('hHp').textContent = `HP ${Math.ceil(G.hp)}/${G.maxHp}${G.shieldHp > 0 ? `+${Math.ceil(G.shieldHp)}` : ''}`;
     if ($('hAtk')) $('hAtk').textContent = `ATK ${G.build.atk}`;
     const isMaxLv = G.level >= MAX_INGAME_LEVEL;
-    if ($('hLv')) $('hLv').textContent = isMaxLv ? `LV.${G.level}(MAX)` : `LV.${G.level}`;
-    if ($('hSlots')) $('hSlots').textContent = `⚔${getUsedAtkSlots(G)}/${getMaxAtkSlots(G)} · 🛡${Object.keys(G.supTraits).length}/${MAX_SUP_SLOTS}`;
+    if ($('hLv')) $('hLv').textContent = G.raidMode ? `LV.${G.level}(레이드)` : (isMaxLv ? `LV.${G.level}(MAX)` : `LV.${G.level}`);
+    if ($('hSlots')) $('hSlots').textContent = `공격 ${getUsedAtkSlots(G)}/${getMaxAtkSlots(G)} · 지원 ${Object.keys(G.supTraits).length}/${MAX_SUP_SLOTS}`;
     if ($('hTerrain')) $('hTerrain').textContent = `[${TERRAIN.getSectorLabel ? TERRAIN.getSectorLabel(G.x, G.y) : '중앙 기점'}] ${tInfo.label}`;
-    if ($('hElapsed')) $('hElapsed').textContent = G.endless ? `♾${fmtTime(G.elapsed)}` : fmtTime(G.elapsed);
-    const waveLeft = Math.max(0, WAVE_DUR - Math.floor(G.elapsed % WAVE_DUR));
+    const raidRem = Math.max(0, Math.ceil((G.raidTimeLimit || 180) - G.elapsed));
+    if ($('hElapsed')) $('hElapsed').textContent = G.raidMode ? `남은 ${fmtTime(raidRem)}` : (G.endless ? `♾${fmtTime(G.elapsed)}` : fmtTime(G.elapsed));
+    const waveLeft = G.raidMode ? raidRem : Math.max(0, WAVE_DUR - Math.floor(G.elapsed % WAVE_DUR));
     if ($('hTime')) $('hTime').textContent = `${waveLeft}s`;
     if ($('hDash')) $('hDash').textContent = `${G.dashCharges}/${G.maxDash}`;
     if ($('hScrap')) $('hScrap').textContent = `${G.scrap}`;
     const trCnt = Object.keys(G.transcends || {}).filter(k => G.transcends[k]).length;
-    if ($('hSyn')) $('hSyn').textContent = trCnt > 0 ? `EVO ${Object.keys(G.evos).length} · 🌟${trCnt}` : `EVO ${Object.keys(G.evos).length}`;
+    if ($('hSyn')) $('hSyn').textContent = trCnt > 0 ? `EVO ${Object.keys(G.evos).length} · 초월 ${trCnt}` : `EVO ${Object.keys(G.evos).length}`;
     const xpPct = isMaxLv ? 100 : Math.min(100, (G.xp / Math.max(1, G.xpNeed)) * 100);
     const xpRem = Math.max(0, G.xpNeed - G.xp);
     if ($('xpfill')) $('xpfill').style.width = `${xpPct}%`;
     if ($('xpLvBadge')) $('xpLvBadge').textContent = isMaxLv ? `LV.${MAX_INGAME_LEVEL} MAX` : `LV.${G.level}`;
-    if ($('xpReadout')) $('xpReadout').textContent = isMaxLv
-      ? `★ 최대 전투 레벨 달성 (LV.${MAX_INGAME_LEVEL}) — 코어 수집 시 체력 수리 & 고철 획득!`
-      : `다음 특성 선택까지 XP ${G.xp} / ${G.xpNeed} (${Math.floor(xpPct)}%) · 남은 ${xpRem}`;
-    if ($('xpNextBadge')) $('xpNextBadge').textContent = isMaxLv ? '👑 MAX LEVEL' : (xpPct >= 80 ? `⚡ 곧 LV.${G.level + 1} 특성 선택!` : `⬆ LV.${G.level + 1} 특성 +1`);
+    if ($('xpReadout')) $('xpReadout').textContent = G.raidMode
+      ? `강습 레이드 자율 편성 전투 중 · 누적 피해 ${(G.raidTotalDamage || 0).toLocaleString()} (남은 시간 ${raidRem}초)`
+      : (isMaxLv
+        ? `최대 전투 레벨 달성 (LV.${MAX_INGAME_LEVEL}) — 코어 수집 시 체력 수리 & 고철 획득`
+        : `다음 특성 선택까지 XP ${G.xp} / ${G.xpNeed} (${Math.floor(xpPct)}%) · 남은 ${xpRem}`);
+    if ($('xpNextBadge')) $('xpNextBadge').textContent = isMaxLv ? 'MAX LEVEL' : (xpPct >= 80 ? `곧 LV.${G.level + 1} 특성 선택` : `LV.${G.level + 1} 특성 +1`);
     if ($('xpbar')) $('xpbar').classList.toggle('near-lv', !isMaxLv && xpPct >= 80);
-    if ($('tlfill')) $('tlfill').style.width = `${Math.min(100, (G.elapsed / TOTAL_RUN_SEC) * 100)}%`;
+    if ($('tlfill')) $('tlfill').style.width = `${Math.min(100, (G.elapsed / (G.raidMode ? (G.raidTimeLimit || 180) : TOTAL_RUN_SEC)) * 100)}%`;
 
     const boss = G.enemies.find(e => e.boss);
     const bb = $('bossBar');
