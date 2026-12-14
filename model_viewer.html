@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Steel Gear Rogue v2.0 — 3D 모델링 뷰어</title>
+<style>
+  :root {
+    --bg: #080d17;
+    --panel: #0f172a;
+    --panel-2: #15213a;
+    --border: rgba(148, 163, 184, 0.22);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #f59e0b;
+    --ok: #34d399;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    overflow: hidden;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    width: 100vw; height: 100vh;
+  }
+  .sidebar {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    min-height: 0;
+  }
+  .sb-header {
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #13203b 0%, #0f172a 100%);
+  }
+  .sb-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .sb-title {
+    font-size: 15px; font-weight: 800; letter-spacing: 0.2px; color: #f8fafc;
+  }
+  .sb-sub {
+    font-size: 11px; color: var(--muted); margin-top: 3px;
+  }
+  .back-link {
+    font-size: 11px; font-weight: 700; color: var(--accent);
+    text-decoration: none; border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 4px 8px; border-radius: 6px; white-space: nowrap;
+  }
+  .back-link:hover { background: rgba(56, 189, 248, 0.14); }
+  .search-wrap {
+    padding: 10px 12px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .search-input {
+    width: 100%; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: #091020; color: var(--text);
+    font-size: 12px; outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .cat-bar {
+    display: flex; flex-wrap: wrap; gap: 5px;
+    padding: 8px 12px; border-bottom: 1px solid var(--border);
+  }
+  .cat-btn {
+    font-size: 11px; font-weight: 600; color: var(--muted);
+    background: #0b1325; border: 1px solid var(--border);
+    border-radius: 999px; padding: 4px 9px; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .cat-btn:hover { color: var(--text); border-color: rgba(148,163,184,0.45); }
+  .cat-btn.active {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: var(--accent); color: #e0f2fe;
+  }
+  .model-list {
+    flex: 1; overflow-y: auto; padding: 8px 10px 16px;
+  }
+  .model-list::-webkit-scrollbar { width: 6px; }
+  .model-list::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.28); border-radius: 3px; }
+  .group-label {
+    font-size: 10px; font-weight: 800; color: var(--accent-2);
+    text-transform: uppercase; letter-spacing: 0.6px;
+    padding: 10px 6px 5px;
+  }
+  .model-item {
+    width: 100%; text-align: left;
+    background: transparent; border: 1px solid transparent;
+    border-radius: 8px; padding: 8px 10px; margin-bottom: 3px;
+    cursor: pointer; color: var(--text);
+    display: flex; flex-direction: column; gap: 2px;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+  .model-item:hover { background: rgba(148, 163, 184, 0.08); }
+  .model-item.active {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(56, 189, 248, 0.55);
+  }
+  .mi-name { font-size: 12.5px; font-weight: 700; color: #f8fafc; }
+  .mi-meta { font-size: 10.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
+
+  .stage-area {
+    position: relative; width: 100%; height: 100%; overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, #172542 0%, #070b14 78%);
+  }
+  #viewport { width: 100%; height: 100%; display: block; cursor: grab; }
+  #viewport:active { cursor: grabbing; }
+
+  .hud-top {
+    position: absolute; top: 14px; left: 16px; right: 16px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 12px; pointer-events: none;
+  }
+  .info-card, .toolbar {
+    pointer-events: auto;
+    background: rgba(11, 18, 34, 0.84);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .info-card {
+    padding: 10px 14px; max-width: 440px;
+  }
+  .info-cat {
+    font-size: 10px; font-weight: 800; color: var(--accent); letter-spacing: 0.5px;
+  }
+  .info-name {
+    font-size: 16px; font-weight: 800; color: #f8fafc; margin-top: 2px;
+  }
+  .info-desc {
+    font-size: 11.5px; color: #cbd5e1; margin-top: 4px; line-height: 1.45;
+  }
+  .info-stats {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-top: 7px;
+    font-size: 11px; color: var(--muted);
+  }
+  .info-stats b { color: var(--ok); font-weight: 700; }
+
+  .toolbar {
+    padding: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    max-width: 520px; justify-content: flex-end;
+  }
+  .tb-btn, .tb-select {
+    font-size: 11.5px; font-weight: 700; color: var(--text);
+    background: #13203a; border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 10px; cursor: pointer;
+  }
+  .tb-btn:hover, .tb-select:hover { border-color: var(--accent); }
+  .tb-btn.active {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: var(--accent); color: #e0f2fe;
+  }
+  .tb-btn.gold {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(245, 158, 11, 0.55);
+    color: #fde68a;
+  }
+
+  .hud-bottom {
+    position: absolute; bottom: 14px; left: 16px; right: 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    pointer-events: none;
+  }
+  .hint-pill {
+    pointer-events: auto;
+    font-size: 11px; color: var(--muted);
+    background: rgba(11, 18, 34, 0.78);
+    border: 1px solid var(--border);
+    border-radius: 999px; padding: 6px 12px;
+  }
+  .nav-group {
+    pointer-events: auto; display: flex; gap: 6px;
+  }
+  .error-banner {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    background: rgba(127, 29, 29, 0.92); border: 1px solid #f87171;
+    color: #fee2e2; padding: 14px 18px; border-radius: 10px;
+    font-size: 13px; max-width: 460px; display: none;
+  }
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: 42vh 58vh; }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sb-header">
+      <div class="sb-top">
+        <div class="sb-title">SGR 3D 모델링 뷰어</div>
+        <a class="back-link" href="./index.html">← 게임으로</a>
+      </div>
+      <div class="sb-sub" id="catalogSummary">로딩 중...</div>
+    </div>
+    <div class="search-wrap">
+      <input id="searchInput" class="search-input" type="text" placeholder="모델명, 코드, 카테고리 검색..." />
+    </div>
+    <div class="cat-bar" id="catBar"></div>
+    <div class="model-list" id="modelList"></div>
+  </aside>
+
+  <main class="stage-area">
+    <canvas id="viewport"></canvas>
+
+    <div class="hud-top">
+      <div class="info-card">
+        <div class="info-cat" id="infoCat">-</div>
+        <div class="info-name" id="infoName">모델을 선택하세요</div>
+        <div class="info-desc" id="infoDesc">-</div>
+        <div class="info-stats" id="infoStats"></div>
+      </div>
+
+      <div class="toolbar">
+        <button class="tb-btn active" id="btnAutoRotate">자동 회전</button>
+        <button class="tb-btn active" id="btnAnim">애니메이션</button>
+        <button class="tb-btn" id="btnWire">와이어프레임</button>
+        <button class="tb-btn active" id="btnGrid">그리드</button>
+        <select class="tb-select" id="lightSelect" title="조명 프리셋">
+          <option value="tactical">전술 주간</option>
+          <option value="neon">네온 야간</option>
+          <option value="studio">스튜디오</option>
+        </select>
+        <button class="tb-btn" id="btnResetCam">카메라 리셋</button>
+        <button class="tb-btn gold" id="btnExportObj">OBJ 내보내기</button>
+      </div>
+    </div>
+
+    <div class="error-banner" id="errorBanner"></div>
+
+    <div class="hud-bottom">
+      <div class="hint-pill">좌클릭 드래그: 회전 · 휠: 확대/축소 · 우클릭 드래그: 이동 · ←/→: 이전/다음 모델</div>
+      <div class="nav-group">
+        <button class="tb-btn" id="btnPrev">← 이전</button>
+        <button class="tb-btn" id="btnNext">다음 →</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="./public/vendor/three.min.js"></script>
+<script src="./public/models3d_hq.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const errorBanner = document.getElementById('errorBanner');
+  function showError(msg) {
+    errorBanner.textContent = msg;
+    errorBanner.style.display = 'block';
+  }
+  function hideError() {
+    errorBanner.style.display = 'none';
+  }
+
+  if (!window.THREE || !window.SGR3D_HQ) {
+    showError('Three.js 또는 public/models3d_hq.js(window.SGR3D_HQ)를 불러오지 못했습니다. 프로젝트 루트에서 열어주세요.');
+    return;
+  }
+
+  const M = window.SGR3D_HQ;
+
+  const CATEGORIES = [
+    { id: 'all', label: '전체' },
+    { id: 'player', label: '플레이어' },
+    { id: 'enemy', label: '일반 적' },
+    { id: 'boss', label: '보스/파일런' },
+    { id: 'proj', label: '투사체/무기' },
+    { id: 'drone', label: '드론/설치물' },
+    { id: 'fx', label: '3D 이펙트' },
+    { id: 'env', label: '필드/환경' }
+  ];
+
+  const CATALOG = [
+    // 1. 플레이어 전차
+    { id: 'p_cannon', cat: 'player', name: 'SGR-01 뱅가드 (주포 모드)', code: "createSGR00Tank('cannon', 0)", desc: '기본 균형형 전차. 고폭 주포와 장갑 차체 구성.', build: () => M.createSGR00Tank('cannon', 0), anim: 'standard' },
+    { id: 'p_siege', cat: 'player', name: '전차 외형: 시즈 모드', code: "createSGR00Tank('siege', 0)", desc: '중장갑 포탑 및 유도 로켓 포드 장착 외형.', build: () => M.createSGR00Tank('siege', 0), anim: 'standard' },
+    { id: 'p_gatling', cat: 'player', name: '전차 외형: 개틀링 모드', code: "createSGR00Tank('gatling', 0)", desc: '동축 다연장 개틀링과 경량 고속 차체 외형.', build: () => M.createSGR00Tank('gatling', 0), anim: 'standard' },
+    { id: 'p_blade', cat: 'player', name: '전차 외형: 블레이드 모드', code: "createSGR00Tank('blade', 0)", desc: '전면 플라즈마 대검 마운트가 탑재된 근접형 외형.', build: () => M.createSGR00Tank('blade', 0), anim: 'standard' },
+    { id: 'p_command', cat: 'player', name: '전차 외형: 커맨더 모드', code: "createSGR00Tank('command', 0)", desc: '전술 레이더와 드론 관제 안테나가 탑재된 지휘형 외형.', build: () => M.createSGR00Tank('command', 0), anim: 'standard' },
+    { id: 'p_m1', cat: 'player', name: '마스터리: 기동 애프터버너', code: "createSGR00Tank('cannon', 1)", desc: '후면 부스터 노즐과 기동 강화 파츠 활성화 상태.', build: () => M.createSGR00Tank('cannon', 1), anim: 'standard' },
+    { id: 'p_m2', cat: 'player', name: '마스터리: 쌍포 오버드라이브', code: "createSGR00Tank('cannon', 2)", desc: '주포가 병렬 쌍포신으로 증설된 화력 각성 상태.', build: () => M.createSGR00Tank('cannon', 2), anim: 'standard' },
+    { id: 'p_m4', cat: 'player', name: '마스터리: 보조 개틀링 포탑', code: "createSGR00Tank('cannon', 4)", desc: '포탑 상단에 자동 회전 개틀링 터렛 장착 상태.', build: () => M.createSGR00Tank('cannon', 4), anim: 'standard' },
+    { id: 'p_m16', cat: 'player', name: '마스터리: 전술 지원 링', code: "createSGR00Tank('cannon', 16)", desc: '차체 주위에 회전하는 지원 오라 링 활성화 상태.', build: () => M.createSGR00Tank('cannon', 16), anim: 'standard' },
+    { id: 'p_m64', cat: 'player', name: '마스터리: 산성 코어 발광', code: "createSGR00Tank('cannon', 64)", desc: '차체 내부 코어와 장갑 틈새에 산성 에너지 발광.', build: () => M.createSGR00Tank('cannon', 64), anim: 'standard' },
+    { id: 'p_m87', cat: 'player', name: '풀 마스터리 / 골든 오라', code: "createSGR00Tank('cannon', 87)", desc: '모든 외형 파츠와 최종 황금 오라가 결합된 완성 형태.', build: () => M.createSGR00Tank('cannon', 87), anim: 'standard' },
+
+    // 2. 일반 적 13종
+    { id: 'e_scout', cat: 'enemy', name: '정찰 버기 (Scout Buggy)', code: "createEnemyOrBossModel('scout_buggy')", desc: '빠른 기동으로 접근하는 경량 4륜 정찰 차량.', build: () => M.createEnemyOrBossModel('scout_buggy', 0xf97316), anim: 'standard' },
+    { id: 'e_empire', cat: 'enemy', name: '제국 돌격전차 (Empire Tank)', code: "createEnemyOrBossModel('empire')", desc: '표준 제국군 궤도 주력전차.', build: () => M.createEnemyOrBossModel('empire', 0xef4444), anim: 'standard' },
+    { id: 'e_mortar', cat: 'enemy', name: '박격포 크롤러 (Mortar Crawler)', code: "createEnemyOrBossModel('mortar_crawler')", desc: '원거리 곡사 포격 장판을 투하하는 중형 크롤러.', build: () => M.createEnemyOrBossModel('mortar_crawler', 0xd97706), anim: 'standard' },
+    { id: 'e_shield', cat: 'enemy', name: '방패 중보병 (Shield Walker)', code: "createEnemyOrBossModel('shield_walker')", desc: '전면 에너지 실드를 전개하며 전진하는 중장갑 워커.', build: () => M.createEnemyOrBossModel('shield_walker', 0x3b82f6), anim: 'standard' },
+    { id: 'e_bomber', cat: 'enemy', name: '자폭 드론 (Bomber Drone)', code: "createEnemyOrBossModel('bomber_drone')", desc: '고속 돌진 후 자폭하는 공중 폭탄 드론.', build: () => M.createEnemyOrBossModel('bomber_drone', 0xf43f5e), anim: 'standard' },
+    { id: 'e_sniper', cat: 'enemy', name: '저격 레일전차 (Sniper Turret)', code: "createEnemyOrBossModel('sniper_turret')", desc: '장포신 레일건을 탑재한 원거리 정밀 저격 유닛.', build: () => M.createEnemyOrBossModel('sniper_turret', 0x06b6d4), anim: 'standard' },
+    { id: 'e_foundry', cat: 'enemy', name: '강철 화염차 (Foundry Juggernaut)', code: "createEnemyOrBossModel('foundry_juggernaut')", desc: '용광로 코어와 중장갑 불도저 전면부를 갖춘 돌격차.', build: () => M.createEnemyOrBossModel('foundry_juggernaut', 0xea580c), anim: 'standard' },
+    { id: 'e_emp', cat: 'enemy', name: 'EMP 교란차 (EMP Disruptor)', code: "createEnemyOrBossModel('emp_disruptor')", desc: '전자기 펄스 코일로 광역 감속/교란장을 펼치는 차량.', build: () => M.createEnemyOrBossModel('emp_disruptor', 0x38bdf8), anim: 'standard' },
+    { id: 'e_prism', cat: 'enemy', name: '프리즘 분열체 (Prism Drone)', code: "createEnemyOrBossModel('prism')", desc: '수정 코어와 회전 링으로 구성된 고에너지 부유체.', build: () => M.createEnemyOrBossModel('prism', 0xc084fc), anim: 'standard' },
+    { id: 'e_cryo', cat: 'enemy', name: '크라이오 위버 (Cryo Weaver)', code: "createEnemyOrBossModel('cryo_weaver')", desc: '빙결 크리스탈 날개를 펼친 냉기 탄막 유닛.', build: () => M.createEnemyOrBossModel('cryo_weaver', 0x67e8f9), anim: 'standard' },
+    { id: 'e_gravity', cat: 'enemy', name: '중력 특이점 (Gravity Orb)', code: "createEnemyOrBossModel('gravity_orb')", desc: '다중 궤도 링이 회전하며 인력을 발생시키는 특이점 구체.', build: () => M.createEnemyOrBossModel('gravity_orb', 0xa855f7), anim: 'standard' },
+    { id: 'e_healer', cat: 'enemy', name: '아르콘 수리위성 (Archon Healer)', code: "createEnemyOrBossModel('archon_healer')", desc: '주변 적을 치유하는 녹색 회복 링 탑재 위성체.', build: () => M.createEnemyOrBossModel('archon_healer', 0x4ade80), anim: 'standard' },
+    { id: 'e_void', cat: 'enemy', name: '공허 리퍼 (Void Reaper)', code: "createEnemyOrBossModel('void_reaper')", desc: '양날 공허 블레이드를 휘두르며 돌진하는 정예 유닛.', build: () => M.createEnemyOrBossModel('void_reaper', 0xe879f9), anim: 'standard' },
+
+    // 3. 보스 & 파일런 11종
+    { id: 'b_nemesis', cat: 'boss', name: '보스: 뱅가드 네메시스', code: "createEnemyOrBossModel('nemesis')", desc: '스테이지 1 최종 보스. 중장갑 쌍포 지휘 전차.', build: () => M.createEnemyOrBossModel('nemesis', 0xef4444), anim: 'standard' },
+    { id: 'b_sentinel', cat: 'boss', name: '보스: 제노 센티넬', code: "createEnemyOrBossModel('sentinel')", desc: '스테이지 2 최종 보스. 회전 실드와 다연장 에너지 코어.', build: () => M.createEnemyOrBossModel('sentinel', 0x22d3ee), anim: 'standard' },
+    { id: 'b_archon', cat: 'boss', name: '보스: 아르콘 프라임 (단독)', code: "createEnemyOrBossModel('archon')", desc: '스테이지 3 최종 보스. 다중 회전 고리와 초월 수정 코어.', build: () => M.createEnemyOrBossModel('archon', 0xc084fc), anim: 'standard' },
+    { id: 'b_archon_pylons', cat: 'boss', name: '보스: 아르콘 프라임 + 파일런 4기', code: 'createArchonBoss(true)', desc: '아르콘 프라임 본체와 궤도 방어 파일런 4기 풀 편성.', build: () => M.createArchonBoss(true), anim: 'standard' },
+    { id: 'b_dread', cat: 'boss', name: '중간 보스: 드레드노트', code: "createEnemyOrBossModel('boss_dreadnought')", desc: '초중장갑 다포탑 궤도 거신 전차.', build: () => M.createEnemyOrBossModel('boss_dreadnought', 0xdc2626), anim: 'standard' },
+    { id: 'b_artillery', cat: 'boss', name: '중간 보스: 포격요새', code: "createEnemyOrBossModel('boss_artillery')", desc: '초대형 대구경 곡사포와 탄약고를 탑재한 이동 요새.', build: () => M.createEnemyOrBossModel('boss_artillery', 0xf59e0b), anim: 'standard' },
+    { id: 'b_titan', cat: 'boss', name: '엘리트 보스: 블레이드 타이탄', code: "createEnemyOrBossModel('boss_blade_titan')", desc: '거대 플라즈마 대검과 중장갑 어깨를 지닌 근접 보스.', build: () => M.createEnemyOrBossModel('boss_blade_titan', 0xf43f5e), anim: 'standard' },
+    { id: 'b_carrier', cat: 'boss', name: '중간 보스: 폭격모함 캐리어', code: "createEnemyOrBossModel('boss_carrier')", desc: '드론 격납고와 비행갑판을 갖춘 공중 지휘 모함.', build: () => M.createEnemyOrBossModel('boss_carrier', 0x6366f1), anim: 'standard' },
+    { id: 'b_obelisk', cat: 'boss', name: '엘리트 보스: 오벨리스크', code: "createEnemyOrBossModel('boss_obelisk')", desc: '공중 부유 거석 탑과 에너지 집중 프리즘.', build: () => M.createEnemyOrBossModel('boss_obelisk', 0xa855f7), anim: 'standard' },
+    { id: 'b_leviathan', cat: 'boss', name: '엘리트 보스: 리바이어던', code: "createEnemyOrBossModel('boss_leviathan')", desc: '다절 장갑과 중화기 코어를 갖춘 심연 거수형 보스.', build: () => M.createEnemyOrBossModel('boss_leviathan', 0x10b981), anim: 'standard' },
+    { id: 'b_pylon', cat: 'boss', name: '프리즘 파일런 (Pylon)', code: "createEnemyOrBossModel('pylon')", desc: '보스 보호막을 유지하는 독립 수정 파일런.', build: () => M.createEnemyOrBossModel('pylon', 0xc084fc), anim: 'standard' },
+
+    // 4. 투사체 · 무기 16종
+    { id: 'w_shell_0', cat: 'proj', name: '고폭 포탄 (일반)', code: 'createShellProjectile(false)', desc: '황동 탄두와 추진 화염 꼬리를 갖춘 3D 포탄.', build: () => M.createShellProjectile(false), anim: 'spinSlow' },
+    { id: 'w_shell_1', cat: 'proj', name: '고폭 포탄 (각성)', code: 'createShellProjectile(true)', desc: '고열 플라즈마 외피와 대형 화염 꼬리가 강화된 각성 포탄.', build: () => M.createShellProjectile(true), anim: 'spinSlow' },
+    { id: 'w_mg_0', cat: 'proj', name: '기관총 예광탄 (일반)', code: "createBulletProjectile('mg', false)", desc: '고속 연사용 금속 탄자와 예광 트레일.', build: () => M.createBulletProjectile('mg', false), anim: 'spinSlow' },
+    { id: 'w_mg_1', cat: 'proj', name: '기관총 예광탄 (각성)', code: "createBulletProjectile('mg', true)", desc: '관통 에너지 코어가 추가된 각성 개틀링 탄환.', build: () => M.createBulletProjectile('mg', true), anim: 'spinSlow' },
+    { id: 'w_ally_0', cat: 'proj', name: '아군 드론탄 (일반)', code: "createBulletProjectile('ally', false)", desc: '아군 드론이 발사하는 시안 펄스 탄환.', build: () => M.createBulletProjectile('ally', false), anim: 'spinSlow' },
+    { id: 'w_ally_1', cat: 'proj', name: '아군 드론탄 (각성)', code: "createBulletProjectile('ally', true)", desc: '강화된 고출력 아군 드론 펄스 탄환.', build: () => M.createBulletProjectile('ally', true), anim: 'spinSlow' },
+    { id: 'w_mis_0', cat: 'proj', name: '유도 미사일 (일반)', code: 'createHomingMissile3D(false)', desc: '탄두, 안정익, 부스터 불꽃으로 구성된 3D 미사일.', build: () => M.createHomingMissile3D(false), anim: 'spinSlow' },
+    { id: 'w_mis_1', cat: 'proj', name: '유도 미사일 (각성)', code: 'createHomingMissile3D(true)', desc: '고폭 플라즈마 탄두와 확장 핀을 갖춘 각성 미사일.', build: () => M.createHomingMissile3D(true), anim: 'spinSlow' },
+    { id: 'w_rail_0', cat: 'proj', name: '레일 드릴 (일반)', code: 'createRailDrill3D(false)', desc: '적을 관통하는 나선 드릴형 전자기 레일 탄체.', build: () => M.createRailDrill3D(false), anim: 'spinFast' },
+    { id: 'w_rail_1', cat: 'proj', name: '레일 드릴 (각성)', code: 'createRailDrill3D(true)', desc: '초고압 에너지 링이 추가된 각성 레일 드릴.', build: () => M.createRailDrill3D(true), anim: 'spinFast' },
+    { id: 'w_boom_0', cat: 'proj', name: '자이로 부메랑 (일반)', code: 'createGyroBoomerang3D(false)', desc: '회전 날개와 중앙 코어를 갖춘 회귀형 부메랑.', build: () => M.createGyroBoomerang3D(false), anim: 'spinY' },
+    { id: 'w_boom_1', cat: 'proj', name: '자이로 부메랑 (각성)', code: 'createGyroBoomerang3D(true)', desc: '이중 에너지 칼날이 발광하는 각성 자이로 부메랑.', build: () => M.createGyroBoomerang3D(true), anim: 'spinY' },
+    { id: 'w_wave_0', cat: 'proj', name: '충격파 웨이브 (일반)', code: 'createWaveProjectile(false)', desc: '전방으로 확산되는 3D 초승달 충격파 아크.', build: () => M.createWaveProjectile(false), anim: 'bob' },
+    { id: 'w_wave_1', cat: 'proj', name: '충격파 웨이브 (각성)', code: 'createWaveProjectile(true)', desc: '다중 에너지 리본이 겹쳐진 각성 충격파.', build: () => M.createWaveProjectile(true), anim: 'bob' },
+    { id: 'w_eorb_0', cat: 'proj', name: '적 에너지 탄환 (일반)', code: 'createEnemyOrbProjectile(false)', desc: '고시인성 백색 코어와 진홍 외곽 링이 결합된 적 탄환.', build: () => M.createEnemyOrbProjectile(false), anim: 'standard' },
+    { id: 'w_eorb_1', cat: 'proj', name: '적 에너지 탄환 (보스/강화)', code: 'createEnemyOrbProjectile(true)', desc: '대형 스파이크 링과 발광 코어를 갖춘 강화 적 탄환.', build: () => M.createEnemyOrbProjectile(true), anim: 'standard' },
+
+    // 5. 드론 · 소환 · 설치물 6종
+    { id: 'd_recon', cat: 'drone', name: '아군 정찰 드론 (Recon)', code: "createAllyDrone('recon')", desc: '플레이어 주위를 선회하며 속사 지원하는 경량 드론.', build: () => M.createAllyDrone('recon'), anim: 'standard' },
+    { id: 'd_heavy', cat: 'drone', name: '아군 중화기 드론 (Heavy)', code: "createAllyDrone('heavy')", desc: '이중 포드와 강화 장갑을 갖춘 각성 지원 드론.', build: () => M.createAllyDrone('heavy'), anim: 'standard' },
+    { id: 'd_kami', cat: 'drone', name: '자폭 카미카제 드론', code: 'createKamikazeDrone()', desc: '적에게 고속 돌진하여 폭발하는 아군 자폭 드론.', build: () => M.createKamikazeDrone(), anim: 'standard' },
+    { id: 'd_mine', cat: 'drone', name: '전술 지뢰 (Tactical Mine)', code: 'createTacticalMine()', desc: '접근 감지 비콘이 점멸하는 3D 대전차 지뢰.', build: () => M.createTacticalMine(), anim: 'pulse' },
+    { id: 'd_saw_0', cat: 'drone', name: '궤도 회전톱 (일반)', code: 'createOrbitalSaw3D(false)', desc: '차체 주위를 공전하며 적을 베는 3D 톱날 디스크.', build: () => M.createOrbitalSaw3D(false), anim: 'spinY' },
+    { id: 'd_saw_1', cat: 'drone', name: '궤도 회전톱 (각성)', code: 'createOrbitalSaw3D(true)', desc: '플라즈마 톱니와 이중 에너지 링이 강화된 각성 궤도톱.', build: () => M.createOrbitalSaw3D(true), anim: 'spinY' },
+
+    // 6. 3D 이펙트 & 장판 20종
+    { id: 'fx_blade_0', cat: 'fx', name: '플라즈마 블레이드 아크 (일반)', code: 'createBladeArc3D(false, 1.05)', desc: '근접 참격 시 전개되는 3D 부채꼴 에너지 검기.', build: () => M.createBladeArc3D(false, 1.05), anim: 'bob' },
+    { id: 'fx_blade_1', cat: 'fx', name: '플라즈마 블레이드 아크 (각성)', code: 'createBladeArc3D(true, 1.05)', desc: '이중 플라즈마 파동과 고휘도 엣지가 추가된 각성 검기.', build: () => M.createBladeArc3D(true, 1.05), anim: 'bob' },
+    { id: 'fx_exp_fire', cat: 'fx', name: '3D 폭발: 화염 (fire)', code: "createExplosion3D('fire')", desc: '충격파 링, 화염구, 파편이 입체적으로 확산되는 폭발.', build: () => M.createExplosion3D('fire'), anim: 'explosion' },
+    { id: 'fx_exp_plasma', cat: 'fx', name: '3D 폭발: 플라즈마 (plasma)', code: "createExplosion3D('plasma')", desc: '시안 플라즈마 코어와 에너지 파동 폭발.', build: () => M.createExplosion3D('plasma'), anim: 'explosion' },
+    { id: 'fx_exp_crimson', cat: 'fx', name: '3D 폭발: 크림슨 (crimson)', code: "createExplosion3D('crimson')", desc: '적 격파 및 고폭탄 계열 진홍색 폭발.', build: () => M.createExplosion3D('crimson'), anim: 'explosion' },
+    { id: 'fx_exp_violet', cat: 'fx', name: '3D 폭발: 보라 (violet)', code: "createExplosion3D('violet')", desc: '프리즘/공허 계열 보라색 에너지 폭발.', build: () => M.createExplosion3D('violet'), anim: 'explosion' },
+    { id: 'fx_exp_acid', cat: 'fx', name: '3D 폭발: 산성 (acid)', code: "createExplosion3D('acid')", desc: '부식/독성 계열 형광 녹색 폭발.', build: () => M.createExplosion3D('acid'), anim: 'explosion' },
+    { id: 'fx_beam_0', cat: 'fx', name: '궤도 레이저 빔 (일반)', code: 'createOrbitalBeam3D(0xfacc15)', desc: '하늘에서 수직 낙하하는 황금빛 궤도 타격 빔.', build: () => M.createOrbitalBeam3D(0xfacc15), anim: 'spinY' },
+    { id: 'fx_beam_1', cat: 'fx', name: '궤도 레이저 빔 (각성)', code: 'createOrbitalBeam3D(0xe879f9)', desc: '자주빛 초고출력 궤도 소멸 빔.', build: () => M.createOrbitalBeam3D(0xe879f9), anim: 'spinY' },
+    { id: 'fx_molo_0', cat: 'fx', name: '화염병 장판 (일반)', code: 'createMolotovZone3D(false)', desc: '일렁이는 3D 불꽃 혀와 용암 바닥이 결합된 화염 지대.', build: () => M.createMolotovZone3D(false), anim: 'molotov' },
+    { id: 'fx_molo_1', cat: 'fx', name: '화염병 장판 (각성)', code: 'createMolotovZone3D(true)', desc: '청백색 고온 플라즈마 불길이 치솟는 각성 화염 지대.', build: () => M.createMolotovZone3D(true), anim: 'molotov' },
+    { id: 'fx_ff_0', cat: 'fx', name: '에너지 포스필드 (일반)', code: 'createForcefield3D(false)', desc: '차체 주변을 감싸는 육각/파동 보호막 돔.', build: () => M.createForcefield3D(false), anim: 'pulse' },
+    { id: 'fx_ff_1', cat: 'fx', name: '에너지 포스필드 (각성)', code: 'createForcefield3D(true)', desc: '강화된 이중 오라와 고출력 반사막이 적용된 각성 포스필드.', build: () => M.createForcefield3D(true), anim: 'pulse' },
+    { id: 'fx_bolt_0', cat: 'fx', name: '연쇄 번개 볼트 (일반)', code: 'createLightningBolt3D(false)', desc: '지그재그 3D 전격 아크와 발광 코어.', build: () => M.createLightningBolt3D(false), anim: 'pulse' },
+    { id: 'fx_bolt_1', cat: 'fx', name: '연쇄 번개 볼트 (각성)', code: 'createLightningBolt3D(true)', desc: '고압 이중 전격 가지가 뻗는 각성 체인 라이트닝.', build: () => M.createLightningBolt3D(true), anim: 'pulse' },
+    { id: 'fx_ez_mortar', cat: 'fx', name: '적 장판: 박격포 예고 (mortar)', code: "createEnemyZone3D(0xf43f5e, 'mortar')", desc: '적 포격 낙하 지점을 표시하는 3D 경고 링.', build: () => M.createEnemyZone3D(0xf43f5e, 'mortar'), anim: 'spinY' },
+    { id: 'fx_ez_emp', cat: 'fx', name: '적 장판: EMP 교란 (emp)', code: "createEnemyZone3D(0x38bdf8, 'emp')", desc: '전자기 교란 범위를 표시하는 시안 펄스 장판.', build: () => M.createEnemyZone3D(0x38bdf8, 'emp'), anim: 'spinY' },
+    { id: 'fx_ez_grav', cat: 'fx', name: '적 장판: 중력장 (gravity)', code: "createEnemyZone3D(0xa855f7, 'gravity')", desc: '플레이어를 끌어당기는 보라색 중력 와류 장판.', build: () => M.createEnemyZone3D(0xa855f7, 'gravity'), anim: 'spinY' },
+    { id: 'fx_ez_heal', cat: 'fx', name: '적 장판: 아르콘 회복 (heal)', code: "createEnemyZone3D(0x4ade80, 'heal')", desc: '적 유닛을 지속 치유하는 녹색 회복 오라 장판.', build: () => M.createEnemyZone3D(0x4ade80, 'heal'), anim: 'spinY' },
+    { id: 'fx_tread', cat: 'fx', name: '전차 궤도 자국 (Tread Mark)', code: 'createTreadMark3D()', desc: '지면에 남는 입체 무한궤도 타이어 자국.', build: () => M.createTreadMark3D(), anim: 'none' },
+
+    // 7. 필드 구조물 · 환경 · 픽업 17종
+    { id: 'env_bridge', cat: 'env', name: '전술 교량 (Bridge 3D)', code: 'createBridge3D()', desc: '하천을 가로지르는 철골 트러스, 난간, 교각 포함 대형 교량.', build: () => M.createBridge3D(), anim: 'none' },
+    { id: 'env_chest_0', cat: 'env', name: '보급 상자 (일반)', code: 'createChest3D(false)', desc: '필드에 드롭되는 전술 보급 상자.', build: () => M.createChest3D(false), anim: 'bob' },
+    { id: 'env_chest_1', cat: 'env', name: '보급 상자 (황금/에픽)', code: 'createChest3D(true)', desc: '보스 처치 시 등장하는 황금 발광 보급 상자.', build: () => M.createChest3D(true), anim: 'bob' },
+    { id: 'env_poi_sup', cat: 'env', name: '필드 거점: 회복 보급 포드', code: "createPoi3D('supply')", desc: '접근 시 체력을 회복시켜주는 녹색 보급 거점.', build: () => M.createPoi3D('supply'), anim: 'poi' },
+    { id: 'env_poi_rad', cat: 'env', name: '필드 거점: 자석 레이더 비콘', code: "createPoi3D('radar')", desc: '접근 시 필드 전체 에너지 코어를 수집하는 파란 레이더 거점.', build: () => M.createPoi3D('radar'), anim: 'poi' },
+    { id: 'env_xp_0', cat: 'env', name: '경험치 에너지 코어 (일반)', code: 'createXpCore(false)', desc: '적 처치 시 드롭되는 육면 결정 경험치 코어.', build: () => M.createXpCore(false), anim: 'spinY' },
+    { id: 'env_xp_1', cat: 'env', name: '경험치 에너지 코어 (대형)', code: 'createXpCore(true)', desc: '엘리트/보스 처치 시 드롭되는 고농축 대형 코어.', build: () => M.createXpCore(true), anim: 'spinY' },
+    { id: 'env_rock', cat: 'env', name: '환경: 암석 지형 (rock)', code: "createEnvObject('rock')", desc: '황무지/전장 필드용 다면체 암석 장애물.', build: () => M.createEnvObject('rock'), anim: 'none' },
+    { id: 'env_crate', cat: 'env', name: '환경: 군수 상자 (crate)', code: "createEnvObject('crate')", desc: '보강 프레임이 들어간 군용 화물 컨테이너.', build: () => M.createEnvObject('crate'), anim: 'none' },
+    { id: 'env_czech', cat: 'env', name: '환경: 대전차 장애물 (czech)', code: "createEnvObject('czech')", desc: '교차 철골로 제작된 체코 고슴도치 장애물.', build: () => M.createEnvObject('czech'), anim: 'none' },
+    { id: 'env_bunker', cat: 'env', name: '환경: 강화 벙커 (bunker)', code: "createEnvObject('bunker')", desc: '콘크리트 방벽과 총안구가 있는 방어 벙커.', build: () => M.createEnvObject('bunker'), anim: 'none' },
+    { id: 'env_silo', cat: 'env', name: '환경: 연료/미사일 사일로 (silo)', code: "createEnvObject('silo')", desc: '원통형 저장고와 파이프 구조물.', build: () => M.createEnvObject('silo'), anim: 'none' },
+    { id: 'env_ruin', cat: 'env', name: '환경: 폐허 기둥 (ruin)', code: "createEnvObject('ruin')", desc: '파괴된 도시 구역의 잔해 기둥.', build: () => M.createEnvObject('ruin'), anim: 'none' },
+    { id: 'env_foundry', cat: 'env', name: '환경: 주조 용광로 (foundry)', code: "createEnvObject('foundry')", desc: '스테이지 2 강철 주조소용 고열 용광로 구조물.', build: () => M.createEnvObject('foundry'), anim: 'none' },
+    { id: 'env_monolith', cat: 'env', name: '환경: 모놀리스 (monolith)', code: "createEnvObject('monolith')", desc: '스테이지 3 공허 성채용 암흑 거석 기둥.', build: () => M.createEnvObject('monolith'), anim: 'none' },
+    { id: 'env_spire', cat: 'env', name: '환경: 수정 첨탑 (spire)', code: "createEnvObject('spire')", desc: '발광 크리스탈이 솟아오른 외계 첨탑.', build: () => M.createEnvObject('spire'), anim: 'none' },
+    { id: 'env_conduit', cat: 'env', name: '환경: 에너지 도관 (conduit)', code: "createEnvObject('conduit')", desc: '에너지가 흐르는 코일형 전술 중계 도관.', build: () => M.createEnvObject('conduit'), anim: 'none' }
+  ];
+
+  document.getElementById('catalogSummary').textContent =
+    '총 ' + CATALOG.length + '종 · public/models3d_hq.js 실시간 로드';
+
+  // Three.js Scene Setup
+  const canvas = document.getElementById('viewport');
+  const stageArea = canvas.parentElement;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  if ('outputEncoding' in renderer && THREE.sRGBEncoding) {
+    renderer.outputEncoding = THREE.sRGBEncoding;
+  }
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 4000);
+
+  // Lights
+  const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.9);
+  scene.add(hemiLight);
+
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+  keyLight.position.set(14, 24, 16);
+  keyLight.castShadow = true;
+  scene.add(keyLight);
+
+  const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.75);
+  rimLight.position.set(-16, 10, -14);
+  scene.add(rimLight);
+
+  const fillLight = new THREE.PointLight(0xf59e0b, 0.45, 200);
+  fillLight.position.set(0, 8, -12);
+  scene.add(fillLight);
+
+  // Helpers (Grid + Floor shadow catcher)
+  const gridGroup = new THREE.Group();
+  const gridHelper = new THREE.GridHelper(60, 30, 0x38bdf8, 0x1e293b);
+  gridHelper.material.opacity = 0.45;
+  gridHelper.material.transparent = true;
+  gridGroup.add(gridHelper);
+  scene.add(gridGroup);
+
+  const modelRoot = new THREE.Group();
+  scene.add(modelRoot);
+
+  // Camera Orbit State
+  const orbit = {
+    yaw: Math.PI * 0.25,
+    pitch: 0.46,
+    dist: 10,
+    minDist: 1.5,
+    maxDist: 1200,
+    target: new THREE.Vector3(0, 1, 0),
+    defaultDist: 10,
+    defaultTarget: new THREE.Vector3(0, 1, 0),
+    dragging: false,
+    panning: false,
+    lastX: 0,
+    lastY: 0
+  };
+
+  let autoRotate = true;
+  let playAnim = true;
+  let wireframeOn = false;
+  let gridVisible = true;
+  let currentCat = 'all';
+  let searchQuery = '';
+  let filteredList = CATALOG.slice();
+  let currentItem = null;
+  let currentObj = null;
+  let wireSavedStates = new Map();
+
+  function updateCamera() {
+    const cp = Math.cos(orbit.pitch);
+    camera.position.set(
+      orbit.target.x + Math.sin(orbit.yaw) * cp * orbit.dist,
+      orbit.target.y + Math.sin(orbit.pitch) * orbit.dist,
+      orbit.target.z + Math.cos(orbit.yaw) * cp * orbit.dist
+    );
+    camera.lookAt(orbit.target);
+  }
+
+  function resize() {
+    const w = stageArea.clientWidth || 1;
+    const h = stageArea.clientHeight || 1;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Pointer Controls
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    orbit.lastX = e.clientX;
+    orbit.lastY = e.clientY;
+    if (e.button === 2 || e.shiftKey) {
+      orbit.panning = true;
+    } else {
+      orbit.dragging = true;
+    }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!orbit.dragging && !orbit.panning) return;
+    const dx = e.clientX - orbit.lastX;
+    const dy = e.clientY - orbit.lastY;
+    orbit.lastX = e.clientX;
+    orbit.lastY = e.clientY;
+    if (orbit.dragging) {
+      orbit.yaw -= dx * 0.0085;
+      orbit.pitch = Math.max(-1.35, Math.min(1.45, orbit.pitch + dy * 0.0075));
+    } else if (orbit.panning) {
+      const scale = orbit.dist * 0.0018;
+      const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
+      const up = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+      orbit.target.addScaledVector(right, -dx * scale);
+      orbit.target.addScaledVector(up, dy * scale);
+    }
+    updateCamera();
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    orbit.dragging = false;
+    orbit.panning = false;
+    try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+  });
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = e.deltaY > 0 ? 1.12 : 0.89;
+    orbit.dist = Math.max(orbit.minDist, Math.min(orbit.maxDist, orbit.dist * factor));
+    updateCamera();
+  }, { passive: false });
+
+  // Wireframe helper (safe for shared MATS)
+  function restoreWireframe() {
+    wireSavedStates.forEach((orig, mat) => {
+      if (mat && 'wireframe' in mat) mat.wireframe = orig;
+    });
+    wireSavedStates.clear();
+  }
+  function applyWireframe(obj, enabled) {
+    restoreWireframe();
+    if (!obj || !enabled) return;
+    obj.traverse((child) => {
+      if (!child.isMesh || !child.material) return;
+      const mats = Array.isArray(child.material) ? child.material : [child.material];
+      mats.forEach((m) => {
+        if (m && 'wireframe' in m) {
+          if (!wireSavedStates.has(m)) wireSavedStates.set(m, !!m.wireframe);
+          m.wireframe = true;
+        }
+      });
+    });
+  }
+
+  function computeMeshStats(obj) {
+    let meshes = 0, tris = 0, verts = 0;
+    obj.traverse((child) => {
+      if (!child.isMesh || !child.geometry) return;
+      meshes++;
+      const g = child.geometry;
+      const pos = g.attributes && g.attributes.position;
+      if (pos) verts += pos.count;
+      if (g.index) {
+        tris += Math.round(g.index.count / 3);
+      } else if (pos) {
+        tris += Math.round(pos.count / 3);
+      }
+    });
+    return { meshes, tris, verts };
+  }
+
+  function fitCameraToObject(obj) {
+    obj.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(obj);
+    const size = new THREE.Vector3();
+    const center = new THREE.Vector3();
+    box.getSize(size);
+    box.getCenter(center);
+
+    const maxDim = Math.max(size.x, size.y, size.z, 0.8);
+    const sphere = new THREE.Sphere();
+    box.getBoundingSphere(sphere);
+    const radius = Math.max(sphere.radius, 0.5);
+
+    const fovRad = (camera.fov * Math.PI) / 180;
+    const idealDist = Math.max((radius / Math.sin(fovRad / 2)) * 1.28, 2.6);
+
+    orbit.target.copy(center);
+    orbit.defaultTarget.copy(center);
+    orbit.dist = idealDist;
+    orbit.defaultDist = idealDist;
+    orbit.minDist = Math.max(0.5, radius * 0.35);
+    orbit.maxDist = Math.max(60, radius * 16);
+    orbit.yaw = Math.PI * 0.24;
+    orbit.pitch = 0.44;
+
+    // Scale grid nicely relative to model footprint
+    const gridScale = Math.max(0.15, Math.min(10, maxDim / 14));
+    gridGroup.scale.set(gridScale, 1, gridScale);
+    gridGroup.position.set(center.x, isFinite(box.min.y) ? Math.min(0, box.min.y) : 0, center.z);
+
+    camera.near = Math.max(0.05, idealDist * 0.005);
+    camera.far = Math.max(1200, idealDist * 25);
+    camera.updateProjectionMatrix();
+    updateCamera();
+
+    return { size };
+  }
+
+  function selectModel(item) {
+    hideError();
+    restoreWireframe();
+    while (modelRoot.children.length > 0) {
+      modelRoot.remove(modelRoot.children[0]);
+    }
+    currentItem = item;
+    currentObj = null;
+
+    try {
+      const obj = item.build();
+      if (!obj) throw new Error('빌더가 빈 객체를 반환했습니다.');
+      currentObj = obj;
+      modelRoot.add(obj);
+      const { size } = fitCameraToObject(obj);
+      if (wireframeOn) applyWireframe(obj, true);
+
+      const stats = computeMeshStats(obj);
+      const catLabel = (CATEGORIES.find((c) => c.id === item.cat) || {}).label || item.cat;
+      document.getElementById('infoCat').textContent = catLabel + ' · ' + item.code;
+      document.getElementById('infoName').textContent = item.name;
+      document.getElementById('infoDesc').textContent = item.desc;
+      document.getElementById('infoStats').innerHTML =
+        '<span>메시 <b>' + stats.meshes + '</b></span>' +
+        '<span>삼각형 <b>' + stats.tris.toLocaleString() + '</b></span>' +
+        '<span>버텍스 <b>' + stats.verts.toLocaleString() + '</b></span>' +
+        '<span>크기 <b>' + size.x.toFixed(1) + ' × ' + size.y.toFixed(1) + ' × ' + size.z.toFixed(1) + '</b></span>';
+    } catch (err) {
+      showError('모델 생성 오류 (' + item.name + '): ' + (err && err.message ? err.message : String(err)));
+    }
+
+    document.querySelectorAll('.model-item').forEach((el) => {
+      el.classList.toggle('active', el.dataset.id === item.id);
+    });
+  }
+
+  // Lighting Presets
+  function setLighting(preset) {
+    if (preset === 'neon') {
+      hemiLight.color.setHex(0x6366f1);
+      hemiLight.groundColor.setHex(0x090d1a);
+      hemiLight.intensity = 0.75;
+      keyLight.color.setHex(0xe0f2fe);
+      keyLight.intensity = 1.15;
+      rimLight.color.setHex(0xe879f9);
+      rimLight.intensity = 1.2;
+      fillLight.color.setHex(0x22d3ee);
+      fillLight.intensity = 0.9;
+      stageArea.style.background = 'radial-gradient(circle at 50% 42%, #1b1138 0%, #050712 80%)';
+    } else if (preset === 'studio') {
+      hemiLight.color.setHex(0xffffff);
+      hemiLight.groundColor.setHex(0x475569);
+      hemiLight.intensity = 1.25;
+      keyLight.color.setHex(0xffffff);
+      keyLight.intensity = 1.45;
+      rimLight.color.setHex(0xf8fafc);
+      rimLight.intensity = 0.7;
+      fillLight.color.setHex(0xffffff);
+      fillLight.intensity = 0.5;
+      stageArea.style.background = 'radial-gradient(circle at 50% 42%, #2b384e 0%, #111827 80%)';
+    } else {
+      hemiLight.color.setHex(0xdbeafe);
+      hemiLight.groundColor.setHex(0x1e293b);
+      hemiLight.intensity = 0.95;
+      keyLight.color.setHex(0xffffff);
+      keyLight.intensity = 1.35;
+      rimLight.color.setHex(0x38bdf8);
+      rimLight.intensity = 0.75;
+      fillLight.color.setHex(0xf59e0b);
+      fillLight.intensity = 0.45;
+      stageArea.style.background = 'radial-gradient(circle at 50% 42%, #172542 0%, #070b14 78%)';
+    }
+  }
+
+  // Sidebar Rendering
+  const catBar = document.getElementById('catBar');
+  const modelListEl = document.getElementById('modelList');
+  const searchInput = document.getElementById('searchInput');
+
+  function renderCategories() {
+    catBar.innerHTML = '';
+    CATEGORIES.forEach((c) => {
+      const count = c.id === 'all' ? CATALOG.length : CATALOG.filter((x) => x.cat === c.id).length;
+      const btn = document.createElement('button');
+      btn.className = 'cat-btn' + (currentCat === c.id ? ' active' : '');
+      btn.textContent = c.label + ' (' + count + ')';
+      btn.addEventListener('click', () => {
+        currentCat = c.id;
+        renderCategories();
+        renderList();
+      });
+      catBar.appendChild(btn);
+    });
+  }
+
+  function renderList() {
+    const q = searchQuery.trim().toLowerCase();
+    filteredList = CATALOG.filter((item) => {
+      if (currentCat !== 'all' && item.cat !== currentCat) return false;
+      if (!q) return true;
+      return (
+        item.name.toLowerCase().includes(q) ||
+        item.code.toLowerCase().includes(q) ||
+        item.desc.toLowerCase().includes(q)
+      );
+    });
+
+    modelListEl.innerHTML = '';
+    if (filteredList.length === 0) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'padding:18px 8px;color:#94a3b8;font-size:12px;text-align:center;';
+      empty.textContent = '검색 결과가 없습니다.';
+      modelListEl.appendChild(empty);
+      return;
+    }
+
+    let lastCat = null;
+    filteredList.forEach((item) => {
+      if (currentCat === 'all' && item.cat !== lastCat) {
+        lastCat = item.cat;
+        const lbl = document.createElement('div');
+        lbl.className = 'group-label';
+        lbl.textContent = (CATEGORIES.find((c) => c.id === item.cat) || {}).label || item.cat;
+        modelListEl.appendChild(lbl);
+      }
+      const btn = document.createElement('button');
+      btn.className = 'model-item' + (currentItem && currentItem.id === item.id ? ' active' : '');
+      btn.dataset.id = item.id;
+      btn.innerHTML =
+        '<span class="mi-name">' + item.name + '</span>' +
+        '<span class="mi-meta"><span>' + item.code + '</span></span>';
+      btn.addEventListener('click', () => selectModel(item));
+      modelListEl.appendChild(btn);
+    });
+  }
+
+  searchInput.addEventListener('input', () => {
+    searchQuery = searchInput.value;
+    renderList();
+  });
+
+  // Toolbar Bindings
+  const btnAutoRotate = document.getElementById('btnAutoRotate');
+  const btnAnim = document.getElementById('btnAnim');
+  const btnWire = document.getElementById('btnWire');
+  const btnGrid = document.getElementById('btnGrid');
+  const lightSelect = document.getElementById('lightSelect');
+  const btnResetCam = document.getElementById('btnResetCam');
+  const btnExportObj = document.getElementById('btnExportObj');
+
+  btnAutoRotate.addEventListener('click', () => {
+    autoRotate = !autoRotate;
+    btnAutoRotate.classList.toggle('active', autoRotate);
+  });
+  btnAnim.addEventListener('click', () => {
+    playAnim = !playAnim;
+    btnAnim.classList.toggle('active', playAnim);
+  });
+  btnWire.addEventListener('click', () => {
+    wireframeOn = !wireframeOn;
+    btnWire.classList.toggle('active', wireframeOn);
+    applyWireframe(currentObj, wireframeOn);
+  });
+  btnGrid.addEventListener('click', () => {
+    gridVisible = !gridVisible;
+    gridGroup.visible = gridVisible;
+    btnGrid.classList.toggle('active', gridVisible);
+  });
+  lightSelect.addEventListener('change', () => setLighting(lightSelect.value));
+  btnResetCam.addEventListener('click', () => {
+    orbit.target.copy(orbit.defaultTarget);
+    orbit.dist = orbit.defaultDist;
+    orbit.yaw = Math.PI * 0.24;
+    orbit.pitch = 0.44;
+    updateCamera();
+  });
+  btnExportObj.addEventListener('click', () => {
+    if (!currentObj || !currentItem) return;
+    try {
+      const wasWire = wireframeOn;
+      if (wasWire) restoreWireframe();
+      const objText = M.exportGroupToOBJ(currentObj, currentItem.id);
+      if (wasWire) applyWireframe(currentObj, true);
+      const blob = new Blob([objText], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = currentItem.id + '.obj';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      showError('OBJ 내보내기 실패: ' + (err && err.message ? err.message : String(err)));
+    }
+  });
+
+  function stepModel(delta) {
+    if (!filteredList.length) return;
+    const idx = filteredList.findIndex((x) => currentItem && x.id === currentItem.id);
+    const nextIdx = (idx < 0 ? 0 : idx + delta + filteredList.length) % filteredList.length;
+    selectModel(filteredList[nextIdx]);
+    const activeEl = modelListEl.querySelector('.model-item.active');
+    if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
+  }
+  document.getElementById('btnPrev').addEventListener('click', () => stepModel(-1));
+  document.getElementById('btnNext').addEventListener('click', () => stepModel(1));
+  window.addEventListener('keydown', (e) => {
+    if (document.activeElement === searchInput) return;
+    if (e.key === 'ArrowLeft') stepModel(-1);
+    else if (e.key === 'ArrowRight') stepModel(1);
+  });
+
+  // Main Animation Loop
+  let lastTs = performance.now();
+  let elapsed = 0;
+
+  function tick(now) {
+    requestAnimationFrame(tick);
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+    elapsed += dt;
+
+    if (autoRotate && !orbit.dragging && !orbit.panning) {
+      orbit.yaw += dt * 0.42;
+      updateCamera();
+    }
+
+    if (playAnim && currentObj && currentItem) {
+      const a = currentItem.anim;
+      if (a === 'standard' && typeof M.animateModel === 'function') {
+        M.animateModel(currentObj, elapsed, dt);
+      } else if (a === 'explosion' && typeof M.animateExplosion3D === 'function') {
+        const prog = (elapsed * 0.72) % 1.0;
+        M.animateExplosion3D(currentObj, prog);
+      } else if (a === 'molotov') {
+        const ud = currentObj.userData || {};
+        if (Array.isArray(ud.tongues)) {
+          ud.tongues.forEach((t, i) => {
+            const s = 0.75 + Math.sin(elapsed * 8.5 + i * 1.4) * 0.35;
+            t.scale.y = Math.max(0.35, s);
+          });
+        }
+        currentObj.rotation.y += dt * 0.25;
+      } else if (a === 'poi') {
+        const ud = currentObj.userData || {};
+        if (ud.radar) ud.radar.rotation.y += dt * 2.2;
+        if (ud.ring) ud.ring.rotation.z += dt * 1.1;
+        if (ud.core) ud.core.position.y = (ud.baseCoreY || ud.core.position.y) + Math.sin(elapsed * 3.0) * 0.04;
+      } else if (a === 'spinY') {
+        currentObj.rotation.y += dt * 2.1;
+      } else if (a === 'spinFast') {
+        currentObj.rotation.z += dt * 7.5;
+      } else if (a === 'spinSlow') {
+        currentObj.rotation.z += dt * 1.8;
+      } else if (a === 'bob') {
+        currentObj.position.y = Math.sin(elapsed * 2.6) * 0.16;
+      } else if (a === 'pulse') {
+        const s = 1 + Math.sin(elapsed * 4.0) * 0.06;
+        currentObj.scale.set(s, s, s);
+      }
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  renderCategories();
+  renderList();
+  setLighting('tactical');
+  if (CATALOG.length > 0) selectModel(CATALOG[0]);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

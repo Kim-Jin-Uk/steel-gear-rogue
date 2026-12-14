@@ -5,11 +5,13 @@
 
   // Equipment Grades ONLY (Traits have NO rarity tiers)
   const EQ_GRADES = [
-    { id: 'common',    idx: 0, label: '일반', color: '#94a3b8', bg: 'rgba(148,163,184,0.16)', border: '#64748b', mult: 1.00 },
-    { id: 'good',      idx: 1, label: '고급', color: '#4ade80', bg: 'rgba(74,222,128,0.16)',  border: '#16a34a', mult: 1.35 },
-    { id: 'rare',      idx: 2, label: '희귀', color: '#38bdf8', bg: 'rgba(56,189,248,0.18)',  border: '#0284c7', mult: 1.75 },
-    { id: 'epic',      idx: 3, label: '에픽', color: '#c084fc', bg: 'rgba(192,132,252,0.18)', border: '#9333ea', mult: 2.30 },
-    { id: 'legendary', idx: 4, label: '전설', color: '#fbbf24', bg: 'rgba(251,191,36,0.22)',  border: '#d97706', mult: 3.00 }
+    { id: 'common',    idx: 0, label: '일반',    short: 'C',   color: '#94a3b8', bg: 'rgba(148,163,184,0.16)', border: '#64748b', mult: 1.00 },
+    { id: 'good',      idx: 1, label: '고급',    short: 'B',   color: '#4ade80', bg: 'rgba(74,222,128,0.16)',  border: '#16a34a', mult: 1.35 },
+    { id: 'rare',      idx: 2, label: '희귀',    short: 'A',   color: '#38bdf8', bg: 'rgba(56,189,248,0.18)',  border: '#0284c7', mult: 1.75 },
+    { id: 'epic',      idx: 3, label: '에픽 S',  short: 'S',   color: '#c084fc', bg: 'rgba(192,132,252,0.20)', border: '#9333ea', mult: 2.30 },
+    { id: 'legendary', idx: 4, label: '전설 S+', short: 'S+',  color: '#fbbf24', bg: 'rgba(251,191,36,0.24)',  border: '#d97706', mult: 3.10, sPlus: true },
+    { id: 'mythic',    idx: 5, label: '신화 UR', short: 'UR',  color: '#fb7185', bg: 'rgba(244,63,94,0.22)',   border: '#e11d48', mult: 4.10 },
+    { id: 'transcend', idx: 6, label: '초월 UR+',short: 'UR+', color: '#f0abfc', bg: 'rgba(232,121,249,0.26)', border: '#d946ef', mult: 5.40, sPlus: true }
   ];
 
   const SVGS = {
