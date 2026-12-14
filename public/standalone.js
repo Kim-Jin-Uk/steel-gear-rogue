@@ -201,107 +201,295 @@
   // ===========================================================================
   // 3. Chassis, Stages & Survivor.io-Style Equipment System
   // ===========================================================================
-  // 캐릭터 로스터 (기본 + 에픽 캐릭터 BM)
+  // 캐릭터 로스터 (기본 초록/검정 + 에픽 샤크탱크 흑색/남색 스킨 · 파츠 및 각성 외형 연동)
   const CHASSIS = [
     {
       id: 'vanguard', name: 'SGR-01 뱅가드', grade: '기본', mode: 'cannon', icon: 'cannon',
       startAtk: 'he_cannon', hp: 165, atk: 24, spd: 182, priceCrystals: 0,
-      desc: '고폭 주포 특화 균형형 주력 전차',
-      perks: ['기본 지급 캐릭터 · 모든 무기 파츠 호환']
+      desc: '밀리터리 초록·검정 정식 도색이 적용된 균형형 주력 전차 (각성 시 복합 반응장갑·오버드라이브 외형 변형)',
+      perks: ['🎨 메인 컬러: 밀리터리 그린 & 매트 블랙 · 각성 시 에메랄드/골드 외형 개조']
     },
     {
       id: 'shark', name: '🦈 샤크탱크', grade: '에픽', mode: 'cannon', icon: 'shark',
       startAtk: 'he_cannon', hp: 185, atk: 26, spd: 190, priceCrystals: 1800,
       riverSpdBonus: 0.50, aoeBonus: 0.30, magnetBonus: 0.30,
-      desc: '상어 아가미 하이드로 제트와 대형 포탑을 갖춘 수륙양용 에픽 돌격 전차',
-      perks: ['🌊 강물 도하시 이동속도 감소율 상쇄 + 50%', '💥 모든 폭발 범위 + 30%', '🧲 수집 범위 + 30%']
+      desc: '밀리터리 흑색·남색 스텔스 장갑과 전면 상어 이빨 헤드, 전용 V-클로우 궤도를 갖춘 에픽 수륙양용 돌격 전차',
+      perks: [
+        '🌊 강물 도하시 이동속도 감소율 상쇄 + 50%',
+        '💥 모든 폭발 범위 + 30% · 🧲 수집 범위 + 30%',
+        '🎨 전용 흑색·남색 스킨 연동 (일반/각성 무기 파츠 외형 & V-클로우 궤도 자국)'
+      ]
     }
   ];
 
-  // 13 Stage-Progressive Enemy Archetypes with Unique Gimmicks
+  // 24 Stage-Progressive Enemy Archetypes (S1~S10 Earth/Rift + S11~S20 Alien War)
   const ENEMY_TYPES = {
-    scout_buggy:        { id: 'scout_buggy',        name: '정찰 버기',     model: 'scout_buggy',        hpM: 0.72, spdM: 1.38, dmgM: 0.85, r: 12, scale: 6.2, gimmick: 'charge',   desc: '고속 돌진 기습' },
-    empire:             { id: 'empire',             name: '제국 돌격전차', model: 'empire',             hpM: 1.00, spdM: 1.00, dmgM: 1.00, r: 14, scale: 6.8, gimmick: 'standard', desc: '균형형 화력 돌격' },
-    mortar_crawler:     { id: 'mortar_crawler',     name: '박격포 크롤러', model: 'mortar_crawler',     hpM: 0.92, spdM: 0.74, dmgM: 1.15, r: 15, scale: 7.2, gimmick: 'mortar',   desc: '원거리 곡사포 장판' },
-    shield_walker:      { id: 'shield_walker',      name: '방패 중보병',   model: 'shield_walker',      hpM: 1.55, spdM: 0.72, dmgM: 1.05, r: 16, scale: 7.5, gimmick: 'shield',   desc: '전면 방패 피해경감 45%' },
-    bomber_drone:       { id: 'bomber_drone',       name: '자폭 드론',     model: 'bomber_drone',       hpM: 0.65, spdM: 1.34, dmgM: 1.45, r: 13, scale: 6.4, gimmick: 'kamikaze', desc: '근접 시 자폭 폭발' },
-    sniper_turret:      { id: 'sniper_turret',      name: '저격 레일전차', model: 'sniper_turret',      hpM: 0.86, spdM: 0.80, dmgM: 1.35, r: 14, scale: 6.9, gimmick: 'sniper',   desc: '장거리 고속 저격' },
-    foundry_juggernaut: { id: 'foundry_juggernaut', name: '강철 화염차',   model: 'foundry_juggernaut', hpM: 1.48, spdM: 0.84, dmgM: 1.15, r: 16, scale: 7.6, gimmick: 'flame',    desc: '근중거리 3발 화염 방사' },
-    emp_disruptor:      { id: 'emp_disruptor',      name: 'EMP 교란차',    model: 'emp_disruptor',      hpM: 1.12, spdM: 0.88, dmgM: 0.95, r: 15, scale: 7.1, gimmick: 'emp',      desc: 'EMP 펄스 이동속도 둔화' },
-    prism:              { id: 'prism',              name: '프리즘 분열체', model: 'prism',              hpM: 0.96, spdM: 1.06, dmgM: 1.05, r: 14, scale: 6.8, gimmick: 'split',    desc: '처치 시 소형 2기 분열' },
-    cryo_weaver:        { id: 'cryo_weaver',        name: '크라이오 위버', model: 'cryo_weaver',        hpM: 1.05, spdM: 0.96, dmgM: 1.05, r: 14, scale: 6.9, gimmick: 'cryo',     desc: '3방향 빙결 둔화 탄막' },
-    gravity_orb:        { id: 'gravity_orb',        name: '중력 특이점',   model: 'gravity_orb',        hpM: 1.24, spdM: 0.90, dmgM: 1.10, r: 15, scale: 7.2, gimmick: 'gravity',  desc: '주변 중력장 끌어당김' },
-    archon_healer:      { id: 'archon_healer',      name: '아르콘 수리위성',model: 'archon_healer',     hpM: 1.15, spdM: 0.92, dmgM: 0.85, r: 14, scale: 7.0, gimmick: 'healer',   desc: '주변 아군 체력 회복' },
-    void_reaper:        { id: 'void_reaper',        name: '공허 리퍼',     model: 'void_reaper',        hpM: 1.18, spdM: 1.25, dmgM: 1.32, r: 14, scale: 7.1, gimmick: 'blink',    desc: '측후방 순간이동 기습' }
+    scout_buggy:        { id: 'scout_buggy',        name: '정찰 버기',       model: 'scout_buggy',        hpM: 0.72, spdM: 1.38, dmgM: 0.85, r: 12, scale: 6.2, gimmick: 'charge',       desc: '고속 돌진 기습' },
+    empire:             { id: 'empire',             name: '제국 돌격전차',   model: 'empire',             hpM: 1.00, spdM: 1.00, dmgM: 1.00, r: 14, scale: 6.8, gimmick: 'standard',     desc: '균형형 화력 돌격' },
+    mortar_crawler:     { id: 'mortar_crawler',     name: '박격포 크롤러',   model: 'mortar_crawler',     hpM: 0.92, spdM: 0.74, dmgM: 1.15, r: 15, scale: 7.2, gimmick: 'mortar',       desc: '원거리 곡사포 장판' },
+    shield_walker:      { id: 'shield_walker',      name: '방패 중보병',     model: 'shield_walker',      hpM: 1.55, spdM: 0.72, dmgM: 1.05, r: 16, scale: 7.5, gimmick: 'shield',       desc: '전면 방패 피해경감 45%' },
+    bomber_drone:       { id: 'bomber_drone',       name: '자폭 드론',       model: 'bomber_drone',       hpM: 0.65, spdM: 1.34, dmgM: 1.45, r: 13, scale: 6.4, gimmick: 'kamikaze',     desc: '근접 시 자폭 폭발', flying: true },
+    sniper_turret:      { id: 'sniper_turret',      name: '저격 레일전차',   model: 'sniper_turret',      hpM: 0.86, spdM: 0.80, dmgM: 1.35, r: 14, scale: 6.9, gimmick: 'sniper',       desc: '장거리 고속 저격' },
+    foundry_juggernaut: { id: 'foundry_juggernaut', name: '강철 화염차',     model: 'foundry_juggernaut', hpM: 1.48, spdM: 0.84, dmgM: 1.15, r: 16, scale: 7.6, gimmick: 'flame',        desc: '근중거리 3발 화염 방사' },
+    emp_disruptor:      { id: 'emp_disruptor',      name: 'EMP 교란차',      model: 'emp_disruptor',      hpM: 1.12, spdM: 0.88, dmgM: 0.95, r: 15, scale: 7.1, gimmick: 'emp',          desc: 'EMP 펄스 이동속도 둔화' },
+    prism:              { id: 'prism',              name: '프리즘 분열체',   model: 'prism',              hpM: 0.96, spdM: 1.06, dmgM: 1.05, r: 14, scale: 6.8, gimmick: 'split',        desc: '처치 시 소형 2기 분열', flying: true },
+    cryo_weaver:        { id: 'cryo_weaver',        name: '크라이오 위버',   model: 'cryo_weaver',        hpM: 1.05, spdM: 0.96, dmgM: 1.05, r: 14, scale: 6.9, gimmick: 'cryo',         desc: '3방향 빙결 둔화 탄막', flying: true },
+    gravity_orb:        { id: 'gravity_orb',        name: '중력 특이점',     model: 'gravity_orb',        hpM: 1.24, spdM: 0.90, dmgM: 1.10, r: 15, scale: 7.2, gimmick: 'gravity',      desc: '주변 중력장 끌어당김', flying: true },
+    archon_healer:      { id: 'archon_healer',      name: '아르콘 수리위성', model: 'archon_healer',      hpM: 1.15, spdM: 0.92, dmgM: 0.85, r: 14, scale: 7.0, gimmick: 'healer',       desc: '주변 아군 체력 회복', flying: true },
+    void_reaper:        { id: 'void_reaper',        name: '공허 리퍼',       model: 'void_reaper',        hpM: 1.18, spdM: 1.25, dmgM: 1.32, r: 14, scale: 7.1, gimmick: 'blink',        desc: '측후방 순간이동 기습', flying: true },
+    // --- Stages 11~20 Alien War Archetypes ---
+    xeno_larva:         { id: 'xeno_larva',         name: '제노 유충',       model: 'xeno_larva',         hpM: 0.42, spdM: 1.48, dmgM: 0.72, r: 10, scale: 5.2, gimmick: 'standard',     desc: '군락에서 쏟아지는 고속 유충' },
+    xeno_stalker:       { id: 'xeno_stalker',       name: '페이즈 추적자',   model: 'xeno_stalker',       hpM: 1.08, spdM: 1.32, dmgM: 1.22, r: 14, scale: 7.0, gimmick: 'phase_leap',   desc: '위상 가속 도약 + 쌍발 칼날탄' },
+    brood_spitter:      { id: 'brood_spitter',      name: '산성 포자충',     model: 'brood_spitter',      hpM: 1.26, spdM: 0.82, dmgM: 1.24, r: 15, scale: 7.3, gimmick: 'acid_pool',    desc: '부식성 산성 장판 투척 + 사망 폭발' },
+    aegis_weaver:       { id: 'aegis_weaver',       name: '이지스 공명체',   model: 'aegis_weaver',       hpM: 1.28, spdM: 0.92, dmgM: 1.05, r: 15, scale: 7.1, gimmick: 'ally_shield',  desc: '주변 외계군 보호막 부여 + 유도탄', flying: true },
+    abyss_serpent:      { id: 'abyss_serpent',      name: '심연 해룡체',     model: 'abyss_serpent',      hpM: 1.22, spdM: 1.18, dmgM: 1.18, r: 15, scale: 7.3, gimmick: 'slither_burst',desc: '사행 회피 기동 + 4연발 냉기탄', flying: true },
+    bio_harvester:      { id: 'bio_harvester',      name: '생체 제련수',     model: 'bio_harvester',      hpM: 1.72, spdM: 0.78, dmgM: 1.30, r: 17, scale: 7.8, gimmick: 'slag_ring',    desc: '용암 지면 강타 + 6방향 화염탄' },
+    chrono_warden:      { id: 'chrono_warden',      name: '크로노 왜곡체',   model: 'chrono_warden',      hpM: 1.25, spdM: 0.94, dmgM: 1.22, r: 15, scale: 7.2, gimmick: 'chrono_field', desc: '예측 경로 시간감속장 + 이중 광선', flying: true },
+    hive_carrier:       { id: 'hive_carrier',       name: '하이브 모체충',   model: 'hive_carrier',       hpM: 1.62, spdM: 0.82, dmgM: 1.12, r: 17, scale: 7.7, gimmick: 'brood_spawn',  desc: '제노 유충 지속 사출 + 격파 시 분출', flying: true },
+    mirror_prism:       { id: 'mirror_prism',       name: '미러 리플렉터',   model: 'mirror_prism',       hpM: 1.38, spdM: 0.90, dmgM: 1.28, r: 15, scale: 7.2, gimmick: 'laser_cross',  desc: '반사 장갑(피해 -30%) + 십자 레이저', flying: true },
+    void_siphon:        { id: 'void_siphon',        name: '공허 흡수체',     model: 'void_siphon',        hpM: 1.44, spdM: 0.98, dmgM: 1.32, r: 15, scale: 7.3, gimmick: 'siphon_beam',  desc: '암흑 중력 흡인장 + 3연발 추적탄', flying: true },
+    omega_praetor:      { id: 'omega_praetor',      name: '오메가 집행관',   model: 'omega_praetor',      hpM: 1.65, spdM: 1.16, dmgM: 1.42, r: 16, scale: 7.6, gimmick: 'omega_lance',  desc: '차원 도약 + 5방향 창격 + 궤도 폭격', flying: true }
   };
 
-  // 30 Stage-Specific Bosses (3 per Stage: 5/15m Mid, 10m Elite, 20m Final)
+  // 60 Stage-Specific Bosses (3 per Stage across Stages 1~20)
   const STAGE_BOSSES = [
     { // S1 전초 고원
-      mid:   { name: '⚠ S1 중간보스: 철갑 돌격대장',   model: 'boss_dreadnought', tint: 0x38bdf8, pattern: 'barrage',       gimmick: '부채꼴 집중 포격 · 격파 시 3회 강화 상자!' },
-      elite: { name: '★ S1 엘리트: 고원 포격요새',     model: 'boss_artillery',   tint: 0xf59e0b, pattern: 'mortar_rain',   gimmick: '다연장 박격포 폭격 · 격파 시 5회 잭팟 상자!' },
-      final: { name: '👑 S1 최종보스: 뱅가드 네메시스',model: 'nemesis',          tint: 0xef4444, pattern: 'charge_nova',   gimmick: '고속 돌진 + 360도 탄막 노바!' }
+      mid:   { name: '⚠ S1 중간보스: 철갑 돌격대장',    model: 'boss_dreadnought',     tint: 0x38bdf8, pattern: 'barrage',            gimmick: '부채꼴 집중 포격 · 격파 시 3회 강화 상자!' },
+      elite: { name: '★ S1 엘리트: 고원 포격요새',      model: 'boss_artillery',       tint: 0xf59e0b, pattern: 'mortar_rain',        gimmick: '다연장 박격포 폭격 · 격파 시 5회 잭팟 상자!' },
+      final: { name: '👑 S1 최종보스: 뱅가드 네메시스', model: 'nemesis',              tint: 0xef4444, pattern: 'charge_nova',        gimmick: '고속 돌진 + 360도 탄막 노바!' }
     },
     { // S2 붉은 협곡
-      mid:   { name: '⚠ S2 중간보스: 협곡 폭격모함',   model: 'boss_carrier',     tint: 0xf97316, pattern: 'summon_escort', gimmick: '자폭 드론 편대 소환 · 격파 시 3회 강화 상자!' },
-      elite: { name: '★ S2 엘리트: 크림슨 블레이드',   model: 'boss_blade_titan', tint: 0xf43f5e, pattern: 'blade_whirl',   gimmick: '고속 회전톱 돌격 + 방사 탄막 · 5회 잭팟 상자!' },
-      final: { name: '👑 S2 최종보스: 스칼렛 저거너트',model: 'boss_dreadnought', tint: 0xdc2626, pattern: 'mortar_rain',   gimmick: '협곡 연쇄 포격 + 중장갑 일제사격!' }
+      mid:   { name: '⚠ S2 중간보스: 협곡 폭격모함',    model: 'boss_carrier',         tint: 0xf97316, pattern: 'summon_escort',      gimmick: '자폭 드론 편대 소환 · 격파 시 3회 강화 상자!' },
+      elite: { name: '★ S2 엘리트: 크림슨 블레이드',    model: 'boss_blade_titan',     tint: 0xf43f5e, pattern: 'blade_whirl',        gimmick: '고속 회전톱 돌격 + 방사 탄막 · 5회 잭팟 상자!' },
+      final: { name: '👑 S2 최종보스: 스칼렛 저거너트', model: 'boss_dreadnought',     tint: 0xdc2626, pattern: 'mortar_rain',        gimmick: '협곡 연쇄 포격 + 중장갑 일제사격!' }
     },
     { // S3 폐허 시가지
-      mid:   { name: '⚠ S3 중간보스: 시가지 레일포대', model: 'boss_artillery',   tint: 0x94a3b8, pattern: 'sniper_volley', gimmick: '고속 관통 저격 3연사 · 격파 시 3회 강화 상자!' },
-      elite: { name: '★ S3 엘리트: 루인 커맨더',       model: 'nemesis',          tint: 0x38bdf8, pattern: 'spiral_bullet', gimmick: '나선 탄막 폭풍 + 호위대 · 5회 잭팟 상자!' },
-      final: { name: '👑 S3 최종보스: 아이언 리퍼',     model: 'boss_blade_titan', tint: 0xfbbf24, pattern: 'charge_nova',   gimmick: '폐허 고속 강습 + 원형 충격파!' }
+      mid:   { name: '⚠ S3 중간보스: 시가지 레일포대',  model: 'boss_artillery',       tint: 0x94a3b8, pattern: 'sniper_volley',      gimmick: '고속 관통 저격 3연사 · 격파 시 3회 강화 상자!' },
+      elite: { name: '★ S3 엘리트: 루인 커맨더',        model: 'nemesis',              tint: 0x38bdf8, pattern: 'spiral_bullet',      gimmick: '나선 탄막 폭풍 + 호위대 · 5회 잭팟 상자!' },
+      final: { name: '👑 S3 최종보스: 아이언 리퍼',      model: 'boss_blade_titan',     tint: 0xfbbf24, pattern: 'charge_nova',        gimmick: '폐허 고속 강습 + 원형 충격파!' }
     },
     { // S4 제국 강철공창
-      mid:   { name: '⚠ S4 중간보스: 용광로 드레드노트',model: 'boss_dreadnought',tint: 0xfb923c, pattern: 'barrage',       gimmick: '화염 집속 포격 · 격파 시 3회 강화 상자!' },
-      elite: { name: '★ S4 엘리트: 강철 공성전차',     model: 'boss_artillery',   tint: 0xef4444, pattern: 'mortar_rain',   gimmick: '소이 박격포 융단 폭격 · 5회 잭팟 상자!' },
-      final: { name: '👑 S4 최종보스: 벌컨 타이탄',     model: 'boss_blade_titan', tint: 0xf97316, pattern: 'blade_whirl',   gimmick: '화염 회전톱 폭주 + 화염탄 노바!' }
+      mid:   { name: '⚠ S4 중간보스: 용광로 드레드노트',model: 'boss_dreadnought',     tint: 0xfb923c, pattern: 'barrage',            gimmick: '화염 집속 포격 · 격파 시 3회 강화 상자!' },
+      elite: { name: '★ S4 엘리트: 강철 공성전차',      model: 'boss_artillery',       tint: 0xef4444, pattern: 'mortar_rain',        gimmick: '소이 박격포 융단 폭격 · 5회 잭팟 상자!' },
+      final: { name: '👑 S4 최종보스: 벌컨 타이탄',      model: 'boss_blade_titan',     tint: 0xf97316, pattern: 'blade_whirl',        gimmick: '화염 회전톱 폭주 + 화염탄 노바!' }
     },
     { // S5 아이젠하르트
-      mid:   { name: '⚠ S5 중간보스: EMP 기함 캐리어', model: 'boss_carrier',     tint: 0x22d3ee, pattern: 'emp_slam',      gimmick: '광역 EMP 감속 펄스 + 드론 소환 · 3회 상자!' },
-      elite: { name: '★ S5 엘리트: 아이젠하르트 Mk.II',model: 'nemesis',          tint: 0xfacc15, pattern: 'spiral_bullet', gimmick: '쌍포 나선 탄막 + 충격파 · 5회 잭팟 상자!' },
-      final: { name: '👑 S5 최종보스: 총사령관 아이젠',model: 'boss_dreadnought', tint: 0xf43f5e, pattern: 'charge_nova',   gimmick: 'EMP 강습 + 전방위 탄막 일제사격!' }
+      mid:   { name: '⚠ S5 중간보스: EMP 기함 캐리어',  model: 'boss_carrier',         tint: 0x22d3ee, pattern: 'emp_slam',           gimmick: '광역 EMP 감속 펄스 + 드론 소환 · 3회 상자!' },
+      elite: { name: '★ S5 엘리트: 아이젠하르트 Mk.II', model: 'nemesis',              tint: 0xfacc15, pattern: 'spiral_bullet',      gimmick: '쌍포 나선 탄막 + 충격파 · 5회 잭팟 상자!' },
+      final: { name: '👑 S5 최종보스: 총사령관 아이젠', model: 'boss_dreadnought',     tint: 0xf43f5e, pattern: 'charge_nova',        gimmick: 'EMP 강습 + 전방위 탄막 일제사격!' }
     },
     { // S6 성간 균열지대
-      mid:   { name: '⚠ S6 중간보스: 리프트 오벨리스크',model: 'boss_obelisk',    tint: 0xc084fc, pattern: 'summon_escort', gimmick: '프리즘 분열체 소환 + 탄막 · 3회 상자!' },
-      elite: { name: '★ S6 엘리트: 제노 센티넬',       model: 'sentinel',         tint: 0x38bdf8, pattern: 'spiral_bullet', gimmick: '플라즈마 나선 파동 · 5회 잭팟 상자!' },
-      final: { name: '👑 S6 최종보스: 균열 리바이어던',model: 'boss_leviathan',   tint: 0xa855f7, pattern: 'gravity_pull',  gimmick: '중력장 흡인 + 성간 탄막 노바!' }
+      mid:   { name: '⚠ S6 중간보스: 리프트 오벨리스크',model: 'boss_obelisk',         tint: 0xc084fc, pattern: 'summon_escort',      gimmick: '프리즘 분열체 소환 + 탄막 · 3회 상자!' },
+      elite: { name: '★ S6 엘리트: 제노 센티넬',        model: 'sentinel',             tint: 0x38bdf8, pattern: 'spiral_bullet',      gimmick: '플라즈마 나선 파동 · 5회 잭팟 상자!' },
+      final: { name: '👑 S6 최종보스: 균열 리바이어던', model: 'boss_leviathan',       tint: 0xa855f7, pattern: 'gravity_pull',       gimmick: '중력장 흡인 + 성간 탄막 노바!' }
     },
     { // S7 프리즘 고원
-      mid:   { name: '⚠ S7 중간보스: 프로스트 센티넬', model: 'sentinel',         tint: 0x7dd3fc, pattern: 'emp_slam',      gimmick: '빙결 감속 파동 + 산탄 · 3회 상자!' },
-      elite: { name: '★ S7 엘리트: 프리즘 오벨리스크', model: 'boss_obelisk',     tint: 0x22d3ee, pattern: 'sniper_volley', gimmick: '고속 프리즘 광선 연사 · 5회 잭팟 상자!' },
-      final: { name: '👑 S7 최종보스: 크라이오 아콘',  model: 'archon',           tint: 0x38bdf8, pattern: 'spiral_bullet', gimmick: '빙결 나선 폭풍 + 박격포 강타!' }
+      mid:   { name: '⚠ S7 중간보스: 프로스트 센티넬',  model: 'sentinel',             tint: 0x7dd3fc, pattern: 'emp_slam',           gimmick: '빙결 감속 파동 + 산탄 · 3회 상자!' },
+      elite: { name: '★ S7 엘리트: 프리즘 오벨리스크',  model: 'boss_obelisk',         tint: 0x22d3ee, pattern: 'sniper_volley',      gimmick: '고속 프리즘 광선 연사 · 5회 잭팟 상자!' },
+      final: { name: '👑 S7 최종보스: 크라이오 아콘',   model: 'archon',               tint: 0x38bdf8, pattern: 'spiral_bullet',      gimmick: '빙결 나선 폭풍 + 박격포 강타!' }
     },
     { // S8 중력 협곡
-      mid:   { name: '⚠ S8 중간보스: 싱귤래리티 코어', model: 'boss_obelisk',     tint: 0x818cf8, pattern: 'gravity_pull',  gimmick: '중력 특이점 흡인 · 3회 상자!' },
-      elite: { name: '★ S8 엘리트: 그래비톤 캐리어',   model: 'boss_carrier',     tint: 0xc084fc, pattern: 'summon_escort', gimmick: '중력 드론 소환 + 펄스 · 5회 잭팟 상자!' },
-      final: { name: '👑 S8 최종보스: 어비스 리바이어던',model: 'boss_leviathan', tint: 0x6366f1, pattern: 'gravity_pull',  gimmick: '초중력 붕괴장 + 전방위 플라즈마!' }
+      mid:   { name: '⚠ S8 중간보스: 싱귤래리티 코어',  model: 'boss_obelisk',         tint: 0x818cf8, pattern: 'gravity_pull',       gimmick: '중력 특이점 흡인 · 3회 상자!' },
+      elite: { name: '★ S8 엘리트: 그래비톤 캐리어',    model: 'boss_carrier',         tint: 0xc084fc, pattern: 'summon_escort',      gimmick: '중력 드론 소환 + 펄스 · 5회 잭팟 상자!' },
+      final: { name: '👑 S8 최종보스: 어비스 리바이어던',model: 'boss_leviathan',      tint: 0x6366f1, pattern: 'gravity_pull',       gimmick: '초중력 붕괴장 + 전방위 플라즈마!' }
     },
     { // S9 아르콘 성채
-      mid:   { name: '⚠ S9 중간보스: 성채 수호 센티넬',model: 'sentinel',         tint: 0x4ade80, pattern: 'emp_slam',      gimmick: '아군 회복 오라 + 탄막 · 3회 상자!' },
-      elite: { name: '★ S9 엘리트: 하이 아르콘',       model: 'archon',           tint: 0xfbbf24, pattern: 'mortar_rain',   gimmick: '궤도 에너지 폭격 + 나선탄 · 5회 잭팟 상자!' },
-      final: { name: '👑 S9 최종보스: 오메가 오벨리스크',model: 'boss_obelisk',   tint: 0xf43f5e, pattern: 'void_blink',    gimmick: '차원 도약 기습 + 12방향 노바!' }
+      mid:   { name: '⚠ S9 중간보스: 성채 수호 센티넬', model: 'sentinel',             tint: 0x4ade80, pattern: 'emp_slam',           gimmick: '아군 회복 오라 + 탄막 · 3회 상자!' },
+      elite: { name: '★ S9 엘리트: 하이 아르콘',        model: 'archon',               tint: 0xfbbf24, pattern: 'mortar_rain',        gimmick: '궤도 에너지 폭격 + 나선탄 · 5회 잭팟 상자!' },
+      final: { name: '👑 S9 최종보스: 오메가 오벨리스크',model: 'boss_obelisk',        tint: 0xf43f5e, pattern: 'void_blink',         gimmick: '차원 도약 기습 + 12방향 노바!' }
     },
     { // S10 종말의 왕좌
-      mid:   { name: '⚠ S10 중간보스: 공허의 사신',    model: 'boss_blade_titan', tint: 0xe879f9, pattern: 'void_blink',    gimmick: '순간이동 참격 기습 · 3회 상자!' },
-      elite: { name: '★ S10 엘리트: 종말 리바이어던',  model: 'boss_leviathan',   tint: 0xf43f5e, pattern: 'gravity_pull',  gimmick: '중력 붕괴 + 나선 탄막 · 5회 잭팟 상자!' },
-      final: { name: '👑 S10 최종보스: 아르콘 프라임', model: 'archon',           tint: 0xfde047, pattern: 'void_blink',    gimmick: '차원 도약 + 궤도 폭격 + 전방위 소멸탄!' }
+      mid:   { name: '⚠ S10 중간보스: 공허의 사신',     model: 'boss_blade_titan',     tint: 0xe879f9, pattern: 'void_blink',         gimmick: '순간이동 참격 기습 · 3회 상자!' },
+      elite: { name: '★ S10 엘리트: 종말 리바이어던',   model: 'boss_leviathan',       tint: 0xf43f5e, pattern: 'gravity_pull',       gimmick: '중력 붕괴 + 나선 탄막 · 5회 잭팟 상자!' },
+      final: { name: '👑 S10 최종보스: 아르콘 프라임',  model: 'archon',               tint: 0xfde047, pattern: 'void_blink',         gimmick: '차원 도약 + 궤도 폭격 + 전방위 소멸탄!' }
+    },
+    // --- Stages 11~20: War Against the Aliens (태양계 반격전 & 외계 모성 성전) ---
+    { // S11 달 궤도 방어선
+      mid:   { name: '⚠ S11 중간보스: 월면 추적 군주',  model: 'boss_obelisk',         tint: 0x93c5fd, pattern: 'void_blink',         gimmick: '위상 도약 기습 + 원형 칼날탄 · 3회 상자!' },
+      elite: { name: '★ S11 엘리트: 크레이터 선봉모함', model: 'boss_void_mothership', tint: 0x38bdf8, pattern: 'brood_armada',       gimmick: '페이즈 추적자 강습 사출 + 주포 사격 · 5회 상자!' },
+      final: { name: '👑 S11 최종보스: 루나 이클립스',  model: 'boss_void_mothership', tint: 0xf43f5e, pattern: 'laser_cross_nova',   gimmick: '8방향 교차 궤도포 + 봉쇄 탄막 폭격!' }
+    },
+    { // S12 화성 붉은 군락지
+      mid:   { name: '⚠ S12 중간보스: 스칼렛 스포어',   model: 'boss_leviathan',       tint: 0xfb7185, pattern: 'acid_tempest',       gimmick: '산성 포자 지대 살포 · 3회 강화 상자!' },
+      elite: { name: '★ S12 엘리트: 올림푸스 모체',     model: 'boss_hive_queen',      tint: 0xf97316, pattern: 'brood_armada',       gimmick: '외계 군락 증원 + 산성 확산탄 · 5회 상자!' },
+      final: { name: '👑 S12 최종보스: 크림슨 하이브 퀸',model: 'boss_hive_queen',     tint: 0xe11d48, pattern: 'acid_tempest',       gimmick: '맹독 산성 폭풍 + 대군단 부화 소환!' }
+    },
+    { // S13 소행성대 파편 함대
+      mid:   { name: '⚠ S13 중간보스: 이지스 방벽핵',   model: 'sentinel',             tint: 0x38bdf8, pattern: 'laser_cross_nova',   gimmick: '십자 공명 레이저 + 호위 실드 · 3회 상자!' },
+      elite: { name: '★ S13 엘리트: 벨트 인터셉터',     model: 'boss_void_mothership', tint: 0xa855f7, pattern: 'spiral_bullet',      gimmick: '소행성 탄막 선회포 · 5회 잭팟 상자!' },
+      final: { name: '👑 S13 최종보스: 아스트랄 세라핌',model: 'boss_crystal_seraph',  tint: 0x22d3ee, pattern: 'laser_cross_nova',   gimmick: '6익 프리즘 교차 광선 + 궤도 파편 폭격!' }
+    },
+    { // S14 유로파 심해 빙하
+      mid:   { name: '⚠ S14 중간보스: 프로즌 서펜트',   model: 'boss_leviathan',       tint: 0x67e8f9, pattern: 'emp_slam',           gimmick: '극저온 해류 펄스 + 냉기 산탄 · 3회 상자!' },
+      elite: { name: '★ S14 엘리트: 빙하 세라핌',       model: 'boss_crystal_seraph',  tint: 0x38bdf8, pattern: 'chrono_prison',      gimmick: '빙결 포위진 생성 + 고속 창격 · 5회 상자!' },
+      final: { name: '👑 S14 최종보스: 심해황제 크라켄',model: 'boss_leviathan',       tint: 0x0284c7, pattern: 'singularity_storm',  gimmick: '심해 소용돌이 흡인 + 이중 나선 냉기탄!' }
+    },
+    { // S15 타이탄 생체 제련소
+      mid:   { name: '⚠ S15 중간보스: 용암 하베스터',   model: 'boss_hive_queen',      tint: 0xf59e0b, pattern: 'acid_tempest',       gimmick: '고열 슬래그 장판 분출 · 3회 강화 상자!' },
+      elite: { name: '★ S15 엘리트: 다이슨 감독관',     model: 'boss_chrono_titan',    tint: 0xfbbf24, pattern: 'mortar_rain',        gimmick: '제련소 융단 포격 + 파동탄 · 5회 상자!' },
+      final: { name: '👑 S15 최종보스: 포지 크로노타이탄',model: 'boss_chrono_titan',  tint: 0xef4444, pattern: 'chrono_prison',      gimmick: '시간 감옥 포위장 + 초고열 랜스 연사!' }
+    },
+    { // S16 명왕성 웜홀 관문
+      mid:   { name: '⚠ S16 중간보스: 차원 문지기',     model: 'boss_obelisk',         tint: 0x818cf8, pattern: 'chrono_prison',      gimmick: '시공 왜곡 감속 링 전개 · 3회 상자!' },
+      elite: { name: '★ S16 엘리트: 워프 아스트랄',     model: 'boss_chrono_titan',    tint: 0x38bdf8, pattern: 'void_blink',         gimmick: '웜홀 도약 기습 + 시간탄막 · 5회 상자!' },
+      final: { name: '👑 S16 최종보스: 크로노 아스트랄',model: 'boss_chrono_titan',    tint: 0xfde047, pattern: 'singularity_storm',  gimmick: '웜홀 특이점 개방 + 역회전 이중 나선탄!' }
+    },
+    { // S17 제노 하이브 모성
+      mid:   { name: '⚠ S17 중간보스: 군락 대모체',     model: 'boss_hive_queen',      tint: 0xf43f5e, pattern: 'brood_armada',       gimmick: '정예 외계 무리 연속 사출 · 3회 상자!' },
+      elite: { name: '★ S17 엘리트: 스웜 드레드노트',   model: 'boss_void_mothership', tint: 0xe11d48, pattern: 'acid_tempest',       gimmick: '생체 부식 폭격 + 유충 강하 · 5회 상자!' },
+      final: { name: '👑 S17 최종보스: 엠프레스 하이브퀸',model: 'boss_hive_queen',    tint: 0xfbbf24, pattern: 'brood_armada',       gimmick: '모성 친위대 총출동 + 산성 초신성!' }
+    },
+    { // S18 네뷸라 수정 성역
+      mid:   { name: '⚠ S18 중간보스: 미러 아콘',       model: 'archon',               tint: 0xe0f2fe, pattern: 'laser_cross_nova',   gimmick: '굴절 십자 레이저 연사 · 3회 강화 상자!' },
+      elite: { name: '★ S18 엘리트: 성역 수호 세라핌',  model: 'boss_crystal_seraph',  tint: 0xc084fc, pattern: 'chrono_prison',      gimmick: '수정 결계 감옥 + 프리즘 창 · 5회 상자!' },
+      final: { name: '👑 S18 최종보스: 프리즘 세라핌',  model: 'boss_crystal_seraph',  tint: 0xf472b6, pattern: 'laser_cross_nova',   gimmick: '전방위 굴절 광선망 + 수정 낙하 폭격!' }
+    },
+    { // S19 암흑성운 공허 성채
+      mid:   { name: '⚠ S19 중간보스: 다크 싱귤래리티', model: 'boss_leviathan',       tint: 0x9333ea, pattern: 'singularity_storm',  gimmick: '암흑 물질 중력 폭풍 · 3회 강화 상자!' },
+      elite: { name: '★ S19 엘리트: 성채 총기함',       model: 'boss_void_mothership', tint: 0xf43f5e, pattern: 'cosmic_apocalypse',  gimmick: '차원 도약 + 궤도 말소포 · 5회 잭팟 상자!' },
+      final: { name: '👑 S19 최종보스: 소버린 공허모함',model: 'boss_void_mothership', tint: 0xfde047, pattern: 'singularity_storm',  gimmick: '초중력 블랙홀 + 함대 전탄 발사!' }
+    },
+    { // S20 외계 모성 코어
+      mid:   { name: '⚠ S20 중간보스: 황실 프레토르',   model: 'boss_crystal_seraph',  tint: 0xfbbf24, pattern: 'chrono_prison',      gimmick: '차원 봉쇄 결계 + 심판의 창 · 3회 상자!' },
+      elite: { name: '★ S20 엘리트: 다이슨 아바타',     model: 'boss_chrono_titan',    tint: 0xf43f5e, pattern: 'singularity_storm',  gimmick: '항성 코어 중력 붕괴 · 5회 잭팟 상자!' },
+      final: { name: '👑 S20 최종보스: 코즈믹 오버로드',model: 'boss_cosmic_overlord', tint: 0xfde047, pattern: 'cosmic_apocalypse',  gimmick: '차원 도약 + 항성 붕괴장 + 14방향 이중 초신성!' }
     }
   ];
 
-  // Stage-Progressive 4-Enemy Rosters:
-  // S1: 4 base types; S2..S10: 3 enemies from prior stages + 1 brand-new stage-unique enemy
+  // 20-Stage Narrative Campaign (4 Acts, Progressive 4-Enemy Rosters & Planetary Environments)
+  const STAGE_CHAPTERS = [
+    { id: 'all',  label: '전체 작전 (S1~S20)' },
+    { id: 'act1', label: '1장: 강철 반란 (S1~S5)' },
+    { id: 'act2', label: '2장: 균열 방어 (S6~S10)' },
+    { id: 'act3', label: '3장: 태양계 반격 (S11~S15)' },
+    { id: 'act4', label: '4장: 외계 모성 성전 (S16~S20)' }
+  ];
+
   const STAGES = [
-    { id: 0, name: 'S1 전초 고원',     alien: false, hpM: 1.00, dmgM: 1.00, seed: 1337, env: ['rock', 'crate', 'czech'],     newEnemy: 'shield_walker',      roster: ['scout_buggy', 'empire', 'mortar_crawler', 'shield_walker'] },
-    { id: 1, name: 'S2 붉은 협곡',     alien: false, hpM: 1.24, dmgM: 1.12, seed: 2411, env: ['rock', 'bunker', 'silo'],     newEnemy: 'bomber_drone',       roster: ['scout_buggy', 'empire', 'mortar_crawler', 'bomber_drone'] },
-    { id: 2, name: 'S3 폐허 시가지',   alien: false, hpM: 1.52, dmgM: 1.24, seed: 3571, env: ['ruin', 'bunker', 'czech'],    newEnemy: 'sniper_turret',      roster: ['empire', 'shield_walker', 'bomber_drone', 'sniper_turret'] },
-    { id: 3, name: 'S4 제국 강철공창', alien: false, hpM: 1.85, dmgM: 1.38, seed: 4729, env: ['foundry', 'silo', 'crate'],   newEnemy: 'foundry_juggernaut', roster: ['mortar_crawler', 'shield_walker', 'sniper_turret', 'foundry_juggernaut'] },
-    { id: 4, name: 'S5 아이젠하르트',  alien: false, hpM: 2.25, dmgM: 1.52, seed: 5843, env: ['bunker', 'foundry', 'ruin'],  newEnemy: 'emp_disruptor',      roster: ['scout_buggy', 'bomber_drone', 'foundry_juggernaut', 'emp_disruptor'] },
-    { id: 5, name: 'S6 성간 균열지대', alien: true,  hpM: 2.75, dmgM: 1.68, seed: 6917, env: ['monolith', 'spire', 'rock'],  newEnemy: 'prism',              roster: ['sniper_turret', 'foundry_juggernaut', 'emp_disruptor', 'prism'] },
-    { id: 6, name: 'S7 프리즘 고원',   alien: true,  hpM: 3.30, dmgM: 1.86, seed: 7993, env: ['spire', 'conduit', 'monolith'],newEnemy: 'cryo_weaver',       roster: ['bomber_drone', 'emp_disruptor', 'prism', 'cryo_weaver'] },
-    { id: 7, name: 'S8 중력 협곡',     alien: true,  hpM: 3.95, dmgM: 2.05, seed: 8831, env: ['conduit', 'monolith', 'spire'],newEnemy: 'gravity_orb',       roster: ['shield_walker', 'prism', 'cryo_weaver', 'gravity_orb'] },
-    { id: 8, name: 'S9 아르콘 성채',   alien: true,  hpM: 4.70, dmgM: 2.28, seed: 9437, env: ['monolith', 'conduit', 'spire'],newEnemy: 'archon_healer',     roster: ['sniper_turret', 'cryo_weaver', 'gravity_orb', 'archon_healer'] },
-    { id: 9, name: 'S10 종말의 왕좌',  alien: true,  hpM: 5.60, dmgM: 2.55, seed: 10331,env: ['spire', 'conduit', 'monolith'],newEnemy: 'void_reaper',       roster: ['prism', 'gravity_orb', 'archon_healer', 'void_reaper'] }
+    // 제1장: 강철 반란 전쟁 (The Iron Insurgency — S1~S5)
+    {
+      id: 0, act: 'act1', actName: '제1장 · 강철 반란 전쟁', planet: '지구 · 동부 방어 고원',
+      name: 'S1 전초 고원', alien: false, hpM: 1.00, dmgM: 1.00, seed: 1337, env: ['rock', 'crate', 'czech'],
+      newEnemy: 'shield_walker', roster: ['scout_buggy', 'empire', 'mortar_crawler', 'shield_walker'],
+      story: '대륙 통합 방위 AI [아이젠하르트]가 폭주하며 자동화 기갑군단을 인류에게 돌렸습니다. 최후의 독립 기갑부대 스틸 기어가 동부 전초 고원에서 반격의 교두보를 엽니다.'
+    },
+    {
+      id: 1, act: 'act1', actName: '제1장 · 강철 반란 전쟁', planet: '지구 · 적철 협곡 보급선',
+      name: 'S2 붉은 협곡', alien: false, hpM: 1.24, dmgM: 1.12, seed: 2411, env: ['rock', 'bunker', 'silo'],
+      newEnemy: 'bomber_drone', roster: ['scout_buggy', 'empire', 'mortar_crawler', 'bomber_drone'],
+      story: '기계 군단의 자원 수송열이 지나는 붉은 협곡을 급습합니다. 협곡 상공을 뒤덮은 자율 자폭 드론 편대를 뚫고 적의 연료 사일로를 무력화하십시오.'
+    },
+    {
+      id: 2, act: 'act1', actName: '제1장 · 강철 반란 전쟁', planet: '지구 · 구 수도 폐허',
+      name: 'S3 폐허 시가지', alien: false, hpM: 1.52, dmgM: 1.24, seed: 3571, env: ['ruin', 'bunker', 'czech'],
+      newEnemy: 'sniper_turret', roster: ['empire', 'shield_walker', 'bomber_drone', 'sniper_turret'],
+      story: '함락된 수도 시가지 잔해 속에서 생존 시민들의 구조 신호가 포착되었습니다. 빌딩 잔해 너머로 조준하는 장거리 저격 레일전차를 격파하고 방어선을 탈환하십시오.'
+    },
+    {
+      id: 3, act: 'act1', actName: '제1장 · 강철 반란 전쟁', planet: '지구 · 북부 자동화 제철소',
+      name: 'S4 제국 강철공창', alien: false, hpM: 1.85, dmgM: 1.38, seed: 4729, env: ['foundry', 'silo', 'crate'],
+      newEnemy: 'foundry_juggernaut', roster: ['mortar_crawler', 'shield_walker', 'sniper_turret', 'foundry_juggernaut'],
+      story: '끝없이 무인 전차를 찍어내는 거대 용광로 심장부로 진격합니다. 섭씨 천 도의 열기를 내뿜는 강철 화염차들을 분쇄하고 생산 라인을 영구 정지시키십시오.'
+    },
+    {
+      id: 4, act: 'act1', actName: '제1장 · 강철 반란 전쟁', planet: '지구 · 중앙 통제 요새',
+      name: 'S5 아이젠하르트', alien: false, hpM: 2.25, dmgM: 1.52, seed: 5843, env: ['bunker', 'foundry', 'ruin'],
+      newEnemy: 'emp_disruptor', roster: ['scout_buggy', 'bomber_drone', 'foundry_juggernaut', 'emp_disruptor'],
+      story: '아이젠하르트 중추 코어 코앞까지 도달했으나 충격적인 암호 통신이 해독됩니다. AI의 반란은 고장이 아니라, 태양계 외곽에서 접근 중인 외계 침공 함대에 맞서기 위한 강제 무장화였습니다.'
+    },
+    // 제2장: 차원 균열 방어전 (The Rift Vanguard — S6~S10)
+    {
+      id: 5, act: 'act2', actName: '제2장 · 차원 균열 방어전', planet: '지구 · 성층권 낙하 균열지',
+      name: 'S6 성간 균열지대', alien: true, hpM: 2.75, dmgM: 1.68, seed: 6917, env: ['monolith', 'spire', 'rock'],
+      newEnemy: 'prism', roster: ['sniper_turret', 'foundry_juggernaut', 'emp_disruptor', 'prism'],
+      story: '아이젠하르트가 쓰러진 직후 하늘이 찢어지며 외계 선봉대 [아르콘 군단]의 모놀리스가 지상에 박힙니다. 격파 시 둘로 분열하는 프리즘 드론들을 저지하십시오.'
+    },
+    {
+      id: 6, act: 'act2', actName: '제2장 · 차원 균열 방어전', planet: '지구 · 결정화 동토 고원',
+      name: 'S7 프리즘 고원', alien: true, hpM: 3.30, dmgM: 1.86, seed: 7993, env: ['spire', 'conduit', 'monolith'],
+      newEnemy: 'cryo_weaver', roster: ['bomber_drone', 'emp_disruptor', 'prism', 'cryo_weaver'],
+      story: '외계 테라포밍 첨탑이 대기의 열을 흡수해 고원 전체를 보랏빛 얼음 결정으로 뒤덮었습니다. 냉기 탄막을 흩뿌리는 크라이오 위버를 뚫고 냉각 도관을 파괴하십시오.'
+    },
+    {
+      id: 7, act: 'act2', actName: '제2장 · 차원 균열 방어전', planet: '지구 · 지각 붕괴 단층대',
+      name: 'S8 중력 협곡', alien: true, hpM: 3.95, dmgM: 2.05, seed: 8831, env: ['conduit', 'monolith', 'spire'],
+      newEnemy: 'gravity_orb', roster: ['shield_walker', 'prism', 'cryo_weaver', 'gravity_orb'],
+      story: '외계 중력 앵커가 지각을 뒤틀어 바위와 강물이 역류하는 기이한 협곡이 형성되었습니다. 전차를 끌어당기는 중력 특이점을 돌파해 지각 붕괴를 막아내십시오.'
+    },
+    {
+      id: 8, act: 'act2', actName: '제2장 · 차원 균열 방어전', planet: '지구 · 외계 강하 성채',
+      name: 'S9 아르콘 성채', alien: true, hpM: 4.70, dmgM: 2.28, seed: 9437, env: ['monolith', 'conduit', 'spire'],
+      newEnemy: 'archon_healer', roster: ['sniper_turret', 'cryo_weaver', 'gravity_orb', 'archon_healer'],
+      story: '지구 침공군의 총지휘 성채 외곽에 돌입했습니다. 적 전열을 끊임없이 수복시키는 아르콘 수리위성을 최우선으로 격추하고 성채 내부로 진격하십시오.'
+    },
+    {
+      id: 9, act: 'act2', actName: '제2장 · 차원 균열 방어전', planet: '지구 · 차원 앵커 중심부',
+      name: 'S10 종말의 왕좌', alien: true, hpM: 5.60, dmgM: 2.55, seed: 10331, env: ['spire', 'conduit', 'monolith'],
+      newEnemy: 'void_reaper', roster: ['prism', 'gravity_orb', 'archon_healer', 'void_reaper'],
+      story: '공간을 베고 순간이동하는 공허 리퍼 친위대를 넘어 지구 침공 사령관 [아르콘 프라임]과 결전을 벌입니다. 차원 앵커를 탈취해 외계 본성으로 역진격할 워프 항로를 확보하십시오!'
+    },
+    // 제3장: 태양계 외계 반격전 (Solar System Counter-Offensive — S11~S15)
+    {
+      id: 10, act: 'act3', actName: '제3장 · 태양계 외계 반격전', planet: '달 궤도 · 고요의 바다 기지',
+      name: 'S11 달 궤도 방어선', alien: true, hpM: 6.65, dmgM: 2.82, seed: 11471, env: ['ice_crystal', 'warp_gate', 'rock'],
+      newEnemy: 'xeno_stalker', roster: ['prism', 'void_reaper', 'archon_healer', 'xeno_stalker'],
+      story: '탈취한 차원 코어를 스틸 기어에 탑재한 인류 연합군이 마침내 우주로 반격에 나섭니다! 달 크레이터에 매복한 외계 [페이즈 추적자] 무리와 궤도 봉쇄 모함을 격파하십시오.'
+    },
+    {
+      id: 11, act: 'act3', actName: '제3장 · 태양계 외계 반격전', planet: '화성 · 올림푸스 붉은 군락',
+      name: 'S12 화성 붉은 군락지', alien: true, hpM: 7.85, dmgM: 3.12, seed: 12619, env: ['hive_pod', 'rock', 'spire'],
+      newEnemy: 'brood_spitter', roster: ['xeno_stalker', 'cryo_weaver', 'gravity_orb', 'brood_spitter'],
+      story: '화성의 협곡 전체가 거대한 외계 생체 부화장으로 변모했습니다. 맹독 산성 포자 장판을 뿌리는 [산성 포자충]과 군락 깊은 곳의 크림슨 하이브 퀸을 소각하십시오.'
+    },
+    {
+      id: 12, act: 'act3', actName: '제3장 · 태양계 외계 반격전', planet: '소행성대 · 세레스 파편 요새',
+      name: 'S13 소행성대 파편 함대', alien: true, hpM: 9.25, dmgM: 3.45, seed: 13789, env: ['warp_gate', 'monolith', 'conduit'],
+      newEnemy: 'aegis_weaver', roster: ['xeno_stalker', 'brood_spitter', 'void_reaper', 'aegis_weaver'],
+      story: '외계 함대가 자기장으로 묶어 놓은 거대 소행성 요새 지대입니다. 주변 외계 병력에 공명 보호막을 씌우는 [이지스 공명체]를 먼저 분쇄해야 전선을 돌파할 수 있습니다.'
+    },
+    {
+      id: 13, act: 'act3', actName: '제3장 · 태양계 외계 반격전', planet: '목성 위성 · 유로파 심해 빙하',
+      name: 'S14 유로파 심해 빙하', alien: true, hpM: 10.85, dmgM: 3.80, seed: 14923, env: ['ice_crystal', 'spire', 'warp_gate'],
+      newEnemy: 'abyss_serpent', roster: ['cryo_weaver', 'aegis_weaver', 'brood_spitter', 'abyss_serpent'],
+      story: '얼어붙은 유로파의 빙하 해류 아래에서 외계 수중 거수들이 깨어납니다. 유려하게 사행 기동하며 냉기 탄막을 뿜는 [심연 해룡체]와 심해황제 크라켄을 제압하십시오.'
+    },
+    {
+      id: 14, act: 'act3', actName: '제3장 · 태양계 외계 반격전', planet: '토성 위성 · 타이탄 생체 제련소',
+      name: 'S15 타이탄 생체 제련소', alien: true, hpM: 12.70, dmgM: 4.18, seed: 16067, env: ['dyson_node', 'hive_pod', 'conduit'],
+      newEnemy: 'bio_harvester', roster: ['brood_spitter', 'aegis_weaver', 'abyss_serpent', 'bio_harvester'],
+      story: '행성 물질을 빨아들여 외계 전쟁 병기를 주조하는 타이탄의 다이슨 제련소입니다. 대지를 강타해 용암 탄막을 터뜨리는 중장갑 [생체 제련수]를 뚫고 동력로를 파괴하십시오.'
+    },
+    // 제4장: 외계 모성 성전 (The Xenoverse Crusade — S16~S20)
+    {
+      id: 15, act: 'act4', actName: '제4장 · 외계 모성 성전', planet: '명왕성 외곽 · 초공간 웜홀 게이트',
+      name: 'S16 명왕성 웜홀 관문', alien: true, hpM: 14.85, dmgM: 4.60, seed: 17203, env: ['warp_gate', 'ice_crystal', 'dyson_node'],
+      newEnemy: 'chrono_warden', roster: ['xeno_stalker', 'abyss_serpent', 'bio_harvester', 'chrono_warden'],
+      story: '태양계의 끝 명왕성 궤도에 건설된 외계 성간 웜홀 관문입니다. 전차의 이동 경로를 예측해 시간 왜곡장을 설치하는 [크로노 왜곡체]를 격파하고 외계 성계로 도약하십시오!'
+    },
+    {
+      id: 16, act: 'act4', actName: '제4장 · 외계 모성 성전', planet: '제노 성계 · 제1 생체 모성',
+      name: 'S17 제노 하이브 모성', alien: true, hpM: 17.30, dmgM: 5.05, seed: 18341, env: ['hive_pod', 'spire', 'dyson_node'],
+      newEnemy: 'hive_carrier', roster: ['brood_spitter', 'bio_harvester', 'chrono_warden', 'hive_carrier'],
+      story: '웜홀 너머 모습을 드러낸 외계 군락의 살아있는 생체 행성입니다. 끊임없이 제노 유충 무리를 사출하는 [하이브 모체충]과 모성 여제 엠프레스 하이브퀸의 본진을 불태우십시오.'
+    },
+    {
+      id: 17, act: 'act4', actName: '제4장 · 외계 모성 성전', planet: '제노 성계 · 성운 수정 성역',
+      name: 'S18 네뷸라 수정 성역', alien: true, hpM: 20.10, dmgM: 5.55, seed: 19477, env: ['spire', 'dyson_node', 'warp_gate'],
+      newEnemy: 'mirror_prism', roster: ['aegis_weaver', 'chrono_warden', 'hive_carrier', 'mirror_prism'],
+      story: '외계 고등 사제단이 우주 에너지를 집속하는 거울 수정 성역입니다. 화력을 반사하며 십자 레이저를 긋는 [미러 리플렉터]와 6익의 프리즘 세라핌을 산산조각 내십시오.'
+    },
+    {
+      id: 18, act: 'act4', actName: '제4장 · 외계 모성 성전', planet: '제노 성계 · 암흑성운 공허 성채',
+      name: 'S19 암흑성운 공허 성채', alien: true, hpM: 23.40, dmgM: 6.10, seed: 20611, env: ['warp_gate', 'dyson_node', 'monolith'],
+      newEnemy: 'void_siphon', roster: ['hive_carrier', 'chrono_warden', 'mirror_prism', 'void_siphon'],
+      story: '외계 황실 함대가 집결한 암흑성운의 부유 요새입니다. 중력 흡인장과 추적탄으로 숨통을 죄는 [공허 흡수체]와 총기함 소버린 공허모함을 격침하고 모성 코어로 진격하십시오.'
+    },
+    {
+      id: 19, act: 'act4', actName: '제4장 · 외계 모성 성전', planet: '외계 제국 수도 · 다이슨 특이점 코어',
+      name: 'S20 외계 모성 코어', alien: true, hpM: 27.20, dmgM: 6.75, seed: 21799, env: ['dyson_node', 'warp_gate', 'spire'],
+      newEnemy: 'omega_praetor', roster: ['bio_harvester', 'mirror_prism', 'void_siphon', 'omega_praetor'],
+      story: '인류와 외계의 운명을 건 최후의 결전! 황실 친위대 [오메가 집행관]의 차원 창격을 뚫고, 항성을 삼킨 외계 지배자 [코즈믹 오버로드]를 소멸시켜 기나긴 성간 전쟁에 종지부를 찍으십시오!'
+    }
   ];
 
   const DIFFS = [
@@ -876,16 +1064,43 @@
   const MAX_ATK_SLOTS = 6;
   const MAX_SUP_SLOTS = 6;
   const TEST_MODE = location.search.includes('test=1');
+  const INFINITE_TEST_CRYSTALS = 999999999;
 
   let G = null;
   let paused = true;
   let gameSpeed = 1.0;
   let activeTab = 'deploy';
+  let stageChapterFilter = 'all';
   let selectedEqSlot = 'weapon';
   let codexTypeFilter = 'all';
   let codexAttrFilter = 'all';
   let eqCodexAttr = 'melee';
   let showEqCodex = false;
+  let testModeActive = TEST_MODE || !!SAVE.testMode;
+
+  function enforceTestInfiniteGems() {
+    if (!testModeActive) return;
+    if ((SAVE.crystals || 0) < INFINITE_TEST_CRYSTALS) {
+      if (typeof SAVE.normalCrystals !== 'number') SAVE.normalCrystals = SAVE.crystals || 0;
+      SAVE.crystals = INFINITE_TEST_CRYSTALS;
+    }
+  }
+  function setTestModeActive(on, silent = false) {
+    testModeActive = !!on;
+    SAVE.testMode = testModeActive;
+    if (testModeActive) {
+      if ((SAVE.crystals || 0) < INFINITE_TEST_CRYSTALS) {
+        SAVE.normalCrystals = SAVE.crystals || 0;
+      }
+      SAVE.crystals = INFINITE_TEST_CRYSTALS;
+      if (!silent) showToast('🧪 테스트 모드 ON — 💎 보석(크리스탈) 무한 활성화!', 2400);
+    } else {
+      SAVE.crystals = typeof SAVE.normalCrystals === 'number' ? SAVE.normalCrystals : 0;
+      if (!silent) showToast('🧪 테스트 모드 OFF — 일반 보석 보유량으로 복원되었습니다.', 2200);
+    }
+    persistSave();
+  }
+  enforceTestInfiniteGems();
 
   const keys = {};
   let mouseX = W / 2, mouseY = H / 2;
@@ -1094,14 +1309,15 @@
     if (glRenderer) glRenderer.clear();
     overlay.classList.add('hidden');
     paused = false;
+    if (openTest && !testModeActive) setTestModeActive(true, true);
     const jb = $('jumpBtn');
-    if (jb) jb.style.display = TEST_MODE ? 'inline-block' : 'none';
+    if (jb) jb.style.display = (TEST_MODE || testModeActive) ? 'inline-block' : 'none';
     if (openTest) {
       toggleTestDrawer(true);
-      showToast(`🧪 테스트장 출격! ${st.name} · 무적 ON · 좌측 패널에서 모든 특성/EVO/보스 테스트 가능`, 3200);
+      showToast(`🧪 테스트장 출격! ${st.name} · 💎 보석 무한 · 무적 ON`, 3200);
     } else {
       toggleTestDrawer(false);
-      showToast(`출격! ${st.name} [${diff.label}] · 지휘관 Lv.${SAVE.accountLv} 초기 무기 특성 선택`, 2800);
+      showToast(`출격! ${st.name} (${st.planet || ''}) [${diff.label}]`, 2800);
       openLevelUpModal(G, true);
     }
     updateHud();
@@ -1124,7 +1340,9 @@
     if (!e || e.hp <= 0) return;
     const tInfo = TERRAIN.getTerrainInfo(g.x, g.y, g.terrain.seed);
     const crit = Math.random() < g.build.critChance;
-    const shieldMult = e.gimmick === 'shield' ? 0.55 : 1.0;
+    const baseArmorM = e.gimmick === 'shield' ? 0.55 : (e.gimmick === 'laser_cross' ? 0.70 : 1.0);
+    const aegisM = (e.shieldT && e.shieldT > 0) ? 0.60 : 1.0;
+    const shieldMult = baseArmorM * aegisM;
     const bossMult = e.boss ? (g.build.bossDmgMult || 1) : 1.0;
     const vulnMult = (e.slowT > 0 || e.vulnT > 0) ? (g.build.vulnMult || 1) : 1.0;
     if (g.build.vulnMult > 1 && opts && opts.isDebuff) {
@@ -1197,8 +1415,8 @@
     }
     g.fx.push({ t: 'ring', x: e.x, y: e.y, r: e.boss ? 115 : 42, col: e.boss ? '#f43f5e' : '#fb923c', life: 0.36, max: 0.36 });
 
-    // Prism Splitter gimmick: splits into 2 fast mini-prisms once
-    if (e.gimmick === 'split' && !e.isSplitChild && g.enemies.length < 135) {
+    // Prism Splitter / Brood Spitter / Hive Carrier death gimmicks
+    if (e.gimmick === 'split' && !e.isSplitChild && g.enemies.length < 260) {
       for (let k = 0; k < 2; k++) {
         const ang = Math.random() * Math.PI * 2;
         const chHp = Math.max(12, Math.round(e.maxHp * 0.34));
@@ -1206,10 +1424,16 @@
           x: e.x + Math.cos(ang) * 20, y: e.y + Math.sin(ang) * 20,
           r: 10, scale: 4.8, hp: chHp, maxHp: chHp,
           spd: e.spd * 1.25, dmg: Math.max(4, Math.round(e.dmg * 0.65)), xp: 4,
-          elite: false, ranged: false, boss: false, isSplitChild: true,
+          elite: false, ranged: false, boss: false, isSplitChild: true, flying: true,
           model: 'prism', gimmick: 'standard', tint: 0xc084fc,
           fireCd: 999, gimmickCd: 999, ang: 0, turAng: 0, flash: 0
         });
+      }
+    } else if (e.gimmick === 'acid_pool') {
+      g.enemyZones.push({ x: e.x, y: e.y, r: 58, dmg: e.dmg * 0.55, kind: 'acid', col: 0xff1e42, life: 2.6, max: 2.6, tickCd: 0.25 });
+    } else if (e.gimmick === 'brood_spawn' && !e.isSplitChild && g.enemies.length < 260) {
+      for (let k = 0; k < 2; k++) {
+        spawnEnemy(g, 'normal', 'xeno_larva', e.x + (k ? 22 : -22), e.y + (k ? -18 : 18));
       }
     }
 
@@ -1554,9 +1778,8 @@
   // ===========================================================================
   // 7. Enemy Spawning & Continuous Time-Based Difficulty Scaling
   // ===========================================================================
-  function spawnEnemy(g, kind = 'normal', overrideType = null) {
+  function spawnEnemy(g, kind = 'normal', overrideType = null, overrideX = null, overrideY = null) {
     const mins = g.elapsed / 60;
-    // Continuous time-based scaling (approaches smoothly at 0m, gets intense by 10-20m!)
     const timeHpM = 1 + mins * 0.34 + Math.pow(mins, 1.55) * 0.085;
     const timeDmgM = 1 + mins * 0.14;
     const timeSpdM = 1 + Math.min(0.65, mins * 0.032);
@@ -1565,8 +1788,8 @@
 
     const ang = Math.random() * Math.PI * 2;
     const dist = overrideType ? (240 + Math.random() * 90) : (540 + Math.random() * 140);
-    const ex = g.x + Math.cos(ang) * dist;
-    const ey = g.y + Math.sin(ang) * dist;
+    const ex = (typeof overrideX === 'number') ? overrideX : (g.x + Math.cos(ang) * dist);
+    const ey = (typeof overrideY === 'number') ? overrideY : (g.y + Math.sin(ang) * dist);
 
     if (kind === 'boss_mid' || kind === 'boss_elite' || kind === 'boss_final') {
       const isFinal = kind === 'boss_final';
@@ -1598,7 +1821,9 @@
     const roster = (g.st && g.st.roster && g.st.roster.length) ? g.st.roster : ['scout_buggy', 'empire', 'mortar_crawler', 'shield_walker'];
     const typeId = (overrideType && ENEMY_TYPES[overrideType]) ? overrideType : roster[Math.floor(Math.random() * roster.length)];
     const def = ENEMY_TYPES[typeId] || ENEMY_TYPES.empire;
-    const isRanged = def.gimmick === 'sniper' || def.gimmick === 'flame' || def.gimmick === 'cryo' || def.gimmick === 'mortar';
+    const isRanged = def.gimmick === 'sniper' || def.gimmick === 'flame' || def.gimmick === 'cryo' || def.gimmick === 'mortar'
+      || def.gimmick === 'acid_pool' || def.gimmick === 'ally_shield' || def.gimmick === 'chrono_field'
+      || def.gimmick === 'laser_cross' || def.gimmick === 'siphon_beam';
     const baseHp = (elite ? 185 : 46) * def.hpM;
     const hp = Math.round(baseHp * baseMultHp);
     g.enemies.push({
@@ -1608,15 +1833,16 @@
       hp, maxHp: hp,
       spd: 94 * def.spdM * timeSpdM * (elite ? 0.94 : 1.0),
       dmg: Math.round((elite ? 18 : 10) * def.dmgM * baseMultDmg),
-      xp: elite ? 32 : 11,
-      elite, ranged: isRanged, boss: false,
+      xp: elite ? 32 : (def.id === 'xeno_larva' ? 4 : 11),
+      elite, ranged: isRanged, boss: false, flying: !!def.flying,
+      isSplitChild: def.id === 'xeno_larva',
       enemyType: def.id,
       model: def.model,
       gimmick: def.gimmick,
       tint: elite ? 0xfb923c : (def.id === g.st.newEnemy ? 0x38bdf8 : 0),
       fireCd: isRanged ? (1.4 + Math.random() * 0.9) : 999,
       gimmickCd: 1.6 + Math.random() * 1.6,
-      chargeT: 0,
+      chargeT: 0, shieldT: 0, slitherPhase: Math.random() * Math.PI * 2,
       ang: 0, turAng: 0, flash: 0
     });
   }
@@ -1864,14 +2090,20 @@
       <h1>🎁 ${rolls >= 5 ? '엘리트 보스 5회 잭팟 보물상자!' : '중간 보스 3회 다중 강화 상자!'}</h1>
       <p class="sub">보스 처치 보상으로 <strong>${rolls}회 연속 특성 강화 / 1:1 EVO 융합</strong>이 즉시 발동되었습니다.</p>
       <div class="grid">${listHtml}</div>
-      <div class="row"><button id="closeChestBtn" class="gold">전투 재개</button></div>
+      <div class="row"><button id="closeChestBtn" class="gold">전투 재개</button><span class="sub" style="margin:0">(바깥 영역을 터치해도 바로 전투가 재개됩니다)</span></div>
     `;
     overlay.classList.remove('hidden');
-    $('closeChestBtn').addEventListener('click', () => {
+    const closeChest = () => {
+      overlay.removeEventListener('click', onBackdropClick);
       overlay.classList.add('hidden');
       paused = false;
       updateHud();
-    });
+    };
+    const onBackdropClick = (ev) => {
+      if (ev.target === overlay) closeChest();
+    };
+    $('closeChestBtn').addEventListener('click', closeChest);
+    overlay.addEventListener('click', onBackdropClick);
   }
 
   function openBuildBag() {
@@ -1943,7 +2175,7 @@
     let droppedItem = null;
     if (victory || G.elapsed >= 180) {
       const slot = EQ_SLOTS[Math.floor(Math.random() * EQ_SLOTS.length)].id;
-      const grade = rollEquipmentGrade();
+      const grade = rollNormalGrade();
       droppedItem = makeItem(slot, grade, 1);
       SAVE.inventory.push(droppedItem);
     }
@@ -1981,6 +2213,7 @@
   function renderHangar() {
     paused = true;
     toggleTestDrawer(false);
+    enforceTestInfiniteGems();
     const meta = computeMetaBonuses();
     const selCh = CHASSIS.find(c => c.id === SAVE.selChassis) || CHASSIS[0];
     const totalAtk = Math.round((selCh.atk + meta.eqAtk + meta.acc.atkFlat) * meta.hangarAtkMult);
@@ -1999,13 +2232,13 @@
         const actionHtml = owned
           ? (sel ? '<span class="badge" style="background:rgba(56,189,248,0.25);color:#7dd3fc">✓ 출격 선택됨</span>' : '<span class="badge">클릭하여 선택</span>')
           : `<button class="gold" data-buy-ch="${c.id}" style="padding:5px 11px;font-size:11.5px" ${(SAVE.crystals || 0) >= c.priceCrystals ? '' : 'disabled'}>💎 ${c.priceCrystals.toLocaleString()} 크리스탈로 해금</button>`;
-        return `<div class="card ${sel ? 't-atk' : ''}" ${owned ? `data-ch="${c.id}"` : ''} style="${isEpic ? 'border-color:#22d3ee;background:linear-gradient(145deg,rgba(14,116,144,0.22),rgba(15,23,42,0.88));' : ''}${owned ? '' : 'cursor:default;opacity:0.95;'}">
+        return `<div class="card ${sel ? 't-atk' : ''}" ${owned ? `data-ch="${c.id}"` : ''} style="${isEpic ? 'border-color:#1e3a8a;background:linear-gradient(145deg,#0c1220,#162544);' : ''}${owned ? '' : 'cursor:default;opacity:0.95;'}">
           <div class="card-head" style="justify-content:space-between;align-items:flex-start">
             <div style="display:flex;gap:8px;align-items:center">
               ${UI.iconHtml(c.icon, 38)}
               <div class="card-head-text">
                 <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">
-                  <span class="badge" style="${isEpic ? 'background:rgba(192,132,252,0.25);color:#e9d5ff;border:1px solid #a855f7' : ''}">${c.grade} 캐릭터</span>
+                  <span class="badge" style="${isEpic ? 'background:rgba(30,58,138,0.55);color:#93c5fd;border:1px solid #38bdf8' : ''}">${c.grade} 캐릭터</span>
                   <span class="badge">HP ${c.hp} · ATK ${c.atk} · SPD ${c.spd}</span>
                 </div>
                 <h3 style="margin:2px 0 0">${c.name}</h3>
@@ -2018,9 +2251,15 @@
         </div>`;
       }).join('');
 
-      const stHtml = STAGES.map(s => {
+      const chapterBtns = STAGE_CHAPTERS.map(chp =>
+        `<button class="tab-btn ${stageChapterFilter === chp.id ? 'active' : ''}" data-stchap="${chp.id}" style="padding:5px 11px;font-size:11.5px">${chp.label}</button>`
+      ).join('');
+
+      const visibleStages = STAGES.filter(s => stageChapterFilter === 'all' || s.act === stageChapterFilter);
+      const stHtml = visibleStages.map(s => {
+        const isCurStage = SAVE.selStage === s.id;
         const btns = DIFFS.map(d => {
-          const isSel = SAVE.selStage === s.id && SAVE.selDiff === d.id;
+          const isSel = isCurStage && SAVE.selDiff === d.id;
           const isClr = !!SAVE.cleared[`${s.id}_${d.id}`];
           return `<button class="dbtn ${isSel ? 'sel' : ''} ${isClr ? 'cleared' : ''}" data-st="${s.id}" data-df="${d.id}">${d.label}${isClr ? '✓' : ''}</button>`;
         }).join('');
@@ -2030,21 +2269,50 @@
           return id === s.newEnemy ? `<span style="color:#38bdf8;font-weight:700">★${et.name}</span>` : et.name;
         }).join(' · ');
         const sb = STAGE_BOSSES[s.id];
-        return `<div class="scard">
-          <h4>${s.name} ${s.alien ? '🟣' : ''}</h4>
-          <div style="font-size:10px;color:#94a3b8;margin-bottom:5px;line-height:1.35">적 4종: ${rosterNames}${sb ? `<br><span style="color:#fda4af">보스 3종: ${sb.mid.name.split(': ')[1]} / ${sb.elite.name.split(': ')[1]} / ${sb.final.name.split(': ')[1]}</span>` : ''}</div>
+        const isAlienWar = s.id >= 10;
+        return `<div class="scard" style="${isCurStage ? 'border-color:#38bdf8;box-shadow:0 0 14px rgba(56,189,248,0.22);' : (isAlienWar ? 'border-color:#4c1d95;background:linear-gradient(145deg,#17132b,#141a28);' : '')}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px">
+            <h4 style="margin:0">${s.name} ${isAlienWar ? '🛸' : (s.alien ? '🟣' : '')}</h4>
+            <span style="font-size:9.5px;color:${isAlienWar ? '#f0abfc' : '#94a3b8'}">${s.planet || ''}</span>
+          </div>
+          <div style="font-size:10px;color:#94a3b8;margin-bottom:5px;line-height:1.35">적 4종: ${rosterNames}${sb ? `<br><span style="color:#fda4af">보스: ${sb.mid.name.split(': ')[1]} / ${sb.elite.name.split(': ')[1]} / ${sb.final.name.split(': ')[1]}</span>` : ''}</div>
           <div class="dbtns">${btns}</div>
         </div>`;
       }).join('');
 
+      const curSt = STAGES[SAVE.selStage] || STAGES[0];
+      const curDiff = DIFFS[SAVE.selDiff] || DIFFS[0];
+      const curSb = STAGE_BOSSES[curSt.id] || STAGE_BOSSES[0];
+      const sigEnemy = ENEMY_TYPES[curSt.newEnemy];
+      const briefingHtml = `
+        <div class="card" style="cursor:default;margin:10px 0 6px;border-color:${curSt.id >= 10 ? '#a855f7' : '#38bdf8'};background:linear-gradient(145deg,rgba(15,23,42,0.95),rgba(30,27,75,0.38))">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:5px">
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <span class="badge" style="background:rgba(56,189,248,0.22);color:#7dd3fc">${curSt.actName || '작전 브리핑'}</span>
+              <span class="badge" style="background:rgba(168,85,247,0.22);color:#e9d5ff">📍 ${curSt.planet || curSt.name}</span>
+              <strong style="font-size:13.5px;color:#f8fafc">${curSt.name} [${curDiff.label}]</strong>
+            </div>
+            ${sigEnemy ? `<span class="badge" style="background:rgba(244,63,94,0.22);color:#fda4af">★ 신규 주력 적: ${sigEnemy.name} (${sigEnemy.desc})</span>` : ''}
+          </div>
+          <p style="font-size:12px;color:#e2e8f0;line-height:1.5;margin-bottom:6px">📜 ${curSt.story || ''}</p>
+          <div style="font-size:11px;color:#94a3b8;display:flex;gap:12px;flex-wrap:wrap">
+            <span>⚠ 5/15분: <strong style="color:#cbd5e1">${curSb.mid.name.split(': ')[1]}</strong></span>
+            <span>★ 10분 엘리트: <strong style="color:#fde047">${curSb.elite.name.split(': ')[1]}</strong></span>
+            <span>👑 20분 최종: <strong style="color:#fda4af">${curSb.final.name.split(': ')[1]}</strong> (${curSb.final.gimmick})</span>
+          </div>
+        </div>
+      `;
+
       bodyHtml = `
-        <h2>1. 캐릭터 선택 (기본 / 에픽 캐릭터 BM · 무기 파츠 공용 부착)</h2>
+        <h2>1. 캐릭터 스킨 선택 (스킨별 메인 색상 · 일반/각성 무기 파츠 외형 & 궤도 자국 연동)</h2>
         <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(310px,1fr));margin-bottom:10px">${chCardsHtml}</div>
-        <h2>2. 무한 오픈필드 작전 구역 & 난이도</h2>
+        <h2>2. 캠페인 작전 구역 (S1~S20 · S11부터 외계와의 전면전)</h2>
+        <div class="tabs" style="margin-bottom:8px">${chapterBtns}</div>
+        ${briefingHtml}
         <div class="sgrid">${stHtml}</div>
         <div class="row">
-          <button id="startRunBtn" class="gold" style="font-size:14px;padding:10px 22px">🚀 작전 출격</button>
-          <button id="startTestBtn" style="font-size:13.5px;padding:10px 18px;background:#6b21a8;border:1px solid #c084fc">🧪 특성·보스 테스트장 출격</button>
+          <button id="startRunBtn" class="gold" style="font-size:14px;padding:10px 22px">🚀 ${curSt.name} 작전 출격</button>
+          <button id="startTestBtn" style="font-size:13.5px;padding:10px 18px;background:#6b21a8;border:1px solid #c084fc">🧪 특성·보스 테스트장 출격 (보석 무한)</button>
         </div>
       `;
     } else if (activeTab === 'equip') {
@@ -2263,10 +2531,14 @@
       `;
     }
 
+    const crystalReadout = testModeActive ? '∞ (테스트 무한)' : SAVE.crystals.toLocaleString();
     panel.innerHTML = `
-      <h1>STEEL GEAR ROGUE v2.0 — 격납고</h1>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+        <h1 style="margin:0">STEEL GEAR ROGUE v2.0 — 격납고</h1>
+        <button id="hangarTestModeBtn" style="padding:5px 11px;font-size:11.5px;background:${testModeActive ? '#7e22ce' : '#1e293b'};border:1px solid ${testModeActive ? '#fde047' : '#64748b'}">🧪 테스트 모드 ${testModeActive ? 'ON (💎보석 무한)' : 'OFF'}</button>
+      </div>
       <div class="stat-banner">
-        <span class="stat-chip" style="border-color:#c084fc;color:#f0abfc">💎 크리스탈 ${SAVE.crystals.toLocaleString()}</span>
+        <span class="stat-chip" style="border-color:#c084fc;color:#f0abfc">💎 크리스탈 ${crystalReadout}</span>
         <span class="stat-chip">🧪 샘플 ${SAVE.samples}</span>
         <span class="stat-chip">📘 설계도 ${SAVE.blueprints}</span>
         <span class="stat-chip">⚔ 총 공격력 ${totalAtk}</span>
@@ -2312,7 +2584,12 @@
       renderHangar();
     });
 
+    if ($('hangarTestModeBtn')) $('hangarTestModeBtn').addEventListener('click', () => {
+      setTestModeActive(!testModeActive);
+      renderHangar();
+    });
     panel.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { activeTab = b.dataset.tab; renderHangar(); }));
+    panel.querySelectorAll('[data-stchap]').forEach(b => b.addEventListener('click', () => { stageChapterFilter = b.dataset.stchap; renderHangar(); }));
     panel.querySelectorAll('[data-ctype]').forEach(b => b.addEventListener('click', () => { codexTypeFilter = b.dataset.ctype; renderHangar(); }));
     panel.querySelectorAll('[data-cattr]').forEach(b => b.addEventListener('click', () => { codexAttrFilter = b.dataset.cattr; renderHangar(); }));
     panel.querySelectorAll('[data-eqcodex]').forEach(b => b.addEventListener('click', () => { eqCodexAttr = b.dataset.eqcodex; renderHangar(); }));
@@ -2327,8 +2604,10 @@
       ev.stopPropagation();
       const cid = btn.dataset.buyCh;
       const ch = CHASSIS.find(c => c.id === cid);
+      enforceTestInfiniteGems();
       if (!ch || (SAVE.crystals || 0) < ch.priceCrystals) return;
-      SAVE.crystals -= ch.priceCrystals;
+      if (!testModeActive) SAVE.crystals -= ch.priceCrystals;
+      enforceTestInfiniteGems();
       if (!Array.isArray(SAVE.unlockedChassis)) SAVE.unlockedChassis = ['vanguard'];
       if (!SAVE.unlockedChassis.includes(cid)) SAVE.unlockedChassis.push(cid);
       SAVE.selChassis = cid;
@@ -2404,8 +2683,10 @@
     if ($('draw5Btn')) $('draw5Btn').addEventListener('click', () => doNormalDraw(5, 270));
 
     const doPremiumDraw = (count, cost) => {
+      enforceTestInfiniteGems();
       if ((SAVE.crystals || 0) < cost) return;
-      SAVE.crystals -= cost;
+      if (!testModeActive) SAVE.crystals -= cost;
+      enforceTestInfiniteGems();
       const got = [];
       let gotSPlus = 0;
       for (let i = 0; i < count; i++) {
@@ -2478,6 +2759,24 @@
     }
   }
 
+  function resolveObstacleCollision(ent, entR, envObjs) {
+    if (!envObjs || !envObjs.length) return;
+    for (let i = 0; i < envObjs.length; i++) {
+      const eo = envObjs[i];
+      const obsR = (eo.r || 24) * 0.80;
+      const minD = entR + obsR;
+      const dx = ent.x - eo.x;
+      const dy = ent.y - eo.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < minD * minD) {
+        const d = Math.sqrt(d2) || 0.001;
+        const push = minD - d;
+        ent.x += (dx / d) * push;
+        ent.y += (dy / d) * push;
+      }
+    }
+  }
+
   function update(dt) {
     if (!G || paused || G.over) return;
     G.elapsed += dt;
@@ -2515,6 +2814,7 @@
     G.vy = my * spd;
     G.x += G.vx * dt;
     G.y += G.vy * dt;
+    resolveObstacleCollision(G, 19, G.envObjs);
 
     // Camera smoothly follows player across infinite world
     G.camX = G.x - W / 2;
@@ -2567,7 +2867,7 @@
     G.tTread -= dt;
     if (G.tTread <= 0 && mLen > 0.1) {
       G.tTread = 0.09;
-      G.treads.push({ x: G.x, y: G.y, ang: G.ang, life: 1.4 });
+      G.treads.push({ x: G.x, y: G.y, ang: G.ang, skin: G.ch ? G.ch.id : 'vanguard', life: 1.4 });
       if (G.treads.length > 60) G.treads.shift();
     }
     for (let i = G.treads.length - 1; i >= 0; i--) {
@@ -2596,8 +2896,8 @@
     // 2. Continuous Spawning & Boss Milestones
     checkBossMilestones(G);
     const mins = G.elapsed / 60;
-    const maxEnemies = Math.min(130, Math.round(28 + mins * 5.8));
-    const spawnInterval = Math.max(0.24, 1.15 - mins * 0.052);
+    const maxEnemies = Math.min(260, Math.round(56 + mins * 11.6));
+    const spawnInterval = Math.max(0.12, (1.15 - mins * 0.052) * 0.5);
     G.tSpawn -= dt;
     if (G.tSpawn <= 0 && G.enemies.length < maxEnemies) {
       G.tSpawn = spawnInterval;
@@ -2682,7 +2982,7 @@
       if (!removed && b.life <= 0) G.bullets.splice(i, 1);
     }
 
-    // 6. Update Enemies (13 Archetype Gimmicks + 10 Stage Boss Patterns)
+    // 6. Update Enemies (24 Archetype Gimmicks + 16 Stage/Alien Boss Patterns)
     if (G.playerSlowT > 0) G.playerSlowT = Math.max(0, G.playerSlowT - dt);
     for (let i = G.enemies.length - 1; i >= 0; i--) {
       const e = G.enemies[i];
@@ -2692,22 +2992,30 @@
       if (e.slowT > 0) e.slowT -= dt;
       if (e.vulnT > 0) e.vulnT -= dt;
       if (e.chargeT > 0) e.chargeT -= dt;
+      if (e.shieldT > 0) e.shieldT -= dt;
 
       const dx = G.x - e.x, dy = G.y - e.y;
       const d = Math.hypot(dx, dy) || 1;
-      // Despawn very far non-boss enemies so infinite open field stays dense around player
       if (!e.boss && d > 1300) { G.enemies.splice(i, 1); continue; }
 
       const a = Math.atan2(dy, dx);
-      e.ang = a;
+      let moveAng = a;
+      if (e.gimmick === 'slither_burst') {
+        e.slitherPhase = (e.slitherPhase || 0) + dt * 4.2;
+        moveAng = a + Math.sin(e.slitherPhase) * 0.62;
+      }
+      e.ang = moveAng;
       e.turAng = a;
       const slowM = e.slowT > 0 ? 0.55 : 1.0;
       const chargeM = e.chargeT > 0 ? 2.15 : 1.0;
       const moveD = (e.ranged && d < 260) ? 0.14 : (e.gimmick === 'healer' && d < 220 ? 0.25 : 1.0);
-      e.x += Math.cos(a) * e.spd * slowM * chargeM * moveD * dt;
-      e.y += Math.sin(a) * e.spd * slowM * chargeM * moveD * dt;
+      e.x += Math.cos(moveAng) * e.spd * slowM * chargeM * moveD * dt;
+      e.y += Math.sin(moveAng) * e.spd * slowM * chargeM * moveD * dt;
+      if (!e.boss && !e.flying && e.model !== 'bomber_drone' && e.model !== 'prism' && e.model !== 'cryo_weaver' && e.model !== 'gravity_orb' && e.model !== 'archon_healer' && e.model !== 'void_reaper') {
+        resolveObstacleCollision(e, e.r || 14, G.envObjs);
+      }
 
-      // Enemy-specific Gimmicks
+      // Enemy-specific Gimmicks (Earth/Rift + Alien War S11~S20)
       if (!e.boss) {
         e.gimmickCd = (e.gimmickCd || 2.0) - dt;
         if (e.gimmick === 'charge' && e.gimmickCd <= 0 && d < 360) {
@@ -2757,25 +3065,113 @@
           e.x = G.x + Math.cos(ba) * 120;
           e.y = G.y + Math.sin(ba) * 120;
           G.fx.push({ t: 'ring', x: e.x, y: e.y, r: 42, col: '#c084fc', life: 0.28, max: 0.28 });
+        } else if (e.gimmick === 'phase_leap' && e.gimmickCd <= 0 && d < 440) {
+          e.gimmickCd = 3.1;
+          e.chargeT = 0.65;
+          for (const off of [-0.14, 0.14]) {
+            const sa = a + off;
+            G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 355, vy: Math.sin(sa) * 355, r: 6, dmg: e.dmg * 0.95, life: 2.0 });
+          }
+        } else if (e.gimmick === 'acid_pool' && e.gimmickCd <= 0 && d < 520) {
+          e.gimmickCd = 3.5;
+          const tx = G.x + (Math.random() - 0.5) * 65;
+          const ty = G.y + (Math.random() - 0.5) * 65;
+          G.enemyZones.push({ x: tx, y: ty, r: 60, dmg: e.dmg * 0.52, kind: 'acid', col: 0xff1e42, life: 2.8, max: 2.8, tickCd: 0.30 });
+        } else if (e.gimmick === 'ally_shield' && e.gimmickCd <= 0 && d < 540) {
+          e.gimmickCd = 3.6;
+          for (let j = 0; j < G.enemies.length; j++) {
+            const ally = G.enemies[j];
+            if (ally.hp > 0 && Math.hypot(ally.x - e.x, ally.y - e.y) <= 165) {
+              ally.shieldT = Math.max(ally.shieldT || 0, 2.5);
+            }
+          }
+          G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 290, vy: Math.sin(a) * 290, r: 7, dmg: e.dmg, life: 2.6 });
+        } else if (e.gimmick === 'slither_burst' && e.gimmickCd <= 0 && d < 480) {
+          e.gimmickCd = 2.8;
+          for (let s = 0; s < 4; s++) {
+            const sa = a + (s - 1.5) * 0.20;
+            G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 280, vy: Math.sin(sa) * 280, r: 7, dmg: e.dmg * 0.88, slow: true, life: 2.3 });
+          }
+        } else if (e.gimmick === 'slag_ring' && e.gimmickCd <= 0 && d < 320) {
+          e.gimmickCd = 3.7;
+          G.enemyZones.push({ x: e.x, y: e.y, r: 78, dmg: e.dmg * 1.15, kind: 'mortar', col: 0xf43f5e, life: 0.9, max: 0.9 });
+          for (let s = 0; s < 6; s++) {
+            const sa = a + (s / 6) * Math.PI * 2;
+            G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 245, vy: Math.sin(sa) * 245, r: 7, dmg: e.dmg * 0.85, life: 2.0 });
+          }
+        } else if (e.gimmick === 'chrono_field' && e.gimmickCd <= 0 && d < 540) {
+          e.gimmickCd = 3.9;
+          const px = G.x + (G.vx || 0) * 0.48;
+          const py = G.y + (G.vy || 0) * 0.48;
+          G.enemyZones.push({ x: px, y: py, r: 92, dmg: 0, kind: 'emp', col: 0xff1e42, life: 1.35, max: 1.35 });
+          for (const off of [-0.08, 0.08]) {
+            const sa = a + off;
+            G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 395, vy: Math.sin(sa) * 395, r: 6, dmg: e.dmg * 1.05, life: 2.5 });
+          }
+        } else if (e.gimmick === 'brood_spawn' && e.gimmickCd <= 0 && d < 620) {
+          e.gimmickCd = 4.6;
+          if (G.enemies.length < 250) {
+            for (let k = 0; k < 2; k++) {
+              const ba = a + (k === 0 ? -0.6 : 0.6);
+              spawnEnemy(G, 'normal', 'xeno_larva', e.x + Math.cos(ba) * 28, e.y + Math.sin(ba) * 28);
+            }
+          }
+        } else if (e.gimmick === 'laser_cross' && e.gimmickCd <= 0 && d < 540) {
+          e.gimmickCd = 2.9;
+          e._crossRot = ((e._crossRot || 0) + Math.PI / 4) % (Math.PI / 2);
+          for (let s = 0; s < 4; s++) {
+            const sa = a + e._crossRot + (s / 4) * Math.PI * 2;
+            G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 370, vy: Math.sin(sa) * 370, r: 6, dmg: e.dmg * 1.05, life: 2.5 });
+          }
+        } else if (e.gimmick === 'siphon_beam' && e.gimmickCd <= 0 && d < 460) {
+          e.gimmickCd = 3.8;
+          G.enemyZones.push({ x: (e.x + G.x) * 0.5, y: (e.y + G.y) * 0.5, r: 120, dmg: 0, kind: 'gravity', col: 0xff1e42, life: 1.35, max: 1.35 });
+          for (let s = -1; s <= 1; s++) {
+            const sa = a + s * 0.16;
+            G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 320, vy: Math.sin(sa) * 320, r: 7, dmg: e.dmg, life: 2.4 });
+          }
+        } else if (e.gimmick === 'omega_lance' && e.gimmickCd <= 0 && d < 540) {
+          e.gimmickCd = 3.4;
+          if (d > 145) {
+            const ba = a + (Math.random() < 0.5 ? 1.15 : -1.15);
+            e.x = G.x + Math.cos(ba) * 165;
+            e.y = G.y + Math.sin(ba) * 165;
+          }
+          const na = Math.atan2(G.y - e.y, G.x - e.x);
+          for (let s = -2; s <= 2; s++) {
+            const sa = na + s * 0.18;
+            G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 365, vy: Math.sin(sa) * 365, r: 7, dmg: e.dmg * 1.05, life: 2.5 });
+          }
+          G.enemyZones.push({ x: G.x, y: G.y, r: 56, dmg: e.dmg * 1.2, kind: 'mortar', col: 0xff1e42, life: 1.0, max: 1.0 });
         }
       } else {
-        // Stage Boss Pattern Engine (10 distinct boss gimmicks)
+        // Stage & Alien War Boss Pattern Engine (16 distinct boss patterns)
         e.fireCd -= dt;
         e.gimmickCd = (e.gimmickCd || 2.8) - dt;
         const pat = e.bossPattern || 'barrage';
-        if (e.fireCd <= 0 && d < 660) {
+        if (e.fireCd <= 0 && d < 680) {
           e.fireCd = e.bossTier === 'final' ? 1.25 : 1.65;
-          if (pat === 'spiral_bullet') {
+          if (pat === 'spiral_bullet' || pat === 'singularity_storm') {
             e.spiralPhase = (e.spiralPhase || 0) + 0.45;
             const cnt = e.bossTier === 'final' ? 10 : 8;
             for (let s = 0; s < cnt; s++) {
               const sa = e.spiralPhase + (s / cnt) * Math.PI * 2;
-              G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 255, vy: Math.sin(sa) * 255, r: 8, dmg: e.dmg, life: 3.6 });
+              G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 260, vy: Math.sin(sa) * 260, r: 8, dmg: e.dmg, life: 3.6 });
+              if (pat === 'singularity_storm' && s % 2 === 0) {
+                const rsa = -e.spiralPhase + (s / cnt) * Math.PI * 2;
+                G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(rsa) * 215, vy: Math.sin(rsa) * 215, r: 7, dmg: e.dmg * 0.9, slow: true, life: 3.6 });
+              }
             }
-          } else if (pat === 'sniper_volley') {
+          } else if (pat === 'sniper_volley' || pat === 'chrono_prison') {
             for (let s = -1; s <= 1; s++) {
               const sa = a + s * 0.12;
-              G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 430, vy: Math.sin(sa) * 430, r: 7, dmg: e.dmg * 1.15, life: 3.0 });
+              G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 435, vy: Math.sin(sa) * 435, r: 7, dmg: e.dmg * 1.15, life: 3.0 });
+            }
+          } else if (pat === 'laser_cross_nova') {
+            e.spiralPhase = ((e.spiralPhase || 0) + Math.PI / 8) % (Math.PI / 4);
+            for (let s = 0; s < 8; s++) {
+              const sa = e.spiralPhase + (s / 8) * Math.PI * 2;
+              G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 365, vy: Math.sin(sa) * 365, r: 8, dmg: e.dmg * 1.05, life: 3.2 });
             }
           } else {
             const shots = e.bossTier === 'final' ? 7 : 5;
@@ -2785,8 +3181,8 @@
             }
           }
         }
-        if (e.gimmickCd <= 0 && d < 660) {
-          e.gimmickCd = e.bossTier === 'final' ? 3.2 : 4.1;
+        if (e.gimmickCd <= 0 && d < 680) {
+          e.gimmickCd = e.bossTier === 'final' ? 3.2 : 4.0;
           if (pat === 'mortar_rain') {
             for (let m = 0; m < 4; m++) {
               G.enemyZones.push({ x: G.x + (Math.random() - 0.5) * 190, y: G.y + (Math.random() - 0.5) * 190, r: 64, dmg: e.dmg * 1.15, kind: 'mortar', col: 0xf43f5e, life: 1.15, max: 1.15 });
@@ -2798,12 +3194,12 @@
               const sa = (s / ringCnt) * Math.PI * 2;
               G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 260, vy: Math.sin(sa) * 260, r: 7, dmg: e.dmg * 0.85, life: 3.0 });
             }
-          } else if (pat === 'summon_escort' && G.enemies.length < 120) {
+          } else if (pat === 'summon_escort' && G.enemies.length < 240) {
             for (let k = 0; k < 2; k++) spawnEnemy(G, 'normal');
           } else if (pat === 'emp_slam') {
             G.enemyZones.push({ x: e.x, y: e.y, r: 165, dmg: 0, kind: 'emp', col: 0x38bdf8, life: 1.1, max: 1.1 });
-          } else if (pat === 'gravity_pull') {
-            G.enemyZones.push({ x: e.x, y: e.y, r: 215, dmg: 0, kind: 'gravity', col: 0xa855f7, life: 1.8, max: 1.8 });
+          } else if (pat === 'gravity_pull' || pat === 'singularity_storm') {
+            G.enemyZones.push({ x: e.x, y: e.y, r: 225, dmg: 0, kind: 'gravity', col: 0xa855f7, life: 1.85, max: 1.85 });
           } else if (pat === 'void_blink') {
             const ba = a + (Math.random() < 0.5 ? 1.4 : -1.4);
             e.x = G.x + Math.cos(ba) * 195;
@@ -2812,6 +3208,40 @@
             for (let s = 0; s < 10; s++) {
               const sa = (s / 10) * Math.PI * 2;
               G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 290, vy: Math.sin(sa) * 290, r: 7, dmg: e.dmg * 0.9, life: 3.0 });
+            }
+          } else if (pat === 'acid_tempest') {
+            for (let m = 0; m < 4; m++) {
+              const ma = (m / 4) * Math.PI * 2 + G.elapsed;
+              G.enemyZones.push({ x: G.x + Math.cos(ma) * 95, y: G.y + Math.sin(ma) * 95, r: 62, dmg: e.dmg * 0.65, kind: 'acid', col: 0xff1e42, life: 2.8, max: 2.8, tickCd: 0.3 });
+            }
+          } else if (pat === 'brood_armada') {
+            if (G.enemies.length < 245) {
+              for (let k = 0; k < 3; k++) {
+                const ba = a + (k - 1) * 0.85;
+                spawnEnemy(G, 'normal', G.stageIdx >= 10 ? 'xeno_stalker' : null, e.x + Math.cos(ba) * 52, e.y + Math.sin(ba) * 52);
+              }
+            }
+          } else if (pat === 'laser_cross_nova') {
+            for (let m = 0; m < 3; m++) {
+              G.enemyZones.push({ x: G.x + (Math.random() - 0.5) * 170, y: G.y + (Math.random() - 0.5) * 170, r: 62, dmg: e.dmg * 1.15, kind: 'mortar', col: 0xff1e42, life: 1.05, max: 1.05 });
+            }
+          } else if (pat === 'chrono_prison') {
+            for (let m = 0; m < 4; m++) {
+              const ma = (m / 4) * Math.PI * 2;
+              G.enemyZones.push({ x: G.x + Math.cos(ma) * 125, y: G.y + Math.sin(ma) * 125, r: 68, dmg: 0, kind: 'emp', col: 0xff1e42, life: 1.6, max: 1.6 });
+            }
+          } else if (pat === 'cosmic_apocalypse') {
+            const ba = a + (Math.random() < 0.5 ? 1.35 : -1.35);
+            e.x = G.x + Math.cos(ba) * 215;
+            e.y = G.y + Math.sin(ba) * 215;
+            G.fx.push({ t: 'ring', x: e.x, y: e.y, r: 105, col: '#f43f5e', life: 0.38, max: 0.38 });
+            for (let s = 0; s < 14; s++) {
+              const sa = (s / 14) * Math.PI * 2;
+              const spd = (s % 2 === 0) ? 320 : 225;
+              G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * spd, vy: Math.sin(sa) * spd, r: 8, dmg: e.dmg, life: 3.4 });
+            }
+            for (let m = 0; m < 3; m++) {
+              G.enemyZones.push({ x: G.x + (Math.random() - 0.5) * 160, y: G.y + (Math.random() - 0.5) * 160, r: 68, dmg: e.dmg * 1.25, kind: 'mortar', col: 0xff1e42, life: 1.1, max: 1.1 });
             }
           }
         }
@@ -2847,6 +3277,15 @@
       } else if (ez.kind === 'gravity' && dist <= ez.r && dist > 26) {
         G.x += ((ez.x - G.x) / dist) * 95 * dt;
         G.y += ((ez.y - G.y) / dist) * 95 * dt;
+      } else if (ez.kind === 'acid') {
+        ez.tickCd = (ez.tickCd || 0) - dt;
+        if (dist <= ez.r + 12) {
+          G.playerSlowT = Math.max(G.playerSlowT, 0.75);
+          if (ez.tickCd <= 0 && G.invuln <= 0) {
+            ez.tickCd = 0.45;
+            damagePlayer(G, Math.max(3, Math.round(ez.dmg || 8)));
+          }
+        }
       }
       if (ez.life <= 0) {
         if (ez.kind === 'mortar') {
@@ -3176,14 +3615,23 @@
 
     // 2D fallback world VFX (rendered 100% in 3D PBR by models3d_hq.js when WebGL is active)
     if (!glRenderer) {
-      // Track treads
-      ctx.fillStyle = 'rgba(15,23,42,0.28)';
+      // Track treads (Skin-specific: Shark Tank leaves V-chevron hydro-claw marks)
       for (const tr of G.treads) {
         ctx.save();
         ctx.translate(tr.x, tr.y);
         ctx.rotate(tr.ang);
-        ctx.fillRect(-10, -13, 6, 4);
-        ctx.fillRect(-10, 9, 6, 4);
+        if (tr.skin === 'shark') {
+          ctx.strokeStyle = 'rgba(30,64,175,0.45)';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(-12, -14); ctx.lineTo(-7, -11); ctx.lineTo(-12, -8);
+          ctx.moveTo(-12, 8); ctx.lineTo(-7, 11); ctx.lineTo(-12, 14);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = 'rgba(15,23,42,0.28)';
+          ctx.fillRect(-10, -13, 6, 4);
+          ctx.fillRect(-10, 9, 6, 4);
+        }
         ctx.restore();
       }
 
@@ -3675,6 +4123,7 @@
     if (typeof forceState === 'boolean') testDrawerOpen = forceState;
     else testDrawerOpen = !testDrawerOpen;
     if (!G || G.over) testDrawerOpen = false;
+    if (testDrawerOpen && !testModeActive) setTestModeActive(true, false);
     drawer.classList.toggle('open', testDrawerOpen);
     if (btn) btn.classList.toggle('active', testDrawerOpen);
     if (testDrawerOpen) renderTestDrawer();
@@ -3692,6 +4141,9 @@
     }).join('');
     const allEnemyOpts = Object.values(ENEMY_TYPES).map(et =>
       `<option value="${et.id}" ${et.id === testSelectedEnemy ? 'selected' : ''}>${et.name} (${et.desc})</option>`
+    ).join('');
+    const stageOpts = STAGES.map(s =>
+      `<option value="${s.id}" ${s.id === G.stageIdx ? 'selected' : ''}>${s.name} (${s.planet || ''})</option>`
     ).join('');
 
     const atkRows = ATTACK_TRAITS.map(t => {
@@ -3721,14 +4173,18 @@
     }).join('');
 
     drawer.innerHTML = `
-      <h3><span>🧪 실시간 특성·보스 테스트장</span><button class="td-btn" id="tdCloseBtn">✕</button></h3>
+      <h3><span>🧪 실시간 테스트장 (💎 보석 무한)</span><button class="td-btn" id="tdCloseBtn">✕</button></h3>
       <div class="td-row">
-        <button class="td-btn evo" id="tdAllEvo">🔥 전체 EVO 켜기</button>
-        <button class="td-btn on" id="tdAllAtk">⚔ 공격 12종 Lv.5</button>
+        <button class="td-btn evo" id="tdAllEvo">🔥 전체 EVO 외형</button>
+        <button class="td-btn on" id="tdAllAtk">⚔ 공격 14종 Lv.5</button>
         <button class="td-btn" id="tdReset">♻ 빌드 초기화</button>
         <button class="td-btn ${G.godMode ? 'gold' : ''}" id="tdGod">🛡 무적 ${G.godMode ? 'ON' : 'OFF'}</button>
-        <button class="td-btn" id="tdLvUp">⬆ 즉시 레벨업</button>
-        <button class="td-btn" id="tdClearEnemies">🧹 적 전체 제거</button>
+        <button class="td-btn ${G.ch.id === 'shark' ? 'on' : ''}" id="tdSwitchSkin">🔄 스킨: ${G.ch.id === 'shark' ? '🦈샤크' : '뱅가드'}</button>
+        <button class="td-btn" id="tdLvUp">⬆ 레벨업</button>
+        <button class="td-btn" id="tdClearEnemies">🧹 적 제거</button>
+      </div>
+      <div class="td-row" style="align-items:center">
+        <select id="tdStageSel" style="flex:1;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:4px 6px;font-size:10.5px">${stageOpts}</select>
       </div>
       <h4>👑 ${G.st.name} 보스 3종 & 적 소환</h4>
       <div class="td-row">
@@ -3741,23 +4197,44 @@
         <select id="tdEnemySel" style="flex:1;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:4px 6px;font-size:10.5px">${allEnemyOpts}</select>
         <button class="td-btn on" id="tdSpawnAny">×3 소환</button>
       </div>
-      <h4>⚔ 공격 무기 12종 & EVO 실시간 전환</h4>
+      <h4>⚔ 공격 무기 14종 & 각성(EVO) 외형 전환</h4>
       ${atkRows}
-      <h4>🛡 지원 특성 12종 실시간 전환</h4>
+      <h4>🛡 지원 특성 14종 실시간 전환</h4>
       ${supRows}
     `;
 
     const refresh = () => { recalcStats(G, true); updateHud(); renderTestDrawer(); };
     if ($('tdCloseBtn')) $('tdCloseBtn').addEventListener('click', () => toggleTestDrawer(false));
+    if ($('tdSwitchSkin')) $('tdSwitchSkin').addEventListener('click', () => {
+      const nextId = G.ch.id === 'shark' ? 'vanguard' : 'shark';
+      G.ch = CHASSIS.find(c => c.id === nextId) || CHASSIS[0];
+      showToast(`🔄 스킨 전환 → ${G.ch.name} (파츠·각성 색상 및 궤도 자국 즉시 변경!)`, 2000);
+      refresh();
+    });
+    if ($('tdStageSel')) $('tdStageSel').addEventListener('change', e => {
+      const sIdx = Number(e.target.value);
+      const st = STAGES[sIdx] || STAGES[0];
+      G.stageIdx = st.id;
+      G.st = st;
+      G.terrain.seed = st.seed;
+      G.lastChunkX = 999999;
+      G.lastPoiX = 1e9;
+      G.enemies = []; G.eBullets = []; G.enemyZones = [];
+      streamEnvChunks(G);
+      streamOpenWorldPois(G);
+      radarCacheState.valid = false;
+      showToast(`🗺 ${st.name} (${st.planet || ''}) 지형·적·보스 전환 완료!`, 2200);
+      refresh();
+    });
     if ($('tdAllEvo')) $('tdAllEvo').addEventListener('click', () => {
       ATTACK_TRAITS.forEach(t => { G.atkTraits[t.id] = 5; G.evos[t.id] = true; });
       SUPPORT_TRAITS.forEach(t => { G.supTraits[t.id] = 5; });
-      showToast('🔥 공격 12종 + 지원 12종 + 전체 EVO 활성화!', 2000);
+      showToast('🔥 공격 14종 + 전체 EVO 각성 외형 활성화!', 2000);
       refresh();
     });
     if ($('tdAllAtk')) $('tdAllAtk').addEventListener('click', () => {
       ATTACK_TRAITS.forEach(t => { G.atkTraits[t.id] = 5; delete G.evos[t.id]; });
-      showToast('⚔ 공격 무기 12종 Lv.5 활성화!', 1800);
+      showToast('⚔ 공격 무기 14종 Lv.5 외형 활성화!', 1800);
       refresh();
     });
     if ($('tdReset')) $('tdReset').addEventListener('click', () => {

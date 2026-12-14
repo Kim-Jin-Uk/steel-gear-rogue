@@ -218,6 +218,7 @@
       </div>
 
       <div class="toolbar">
+        <button class="tb-btn" id="btnPartSkin" title="공용 무기 파츠(기본/만렙/각성) 스킨 색상 전환">🎨 파츠 스킨: 뱅가드(초록/검정)</button>
         <button class="tb-btn active" id="btnAutoRotate">자동 회전</button>
         <button class="tb-btn active" id="btnAnim">애니메이션</button>
         <button class="tb-btn" id="btnWire">와이어프레임</button>
@@ -278,63 +279,64 @@
     { id: 'env', label: '필드/환경' }
   ];
 
+  let viewerPartSkin = 'vanguard';
+
   function buildTankWithParts(isShark, tier) {
-    const tank = isShark ? M.createSharkTank(0) : M.createSGR00Tank('cannon', 0);
+    const evoTier = tier >= 3 ? 1 : 0;
+    const skinId = isShark ? 'shark' : 'vanguard';
+    const tank = isShark ? M.createSharkTank(0, evoTier) : M.createSGR00Tank('cannon', 0, evoTier);
     const lv = tier >= 2 ? 5 : 2;
     const traits = { he_cannon: lv, gatling: lv, missile: lv, laser: lv, drill: lv, shock_dash: lv };
-    const evos = tier >= 2 ? { he_cannon: true, gatling: true, missile: true, laser: true, drill: true, shock_dash: true } : {};
-    if (typeof M.attachWeaponParts === 'function') M.attachWeaponParts(tank, traits, evos);
+    const evos = tier >= 3 ? { he_cannon: true, gatling: true, missile: true, laser: true, drill: true, shock_dash: true } : {};
+    if (typeof M.attachWeaponParts === 'function') M.attachWeaponParts(tank, traits, evos, skinId);
     return tank;
   }
 
   const CATALOG = [
-    // 1. 플레이어 전차 & 캐릭터 BM
-    { id: 'p_cannon', cat: 'player', name: 'SGR-01 뱅가드 (기본 전차)', code: "createSGR00Tank('cannon', 0)", desc: '기본 균형형 전차. 고폭 주포와 장갑 차체 구성.', build: () => M.createSGR00Tank('cannon', 0), anim: 'standard' },
-    { id: 'p_vanguard_p1', cat: 'player', name: 'SGR-01 뱅가드 + 무기 파츠 (Lv.1~4)', code: "attachWeaponParts(Vanguard, Lv.2)", desc: '무기 특성 선택 시 차체와 포탑에 장착되는 1단계 모듈 파츠 구성.', build: () => buildTankWithParts(false, 1), anim: 'standard' },
-    { id: 'p_vanguard_p2', cat: 'player', name: 'SGR-01 뱅가드 + 만렙/각성 풀파츠 (Lv.5+EVO)', code: "attachWeaponParts(Vanguard, Lv.5+EVO)", desc: '만렙 또는 각성 달성 시 강화 파츠로 업그레이드된 뱅가드.', build: () => buildTankWithParts(false, 2), anim: 'standard' },
-    { id: 'p_shark', cat: 'player', name: '🦈 샤크탱크 (에픽 캐릭터)', code: "createSharkTank(0)", desc: '신규 에픽 수륙양용 전차. 상어 턱 선수, 등지느러미 레이더, 시안 아가미 냉각구, 하이드로 제트 탑재.', build: () => M.createSharkTank(0), anim: 'standard' },
-    { id: 'p_shark_p1', cat: 'player', name: '🦈 샤크탱크 + 공용 무기 파츠 (Lv.1~4)', code: "attachWeaponParts(SharkTank, Lv.2)", desc: '샤크탱크 포탑·차체 하드포인트에 공용 무기 파츠가 장착된 상태.', build: () => buildTankWithParts(true, 1), anim: 'standard' },
-    { id: 'p_shark_p2', cat: 'player', name: '🦈 샤크탱크 + 만렙/각성 풀파츠 (Lv.5+EVO)', code: "attachWeaponParts(SharkTank, Lv.5+EVO)", desc: '샤크탱크에 강화된 만렙/각성 무기 파츠가 풀장착된 상태.', build: () => buildTankWithParts(true, 2), anim: 'standard' },
-    { id: 'p_siege', cat: 'player', name: '전차 외형: 시즈 모드', code: "createSGR00Tank('siege', 0)", desc: '중장갑 포탑 및 유도 로켓 포드 장착 외형.', build: () => M.createSGR00Tank('siege', 0), anim: 'standard' },
-    { id: 'p_gatling', cat: 'player', name: '전차 외형: 개틀링 모드', code: "createSGR00Tank('gatling', 0)", desc: '동축 다연장 개틀링과 경량 고속 차체 외형.', build: () => M.createSGR00Tank('gatling', 0), anim: 'standard' },
-    { id: 'p_blade', cat: 'player', name: '전차 외형: 블레이드 모드', code: "createSGR00Tank('blade', 0)", desc: '전면 플라즈마 대검 마운트가 탑재된 근접형 외형.', build: () => M.createSGR00Tank('blade', 0), anim: 'standard' },
-    { id: 'p_command', cat: 'player', name: '전차 외형: 커맨더 모드', code: "createSGR00Tank('command', 0)", desc: '전술 레이더와 드론 관제 안테나가 탑재된 지휘형 외형.', build: () => M.createSGR00Tank('command', 0), anim: 'standard' },
-    { id: 'p_m1', cat: 'player', name: '마스터리: 기동 애프터버너', code: "createSGR00Tank('cannon', 1)", desc: '후면 부스터 노즐과 기동 강화 파츠 활성화 상태.', build: () => M.createSGR00Tank('cannon', 1), anim: 'standard' },
-    { id: 'p_m2', cat: 'player', name: '마스터리: 쌍포 오버드라이브', code: "createSGR00Tank('cannon', 2)", desc: '주포가 병렬 쌍포신으로 증설된 화력 각성 상태.', build: () => M.createSGR00Tank('cannon', 2), anim: 'standard' },
-    { id: 'p_m4', cat: 'player', name: '마스터리: 보조 개틀링 포탑', code: "createSGR00Tank('cannon', 4)", desc: '포탑 상단에 자동 회전 개틀링 터렛 장착 상태.', build: () => M.createSGR00Tank('cannon', 4), anim: 'standard' },
-    { id: 'p_m16', cat: 'player', name: '마스터리: 전술 지원 링', code: "createSGR00Tank('cannon', 16)", desc: '차체 주위에 회전하는 지원 오라 링 활성화 상태.', build: () => M.createSGR00Tank('cannon', 16), anim: 'standard' },
-    { id: 'p_m64', cat: 'player', name: '마스터리: 산성 코어 발광', code: "createSGR00Tank('cannon', 64)", desc: '차체 내부 코어와 장갑 틈새에 산성 에너지 발광.', build: () => M.createSGR00Tank('cannon', 64), anim: 'standard' },
-    { id: 'p_m87', cat: 'player', name: '풀 마스터리 / 골든 오라', code: "createSGR00Tank('cannon', 87)", desc: '모든 외형 파츠와 최종 황금 오라가 결합된 완성 형태.', build: () => M.createSGR00Tank('cannon', 87), anim: 'standard' },
+    // 1. 플레이어 전차 & 캐릭터 BM (기본 / 만렙 / 각성 외형 개조)
+    { id: 'p_cannon', cat: 'player', name: 'SGR-01 뱅가드 (기본 초록·검정)', code: "createSGR00Tank('cannon', 0, 0)", desc: '밀리터리 초록·검정 도색 기본 주력 전차.', build: () => M.createSGR00Tank('cannon', 0, 0), anim: 'standard' },
+    { id: 'p_vanguard_p1', cat: 'player', name: '뱅가드 + 무기 파츠 (Lv.1~4)', code: "attachWeaponParts(Vanguard, Tier1)", desc: '초록·검정 스킨 컬러가 적용된 1단계 모듈 파츠 장착.', build: () => buildTankWithParts(false, 1), anim: 'standard' },
+    { id: 'p_vanguard_p2', cat: 'player', name: '뱅가드 + 만렙 파츠 (Lv.5)', code: "attachWeaponParts(Vanguard, Tier2)", desc: '만렙(Lv.5) 달성 시 증설된 2단계 무기 파츠 장착.', build: () => buildTankWithParts(false, 2), anim: 'standard' },
+    { id: 'p_vanguard_evo', cat: 'player', name: '🔥 뱅가드 각성(EVO) 외형 + 각성 풀파츠', code: "createSGR00Tank('cannon',0,1) + EVO Tier3", desc: '각성 시 측면 복합장갑·후면 윙핀·원자로 코어·4연장 부스터 및 3단계 각성 무기 파츠로 외형이 완전 변형된 상태.', build: () => buildTankWithParts(false, 3), anim: 'standard' },
+    { id: 'p_shark', cat: 'player', name: '🦈 샤크탱크 (밀리터리 흑색·남색 + 상어 이빨 헤드)', code: "createSharkTank(0, 0)", desc: '밀리터리 흑색·남색 스텔스 장갑, 전면 헤드 상어 이빨·붉은 구강, 등지느러미 레이더 탑재.', build: () => M.createSharkTank(0, 0), anim: 'standard' },
+    { id: 'p_shark_p1', cat: 'player', name: '🦈 샤크탱크 + 전용 흑·남색 무기 파츠 (Lv.1~4)', code: "attachWeaponParts(SharkTank, Tier1, 'shark')", desc: '샤크탱크 전용 흑색·남색 컬러가 적용된 1단계 공용 무기 파츠 장착.', build: () => buildTankWithParts(true, 1), anim: 'standard' },
+    { id: 'p_shark_p2', cat: 'player', name: '🦈 샤크탱크 + 전용 만렙 파츠 (Lv.5)', code: "attachWeaponParts(SharkTank, Tier2, 'shark')", desc: '샤크탱크 전용 2단계 만렙 무기 파츠 장착.', build: () => buildTankWithParts(true, 2), anim: 'standard' },
+    { id: 'p_shark_evo', cat: 'player', name: '🔥🦈 샤크탱크 각성(메갈로돈) 외형 + 전용 각성 풀파츠', code: "createSharkTank(0,1) + EVO Tier3 ('shark')", desc: '각성 시 흉기 하이드로 윙·3중 등지느러미·꼬리지느러미·시즈 포신 덮개 및 흑·남색 3단계 각성 파츠로 외형이 완전 변형된 상태.', build: () => buildTankWithParts(true, 3), anim: 'standard' },
+    { id: 'p_siege', cat: 'player', name: '전차 외형: 시즈 모드', code: "createSGR00Tank('siege', 0)", desc: '중장갑 포탑 및 쌍포 외형.', build: () => M.createSGR00Tank('siege', 0), anim: 'standard' },
+    { id: 'p_gatling', cat: 'player', name: '전차 외형: 개틀링 모드', code: "createSGR00Tank('gatling', 0)", desc: '동축 다연장 개틀링 외형.', build: () => M.createSGR00Tank('gatling', 0), anim: 'standard' },
+    { id: 'p_blade', cat: 'player', name: '전차 외형: 블레이드 모드', code: "createSGR00Tank('blade', 0)", desc: '전면 플라즈마 대검 외형.', build: () => M.createSGR00Tank('blade', 0), anim: 'standard' },
+    { id: 'p_command', cat: 'player', name: '전차 외형: 커맨더 모드', code: "createSGR00Tank('command', 0)", desc: '전술 레이더 지휘형 외형.', build: () => M.createSGR00Tank('command', 0), anim: 'standard' },
 
-    // 1-B. 전차 장착용 모듈 무기 파츠 (14종 × 기본/강화)
-    { id: 'pt_he_1', cat: 'parts', name: '파츠: 고폭 주포 보강기 (기본)', code: "createWeaponPart3D('he_cannon', 1)", desc: '고폭탄 특성 장착 시 포탑에 부착되는 제퇴기·포신 보강 파츠.', build: () => M.createWeaponPart3D('he_cannon', 1), anim: 'spinY' },
-    { id: 'pt_he_2', cat: 'parts', name: '파츠: 고폭 주포 보강기 (만렙/각성)', code: "createWeaponPart3D('he_cannon', 2)", desc: '열플라즈마 링과 중장갑 제퇴기가 추가된 강화 파츠.', build: () => M.createWeaponPart3D('he_cannon', 2), anim: 'spinY' },
-    { id: 'pt_gat_1', cat: 'parts', name: '파츠: 측면 개틀링 포드 (기본)', code: "createWeaponPart3D('gatling', 1)", desc: '포탑 측면에 부착되는 다연장 회전 기관포 포드.', build: () => M.createWeaponPart3D('gatling', 1), anim: 'spinY' },
-    { id: 'pt_gat_2', cat: 'parts', name: '파츠: 측면 개틀링 포드 (만렙/각성)', code: "createWeaponPart3D('gatling', 2)", desc: '이중 포신과 에너지 탄창이 증설된 강화 개틀링 포드.', build: () => M.createWeaponPart3D('gatling', 2), anim: 'spinY' },
-    { id: 'pt_bld_1', cat: 'parts', name: '파츠: 플라즈마 블레이드 윙 (기본)', code: "createWeaponPart3D('blade', 1)", desc: '차체 좌우에 전개되는 근접 플라즈마 검날 마운트.', build: () => M.createWeaponPart3D('blade', 1), anim: 'spinY' },
-    { id: 'pt_bld_2', cat: 'parts', name: '파츠: 플라즈마 블레이드 윙 (만렙/각성)', code: "createWeaponPart3D('blade', 2)", desc: '이중 고출력 에너지 블레이드로 확장된 강화 파츠.', build: () => M.createWeaponPart3D('blade', 2), anim: 'spinY' },
-    { id: 'pt_drn_1', cat: 'parts', name: '파츠: 드론 관제 패드 (기본)', code: "createWeaponPart3D('drone', 1)", desc: '후방 갑판에 장착되는 드론 도킹 및 안테나 모듈.', build: () => M.createWeaponPart3D('drone', 1), anim: 'spinY' },
-    { id: 'pt_drn_2', cat: 'parts', name: '파츠: 드론 관제 패드 (만렙/각성)', code: "createWeaponPart3D('drone', 2)", desc: '홀로그램 관제 링이 활성화된 강화 드론 도킹 모듈.', build: () => M.createWeaponPart3D('drone', 2), anim: 'spinY' },
-    { id: 'pt_saw_1', cat: 'parts', name: '파츠: 궤도톱 자석 레일 (기본)', code: "createWeaponPart3D('orbital_saw', 1)", desc: '차체 둘레에 장착되는 궤도 회전톱 전자기 레일.', build: () => M.createWeaponPart3D('orbital_saw', 1), anim: 'spinY' },
-    { id: 'pt_saw_2', cat: 'parts', name: '파츠: 궤도톱 자석 레일 (만렙/각성)', code: "createWeaponPart3D('orbital_saw', 2)", desc: '이중 자기 부상 링과 코일이 추가된 강화 파츠.', build: () => M.createWeaponPart3D('orbital_saw', 2), anim: 'spinY' },
-    { id: 'pt_lgt_1', cat: 'parts', name: '파츠: 테슬라 번개 코일 (기본)', code: "createWeaponPart3D('lightning', 1)", desc: '포탑 후방에 세워지는 고전압 방전 테슬라 코일.', build: () => M.createWeaponPart3D('lightning', 1), anim: 'spinY' },
-    { id: 'pt_lgt_2', cat: 'parts', name: '파츠: 테슬라 번개 코일 (만렙/각성)', code: "createWeaponPart3D('lightning', 2)", desc: '쌍둥이 아크 방전구와 링이 강화된 만렙 테슬라 코일.', build: () => M.createWeaponPart3D('lightning', 2), anim: 'spinY' },
-    { id: 'pt_drl_1', cat: 'parts', name: '파츠: 전면 레일 드릴 범퍼 (기본)', code: "createWeaponPart3D('drill', 1)", desc: '차체 전면에 부착되는 관통 드릴 램 파츠.', build: () => M.createWeaponPart3D('drill', 1), anim: 'spinY' },
-    { id: 'pt_drl_2', cat: 'parts', name: '파츠: 전면 레일 드릴 범퍼 (만렙/각성)', code: "createWeaponPart3D('drill', 2)", desc: '트윈 플라즈마 드릴로 강화된 전면 돌파 파츠.', build: () => M.createWeaponPart3D('drill', 2), anim: 'spinY' },
-    { id: 'pt_mol_1', cat: 'parts', name: '파츠: 네이팜 연료 탱크 (기본)', code: "createWeaponPart3D('molotov', 1)", desc: '차체 측후면에 장착되는 화염병 가압 연료 탱크.', build: () => M.createWeaponPart3D('molotov', 1), anim: 'spinY' },
-    { id: 'pt_mol_2', cat: 'parts', name: '파츠: 네이팜 연료 탱크 (만렙/각성)', code: "createWeaponPart3D('molotov', 2)", desc: '청백색 플라즈마 연소관이 추가된 강화 연료 탱크.', build: () => M.createWeaponPart3D('molotov', 2), anim: 'spinY' },
-    { id: 'pt_bmg_1', cat: 'parts', name: '파츠: 부메랑 런처 랙 (기본)', code: "createWeaponPart3D('boomerang', 1)", desc: '포탑 상단에 장착되는 자이로 부메랑 사출 랙.', build: () => M.createWeaponPart3D('boomerang', 1), anim: 'spinY' },
-    { id: 'pt_bmg_2', cat: 'parts', name: '파츠: 부메랑 런처 랙 (만렙/각성)', code: "createWeaponPart3D('boomerang', 2)", desc: '회전 에너지 링과 이중 사출기가 결합된 강화 파츠.', build: () => M.createWeaponPart3D('boomerang', 2), anim: 'spinY' },
-    { id: 'pt_ff_1', cat: 'parts', name: '파츠: 포스필드 제너레이터 (기본)', code: "createWeaponPart3D('forcefield', 1)", desc: '차체 코어 주변 보호막 투사 제너레이터.', build: () => M.createWeaponPart3D('forcefield', 1), anim: 'spinY' },
-    { id: 'pt_ff_2', cat: 'parts', name: '파츠: 포스필드 제너레이터 (만렙/각성)', code: "createWeaponPart3D('forcefield', 2)", desc: '다중 헥사 실드 노드가 발광하는 강화 제너레이터.', build: () => M.createWeaponPart3D('forcefield', 2), anim: 'spinY' },
-    { id: 'pt_mis_1', cat: 'parts', name: '파츠: 유도 미사일 포드 (기본)', code: "createWeaponPart3D('missile', 1)", desc: '포탑 측면에 탑재되는 다연장 유도 미사일 포드.', build: () => M.createWeaponPart3D('missile', 1), anim: 'spinY' },
-    { id: 'pt_mis_2', cat: 'parts', name: '파츠: 유도 미사일 포드 (만렙/각성)', code: "createWeaponPart3D('missile', 2)", desc: '대형 6연장 플라즈마 미사일 포드로 증설된 강화 파츠.', build: () => M.createWeaponPart3D('missile', 2), anim: 'spinY' },
-    { id: 'pt_las_1', cat: 'parts', name: '파츠: 궤도 레이저 조준기 (기본)', code: "createWeaponPart3D('laser', 1)", desc: '포탑 상부 위성 링크 레이저 조준 디시.', build: () => M.createWeaponPart3D('laser', 1), anim: 'spinY' },
-    { id: 'pt_las_2', cat: 'parts', name: '파츠: 궤도 레이저 조준기 (만렙/각성)', code: "createWeaponPart3D('laser', 2)", desc: '고출력 프리즘 집속 렌즈가 추가된 강화 조준기.', build: () => M.createWeaponPart3D('laser', 2), anim: 'spinY' },
-    { id: 'pt_shk_1', cat: 'parts', name: '파츠: 충격파 부스터 노즐 (기본)', code: "createWeaponPart3D('shock_dash', 1)", desc: '후면 추진력을 높이는 이중 충격파 부스터.', build: () => M.createWeaponPart3D('shock_dash', 1), anim: 'spinY' },
-    { id: 'pt_shk_2', cat: 'parts', name: '파츠: 충격파 부스터 노즐 (만렙/각성)', code: "createWeaponPart3D('shock_dash', 2)", desc: '오버드라이브 애프터버너 링이 추가된 강화 부스터.', build: () => M.createWeaponPart3D('shock_dash', 2), anim: 'spinY' },
-    { id: 'pt_tur_1', cat: 'parts', name: '파츠: 자동 포탑 거치대 (기본)', code: "createWeaponPart3D('turret_pod', 1)", desc: '차체 후방 자동 포탑 사출 및 보급 거치대.', build: () => M.createWeaponPart3D('turret_pod', 1), anim: 'spinY' },
-    { id: 'pt_tur_2', cat: 'parts', name: '파츠: 자동 포탑 거치대 (만렙/각성)', code: "createWeaponPart3D('turret_pod', 2)", desc: '이중 화력 모듈과 에너지 코어가 결합된 강화 거치대.', build: () => M.createWeaponPart3D('turret_pod', 2), anim: 'spinY' },
+    // 1-B. 전차 장착용 모듈 무기 파츠 (14종 × 기본 Tier1 / 만렙 Tier2 / 각성 EVO Tier3 · 상단 버튼으로 스킨 색상 전환)
+    { id: 'pt_he_1', cat: 'parts', name: '파츠: 고폭 주포 보강기 (기본)', code: "createWeaponPart3D('he_cannon', 1, skin)", desc: '1단계 주포 보강기 파츠.', build: () => M.createWeaponPart3D('he_cannon', 1, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_he_2', cat: 'parts', name: '파츠: 고폭 주포 보강기 (Lv.5 만렙)', code: "createWeaponPart3D('he_cannon', 2, skin)", desc: '2단계 보조 쌍포 증설 파츠.', build: () => M.createWeaponPart3D('he_cannon', 2, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_he_3', cat: 'parts', name: '🔥 파츠: 시즈 저거너트포 (EVO 각성 외형)', code: "createWeaponPart3D('he_cannon', 3, skin)", desc: '각성 시 상부 레일 브릿지·대형 머즐 브레이크·거리측정기가 추가되는 3단계 외형.', build: () => M.createWeaponPart3D('he_cannon', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_gat_1', cat: 'parts', name: '파츠: 동축 개틀링 (기본)', code: "createWeaponPart3D('gatling', 1, skin)", desc: '1단계 동축 개틀링 파츠.', build: () => M.createWeaponPart3D('gatling', 1, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_gat_3', cat: 'parts', name: '🔥 파츠: 쿼드 벌컨 폭풍 (EVO 각성 외형)', code: "createWeaponPart3D('gatling', 3, skin)", desc: '각성 시 측면 드럼 탄창·8열 장포신·냉각 슈라우드로 변형된 외형.', build: () => M.createWeaponPart3D('gatling', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_bld_1', cat: 'parts', name: '파츠: 플라즈마 블레이드 (기본)', code: "createWeaponPart3D('blade', 1, skin)", desc: '1단계 전면 플라즈마 검 파츠.', build: () => M.createWeaponPart3D('blade', 1, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_bld_3', cat: 'parts', name: '🔥 파츠: 엑스칼리버 대검 (EVO 각성 외형)', code: "createWeaponPart3D('blade', 3, skin)", desc: '각성 시 날개형 크로스가드와 좌우 부유 서브 블레이드가 전개되는 대검 외형.', build: () => M.createWeaponPart3D('blade', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_drn_1', cat: 'parts', name: '파츠: 드론 관제 패드 (기본)', code: "createWeaponPart3D('drone', 1, skin)", desc: '1단계 드론 관제 패드.', build: () => M.createWeaponPart3D('drone', 1, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_drn_3', cat: 'parts', name: '🔥 파츠: 디스트로이어 항모 갑판 (EVO 각성 외형)', code: "createWeaponPart3D('drone', 3, skin)", desc: '각성 시 쌍발 사출 캐터펄트 레일과 함교 관제탑이 세워진 항모형 외형.', build: () => M.createWeaponPart3D('drone', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_saw_1', cat: 'parts', name: '파츠: 궤도톱 자석 파일런 (기본)', code: "createWeaponPart3D('orbital_saw', 1, skin)", desc: '1단계 궤도톱 파일런.', build: () => M.createWeaponPart3D('orbital_saw', 1, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_saw_3', cat: 'parts', name: '🔥 파츠: 무한 수호자 자이로 타워 (EVO 각성 외형)', code: "createWeaponPart3D('orbital_saw', 3, skin)", desc: '각성 시 이중 교차 자이로 링과 부유 코어 타워로 확장된 외형.', build: () => M.createWeaponPart3D('orbital_saw', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_lgt_1', cat: 'parts', name: '파츠: 테슬라 번개 코일 (기본)', code: "createWeaponPart3D('lightning', 1, skin)", desc: '1단계 테슬라 코일.', build: () => M.createWeaponPart3D('lightning', 1, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_lgt_3', cat: 'parts', name: '🔥 파츠: 슈퍼셀 3연장 아크 첨탑 (EVO 각성 외형)', code: "createWeaponPart3D('lightning', 3, skin)", desc: '각성 시 3연장 대성당형 고압 첨탑과 상부 아크 브릿지로 변형된 외형.', build: () => M.createWeaponPart3D('lightning', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_drl_1', cat: 'parts', name: '파츠: 레일 드릴 가속기 (기본)', code: "createWeaponPart3D('drill', 1, skin)", desc: '1단계 측면 레일 드릴.', build: () => M.createWeaponPart3D('drill', 1, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_drl_3', cat: 'parts', name: '🔥 파츠: 휘파람 쌍발 하이퍼랜스 (EVO 각성 외형)', code: "createWeaponPart3D('drill', 3, skin)", desc: '각성 시 좌우 대칭 윙 스태빌라이저와 3중 가속 코일 쌍발 랜스로 확장된 외형.', build: () => M.createWeaponPart3D('drill', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_mol_1', cat: 'parts', name: '파츠: 네이팜 연료 탱크 (기본)', code: "createWeaponPart3D('molotov', 1, skin)", desc: '1단계 네이팜 연료통.', build: () => M.createWeaponPart3D('molotov', 1, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_mol_3', cat: 'parts', name: '🔥 파츠: 지옥불 4연장 반응로 (EVO 각성 외형)', code: "createWeaponPart3D('molotov', 3, skin)", desc: '각성 시 2단 4연장 장갑 케이지와 수직 점화 배기탑이 결합된 외형.', build: () => M.createWeaponPart3D('molotov', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_bmg_1', cat: 'parts', name: '파츠: 부메랑 런처 (기본)', code: "createWeaponPart3D('boomerang', 1, skin)", desc: '1단계 부메랑 런처.', build: () => M.createWeaponPart3D('boomerang', 1, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_bmg_3', cat: 'parts', name: '🔥 파츠: 쌍발 스타 차크람 사출기 (EVO 각성 외형)', code: "createWeaponPart3D('boomerang', 3, skin)", desc: '각성 시 좌우 쌍발 자기장 사출 레일과 십자 스타 블레이드가 전개된 외형.', build: () => M.createWeaponPart3D('boomerang', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_ff_1', cat: 'parts', name: '파츠: 포스필드 돔 (기본)', code: "createWeaponPart3D('forcefield', 1, skin)", desc: '1단계 역장 생성기.', build: () => M.createWeaponPart3D('forcefield', 1, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_ff_3', cat: 'parts', name: '🔥 파츠: 중력 역장 크라운 타워 (EVO 각성 외형)', code: "createWeaponPart3D('forcefield', 3, skin)", desc: '각성 시 이중 경사 중력 링과 4기 부유 파일런 크리스탈이 공전하는 외형.', build: () => M.createWeaponPart3D('forcefield', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_mis_1', cat: 'parts', name: '파츠: 유도 미사일 포드 (기본)', code: "createWeaponPart3D('missile', 1, skin)", desc: '1단계 측면 미사일 포드.', build: () => M.createWeaponPart3D('missile', 1, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_mis_3', cat: 'parts', name: '🔥 파츠: 샤크마우스 12연장 MLRS (EVO 각성 외형)', code: "createWeaponPart3D('missile', 3, skin)", desc: '각성 시 개방형 장갑 해치와 측면 안정익을 갖춘 12셀 대구경 포드로 확장된 외형.', build: () => M.createWeaponPart3D('missile', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_las_1', cat: 'parts', name: '파츠: 궤도 레이저 디시 (기본)', code: "createWeaponPart3D('laser', 1, skin)", desc: '1단계 위성 레이저 안테나.', build: () => M.createWeaponPart3D('laser', 1, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_las_3', cat: 'parts', name: '🔥 파츠: 아르콘 3익 프리즘 타워 (EVO 각성 외형)', code: "createWeaponPart3D('laser', 3, skin)", desc: '각성 시 3방향 집속 크리스탈 핀과 대형 파라볼라 타워로 변형된 외형.', build: () => M.createWeaponPart3D('laser', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_shk_1', cat: 'parts', name: '파츠: 음속 충격파 포드 (기본)', code: "createWeaponPart3D('shock_dash', 1, skin)", desc: '1단계 측면 부스터 포드.', build: () => M.createWeaponPart3D('shock_dash', 1, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_shk_3', cat: 'parts', name: '🔥 파츠: 하이퍼 소닉 델타윙 나셀 (EVO 각성 외형)', code: "createWeaponPart3D('shock_dash', 3, skin)", desc: '각성 시 후퇴익 델타 윙이 양 현에 펼쳐지는 초음속 추진 나셀 외형.', build: () => M.createWeaponPart3D('shock_dash', 3, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_tur_1', cat: 'parts', name: '파츠: 자동 포탑 비콘 (기본)', code: "createWeaponPart3D('turret_pod', 1, skin)", desc: '1단계 견착 센트리 포드.', build: () => M.createWeaponPart3D('turret_pod', 1, viewerPartSkin), anim: 'spinY' },
+    { id: 'pt_tur_3', cat: 'parts', name: '🔥 파츠: 이지스 쌍열 미니포탑 (EVO 각성 외형)', code: "createWeaponPart3D('turret_pod', 3, skin)", desc: '각성 시 좌우 쌍열 기관포신과 레이더 돔을 갖춘 이지스 포탑으로 변형된 외형.', build: () => M.createWeaponPart3D('turret_pod', 3, viewerPartSkin), anim: 'spinY' },
 
     // 2. 일반 적 13종
     { id: 'e_scout', cat: 'enemy', name: '정찰 버기 (Scout Buggy)', code: "createEnemyOrBossModel('scout_buggy')", desc: '빠른 기동으로 접근하는 경량 4륜 정찰 차량.', build: () => M.createEnemyOrBossModel('scout_buggy', 0xf97316), anim: 'standard' },
@@ -350,19 +352,35 @@
     { id: 'e_gravity', cat: 'enemy', name: '중력 특이점 (Gravity Orb)', code: "createEnemyOrBossModel('gravity_orb')", desc: '다중 궤도 링이 회전하며 인력을 발생시키는 특이점 구체.', build: () => M.createEnemyOrBossModel('gravity_orb', 0xa855f7), anim: 'standard' },
     { id: 'e_healer', cat: 'enemy', name: '아르콘 수리위성 (Archon Healer)', code: "createEnemyOrBossModel('archon_healer')", desc: '주변 적을 치유하는 녹색 회복 링 탑재 위성체.', build: () => M.createEnemyOrBossModel('archon_healer', 0x4ade80), anim: 'standard' },
     { id: 'e_void', cat: 'enemy', name: '공허 리퍼 (Void Reaper)', code: "createEnemyOrBossModel('void_reaper')", desc: '양날 공허 블레이드를 휘두르며 돌진하는 정예 유닛.', build: () => M.createEnemyOrBossModel('void_reaper', 0xe879f9), anim: 'standard' },
+    { id: 'e_larva', cat: 'enemy', name: '[외계 S17] 제노 유충 (Xeno Larva)', code: "createEnemyOrBossModel('xeno_larva')", desc: '하이브 모체충에서 사출되는 고속 외계 유충.', build: () => M.createEnemyOrBossModel('xeno_larva', 0xf43f5e), anim: 'standard' },
+    { id: 'e_stalker', cat: 'enemy', name: '[외계 S11] 페이즈 추적자 (Xeno Stalker)', code: "createEnemyOrBossModel('xeno_stalker')", desc: '달 크레이터에서 위상 도약과 쌍발 칼날탄을 날리는 사냥꾼.', build: () => M.createEnemyOrBossModel('xeno_stalker', 0x38bdf8), anim: 'standard' },
+    { id: 'e_spitter', cat: 'enemy', name: '[외계 S12] 산성 포자충 (Brood Spitter)', code: "createEnemyOrBossModel('brood_spitter')", desc: '화성 군락지의 생체 자주포. 부식성 산성 장판을 투척한다.', build: () => M.createEnemyOrBossModel('brood_spitter', 0xfb7185), anim: 'standard' },
+    { id: 'e_aegis', cat: 'enemy', name: '[외계 S13] 이지스 공명체 (Aegis Weaver)', code: "createEnemyOrBossModel('aegis_weaver')", desc: '주변 외계 병력에 피해경감 보호막을 부여하는 공명 노드.', build: () => M.createEnemyOrBossModel('aegis_weaver', 0xfbbf24), anim: 'standard' },
+    { id: 'e_serpent', cat: 'enemy', name: '[외계 S14] 심연 해룡체 (Abyss Serpent)', code: "createEnemyOrBossModel('abyss_serpent')", desc: '유로파 빙하 해류를 사행 기동하며 냉기 탄막을 뿜는 해룡.', build: () => M.createEnemyOrBossModel('abyss_serpent', 0x22d3ee), anim: 'standard' },
+    { id: 'e_harvester', cat: 'enemy', name: '[외계 S15] 생체 제련수 (Bio Harvester)', code: "createEnemyOrBossModel('bio_harvester')", desc: '타이탄 제련소의 6각 중장갑 괴수. 용암 강타와 화염탄을 방출한다.', build: () => M.createEnemyOrBossModel('bio_harvester', 0xf97316), anim: 'standard' },
+    { id: 'e_chrono', cat: 'enemy', name: '[외계 S16] 크로노 왜곡체 (Chrono Warden)', code: "createEnemyOrBossModel('chrono_warden')", desc: '명왕성 웜홀의 모래시계형 수호체. 예측 경로에 시간 감속장을 설치한다.', build: () => M.createEnemyOrBossModel('chrono_warden', 0xfde047), anim: 'standard' },
+    { id: 'e_hcarrier', cat: 'enemy', name: '[외계 S17] 하이브 모체충 (Hive Carrier)', code: "createEnemyOrBossModel('hive_carrier')", desc: '제노 모성의 생체 수송체. 전투 중과 사망 시 제노 유충을 사출한다.', build: () => M.createEnemyOrBossModel('hive_carrier', 0xe11d48), anim: 'standard' },
+    { id: 'e_mirror', cat: 'enemy', name: '[외계 S18] 미러 리플렉터 (Mirror Prism)', code: "createEnemyOrBossModel('mirror_prism')", desc: '반사 거울 장갑과 회전 십자 레이저를 구사하는 수정 성역 수호자.', build: () => M.createEnemyOrBossModel('mirror_prism', 0xe0f2fe), anim: 'standard' },
+    { id: 'e_siphon', cat: 'enemy', name: '[외계 S19] 공허 흡수체 (Void Siphon)', code: "createEnemyOrBossModel('void_siphon')", desc: '초승달 암흑 고리로 중력 흡인장과 추적탄을 발사하는 정예체.', build: () => M.createEnemyOrBossModel('void_siphon', 0xa855f7), anim: 'standard' },
+    { id: 'e_praetor', cat: 'enemy', name: '[외계 S20] 오메가 집행관 (Omega Praetor)', code: "createEnemyOrBossModel('omega_praetor')", desc: '외계 모성 코어를 지키는 황실 친위 기갑병. 차원 도약과 5연장 창격을 가한다.', build: () => M.createEnemyOrBossModel('omega_praetor', 0xfde047), anim: 'standard' },
 
-    // 3. 보스 & 파일런 11종
-    { id: 'b_nemesis', cat: 'boss', name: '보스: 뱅가드 네메시스', code: "createEnemyOrBossModel('nemesis')", desc: '스테이지 1 최종 보스. 중장갑 쌍포 지휘 전차.', build: () => M.createEnemyOrBossModel('nemesis', 0xef4444), anim: 'standard' },
-    { id: 'b_sentinel', cat: 'boss', name: '보스: 제노 센티넬', code: "createEnemyOrBossModel('sentinel')", desc: '스테이지 2 최종 보스. 회전 실드와 다연장 에너지 코어.', build: () => M.createEnemyOrBossModel('sentinel', 0x22d3ee), anim: 'standard' },
-    { id: 'b_archon', cat: 'boss', name: '보스: 아르콘 프라임 (단독)', code: "createEnemyOrBossModel('archon')", desc: '스테이지 3 최종 보스. 다중 회전 고리와 초월 수정 코어.', build: () => M.createEnemyOrBossModel('archon', 0xc084fc), anim: 'standard' },
-    { id: 'b_archon_pylons', cat: 'boss', name: '보스: 아르콘 프라임 + 파일런 4기', code: 'createArchonBoss(true)', desc: '아르콘 프라임 본체와 궤도 방어 파일런 4기 풀 편성.', build: () => M.createArchonBoss(true), anim: 'standard' },
-    { id: 'b_dread', cat: 'boss', name: '중간 보스: 드레드노트', code: "createEnemyOrBossModel('boss_dreadnought')", desc: '초중장갑 다포탑 궤도 거신 전차.', build: () => M.createEnemyOrBossModel('boss_dreadnought', 0xdc2626), anim: 'standard' },
-    { id: 'b_artillery', cat: 'boss', name: '중간 보스: 포격요새', code: "createEnemyOrBossModel('boss_artillery')", desc: '초대형 대구경 곡사포와 탄약고를 탑재한 이동 요새.', build: () => M.createEnemyOrBossModel('boss_artillery', 0xf59e0b), anim: 'standard' },
-    { id: 'b_titan', cat: 'boss', name: '엘리트 보스: 블레이드 타이탄', code: "createEnemyOrBossModel('boss_blade_titan')", desc: '거대 플라즈마 대검과 중장갑 어깨를 지닌 근접 보스.', build: () => M.createEnemyOrBossModel('boss_blade_titan', 0xf43f5e), anim: 'standard' },
-    { id: 'b_carrier', cat: 'boss', name: '중간 보스: 폭격모함 캐리어', code: "createEnemyOrBossModel('boss_carrier')", desc: '드론 격납고와 비행갑판을 갖춘 공중 지휘 모함.', build: () => M.createEnemyOrBossModel('boss_carrier', 0x6366f1), anim: 'standard' },
-    { id: 'b_obelisk', cat: 'boss', name: '엘리트 보스: 오벨리스크', code: "createEnemyOrBossModel('boss_obelisk')", desc: '공중 부유 거석 탑과 에너지 집중 프리즘.', build: () => M.createEnemyOrBossModel('boss_obelisk', 0xa855f7), anim: 'standard' },
-    { id: 'b_leviathan', cat: 'boss', name: '엘리트 보스: 리바이어던', code: "createEnemyOrBossModel('boss_leviathan')", desc: '다절 장갑과 중화기 코어를 갖춘 심연 거수형 보스.', build: () => M.createEnemyOrBossModel('boss_leviathan', 0x10b981), anim: 'standard' },
-    { id: 'b_pylon', cat: 'boss', name: '프리즘 파일런 (Pylon)', code: "createEnemyOrBossModel('pylon')", desc: '보스 보호막을 유지하는 독립 수정 파일런.', build: () => M.createEnemyOrBossModel('pylon', 0xc084fc), anim: 'standard' },
+    // 3. 보스 & 파일런 16종
+    { id: 'b_nemesis', cat: 'boss', name: '보스: 뱅가드 네메시스', code: "createEnemyOrBossModel('nemesis')", desc: '중장갑 쌍포 지휘 전차.', build: () => M.createEnemyOrBossModel('nemesis', 0xef4444), anim: 'standard' },
+    { id: 'b_sentinel', cat: 'boss', name: '보스: 제노 센티넬', code: "createEnemyOrBossModel('sentinel')", desc: '회전 실드와 다연장 에너지 코어.', build: () => M.createEnemyOrBossModel('sentinel', 0x22d3ee), anim: 'standard' },
+    { id: 'b_archon', cat: 'boss', name: '보스: 아르콘 프라임 (S10 최종)', code: "createEnemyOrBossModel('archon')", desc: '지구 차원 침공군 사령관.', build: () => M.createEnemyOrBossModel('archon', 0xc084fc), anim: 'standard' },
+    { id: 'b_archon_pylons', cat: 'boss', name: '보스: 아르콘 프라임 + 파일런 4기', code: 'createArchonBoss(true)', desc: '아르콘 프라임 본체와 궤도 방어 파일런 4기.', build: () => M.createArchonBoss(true), anim: 'standard' },
+    { id: 'b_dread', cat: 'boss', name: '보스: 드레드노트', code: "createEnemyOrBossModel('boss_dreadnought')", desc: '초중장갑 다포탑 궤도 거신 전차.', build: () => M.createEnemyOrBossModel('boss_dreadnought', 0xdc2626), anim: 'standard' },
+    { id: 'b_artillery', cat: 'boss', name: '보스: 포격요새', code: "createEnemyOrBossModel('boss_artillery')", desc: '다연장 대구경 곡사포 이동 요새.', build: () => M.createEnemyOrBossModel('boss_artillery', 0xf59e0b), anim: 'standard' },
+    { id: 'b_titan', cat: 'boss', name: '보스: 블레이드 타이탄', code: "createEnemyOrBossModel('boss_blade_titan')", desc: '거대 전면 회전톱 근접 보스.', build: () => M.createEnemyOrBossModel('boss_blade_titan', 0xf43f5e), anim: 'standard' },
+    { id: 'b_carrier', cat: 'boss', name: '보스: 폭격모함 캐리어', code: "createEnemyOrBossModel('boss_carrier')", desc: '공중 드론 지휘 모함.', build: () => M.createEnemyOrBossModel('boss_carrier', 0x6366f1), anim: 'standard' },
+    { id: 'b_obelisk', cat: 'boss', name: '보스: 오벨리스크', code: "createEnemyOrBossModel('boss_obelisk')", desc: '공중 부유 거석 탑.', build: () => M.createEnemyOrBossModel('boss_obelisk', 0xa855f7), anim: 'standard' },
+    { id: 'b_leviathan', cat: 'boss', name: '보스: 리바이어던', code: "createEnemyOrBossModel('boss_leviathan')", desc: '심연 중력 거수형 보스.', build: () => M.createEnemyOrBossModel('boss_leviathan', 0x10b981), anim: 'standard' },
+    { id: 'b_hive_queen', cat: 'boss', name: '🛸 외계 보스: 하이브 브루드 퀸 (S12/S17)', code: "createEnemyOrBossModel('boss_hive_queen')", desc: '거대 산란낭과 생체 플라즈마 집게를 지닌 외계 군락 여왕.', build: () => M.createEnemyOrBossModel('boss_hive_queen', 0xe11d48), anim: 'standard' },
+    { id: 'b_chrono_titan', cat: 'boss', name: '🛸 외계 보스: 크로노 아스트랄 타이탄 (S15/S16)', code: "createEnemyOrBossModel('boss_chrono_titan')", desc: '이중 천구의 고리와 시공 랜스를 탑재한 차원 거신.', build: () => M.createEnemyOrBossModel('boss_chrono_titan', 0xfde047), anim: 'standard' },
+    { id: 'b_void_mother', cat: 'boss', name: '🛸 외계 보스: 소버린 공허모함 (S11/S19)', code: "createEnemyOrBossModel('boss_void_mothership')", desc: '초승달 장갑익과 암흑 특이점 코어를 지닌 외계 주력 모함.', build: () => M.createEnemyOrBossModel('boss_void_mothership', 0xf43f5e), anim: 'standard' },
+    { id: 'b_seraph', cat: 'boss', name: '🛸 외계 보스: 프리즘 세라핌 (S13/S18)', code: "createEnemyOrBossModel('boss_crystal_seraph')", desc: '6개의 발광 수정 날개와 거울 코어를 지닌 성역 수호신.', build: () => M.createEnemyOrBossModel('boss_crystal_seraph', 0x38bdf8), anim: 'standard' },
+    { id: 'b_overlord', cat: 'boss', name: '👑 최종 보스: 코즈믹 오버로드 (S20 외계 모성 코어)', code: "createEnemyOrBossModel('boss_cosmic_overlord')", desc: '스테이지 20 최종 보스. 왕관 암흑 코어와 6기 위성 거석을 거느린 외계 최고 지배자.', build: () => M.createEnemyOrBossModel('boss_cosmic_overlord', 0xfde047), anim: 'standard' },
+    { id: 'b_pylon', cat: 'boss', name: '프리즘 파일런 (Pylon)', code: "createEnemyOrBossModel('pylon')", desc: '보스 보호막 독립 수정 파일런.', build: () => M.createEnemyOrBossModel('pylon', 0xc084fc), anim: 'standard' },
 
     // 4. 투사체 · 무기 16종
     { id: 'w_shell_0', cat: 'proj', name: '고폭 포탄 (일반)', code: 'createShellProjectile(false)', desc: '황동 탄두와 추진 화염 꼬리를 갖춘 3D 포탄.', build: () => M.createShellProjectile(false), anim: 'spinSlow' },
@@ -410,9 +428,11 @@
     { id: 'fx_ez_emp', cat: 'fx', name: '적 장판: EMP 교란 (emp)', code: "createEnemyZone3D(0xff2a44, 'emp')", desc: '적색 계열로 통일된 고시인성 적 EMP 교란 장판.', build: () => M.createEnemyZone3D(0xff2a44, 'emp'), anim: 'spinY' },
     { id: 'fx_ez_grav', cat: 'fx', name: '적 장판: 중력장 (gravity)', code: "createEnemyZone3D(0xe11d48, 'gravity')", desc: '적색 계열로 통일된 고시인성 적 중력 와류 장판.', build: () => M.createEnemyZone3D(0xe11d48, 'gravity'), anim: 'spinY' },
     { id: 'fx_ez_heal', cat: 'fx', name: '적 장판: 아르콘 회복 (heal)', code: "createEnemyZone3D(0x4ade80, 'heal')", desc: '적 유닛을 지속 치유하는 녹색 회복 오라 장판.', build: () => M.createEnemyZone3D(0x4ade80, 'heal'), anim: 'spinY' },
-    { id: 'fx_tread', cat: 'fx', name: '전차 궤도 자국 (Tread Mark)', code: 'createTreadMark3D()', desc: '지면에 남는 입체 무한궤도 타이어 자국.', build: () => M.createTreadMark3D(), anim: 'none' },
+    { id: 'fx_tread', cat: 'fx', name: '전차 궤도 자국: 기본 뱅가드', code: "createTreadMark3D('vanguard')", desc: '기본 전차용 무한궤도 패드 자국.', build: () => M.createTreadMark3D('vanguard'), anim: 'none' },
+    { id: 'fx_tread_shark', cat: 'fx', name: '🦈 전차 궤도 자국: 샤크탱크 V-클로우', code: "createTreadMark3D('shark')", desc: '샤크탱크 전용 남색·시안 수륙양용 V-쉐브론 궤도 자국.', build: () => M.createTreadMark3D('shark'), anim: 'none' },
+    { id: 'fx_ez_acid', cat: 'fx', name: '적 장판: 외계 산성 포자 (acid)', code: "createEnemyZone3D(0xff1e42, 'acid')", desc: '외계 산성 포자충·하이브 퀸이 생성하는 붉은 산성 가시 장판.', build: () => M.createEnemyZone3D(0xff1e42, 'acid'), anim: 'spinY' },
 
-    // 7. 필드 구조물 · 환경 · 픽업 17종
+    // 7. 필드 구조물 · 환경 · 픽업 21종
     { id: 'env_bridge', cat: 'env', name: '전술 교량 (Bridge 3D)', code: 'createBridge3D()', desc: '하천을 가로지르는 철골 트러스, 난간, 교각 포함 대형 교량.', build: () => M.createBridge3D(), anim: 'none' },
     { id: 'env_chest_0', cat: 'env', name: '보급 상자 (일반)', code: 'createChest3D(false)', desc: '필드에 드롭되는 전술 보급 상자.', build: () => M.createChest3D(false), anim: 'bob' },
     { id: 'env_chest_1', cat: 'env', name: '보급 상자 (황금/에픽)', code: 'createChest3D(true)', desc: '보스 처치 시 등장하는 황금 발광 보급 상자.', build: () => M.createChest3D(true), anim: 'bob' },
@@ -426,10 +446,14 @@
     { id: 'env_bunker', cat: 'env', name: '환경: 강화 벙커 (bunker)', code: "createEnvObject('bunker')", desc: '콘크리트 방벽과 총안구가 있는 방어 벙커.', build: () => M.createEnvObject('bunker'), anim: 'none' },
     { id: 'env_silo', cat: 'env', name: '환경: 연료/미사일 사일로 (silo)', code: "createEnvObject('silo')", desc: '원통형 저장고와 파이프 구조물.', build: () => M.createEnvObject('silo'), anim: 'none' },
     { id: 'env_ruin', cat: 'env', name: '환경: 폐허 기둥 (ruin)', code: "createEnvObject('ruin')", desc: '파괴된 도시 구역의 잔해 기둥.', build: () => M.createEnvObject('ruin'), anim: 'none' },
-    { id: 'env_foundry', cat: 'env', name: '환경: 주조 용광로 (foundry)', code: "createEnvObject('foundry')", desc: '스테이지 2 강철 주조소용 고열 용광로 구조물.', build: () => M.createEnvObject('foundry'), anim: 'none' },
-    { id: 'env_monolith', cat: 'env', name: '환경: 모놀리스 (monolith)', code: "createEnvObject('monolith')", desc: '스테이지 3 공허 성채용 암흑 거석 기둥.', build: () => M.createEnvObject('monolith'), anim: 'none' },
+    { id: 'env_foundry', cat: 'env', name: '환경: 주조 용광로 (foundry)', code: "createEnvObject('foundry')", desc: '강철 주조소용 고열 용광로 구조물.', build: () => M.createEnvObject('foundry'), anim: 'none' },
+    { id: 'env_monolith', cat: 'env', name: '환경: 모놀리스 (monolith)', code: "createEnvObject('monolith')", desc: '공허 성채용 암흑 거석 기둥.', build: () => M.createEnvObject('monolith'), anim: 'none' },
     { id: 'env_spire', cat: 'env', name: '환경: 수정 첨탑 (spire)', code: "createEnvObject('spire')", desc: '발광 크리스탈이 솟아오른 외계 첨탑.', build: () => M.createEnvObject('spire'), anim: 'none' },
-    { id: 'env_conduit', cat: 'env', name: '환경: 에너지 도관 (conduit)', code: "createEnvObject('conduit')", desc: '에너지가 흐르는 코일형 전술 중계 도관.', build: () => M.createEnvObject('conduit'), anim: 'none' }
+    { id: 'env_conduit', cat: 'env', name: '환경: 에너지 도관 (conduit)', code: "createEnvObject('conduit')", desc: '에너지가 흐르는 코일형 전술 중계 도관.', build: () => M.createEnvObject('conduit'), anim: 'none' },
+    { id: 'env_hive_pod', cat: 'env', name: '🛸 외계 환경: 하이브 포자낭 (hive_pod)', code: "createEnvObject('hive_pod')", desc: '화성·하이브 모성의 생체 포자 부화 구조물.', build: () => M.createEnvObject('hive_pod'), anim: 'none' },
+    { id: 'env_ice_crys', cat: 'env', name: '🛸 외계 환경: 극저온 빙결정 (ice_crystal)', code: "createEnvObject('ice_crystal')", desc: '달 크레이터·유로파 심해 빙하의 결정 기둥.', build: () => M.createEnvObject('ice_crystal'), anim: 'none' },
+    { id: 'env_warp_gate', cat: 'env', name: '🛸 외계 환경: 차원 워프 관문 (warp_gate)', code: "createEnvObject('warp_gate')", desc: '소행성대·명왕성 웜홀의 외계 공간 도약 아치.', build: () => M.createEnvObject('warp_gate'), anim: 'standard' },
+    { id: 'env_dyson', cat: 'env', name: '🛸 외계 환경: 다이슨 에너지 노드 (dyson_node)', code: "createEnvObject('dyson_node')", desc: '타이탄 제련소·외계 모성 코어의 항성 에너지 수집탑.', build: () => M.createEnvObject('dyson_node'), anim: 'standard' }
   ];
 
   document.getElementById('catalogSummary').textContent =
@@ -785,6 +809,17 @@
   });
 
   // Toolbar Bindings
+  const btnPartSkin = document.getElementById('btnPartSkin');
+  if (btnPartSkin) {
+    btnPartSkin.addEventListener('click', () => {
+      viewerPartSkin = viewerPartSkin === 'vanguard' ? 'shark' : 'vanguard';
+      btnPartSkin.textContent = viewerPartSkin === 'shark'
+        ? '🎨 파츠 스킨: 🦈 샤크탱크(흑/남색)'
+        : '🎨 파츠 스킨: 뱅가드(초록/검정)';
+      btnPartSkin.classList.toggle('active', viewerPartSkin === 'shark');
+      if (currentItem) selectModel(currentItem);
+    });
+  }
   const btnAutoRotate = document.getElementById('btnAutoRotate');
   const btnAnim = document.getElementById('btnAnim');
   const btnWire = document.getElementById('btnWire');
@@ -874,7 +909,7 @@
     if (playAnim && currentObj && currentItem) {
       const a = currentItem.anim;
       if (a === 'standard' && typeof M.animateModel === 'function') {
-        M.animateModel(currentObj, elapsed, dt);
+        M.animateModel(currentObj, dt, elapsed);
       } else if (a === 'explosion' && typeof M.animateExplosion3D === 'function') {
         const prog = (elapsed * 0.72) % 1.0;
         M.animateExplosion3D(currentObj, prog);
@@ -882,8 +917,10 @@
         const ud = currentObj.userData || {};
         if (Array.isArray(ud.tongues)) {
           ud.tongues.forEach((t, i) => {
+            const m = t.mesh || t;
+            const baseY = t.baseScaleY || 1;
             const s = 0.75 + Math.sin(elapsed * 8.5 + i * 1.4) * 0.35;
-            t.scale.y = Math.max(0.35, s);
+            if (m && m.scale) m.scale.y = Math.max(0.25, baseY * s);
           });
         }
         currentObj.rotation.y += dt * 0.25;
