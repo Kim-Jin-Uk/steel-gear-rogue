@@ -269,6 +269,7 @@
   const CATEGORIES = [
     { id: 'all', label: '전체' },
     { id: 'player', label: '플레이어' },
+    { id: 'parts', label: '무기 파츠' },
     { id: 'enemy', label: '일반 적' },
     { id: 'boss', label: '보스/파일런' },
     { id: 'proj', label: '투사체/무기' },
@@ -277,9 +278,23 @@
     { id: 'env', label: '필드/환경' }
   ];
 
+  function buildTankWithParts(isShark, tier) {
+    const tank = isShark ? M.createSharkTank(0) : M.createSGR00Tank('cannon', 0);
+    const lv = tier >= 2 ? 5 : 2;
+    const traits = { he_cannon: lv, gatling: lv, missile: lv, laser: lv, drill: lv, shock_dash: lv };
+    const evos = tier >= 2 ? { he_cannon: true, gatling: true, missile: true, laser: true, drill: true, shock_dash: true } : {};
+    if (typeof M.attachWeaponParts === 'function') M.attachWeaponParts(tank, traits, evos);
+    return tank;
+  }
+
   const CATALOG = [
-    // 1. 플레이어 전차
-    { id: 'p_cannon', cat: 'player', name: 'SGR-01 뱅가드 (주포 모드)', code: "createSGR00Tank('cannon', 0)", desc: '기본 균형형 전차. 고폭 주포와 장갑 차체 구성.', build: () => M.createSGR00Tank('cannon', 0), anim: 'standard' },
+    // 1. 플레이어 전차 & 캐릭터 BM
+    { id: 'p_cannon', cat: 'player', name: 'SGR-01 뱅가드 (기본 전차)', code: "createSGR00Tank('cannon', 0)", desc: '기본 균형형 전차. 고폭 주포와 장갑 차체 구성.', build: () => M.createSGR00Tank('cannon', 0), anim: 'standard' },
+    { id: 'p_vanguard_p1', cat: 'player', name: 'SGR-01 뱅가드 + 무기 파츠 (Lv.1~4)', code: "attachWeaponParts(Vanguard, Lv.2)", desc: '무기 특성 선택 시 차체와 포탑에 장착되는 1단계 모듈 파츠 구성.', build: () => buildTankWithParts(false, 1), anim: 'standard' },
+    { id: 'p_vanguard_p2', cat: 'player', name: 'SGR-01 뱅가드 + 만렙/각성 풀파츠 (Lv.5+EVO)', code: "attachWeaponParts(Vanguard, Lv.5+EVO)", desc: '만렙 또는 각성 달성 시 강화 파츠로 업그레이드된 뱅가드.', build: () => buildTankWithParts(false, 2), anim: 'standard' },
+    { id: 'p_shark', cat: 'player', name: '🦈 샤크탱크 (에픽 캐릭터)', code: "createSharkTank(0)", desc: '신규 에픽 수륙양용 전차. 상어 턱 선수, 등지느러미 레이더, 시안 아가미 냉각구, 하이드로 제트 탑재.', build: () => M.createSharkTank(0), anim: 'standard' },
+    { id: 'p_shark_p1', cat: 'player', name: '🦈 샤크탱크 + 공용 무기 파츠 (Lv.1~4)', code: "attachWeaponParts(SharkTank, Lv.2)", desc: '샤크탱크 포탑·차체 하드포인트에 공용 무기 파츠가 장착된 상태.', build: () => buildTankWithParts(true, 1), anim: 'standard' },
+    { id: 'p_shark_p2', cat: 'player', name: '🦈 샤크탱크 + 만렙/각성 풀파츠 (Lv.5+EVO)', code: "attachWeaponParts(SharkTank, Lv.5+EVO)", desc: '샤크탱크에 강화된 만렙/각성 무기 파츠가 풀장착된 상태.', build: () => buildTankWithParts(true, 2), anim: 'standard' },
     { id: 'p_siege', cat: 'player', name: '전차 외형: 시즈 모드', code: "createSGR00Tank('siege', 0)", desc: '중장갑 포탑 및 유도 로켓 포드 장착 외형.', build: () => M.createSGR00Tank('siege', 0), anim: 'standard' },
     { id: 'p_gatling', cat: 'player', name: '전차 외형: 개틀링 모드', code: "createSGR00Tank('gatling', 0)", desc: '동축 다연장 개틀링과 경량 고속 차체 외형.', build: () => M.createSGR00Tank('gatling', 0), anim: 'standard' },
     { id: 'p_blade', cat: 'player', name: '전차 외형: 블레이드 모드', code: "createSGR00Tank('blade', 0)", desc: '전면 플라즈마 대검 마운트가 탑재된 근접형 외형.', build: () => M.createSGR00Tank('blade', 0), anim: 'standard' },
@@ -290,6 +305,36 @@
     { id: 'p_m16', cat: 'player', name: '마스터리: 전술 지원 링', code: "createSGR00Tank('cannon', 16)", desc: '차체 주위에 회전하는 지원 오라 링 활성화 상태.', build: () => M.createSGR00Tank('cannon', 16), anim: 'standard' },
     { id: 'p_m64', cat: 'player', name: '마스터리: 산성 코어 발광', code: "createSGR00Tank('cannon', 64)", desc: '차체 내부 코어와 장갑 틈새에 산성 에너지 발광.', build: () => M.createSGR00Tank('cannon', 64), anim: 'standard' },
     { id: 'p_m87', cat: 'player', name: '풀 마스터리 / 골든 오라', code: "createSGR00Tank('cannon', 87)", desc: '모든 외형 파츠와 최종 황금 오라가 결합된 완성 형태.', build: () => M.createSGR00Tank('cannon', 87), anim: 'standard' },
+
+    // 1-B. 전차 장착용 모듈 무기 파츠 (14종 × 기본/강화)
+    { id: 'pt_he_1', cat: 'parts', name: '파츠: 고폭 주포 보강기 (기본)', code: "createWeaponPart3D('he_cannon', 1)", desc: '고폭탄 특성 장착 시 포탑에 부착되는 제퇴기·포신 보강 파츠.', build: () => M.createWeaponPart3D('he_cannon', 1), anim: 'spinY' },
+    { id: 'pt_he_2', cat: 'parts', name: '파츠: 고폭 주포 보강기 (만렙/각성)', code: "createWeaponPart3D('he_cannon', 2)", desc: '열플라즈마 링과 중장갑 제퇴기가 추가된 강화 파츠.', build: () => M.createWeaponPart3D('he_cannon', 2), anim: 'spinY' },
+    { id: 'pt_gat_1', cat: 'parts', name: '파츠: 측면 개틀링 포드 (기본)', code: "createWeaponPart3D('gatling', 1)", desc: '포탑 측면에 부착되는 다연장 회전 기관포 포드.', build: () => M.createWeaponPart3D('gatling', 1), anim: 'spinY' },
+    { id: 'pt_gat_2', cat: 'parts', name: '파츠: 측면 개틀링 포드 (만렙/각성)', code: "createWeaponPart3D('gatling', 2)", desc: '이중 포신과 에너지 탄창이 증설된 강화 개틀링 포드.', build: () => M.createWeaponPart3D('gatling', 2), anim: 'spinY' },
+    { id: 'pt_bld_1', cat: 'parts', name: '파츠: 플라즈마 블레이드 윙 (기본)', code: "createWeaponPart3D('blade', 1)", desc: '차체 좌우에 전개되는 근접 플라즈마 검날 마운트.', build: () => M.createWeaponPart3D('blade', 1), anim: 'spinY' },
+    { id: 'pt_bld_2', cat: 'parts', name: '파츠: 플라즈마 블레이드 윙 (만렙/각성)', code: "createWeaponPart3D('blade', 2)", desc: '이중 고출력 에너지 블레이드로 확장된 강화 파츠.', build: () => M.createWeaponPart3D('blade', 2), anim: 'spinY' },
+    { id: 'pt_drn_1', cat: 'parts', name: '파츠: 드론 관제 패드 (기본)', code: "createWeaponPart3D('drone', 1)", desc: '후방 갑판에 장착되는 드론 도킹 및 안테나 모듈.', build: () => M.createWeaponPart3D('drone', 1), anim: 'spinY' },
+    { id: 'pt_drn_2', cat: 'parts', name: '파츠: 드론 관제 패드 (만렙/각성)', code: "createWeaponPart3D('drone', 2)", desc: '홀로그램 관제 링이 활성화된 강화 드론 도킹 모듈.', build: () => M.createWeaponPart3D('drone', 2), anim: 'spinY' },
+    { id: 'pt_saw_1', cat: 'parts', name: '파츠: 궤도톱 자석 레일 (기본)', code: "createWeaponPart3D('orbital_saw', 1)", desc: '차체 둘레에 장착되는 궤도 회전톱 전자기 레일.', build: () => M.createWeaponPart3D('orbital_saw', 1), anim: 'spinY' },
+    { id: 'pt_saw_2', cat: 'parts', name: '파츠: 궤도톱 자석 레일 (만렙/각성)', code: "createWeaponPart3D('orbital_saw', 2)", desc: '이중 자기 부상 링과 코일이 추가된 강화 파츠.', build: () => M.createWeaponPart3D('orbital_saw', 2), anim: 'spinY' },
+    { id: 'pt_lgt_1', cat: 'parts', name: '파츠: 테슬라 번개 코일 (기본)', code: "createWeaponPart3D('lightning', 1)", desc: '포탑 후방에 세워지는 고전압 방전 테슬라 코일.', build: () => M.createWeaponPart3D('lightning', 1), anim: 'spinY' },
+    { id: 'pt_lgt_2', cat: 'parts', name: '파츠: 테슬라 번개 코일 (만렙/각성)', code: "createWeaponPart3D('lightning', 2)", desc: '쌍둥이 아크 방전구와 링이 강화된 만렙 테슬라 코일.', build: () => M.createWeaponPart3D('lightning', 2), anim: 'spinY' },
+    { id: 'pt_drl_1', cat: 'parts', name: '파츠: 전면 레일 드릴 범퍼 (기본)', code: "createWeaponPart3D('drill', 1)", desc: '차체 전면에 부착되는 관통 드릴 램 파츠.', build: () => M.createWeaponPart3D('drill', 1), anim: 'spinY' },
+    { id: 'pt_drl_2', cat: 'parts', name: '파츠: 전면 레일 드릴 범퍼 (만렙/각성)', code: "createWeaponPart3D('drill', 2)", desc: '트윈 플라즈마 드릴로 강화된 전면 돌파 파츠.', build: () => M.createWeaponPart3D('drill', 2), anim: 'spinY' },
+    { id: 'pt_mol_1', cat: 'parts', name: '파츠: 네이팜 연료 탱크 (기본)', code: "createWeaponPart3D('molotov', 1)", desc: '차체 측후면에 장착되는 화염병 가압 연료 탱크.', build: () => M.createWeaponPart3D('molotov', 1), anim: 'spinY' },
+    { id: 'pt_mol_2', cat: 'parts', name: '파츠: 네이팜 연료 탱크 (만렙/각성)', code: "createWeaponPart3D('molotov', 2)", desc: '청백색 플라즈마 연소관이 추가된 강화 연료 탱크.', build: () => M.createWeaponPart3D('molotov', 2), anim: 'spinY' },
+    { id: 'pt_bmg_1', cat: 'parts', name: '파츠: 부메랑 런처 랙 (기본)', code: "createWeaponPart3D('boomerang', 1)", desc: '포탑 상단에 장착되는 자이로 부메랑 사출 랙.', build: () => M.createWeaponPart3D('boomerang', 1), anim: 'spinY' },
+    { id: 'pt_bmg_2', cat: 'parts', name: '파츠: 부메랑 런처 랙 (만렙/각성)', code: "createWeaponPart3D('boomerang', 2)", desc: '회전 에너지 링과 이중 사출기가 결합된 강화 파츠.', build: () => M.createWeaponPart3D('boomerang', 2), anim: 'spinY' },
+    { id: 'pt_ff_1', cat: 'parts', name: '파츠: 포스필드 제너레이터 (기본)', code: "createWeaponPart3D('forcefield', 1)", desc: '차체 코어 주변 보호막 투사 제너레이터.', build: () => M.createWeaponPart3D('forcefield', 1), anim: 'spinY' },
+    { id: 'pt_ff_2', cat: 'parts', name: '파츠: 포스필드 제너레이터 (만렙/각성)', code: "createWeaponPart3D('forcefield', 2)", desc: '다중 헥사 실드 노드가 발광하는 강화 제너레이터.', build: () => M.createWeaponPart3D('forcefield', 2), anim: 'spinY' },
+    { id: 'pt_mis_1', cat: 'parts', name: '파츠: 유도 미사일 포드 (기본)', code: "createWeaponPart3D('missile', 1)", desc: '포탑 측면에 탑재되는 다연장 유도 미사일 포드.', build: () => M.createWeaponPart3D('missile', 1), anim: 'spinY' },
+    { id: 'pt_mis_2', cat: 'parts', name: '파츠: 유도 미사일 포드 (만렙/각성)', code: "createWeaponPart3D('missile', 2)", desc: '대형 6연장 플라즈마 미사일 포드로 증설된 강화 파츠.', build: () => M.createWeaponPart3D('missile', 2), anim: 'spinY' },
+    { id: 'pt_las_1', cat: 'parts', name: '파츠: 궤도 레이저 조준기 (기본)', code: "createWeaponPart3D('laser', 1)", desc: '포탑 상부 위성 링크 레이저 조준 디시.', build: () => M.createWeaponPart3D('laser', 1), anim: 'spinY' },
+    { id: 'pt_las_2', cat: 'parts', name: '파츠: 궤도 레이저 조준기 (만렙/각성)', code: "createWeaponPart3D('laser', 2)", desc: '고출력 프리즘 집속 렌즈가 추가된 강화 조준기.', build: () => M.createWeaponPart3D('laser', 2), anim: 'spinY' },
+    { id: 'pt_shk_1', cat: 'parts', name: '파츠: 충격파 부스터 노즐 (기본)', code: "createWeaponPart3D('shock_dash', 1)", desc: '후면 추진력을 높이는 이중 충격파 부스터.', build: () => M.createWeaponPart3D('shock_dash', 1), anim: 'spinY' },
+    { id: 'pt_shk_2', cat: 'parts', name: '파츠: 충격파 부스터 노즐 (만렙/각성)', code: "createWeaponPart3D('shock_dash', 2)", desc: '오버드라이브 애프터버너 링이 추가된 강화 부스터.', build: () => M.createWeaponPart3D('shock_dash', 2), anim: 'spinY' },
+    { id: 'pt_tur_1', cat: 'parts', name: '파츠: 자동 포탑 거치대 (기본)', code: "createWeaponPart3D('turret_pod', 1)", desc: '차체 후방 자동 포탑 사출 및 보급 거치대.', build: () => M.createWeaponPart3D('turret_pod', 1), anim: 'spinY' },
+    { id: 'pt_tur_2', cat: 'parts', name: '파츠: 자동 포탑 거치대 (만렙/각성)', code: "createWeaponPart3D('turret_pod', 2)", desc: '이중 화력 모듈과 에너지 코어가 결합된 강화 거치대.', build: () => M.createWeaponPart3D('turret_pod', 2), anim: 'spinY' },
 
     // 2. 일반 적 13종
     { id: 'e_scout', cat: 'enemy', name: '정찰 버기 (Scout Buggy)', code: "createEnemyOrBossModel('scout_buggy')", desc: '빠른 기동으로 접근하는 경량 4륜 정찰 차량.', build: () => M.createEnemyOrBossModel('scout_buggy', 0xf97316), anim: 'standard' },
@@ -361,9 +406,9 @@
     { id: 'fx_ff_1', cat: 'fx', name: '에너지 포스필드 (각성)', code: 'createForcefield3D(true)', desc: '강화된 이중 오라와 고출력 반사막이 적용된 각성 포스필드.', build: () => M.createForcefield3D(true), anim: 'pulse' },
     { id: 'fx_bolt_0', cat: 'fx', name: '연쇄 번개 볼트 (일반)', code: 'createLightningBolt3D(false)', desc: '지그재그 3D 전격 아크와 발광 코어.', build: () => M.createLightningBolt3D(false), anim: 'pulse' },
     { id: 'fx_bolt_1', cat: 'fx', name: '연쇄 번개 볼트 (각성)', code: 'createLightningBolt3D(true)', desc: '고압 이중 전격 가지가 뻗는 각성 체인 라이트닝.', build: () => M.createLightningBolt3D(true), anim: 'pulse' },
-    { id: 'fx_ez_mortar', cat: 'fx', name: '적 장판: 박격포 예고 (mortar)', code: "createEnemyZone3D(0xf43f5e, 'mortar')", desc: '적 포격 낙하 지점을 표시하는 3D 경고 링.', build: () => M.createEnemyZone3D(0xf43f5e, 'mortar'), anim: 'spinY' },
-    { id: 'fx_ez_emp', cat: 'fx', name: '적 장판: EMP 교란 (emp)', code: "createEnemyZone3D(0x38bdf8, 'emp')", desc: '전자기 교란 범위를 표시하는 시안 펄스 장판.', build: () => M.createEnemyZone3D(0x38bdf8, 'emp'), anim: 'spinY' },
-    { id: 'fx_ez_grav', cat: 'fx', name: '적 장판: 중력장 (gravity)', code: "createEnemyZone3D(0xa855f7, 'gravity')", desc: '플레이어를 끌어당기는 보라색 중력 와류 장판.', build: () => M.createEnemyZone3D(0xa855f7, 'gravity'), anim: 'spinY' },
+    { id: 'fx_ez_mortar', cat: 'fx', name: '적 장판: 박격포 예고 (mortar)', code: "createEnemyZone3D(0xff1e42, 'mortar')", desc: '적 포격 낙하 지점을 표시하는 고시인성 적색 경고 링.', build: () => M.createEnemyZone3D(0xff1e42, 'mortar'), anim: 'spinY' },
+    { id: 'fx_ez_emp', cat: 'fx', name: '적 장판: EMP 교란 (emp)', code: "createEnemyZone3D(0xff2a44, 'emp')", desc: '적색 계열로 통일된 고시인성 적 EMP 교란 장판.', build: () => M.createEnemyZone3D(0xff2a44, 'emp'), anim: 'spinY' },
+    { id: 'fx_ez_grav', cat: 'fx', name: '적 장판: 중력장 (gravity)', code: "createEnemyZone3D(0xe11d48, 'gravity')", desc: '적색 계열로 통일된 고시인성 적 중력 와류 장판.', build: () => M.createEnemyZone3D(0xe11d48, 'gravity'), anim: 'spinY' },
     { id: 'fx_ez_heal', cat: 'fx', name: '적 장판: 아르콘 회복 (heal)', code: "createEnemyZone3D(0x4ade80, 'heal')", desc: '적 유닛을 지속 치유하는 녹색 회복 오라 장판.', build: () => M.createEnemyZone3D(0x4ade80, 'heal'), anim: 'spinY' },
     { id: 'fx_tread', cat: 'fx', name: '전차 궤도 자국 (Tread Mark)', code: 'createTreadMark3D()', desc: '지면에 남는 입체 무한궤도 타이어 자국.', build: () => M.createTreadMark3D(), anim: 'none' },
 

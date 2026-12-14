@@ -145,36 +145,54 @@
   }
 
   // ===========================================================================
-  // 2. Game Data: 12 Attack ↔ 12 Support 1:1 Exclusive EVO Pairs
+  // 2. Game Data: 7 Attributes × 4 Traits (14 Attack ↔ 14 Support 1:1 EVO Pairs)
   // ===========================================================================
   const ATTACK_TRAITS = [
+    // 근접 (melee) 2종
+    { id: 'blade',       attr: 'melee',    name: '포신 플라즈마검', partner: 'sup_maxhp',   evoName: '엑스칼리버 검기',   evoDesc: '포신 대검을 크게 휘둘러 광역 검기를 날리고 체력을 흡수합니다.', desc: '포신에 장착된 플라즈마 검을 물리적으로 휘둘러 근접 적을 베어냅니다.' },
+    { id: 'orbital_saw', attr: 'melee',    name: '회전 톱날 위성',  partner: 'sup_melee',   evoName: '무한 수호자 톱날',  evoDesc: '꺼지지 않는 초고속 톱날 방어막이 접근하는 적을 갈아버립니다.', desc: '전차 주위를 공전하며 적을 밀쳐내는 회전 톱날을 전개합니다.' },
+    // 범위 (aoe) 2종
     { id: 'he_cannon',   attr: 'aoe',      name: '고폭 주포',       partner: 'sup_aoe',     evoName: '시즈 저거너트포',   evoDesc: '초대형 집속 고폭탄을 발사해 광역 연쇄 폭발을 일으킵니다.', desc: '전방 적에게 폭발성 고폭 포탄을 발사합니다.' },
-    { id: 'gatling',     attr: 'sub',      name: '동축 개틀링',     partner: 'sup_cd',      evoName: '쿼드 벌컨 폭풍',    evoDesc: '재장전 없는 4연장 고속 벌컨 탄막을 쏟아붓습니다.', desc: '가까운 적을 향해 고속 관통탄을 연사합니다.' },
-    { id: 'blade',       attr: 'melee',    name: '포신 플라즈마검', partner: 'sup_regen',   evoName: '엑스칼리버 검기',   evoDesc: '포신 대검을 크게 휘둘러 광역 검기를 날리고 체력을 흡수합니다.', desc: '포신에 장착된 플라즈마 검을 물리적으로 휘둘러 근접 적을 베어냅니다.' },
-    { id: 'drone',       attr: 'summon',   name: '자율 타격 드론',  partner: 'sup_magnet',  evoName: '디스트로이어 편대', evoDesc: '중무장 드론 편대가 유도 미사일과 수리 빔을 동시에 지원합니다.', desc: '전차 주위를 선회하며 적을 자동 요격하는 드론을 전개합니다.' },
-    { id: 'orbital_saw', attr: 'melee',    name: '회전 톱날 위성',  partner: 'sup_dur',     evoName: '무한 수호자 톱날',  evoDesc: '꺼지지 않는 초고속 톱날 방어막이 접근하는 적을 갈아버립니다.', desc: '전차 주위를 공전하며 적을 밀쳐내는 회전 톱날을 전개합니다.' },
-    { id: 'lightning',   attr: 'debuff',   name: '테슬라 낙뢰 코일',partner: 'sup_xp',      evoName: '슈퍼셀 썬더스톰',   evoDesc: '무작위 적들에게 연속 연쇄 번개 폭풍을 내리꽂습니다.', desc: '주변 적의 머리 위로 고압 낙뢰를 내리칩니다.' },
-    { id: 'drill',       attr: 'sub',      name: '관통 레일 드릴',  partner: 'sup_projspd', evoName: '휘파람 화살',       evoDesc: '초고속 유도 레일 화살이 전장을 종횡무진 관통합니다.', desc: '적 대열을 뚫고 반사되는 초고속 관통 드릴을 발사합니다.' },
+    { id: 'missile',     attr: 'aoe',      name: '유도 로켓 포드',  partner: 'sup_blast',   evoName: '샤크마우스 포격',   evoDesc: '초대형 유도 집속 로켓 일제 사격으로 전장을 초토화합니다.', desc: '적을 추적해 폭발하는 유도 로켓을 발사합니다.' },
+    // 디버프 (debuff) 2종
+    { id: 'lightning',   attr: 'debuff',   name: '테슬라 낙뢰 코일',partner: 'sup_vuln',    evoName: '슈퍼셀 썬더스톰',   evoDesc: '무작위 적들에게 연속 연쇄 번개 폭풍을 내리꽂습니다.', desc: '주변 적의 머리 위로 고압 낙뢰를 내리칩니다.' },
     { id: 'molotov',     attr: 'debuff',   name: '네이팜 소이탄',   partner: 'sup_scrap',   evoName: '연료통 지옥불',     evoDesc: '전차 주변을 푸른 화염 지옥불 고리로 불태웁니다.', desc: '적 밀집 지역에 화염 지대를 생성하는 소이탄을 투척합니다.' },
+    // 보조무기 (sub) 2종
+    { id: 'gatling',     attr: 'sub',      name: '동축 개틀링',     partner: 'sup_pierce',  evoName: '쿼드 벌컨 폭풍',    evoDesc: '재장전 없는 4연장 고속 벌컨 탄막을 쏟아붓습니다.', desc: '가까운 적을 향해 고속 관통탄을 연사합니다.' },
+    { id: 'drill',       attr: 'sub',      name: '관통 레일 드릴',  partner: 'sup_projspd', evoName: '휘파람 화살',       evoDesc: '초고속 유도 레일 화살이 전장을 종횡무진 관통합니다.', desc: '적 대열을 뚫고 반사되는 초고속 관통 드릴을 발사합니다.' },
+    // 기동 (mobility) 2종
     { id: 'boomerang',   attr: 'mobility', name: '자이로 부메랑',   partner: 'sup_spd',     evoName: '자기장 다트 폭풍',  evoDesc: '거대한 쌍발 자기장 다트가 회전하며 적을 갈아낸 뒤 복귀합니다.', desc: '적을 관통한 뒤 전차로 돌아오는 회전 부메랑을 투척합니다.' },
+    { id: 'shock_dash',  attr: 'mobility', name: '음속 충격파 포드',partner: 'sup_crit',    evoName: '하이퍼 소닉 버스트',evoDesc: '초음속 충격파 파동을 전방위로 연쇄 발사해 적진을 찢어발깁니다.', desc: '기동 방향을 따라 적을 관통하는 고속 음속 충격파를 방출합니다.' },
+    // 소환 (summon) 2종
+    { id: 'drone',       attr: 'summon',   name: '자율 타격 드론',  partner: 'sup_cd',      evoName: '디스트로이어 편대', evoDesc: '중무장 드론 편대가 유도 미사일과 수리 빔을 동시에 지원합니다.', desc: '전차 주위를 선회하며 적을 자동 요격하는 드론을 전개합니다.' },
+    { id: 'turret_pod',  attr: 'summon',   name: '자동 포탑 비콘',  partner: 'sup_dur',     evoName: '이지스 화력 거점',  evoDesc: '중화기 포탑 비콘이 전방위 집중 사격과 지뢰망을 동시에 전개합니다.', desc: '주변 적을 자동 요격하는 전술 포탑 일제 사격과 지뢰를 투하합니다.' },
+    // 지원 (support) 2종
     { id: 'forcefield',  attr: 'support',  name: '역장 펄스 생성기',partner: 'sup_armor',   evoName: '압력 중력 역장',    evoDesc: '넓은 중력 역장이 적의 이동을 크게 둔화시키고 지속 피해를 줍니다.', desc: '전차 주변에 지속 피해와 둔화를 주는 방어 역장을 펼칩니다.' },
-    { id: 'missile',     attr: 'aoe',      name: '유도 로켓 포드',  partner: 'sup_maxhp',   evoName: '샤크마우스 포격',   evoDesc: '초대형 유도 집속 로켓 일제 사격으로 전장을 초토화합니다.', desc: '적을 추적해 폭발하는 유도 로켓을 발사합니다.' },
-    { id: 'laser',       attr: 'aoe',      name: '궤도 위성 레이저',partner: 'sup_pierce',  evoName: '아르콘 소멸 광선',  evoDesc: '고출력 위성 광선이 전장을 휩쓸며 모든 표적을 소멸시킵니다.', desc: '하늘에서 고출력 궤도 레이저를 내려꽂아 광역 피해를 입힙니다.' }
+    { id: 'laser',       attr: 'support',  name: '궤도 위성 레이저',partner: 'sup_regen',   evoName: '아르콘 소멸 광선',  evoDesc: '고출력 위성 광선이 전장을 휩쓸며 모든 표적을 소멸시킵니다.', desc: '하늘에서 고출력 궤도 레이저를 내려꽂아 광역 피해를 입힙니다.' }
   ];
 
   const SUPPORT_TRAITS = [
-    { id: 'sup_aoe',     attr: 'aoe',      name: '고폭 장약',       partner: 'he_cannon',   stat: '범위 +14% / Lv',        desc: '폭발·역장·검기·화염의 공격 범위를 넓힙니다.' },
-    { id: 'sup_cd',      attr: 'summon',   name: '오버클럭 칩',     partner: 'gatling',     stat: '쿨다운 -8% / Lv',       desc: '모든 무기의 발사 및 재사용 대기시간을 단축합니다.' },
-    { id: 'sup_regen',   attr: 'support',  name: '나노 수리 코어',  partner: 'blade',       stat: '초당 회복 +1.4% / Lv',  desc: '전투 중 장갑 내구도를 지속적으로 자동 수리합니다.' },
-    { id: 'sup_magnet',  attr: 'support',  name: '자력 회수 코일',  partner: 'drone',       stat: '수집 범위 +30% / Lv',   desc: '경험치 코어와 보급품의 자력 회수 반경을 넓힙니다.' },
-    { id: 'sup_dur',     attr: 'summon',   name: '외골격 축전기',   partner: 'orbital_saw', stat: '지속시간 +16% / Lv',    desc: '톱날·화염·투사체의 유지 시간을 늘립니다.' },
-    { id: 'sup_xp',      attr: 'support',  name: '전술 데이터 링크',partner: 'lightning',   stat: '경험치 +12% / Lv',      desc: '획득 경험치를 증가시켜 더 빠르게 레벨업합니다.' },
-    { id: 'sup_projspd', attr: 'sub',      name: '전자기 가속 레일',partner: 'drill',       stat: '탄속 +16% / Lv',        desc: '모든 투사체와 톱날의 속도를 가속합니다.' },
-    { id: 'sup_scrap',   attr: 'debuff',   name: '고철 회수 레이더',partner: 'molotov',     stat: '고철·샘플 +14% / Lv',   desc: '전리품 고철과 연구 샘플 획득량을 늘립니다.' },
-    { id: 'sup_spd',     attr: 'mobility', name: '고출력 추진기',   partner: 'boomerang',   stat: '이동속도 +10% / Lv',    desc: '전차 주행 속도와 회피 기동력을 높입니다.' },
-    { id: 'sup_armor',   attr: 'support',  name: '반응 장갑판',     partner: 'forcefield',  stat: '피해 경감 +7% / Lv',    desc: '적의 모든 공격으로 받는 피해를 줄여줍니다.' },
-    { id: 'sup_maxhp',   attr: 'melee',    name: '비상 장갑 격벽',  partner: 'missile',     stat: '최대 체력 +16% / Lv',   desc: '최대 내구도를 늘리고 즉시 일부 체력을 회복합니다.' },
-    { id: 'sup_pierce',  attr: 'sub',      name: '위상 관통 렌즈',  partner: 'laser',       stat: '관통·연쇄 +1 / Lv',     desc: '투사체 관통 횟수와 연쇄 타격 수를 늘립니다.' }
+    // 근접 (melee) 2종
+    { id: 'sup_maxhp',   attr: 'melee',    name: '비상 장갑 격벽',  partner: 'blade',       stat: '최대 체력 +16% / Lv',             desc: '최대 내구도를 늘리고 즉시 일부 체력을 회복합니다.' },
+    { id: 'sup_melee',   attr: 'melee',    name: '충격파 증폭기',   partner: 'orbital_saw', stat: '근접 화력 +15% / Lv',             desc: '플라즈마검·회전 톱날 등 근접 공격 피해와 사거리를 강화합니다.' },
+    // 범위 (aoe) 2종
+    { id: 'sup_aoe',     attr: 'aoe',      name: '고폭 장약',       partner: 'he_cannon',   stat: '공격 범위 +14% / Lv',             desc: '폭발·역장·검기·화염의 공격 범위를 넓힙니다.' },
+    { id: 'sup_blast',   attr: 'aoe',      name: '집속 탄두 모듈',  partner: 'missile',     stat: '폭발·광역 피해 +12% / Lv',        desc: '고폭탄·미사일·레이저 등 광역 폭발 위력을 증폭합니다.' },
+    // 디버프 (debuff) 2종
+    { id: 'sup_vuln',    attr: 'debuff',   name: '부식성 탄약 코팅',partner: 'lightning',   stat: '취약 피해 +10% · 지속 +15% / Lv', desc: '적에게 입히는 취약 피해와 디버프 지속시간을 늘립니다.' },
+    { id: 'sup_scrap',   attr: 'debuff',   name: '고철 회수 레이더',partner: 'molotov',     stat: '고철·샘플 +14% / Lv',             desc: '전리품 고철과 연구 샘플 획득량을 늘립니다.' },
+    // 보조무기 (sub) 2종
+    { id: 'sup_pierce',  attr: 'sub',      name: '위상 관통 렌즈',  partner: 'gatling',     stat: '관통·연쇄 +1 / Lv',               desc: '투사체 관통 횟수와 연쇄 타격 수를 늘립니다.' },
+    { id: 'sup_projspd', attr: 'sub',      name: '전자기 가속 레일',partner: 'drill',       stat: '탄속 +16% / Lv',                  desc: '모든 투사체와 톱날의 속도를 가속합니다.' },
+    // 기동 (mobility) 2종
+    { id: 'sup_spd',     attr: 'mobility', name: '고출력 추진기',   partner: 'boomerang',   stat: '이동속도 +10% / Lv',              desc: '전차 주행 속도와 회피 기동력을 높입니다.' },
+    { id: 'sup_crit',    attr: 'mobility', name: '전술 기동 사격칩',partner: 'shock_dash',  stat: '치명타 +7% · 대시쿨 -10% / Lv',   desc: '기동 중 치명타 확률을 높이고 대시 재사용 대기시간을 단축합니다.' },
+    // 소환 (summon) 2종
+    { id: 'sup_cd',      attr: 'summon',   name: '오버클럭 칩',     partner: 'drone',       stat: '쿨다운 -8% / Lv',                 desc: '모든 무기와 소환수의 발사 및 재사용 대기시간을 단축합니다.' },
+    { id: 'sup_dur',     attr: 'summon',   name: '외골격 축전기',   partner: 'turret_pod',  stat: '지속시간 +16% / Lv',              desc: '드론·포탑·톱날·화염의 유지 시간을 늘립니다.' },
+    // 지원 (support) 2종
+    { id: 'sup_armor',   attr: 'support',  name: '반응 장갑판',     partner: 'forcefield',  stat: '피해 경감 +7% / Lv',              desc: '적의 모든 공격으로 받는 피해를 줄여줍니다.' },
+    { id: 'sup_regen',   attr: 'support',  name: '나노 수리 코어',  partner: 'laser',       stat: '초당 회복 +1.4% / Lv',            desc: '전투 중 장갑 내구도를 지속적으로 자동 수리합니다.' }
   ];
 
   const ATK_BY_ID = Object.fromEntries(ATTACK_TRAITS.map(t => [t.id, t]));
@@ -183,9 +201,21 @@
   // ===========================================================================
   // 3. Chassis, Stages & Survivor.io-Style Equipment System
   // ===========================================================================
-  // 기본 캐릭터만 유지 (향후 캐릭터 BM 확장 시 배열에 추가)
+  // 캐릭터 로스터 (기본 + 에픽 캐릭터 BM)
   const CHASSIS = [
-    { id: 'vanguard', name: 'SGR-01 뱅가드',   mode: 'cannon',  icon: 'cannon',     startAtk: 'he_cannon', hp: 165, atk: 24, spd: 182, desc: '고폭 주포 특화 균형형 주력 전차' }
+    {
+      id: 'vanguard', name: 'SGR-01 뱅가드', grade: '기본', mode: 'cannon', icon: 'cannon',
+      startAtk: 'he_cannon', hp: 165, atk: 24, spd: 182, priceCrystals: 0,
+      desc: '고폭 주포 특화 균형형 주력 전차',
+      perks: ['기본 지급 캐릭터 · 모든 무기 파츠 호환']
+    },
+    {
+      id: 'shark', name: '🦈 샤크탱크', grade: '에픽', mode: 'cannon', icon: 'shark',
+      startAtk: 'he_cannon', hp: 185, atk: 26, spd: 190, priceCrystals: 1800,
+      riverSpdBonus: 0.50, aoeBonus: 0.30, magnetBonus: 0.30,
+      desc: '상어 아가미 하이드로 제트와 대형 포탑을 갖춘 수륙양용 에픽 돌격 전차',
+      perks: ['🌊 강물 도하시 이동속도 감소율 상쇄 + 50%', '💥 모든 폭발 범위 + 30%', '🧲 수집 범위 + 30%']
+    }
   ];
 
   // 13 Stage-Progressive Enemy Archetypes with Unique Gimmicks
@@ -297,104 +327,104 @@
     return `<span class="attr-pill" style="color:${a.color};background:${a.bg};border-color:${a.border}">${a.icon} ${a.label}</span>`;
   }
 
-  // Option 3+ (S / S+ / UR / UR+) Normal vs S+ Exclusive Trees per Attribute
+  // Option Unlocks (S / S2 / SS / UR for normal, S+ / S2+ / SS+ / UR+ for S+ exclusive)
   const EQ_ATTR_OPTIONS = {
     melee: {
       normal: [
-        { minG: 3, tier: 'S',   label: '전방 충격파·참격 화력 +15%',      stat: { meleeDmg: 0.15 } },
-        { minG: 4, tier: 'S+',  label: '근접 2회 공격 확률 +10%',         stat: { meleeDouble: 0.10 } },
-        { minG: 5, tier: 'UR',  label: '근접 적중 시 체력 흡혈 +2',       stat: { meleeLifesteal: 2 } },
-        { minG: 6, tier: 'UR+', label: '전방 충격파·참격 화력 +25%',      stat: { meleeDmg: 0.25 } }
+        { minG: 3,  tier: 'S',   label: '전방 충격파·참격 화력 +15%',      stat: { meleeDmg: 0.15 } },
+        { minG: 5,  tier: 'S2',  label: '근접 2회 공격 확률 +10%',         stat: { meleeDouble: 0.10 } },
+        { minG: 6,  tier: 'SS',  label: '근접 적중 시 체력 흡혈 +2',       stat: { meleeLifesteal: 2 } },
+        { minG: 10, tier: 'UR',  label: '전방 충격파·참격 화력 +25%',      stat: { meleeDmg: 0.25 } }
       ],
       splus: [
-        { minG: 3, tier: 'S',   label: '✦ 근접 2회 공격 확률 +12%',       stat: { meleeDouble: 0.12 } },
-        { minG: 4, tier: 'S+',  label: '✦ 전방 충격파·참격 화력 +25%',    stat: { meleeDmg: 0.25 } },
-        { minG: 5, tier: 'UR',  label: '✦ 근접 적중 시 체력 흡혈 +4',     stat: { meleeLifesteal: 4 } },
-        { minG: 6, tier: 'UR+', label: '✦ 근접 2회 공격 확률 +15%',       stat: { meleeDouble: 0.15 } }
+        { minG: 3,  tier: 'S+',  label: '✦ 근접 2회 공격 확률 +12%',       stat: { meleeDouble: 0.12 } },
+        { minG: 5,  tier: 'S2+', label: '✦ 전방 충격파·참격 화력 +25%',    stat: { meleeDmg: 0.25 } },
+        { minG: 6,  tier: 'SS+', label: '✦ 근접 적중 시 체력 흡혈 +4',     stat: { meleeLifesteal: 4 } },
+        { minG: 10, tier: 'UR+', label: '✦ 근접 2회 공격 확률 +15%',       stat: { meleeDouble: 0.15 } }
       ]
     },
     aoe: {
       normal: [
-        { minG: 3, tier: 'S',   label: '폭발 범위 +15%',                  stat: { aoeMult: 0.15 } },
-        { minG: 4, tier: 'S+',  label: '광역 화력 +20%',                  stat: { aoeDmg: 0.20 } },
-        { minG: 5, tier: 'UR',  label: '폭발 횟수 +1 추가 (연쇄 폭파)',   stat: { aoeExtra: 1 } },
-        { minG: 6, tier: 'UR+', label: '폭발 범위 +25%',                  stat: { aoeMult: 0.25 } }
+        { minG: 3,  tier: 'S',   label: '폭발 범위 +15%',                  stat: { aoeMult: 0.15 } },
+        { minG: 5,  tier: 'S2',  label: '광역 화력 +20%',                  stat: { aoeDmg: 0.20 } },
+        { minG: 6,  tier: 'SS',  label: '폭발 횟수 +1 추가 (연쇄 폭파)',   stat: { aoeExtra: 1 } },
+        { minG: 10, tier: 'UR',  label: '폭발 범위 +25%',                  stat: { aoeMult: 0.25 } }
       ],
       splus: [
-        { minG: 3, tier: 'S',   label: '✦ 폭발 범위 +22%',                stat: { aoeMult: 0.22 } },
-        { minG: 4, tier: 'S+',  label: '✦ 폭발 횟수 +1 추가 (연쇄 폭파)', stat: { aoeExtra: 1 } },
-        { minG: 5, tier: 'UR',  label: '✦ 광역 화력 +25%',                stat: { aoeDmg: 0.25 } },
-        { minG: 6, tier: 'UR+', label: '✦ 폭발 범위 +30% · 연쇄 폭파 +1', stat: { aoeMult: 0.30, aoeExtra: 1 } }
+        { minG: 3,  tier: 'S+',  label: '✦ 폭발 범위 +22%',                stat: { aoeMult: 0.22 } },
+        { minG: 5,  tier: 'S2+', label: '✦ 폭발 횟수 +1 추가 (연쇄 폭파)', stat: { aoeExtra: 1 } },
+        { minG: 6,  tier: 'SS+', label: '✦ 광역 화력 +25%',                stat: { aoeDmg: 0.25 } },
+        { minG: 10, tier: 'UR+', label: '✦ 폭발 범위 +30% · 연쇄 폭파 +1', stat: { aoeMult: 0.30, aoeExtra: 1 } }
       ]
     },
     debuff: {
       normal: [
-        { minG: 3, tier: 'S',   label: '방어력 약화(취약 피해 +18%)',     stat: { vulnPct: 0.18 } },
-        { minG: 4, tier: 'S+',  label: '디버프 지속시간 +35%',            stat: { debuffDur: 0.35 } },
-        { minG: 5, tier: 'UR',  label: '방어력 약화(취약 피해 +28%)',     stat: { vulnPct: 0.28 } },
-        { minG: 6, tier: 'UR+', label: '디버프 지속시간 +50%',            stat: { debuffDur: 0.50 } }
+        { minG: 3,  tier: 'S',   label: '방어력 약화(취약 피해 +18%)',     stat: { vulnPct: 0.18 } },
+        { minG: 5,  tier: 'S2',  label: '디버프 지속시간 +35%',            stat: { debuffDur: 0.35 } },
+        { minG: 6,  tier: 'SS',  label: '방어력 약화(취약 피해 +28%)',     stat: { vulnPct: 0.28 } },
+        { minG: 10, tier: 'UR',  label: '디버프 지속시간 +50%',            stat: { debuffDur: 0.50 } }
       ],
       splus: [
-        { minG: 3, tier: 'S',   label: '✦ 방어력 약화(취약 피해 +25%)',   stat: { vulnPct: 0.25 } },
-        { minG: 4, tier: 'S+',  label: '✦ 디버프 지속시간 +45%',          stat: { debuffDur: 0.45 } },
-        { minG: 5, tier: 'UR',  label: '✦ 방어력 약화(취약 피해 +40%)',   stat: { vulnPct: 0.40 } },
-        { minG: 6, tier: 'UR+', label: '✦ 디버프 지속시간 +60%',          stat: { debuffDur: 0.60 } }
+        { minG: 3,  tier: 'S+',  label: '✦ 방어력 약화(취약 피해 +25%)',   stat: { vulnPct: 0.25 } },
+        { minG: 5,  tier: 'S2+', label: '✦ 디버프 지속시간 +45%',          stat: { debuffDur: 0.45 } },
+        { minG: 6,  tier: 'SS+', label: '✦ 방어력 약화(취약 피해 +40%)',   stat: { vulnPct: 0.40 } },
+        { minG: 10, tier: 'UR+', label: '✦ 디버프 지속시간 +60%',          stat: { debuffDur: 0.60 } }
       ]
     },
     sub: {
       normal: [
-        { minG: 3, tier: 'S',   label: '보스 대상 피해 +20%',             stat: { bossDmg: 0.20 } },
-        { minG: 4, tier: 'S+',  label: '투사체 탄속 +16%',                stat: { projSpd: 0.16 } },
-        { minG: 5, tier: 'UR',  label: '치명타 피해 +35%',                stat: { critDmg: 0.35 } },
-        { minG: 6, tier: 'UR+', label: '투사체 관통 +1',                  stat: { pierce: 1 } }
+        { minG: 3,  tier: 'S',   label: '보스 대상 피해 +20%',             stat: { bossDmg: 0.20 } },
+        { minG: 5,  tier: 'S2',  label: '투사체 탄속 +16%',                stat: { projSpd: 0.16 } },
+        { minG: 6,  tier: 'SS',  label: '치명타 피해 +35%',                stat: { critDmg: 0.35 } },
+        { minG: 10, tier: 'UR',  label: '투사체 관통 +1',                  stat: { pierce: 1 } }
       ],
       splus: [
-        { minG: 3, tier: 'S',   label: '✦ 보스 대상 피해 +30%',           stat: { bossDmg: 0.30 } },
-        { minG: 4, tier: 'S+',  label: '✦ 치명타 피해 +45%',              stat: { critDmg: 0.45 } },
-        { minG: 5, tier: 'UR',  label: '✦ 탄속 +16% · 관통 +2',           stat: { projSpd: 0.16, pierce: 2 } },
-        { minG: 6, tier: 'UR+', label: '✦ 보스 피해 +40% · 치명피해 +55% · 관통 +1', stat: { bossDmg: 0.40, critDmg: 0.55, pierce: 1 } }
+        { minG: 3,  tier: 'S+',  label: '✦ 보스 대상 피해 +30%',           stat: { bossDmg: 0.30 } },
+        { minG: 5,  tier: 'S2+', label: '✦ 치명타 피해 +45%',              stat: { critDmg: 0.45 } },
+        { minG: 6,  tier: 'SS+', label: '✦ 탄속 +16% · 관통 +2',           stat: { projSpd: 0.16, pierce: 2 } },
+        { minG: 10, tier: 'UR+', label: '✦ 보스 피해 +40% · 치명피해 +55% · 관통 +1', stat: { bossDmg: 0.40, critDmg: 0.55, pierce: 1 } }
       ]
     },
     mobility: {
       normal: [
-        { minG: 3, tier: 'S',   label: '이동속도 +12%',                   stat: { spd: 0.12 } },
-        { minG: 4, tier: 'S+',  label: '대시 쿨다운 -15%',                stat: { dashCdRed: 0.15 } },
-        { minG: 5, tier: 'UR',  label: '기동 화력 +15%',                  stat: { mobDmg: 0.15 } },
-        { minG: 6, tier: 'UR+', label: '치명타 피해 +30%',                stat: { critDmg: 0.30 } }
+        { minG: 3,  tier: 'S',   label: '이동속도 +12%',                   stat: { spd: 0.12 } },
+        { minG: 5,  tier: 'S2',  label: '대시 쿨다운 -15%',                stat: { dashCdRed: 0.15 } },
+        { minG: 6,  tier: 'SS',  label: '기동 화력 +15%',                  stat: { mobDmg: 0.15 } },
+        { minG: 10, tier: 'UR',  label: '치명타 피해 +30%',                stat: { critDmg: 0.30 } }
       ],
       splus: [
-        { minG: 3, tier: 'S',   label: '✦ 이동속도 +22%',                 stat: { spd: 0.22 } },
-        { minG: 4, tier: 'S+',  label: '✦ 대시 쿨다운 -24%',              stat: { dashCdRed: 0.24 } },
-        { minG: 5, tier: 'UR',  label: '✦ 기동 화력 +25%',                stat: { mobDmg: 0.25 } },
-        { minG: 6, tier: 'UR+', label: '✦ 치명타 피해 +48%',              stat: { critDmg: 0.48 } }
+        { minG: 3,  tier: 'S+',  label: '✦ 이동속도 +22%',                 stat: { spd: 0.22 } },
+        { minG: 5,  tier: 'S2+', label: '✦ 대시 쿨다운 -24%',              stat: { dashCdRed: 0.24 } },
+        { minG: 6,  tier: 'SS+', label: '✦ 기동 화력 +25%',                stat: { mobDmg: 0.25 } },
+        { minG: 10, tier: 'UR+', label: '✦ 치명타 피해 +48%',              stat: { critDmg: 0.48 } }
       ]
     },
     summon: {
       normal: [
-        { minG: 3, tier: 'S',   label: '드론·소환수 화력 +25%',           stat: { summonDmg: 0.25 } },
-        { minG: 4, tier: 'S+',  label: '소환·지속시간 +22%',              stat: { dur: 0.22 } },
-        { minG: 5, tier: 'UR',  label: '전체 쿨다운 -8%',                 stat: { cdRed: 0.08 } },
-        { minG: 6, tier: 'UR+', label: '드론·소환수 화력 +45%',           stat: { summonDmg: 0.45 } }
+        { minG: 3,  tier: 'S',   label: '드론·소환수 화력 +25%',           stat: { summonDmg: 0.25 } },
+        { minG: 5,  tier: 'S2',  label: '소환·지속시간 +22%',              stat: { dur: 0.22 } },
+        { minG: 6,  tier: 'SS',  label: '전체 쿨다운 -8%',                 stat: { cdRed: 0.08 } },
+        { minG: 10, tier: 'UR',  label: '드론·소환수 화력 +45%',           stat: { summonDmg: 0.45 } }
       ],
       splus: [
-        { minG: 3, tier: 'S',   label: '✦ 드론·소환수 화력 +40%',         stat: { summonDmg: 0.40 } },
-        { minG: 4, tier: 'S+',  label: '✦ 소환·지속시간 +40%',            stat: { dur: 0.40 } },
-        { minG: 5, tier: 'UR',  label: '✦ 전체 쿨다운 -15%',              stat: { cdRed: 0.15 } },
-        { minG: 6, tier: 'UR+', label: '✦ 드론·소환수 화력 +65%',         stat: { summonDmg: 0.65 } }
+        { minG: 3,  tier: 'S+',  label: '✦ 드론·소환수 화력 +40%',         stat: { summonDmg: 0.40 } },
+        { minG: 5,  tier: 'S2+', label: '✦ 소환·지속시간 +40%',            stat: { dur: 0.40 } },
+        { minG: 6,  tier: 'SS+', label: '✦ 전체 쿨다운 -15%',              stat: { cdRed: 0.15 } },
+        { minG: 10, tier: 'UR+', label: '✦ 드론·소환수 화력 +65%',         stat: { summonDmg: 0.65 } }
       ]
     },
     support: {
       normal: [
-        { minG: 3, tier: 'S',   label: '경험치 획득 +15%',                stat: { xp: 0.15 } },
-        { minG: 4, tier: 'S+',  label: '자석 수집 범위 +25%',             stat: { magnet: 0.25 } },
-        { minG: 5, tier: 'UR',  label: '전체 쿨다운 -10%',                stat: { cdRed: 0.10 } },
-        { minG: 6, tier: 'UR+', label: '최대 체력 +20%',                  stat: { maxHpPct: 0.20 } }
+        { minG: 3,  tier: 'S',   label: '경험치 획득 +15%',                stat: { xp: 0.15 } },
+        { minG: 5,  tier: 'S2',  label: '자석 수집 범위 +25%',             stat: { magnet: 0.25 } },
+        { minG: 6,  tier: 'SS',  label: '전체 쿨다운 -10%',                stat: { cdRed: 0.10 } },
+        { minG: 10, tier: 'UR',  label: '최대 체력 +20%',                  stat: { maxHpPct: 0.20 } }
       ],
       splus: [
-        { minG: 3, tier: 'S',   label: '✦ 경험치 획득 +25%',              stat: { xp: 0.25 } },
-        { minG: 4, tier: 'S+',  label: '✦ 자석 수집 범위 +35%',           stat: { magnet: 0.35 } },
-        { minG: 5, tier: 'UR',  label: '✦ 전체 쿨다운 -18%',              stat: { cdRed: 0.18 } },
-        { minG: 6, tier: 'UR+', label: '✦ 최대 체력 +32%',                stat: { maxHpPct: 0.32 } }
+        { minG: 3,  tier: 'S+',  label: '✦ 경험치 획득 +25%',              stat: { xp: 0.25 } },
+        { minG: 5,  tier: 'S2+', label: '✦ 자석 수집 범위 +35%',           stat: { magnet: 0.35 } },
+        { minG: 6,  tier: 'SS+', label: '✦ 전체 쿨다운 -18%',              stat: { cdRed: 0.18 } },
+        { minG: 10, tier: 'UR+', label: '✦ 최대 체력 +32%',                stat: { maxHpPct: 0.32 } }
       ]
     }
   };
@@ -410,8 +440,15 @@
   ];
   const EQ_SLOT_BY_ID = Object.fromEntries(EQ_SLOTS.map(s => [s.id, s]));
 
-  // 7-Grade Odds: C 64.0%, B 22.0%, A 8.8%, S 3.2%, S+ 1.4%, UR 0.5%, UR+ 0.1%
-  const EQ_ODDS = [0.640, 0.220, 0.088, 0.032, 0.014, 0.005, 0.001];
+  // Normal Supply Odds (Samples only — NEVER drops S+): C 66%, B 23%, A 8.5%, S 2.5%
+  const NORMAL_EQ_ODDS = [0.660, 0.230, 0.085, 0.025];
+  // Premium Supply Odds (Paid Crystals only — exclusive source of S+): B 45%, A 36%, S 14%, S+ 5%
+  const PREMIUM_EQ_TABLE = [
+    { grade: 1, isSPlus: false, prob: 0.45 },
+    { grade: 2, isSPlus: false, prob: 0.36 },
+    { grade: 3, isSPlus: false, prob: 0.14 },
+    { grade: 3, isSPlus: true,  prob: 0.05 }
+  ];
 
   const HANGAR_UPGRADES = [
     { id: 'atk',   name: '화력 코어 강화', icon: 'dmg',       maxLv: 15, baseCost: 45, stepCost: 35, desc: '기본 공격력 +8% / Lv' },
@@ -452,22 +489,26 @@
     return { lv: n, startWeaponPick: true, atkFlat, hpFlat, spdPct, startScrap, rerolls, summary: parts.join(' · ') };
   }
 
-  function makeItem(slot, grade = 0, lv = 1, attr = null, isSPlus = null) {
+  function itemTierName(slot, grade, isSPlus) {
     const names = {
-      weapon:  ['표준 강선포', '고압 레일포', '중장갑 공성포', '아르콘 플라즈마포', 'S+ 초전도 주포', '신화 타이탄포', '초월 오메가 주포'],
-      optics:  ['광학 조준경', '열화상 FCS', '양자 락온 모듈', '초시공 조준 코어', 'S+ 예지 광학코어', '신화 아스트랄 FCS', '초월 전지 조준기'],
-      servo:   ['유압 서보', '고속 자이로', '전자기 터릿 모터', '제로딜레이 드라이브', 'S+ 퀀텀 서보', '신화 하이퍼 드라이브', '초월 시간가속 서보'],
-      armor:   ['강철 장갑판', '복합 세라믹 장갑', '반응형 나노 장갑', '이지스 역장 격벽', 'S+ 불사 반응장갑', '신화 아다만티움 격벽', '초월 차원 방벽'],
-      reactor: ['디젤 터빈', '핵융합 셀', '아크 플라즈마 로', '제로포인트 원자로', 'S+ 항성 동력로', '신화 특이점 코어', '초월 무한 원자로'],
-      treads:  ['강화 철궤도', '충격 흡수 서스펜션', '자기부상 추진 궤도', '오버드라이브 궤도', 'S+ 워프 추진궤도', '신화 광속 궤도', '초월 공간도약 궤도']
+      weapon:  ['표준 강선포', '고압 레일포', '중장갑 공성포', '아르콘 플라즈마포', '타이탄 공성포', '신화 오메가 주포'],
+      optics:  ['광학 조준경', '열화상 FCS', '양자 락온 모듈', '초시공 조준 코어', '아스트랄 FCS', '신화 전지 조준기'],
+      servo:   ['유압 서보', '고속 자이로', '전자기 터릿 모터', '제로딜레이 드라이브', '하이퍼 드라이브', '신화 시간가속 서보'],
+      armor:   ['강철 장갑판', '복합 세라믹 장갑', '반응형 나노 장갑', '이지스 역장 격벽', '아다만티움 격벽', '신화 차원 방벽'],
+      reactor: ['디젤 터빈', '핵융합 셀', '아크 플라즈마 로', '제로포인트 원자로', '특이점 동력로', '신화 무한 원자로'],
+      treads:  ['강화 철궤도', '충격 흡수 서스펜션', '자기부상 추진 궤도', '오버드라이브 궤도', '광속 추진궤도', '신화 공간도약 궤도']
     };
-    const g = Math.max(0, Math.min(6, grade || 0));
-    const chosenAttr = (attr && EQ_ATTR_BY_ID[attr]) ? attr : EQ_ATTRS[Math.floor(Math.random() * EQ_ATTRS.length)].id;
-    const sPlusFlag = (typeof isSPlus === 'boolean') ? isSPlus : (g >= 4);
     const arr = names[slot] || ['표준 장비'];
+    const tierIdx = grade <= 2 ? grade : (grade <= 5 ? 3 : (grade <= 9 ? 4 : 5));
+    return (isSPlus && grade >= 3 ? 'S+ ' : '') + arr[tierIdx];
+  }
+
+  function makeItem(slot, grade = 0, lv = 1, attr = null, isSPlus = false) {
+    const g = Math.max(0, Math.min(10, grade || 0));
+    const chosenAttr = (attr && EQ_ATTR_BY_ID[attr]) ? attr : EQ_ATTRS[Math.floor(Math.random() * EQ_ATTRS.length)].id;
+    const sPlusFlag = g >= 3 && !!isSPlus;
     const attrMeta = EQ_ATTR_BY_ID[chosenAttr];
-    const baseName = arr[Math.min(arr.length - 1, g)];
-    const name = `${attrMeta.label} ${baseName}`;
+    const name = `${attrMeta.label} ${itemTierName(slot, g, sPlusFlag)}`;
     return {
       uid: `eq_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
       slot,
@@ -483,7 +524,7 @@
     if (!item) return [];
     const attrId = item.attr || 'aoe';
     const tree = EQ_ATTR_OPTIONS[attrId] || EQ_ATTR_OPTIONS.aoe;
-    const useSPlus = !!(item.isSPlus || (item.grade || 0) >= 4);
+    const useSPlus = !!(item.isSPlus && (item.grade || 0) >= 3);
     const list = (useSPlus ? tree.splus : tree.normal).map(o => ({
       ...o,
       unlocked: (item.grade || 0) >= o.minG,
@@ -492,7 +533,7 @@
     if (item.slot === 'armor' && attrId === 'support') {
       list.push({
         minG: 3,
-        tier: 'S+',
+        tier: 'S',
         label: '🛡 지원 반응 장갑 고유: 1회 긴급 부활 (HP 50% + 2.2초 무적 + 충격파)',
         stat: { revive: 1 },
         unlocked: (item.grade || 0) >= 3,
@@ -502,13 +543,21 @@
     return list;
   }
 
-  function migrateItem(it, fallbackSlot) {
+  function migrateItem(it, fallbackSlot, isLegacyVer = false) {
     if (!it) return makeItem(fallbackSlot || 'weapon', 0, 1);
     const slot = it.slot || fallbackSlot || 'weapon';
-    const grade = Math.max(0, Math.min(6, Number(it.grade) || 0));
+    let grade = Math.max(0, Number(it.grade) || 0);
+    let isSPlus = !!it.isSPlus;
+    if (isLegacyVer) {
+      if (grade === 4) { grade = 3; isSPlus = true; }
+      else if (grade === 5) { grade = 6; isSPlus = false; }
+      else if (grade >= 6) { grade = 10; isSPlus = true; }
+    }
+    grade = Math.max(0, Math.min(10, grade));
+    if (grade < 3) isSPlus = false;
     const lv = Math.max(1, Number(it.lv) || 1);
     const attr = (it.attr && EQ_ATTR_BY_ID[it.attr]) ? it.attr : EQ_ATTRS[Math.floor(Math.random() * EQ_ATTRS.length)].id;
-    const isSPlus = typeof it.isSPlus === 'boolean' ? it.isSPlus : (grade >= 4);
+    const attrMeta = EQ_ATTR_BY_ID[attr];
     return {
       uid: it.uid || `eq_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
       slot,
@@ -516,7 +565,7 @@
       lv,
       attr,
       isSPlus,
-      name: it.name || makeItem(slot, grade, lv, attr, isSPlus).name
+      name: `${attrMeta.label} ${itemTierName(slot, grade, isSPlus)}`
     };
   }
 
@@ -525,10 +574,16 @@
     const initAttrs = ['aoe', 'sub', 'summon', 'support', 'debuff', 'mobility'];
     EQ_SLOTS.forEach((s, i) => { equipped[s.id] = makeItem(s.id, 0, 1, initAttrs[i % initAttrs.length], false); });
     return {
+      mergeVer: 2,
       accountLv: 1,
       accountXp: 0,
       samples: 180,
       blueprints: 12,
+      crystals: 0,
+      pityS: 0,
+      pitySPlus: 0,
+      claimedEvents: {},
+      unlockedChassis: ['vanguard'],
       selChassis: 'vanguard',
       selStage: 0,
       selDiff: 0,
@@ -545,14 +600,23 @@
       if (!raw) return defaultSave();
       const parsed = JSON.parse(raw);
       const def = defaultSave();
+      const isLegacyVer = !parsed.mergeVer || parsed.mergeVer < 2;
       const merged = Object.assign(def, parsed);
+      merged.mergeVer = 2;
       merged.accountLv = Math.max(1, Number(parsed.accountLv) || 1);
       merged.accountXp = Math.max(0, Number(parsed.accountXp) || 0);
-      merged.selChassis = CHASSIS[0].id;
+      merged.crystals = Math.max(0, Number(parsed.crystals) || 0);
+      merged.pityS = Math.max(0, Number(parsed.pityS) || 0);
+      merged.pitySPlus = Math.max(0, Number(parsed.pitySPlus) || 0);
+      merged.claimedEvents = Object.assign({}, parsed.claimedEvents || {});
+      const rawUnl = Array.isArray(parsed.unlockedChassis) ? parsed.unlockedChassis : ['vanguard'];
+      if (!rawUnl.includes('vanguard')) rawUnl.unshift('vanguard');
+      merged.unlockedChassis = rawUnl;
+      merged.selChassis = (rawUnl.includes(parsed.selChassis) && CHASSIS.some(c => c.id === parsed.selChassis)) ? parsed.selChassis : CHASSIS[0].id;
       merged.hangar = Object.assign(def.hangar, parsed.hangar || {});
       merged.equipped = Object.assign(def.equipped, parsed.equipped || {});
-      EQ_SLOTS.forEach(s => { merged.equipped[s.id] = migrateItem(merged.equipped[s.id], s.id); });
-      merged.inventory = Array.isArray(parsed.inventory) ? parsed.inventory.map(it => migrateItem(it)) : def.inventory;
+      EQ_SLOTS.forEach(s => { merged.equipped[s.id] = migrateItem(merged.equipped[s.id], s.id, isLegacyVer); });
+      merged.inventory = Array.isArray(parsed.inventory) ? parsed.inventory.map(it => migrateItem(it, null, isLegacyVer)) : def.inventory;
       return merged;
     } catch (_) {
       return defaultSave();
@@ -568,7 +632,114 @@
     if (!item) return 0;
     const slot = EQ_SLOT_BY_ID[item.slot];
     const g = UI.EQ_GRADES[item.grade || 0] || UI.EQ_GRADES[0];
-    return Math.round((slot.base + (item.lv - 1) * slot.perLv) * g.mult);
+    const sPlusMult = (item.isSPlus && (item.grade || 0) >= 3) ? ((item.grade || 0) >= 10 ? 1.20 : 1.18) : 1.0;
+    return Math.round((slot.base + (item.lv - 1) * slot.perLv) * g.mult * sPlusMult);
+  }
+
+  // Survivor.io-based Equipment Merge Formula (C->B->A->S/S+->S1->S2->SS->SS1->SS2->SS3->UR)
+  function getMergeRecipe(item) {
+    if (!item || item.grade >= 10) return null;
+    const g = item.grade || 0;
+    const sp = !!item.isSPlus;
+    const nextG = g + 1;
+    const nextLbl = UI.gradeLabel ? UI.gradeLabel(nextG, sp) : `G${nextG}`;
+    if (g < 3) {
+      const gLbl = UI.gradeLabel ? UI.gradeLabel(g, false) : `G${g}`;
+      return {
+        nextGrade: nextG, nextIsSPlus: false, needCount: 2, nextLabel: nextLbl,
+        ruleDesc: `동일 ${gLbl} 장비 2개 (총 3개)`,
+        match: (c) => c.slot === item.slot && c.attr === item.attr && c.grade === g && !c.isSPlus
+      };
+    }
+    if (g === 3) {
+      return {
+        nextGrade: 4, nextIsSPlus: sp, needCount: 1, nextLabel: nextLbl,
+        ruleDesc: '같은 부위 기본 S 1개 (총 2개)',
+        match: (c) => c.slot === item.slot && c.grade === 3 && !c.isSPlus
+      };
+    }
+    if (g === 4) {
+      return {
+        nextGrade: 5, nextIsSPlus: sp, needCount: 2, nextLabel: nextLbl,
+        ruleDesc: '같은 부위 기본 S 2개',
+        match: (c) => c.slot === item.slot && c.grade === 3 && !c.isSPlus
+      };
+    }
+    if (g === 5) {
+      const reqLbl = sp ? 'S2+' : 'S2';
+      return {
+        nextGrade: 6, nextIsSPlus: sp, needCount: 1, nextLabel: nextLbl,
+        ruleDesc: `동일 ${reqLbl} 장비 1개`,
+        match: (c) => c.slot === item.slot && c.attr === item.attr && c.grade === 5 && !!c.isSPlus === sp
+      };
+    }
+    if (g >= 6 && g <= 8) {
+      return {
+        nextGrade: nextG, nextIsSPlus: sp, needCount: 1, nextLabel: nextLbl,
+        ruleDesc: '같은 부위 기본 SS 1개',
+        match: (c) => c.slot === item.slot && c.grade === 6 && !c.isSPlus
+      };
+    }
+    const reqLbl = sp ? 'SS+' : 'SS';
+    return {
+      nextGrade: 10, nextIsSPlus: sp, needCount: 2, nextLabel: nextLbl,
+      ruleDesc: `동일 ${reqLbl} 장비 2개`,
+      match: (c) => c.slot === item.slot && c.attr === item.attr && c.grade === 6 && !!c.isSPlus === sp
+    };
+  }
+
+  function findMergeCandidates(item, inv) {
+    const recipe = getMergeRecipe(item);
+    if (!recipe) return { recipe: null, matches: [] };
+    const matches = [];
+    for (let i = 0; i < inv.length; i++) {
+      if (recipe.match(inv[i])) matches.push(i);
+    }
+    return { recipe, matches };
+  }
+
+  // Deterministic Batch Merge (C×3->B, B×3->A, A×3->S only; preserves S/S+ choices)
+  function simulateBatchMerge(inv) {
+    const pool = inv.map(it => ({ ...it }));
+    const created = { 1: 0, 2: 0, 3: 0 };
+    let totalMerges = 0;
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (let g = 0; g <= 2; g++) {
+        const groups = {};
+        for (let i = 0; i < pool.length; i++) {
+          const it = pool[i];
+          if (it.grade === g && !it.isSPlus) {
+            const k = `${it.slot}|${it.attr}`;
+            if (!groups[k]) groups[k] = [];
+            groups[k].push(i);
+          }
+        }
+        const removeSet = new Set();
+        const additions = [];
+        for (const k of Object.keys(groups)) {
+          const idxs = groups[k];
+          const cnt = Math.floor(idxs.length / 3);
+          if (cnt > 0) {
+            const sample = pool[idxs[0]];
+            for (let m = 0; m < cnt * 3; m++) removeSet.add(idxs[m]);
+            for (let m = 0; m < cnt; m++) {
+              additions.push(makeItem(sample.slot, g + 1, 1, sample.attr, false));
+              created[g + 1] = (created[g + 1] || 0) + 1;
+              totalMerges++;
+            }
+            changed = true;
+          }
+        }
+        if (removeSet.size > 0) {
+          const nextPool = pool.filter((_, idx) => !removeSet.has(idx));
+          pool.length = 0;
+          pool.push(...nextPool, ...additions);
+        }
+      }
+    }
+    return { pool, created, totalMerges };
   }
 
   function computeMetaBonuses() {
@@ -595,7 +766,7 @@
       if (s.id === 'armor') eqDr += 0.03 + g * 0.02;
       if (s.id === 'reactor') eqRegen += 0.6 + g * 0.45;
       if (s.id === 'treads') eqSpd += 0.04 + g * 0.025;
-      if (s.id === 'weapon' && (it.isSPlus || g >= 4)) sPlusWeaponAttr = it.attr;
+      if (s.id === 'weapon' && it.isSPlus && g >= 3) sPlusWeaponAttr = it.attr;
 
       const opts = getItemOptions(it);
       for (const o of opts) {
@@ -662,14 +833,39 @@
     };
   }
 
-  function rollEquipmentGrade() {
+  function rollNormalGrade() {
     const r = Math.random();
     let acc = 0;
-    for (let i = 0; i < EQ_ODDS.length; i++) {
-      acc += EQ_ODDS[i];
+    for (let i = 0; i < NORMAL_EQ_ODDS.length; i++) {
+      acc += NORMAL_EQ_ODDS[i];
       if (r <= acc) return i;
     }
     return 0;
+  }
+
+  function rollPremiumItem() {
+    SAVE.pityS = (SAVE.pityS || 0) + 1;
+    SAVE.pitySPlus = (SAVE.pitySPlus || 0) + 1;
+    let grade = 1, isSPlus = false;
+    if (SAVE.pitySPlus >= 50) {
+      grade = 3; isSPlus = true;
+      SAVE.pitySPlus = 0; SAVE.pityS = 0;
+    } else if (SAVE.pityS >= 10) {
+      grade = 3; isSPlus = Math.random() < 0.25;
+      SAVE.pityS = 0;
+      if (isSPlus) SAVE.pitySPlus = 0;
+    } else {
+      const r = Math.random();
+      let acc = 0;
+      for (const row of PREMIUM_EQ_TABLE) {
+        acc += row.prob;
+        if (r <= acc) { grade = row.grade; isSPlus = row.isSPlus; break; }
+      }
+      if (grade >= 3) SAVE.pityS = 0;
+      if (isSPlus) SAVE.pitySPlus = 0;
+    }
+    const slot = EQ_SLOTS[Math.floor(Math.random() * EQ_SLOTS.length)].id;
+    return makeItem(slot, grade, 1, null, isSPlus);
   }
 
   // ===========================================================================
@@ -703,17 +899,17 @@
     const dr = Math.min(0.60, (sup.sup_armor || 0) * 0.07 + meta.eqDr);
     return {
       atk: Math.round((g.ch.atk + meta.eqAtk + acc.atkFlat) * meta.hangarAtkMult * (1 + (meta.eqMobDmg || 0) * 0.35) * lvAtkMult),
-      aoeMult: 1 + (sup.sup_aoe || 0) * 0.14 + (meta.eqAoeMult || 0),
-      aoeDmgMult: 1 + (meta.eqAoeDmg || 0),
+      aoeMult: 1 + (sup.sup_aoe || 0) * 0.14 + (meta.eqAoeMult || 0) + (g.ch.aoeBonus || 0),
+      aoeDmgMult: 1 + (sup.sup_blast || 0) * 0.12 + (meta.eqAoeDmg || 0),
       aoeExtra: meta.eqAoeExtra || 0,
       cdMult: 1 - cdRed,
-      dashCdSec: Math.max(1.8, 4.2 * (1 - (meta.eqDashCdRed || 0))),
+      dashCdSec: Math.max(1.6, 4.2 * (1 - Math.min(0.65, (sup.sup_crit || 0) * 0.10 + (meta.eqDashCdRed || 0)))),
       regenPct: (sup.sup_regen || 0) * 0.014,
       regenFlat: meta.eqRegen,
-      magnetR: 118 * (1 + (sup.sup_magnet || 0) * 0.30 + (meta.eqMagnet || 0)),
+      magnetR: 118 * (1 + (sup.sup_magnet || 0) * 0.30 + (meta.eqMagnet || 0) + (g.ch.magnetBonus || 0)),
       durMult: 1 + (sup.sup_dur || 0) * 0.16 + (meta.eqDur || 0),
-      debuffDurMult: 1 + (meta.eqDebuffDur || 0),
-      vulnMult: 1 + (meta.eqVulnPct || 0),
+      debuffDurMult: 1 + (sup.sup_vuln || 0) * 0.15 + (meta.eqDebuffDur || 0),
+      vulnMult: 1 + (sup.sup_vuln || 0) * 0.10 + (meta.eqVulnPct || 0),
       xpMult: 1 + (sup.sup_xp || 0) * 0.12 + (meta.eqXp || 0),
       projSpdMult: 1 + (sup.sup_projspd || 0) * 0.16 + (meta.eqProjSpd || 0),
       scrapMult: (1 + (sup.sup_scrap || 0) * 0.14) * meta.hangarScrapMult,
@@ -721,14 +917,14 @@
       dr,
       maxHpMult: 1 + (sup.sup_maxhp || 0) * 0.16 + (meta.eqMaxHpPct || 0),
       pierceBonus: (sup.sup_pierce || 0) + (meta.eqPierce || 0),
-      critChance: Math.min(0.55, 0.08 + meta.eqCrit),
+      critChance: Math.min(0.65, 0.08 + (sup.sup_crit || 0) * 0.07 + meta.eqCrit),
       critMult: 1.65 + (meta.eqCritDmg || 0),
       bossDmgMult: 1 + (meta.eqBossDmg || 0),
-      meleeDmgMult: 1 + (meta.eqMeleeDmg || 0),
+      meleeDmgMult: 1 + (sup.sup_melee || 0) * 0.15 + (meta.eqMeleeDmg || 0),
       meleeDoubleChance: meta.eqMeleeDouble || 0,
       meleeLifesteal: meta.eqMeleeLifesteal || 0,
       summonDmgMult: 1 + (meta.eqSummonDmg || 0),
-      meleeReach: Math.min(1.5, ((g.atkTraits.blade || 0) - 1) * 0.18 + (g.evos.blade ? 0.55 : 0) + (sup.sup_aoe || 0) * 0.12)
+      meleeReach: Math.min(1.6, ((g.atkTraits.blade || 0) - 1) * 0.18 + (g.evos.blade ? 0.55 : 0) + (sup.sup_aoe || 0) * 0.12 + (sup.sup_melee || 0) * 0.08)
     };
   }
 
@@ -1312,6 +1508,47 @@
         }
       }
     }
+
+    // 13. shock_dash (음속 충격파 포드 / EVO: 하이퍼 소닉 버스트)
+    if (g.atkTraits.shock_dash) {
+      const lv = g.atkTraits.shock_dash;
+      const evo = !!g.evos.shock_dash;
+      if (tick('shock_dash', evo ? 0.95 : Math.max(1.15, 2.2 - lv * 0.18))) {
+        const cnt = evo ? 6 : Math.min(4, 1 + Math.floor((lv + 1) / 2));
+        const baseAng = (Math.hypot(g.vx || 0, g.vy || 0) > 10) ? Math.atan2(g.vy, g.vx) : g.turAng;
+        const spd = (evo ? 580 : 470) * spdM;
+        for (let i = 0; i < cnt; i++) {
+          const a = evo ? (baseAng + (i * Math.PI * 2) / cnt) : (baseAng + (i - (cnt - 1) / 2) * 0.36);
+          g.bullets.push({
+            kind: 'wave', x: g.x, y: g.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+            r: evo ? 20 : 14 + lv, dmg: atk * (evo ? 2.15 : 1.05 + lv * 0.24),
+            aoe: evo ? 56 : 36, pierce: (evo ? 6 : 2 + lv) + pierceB, life: 1.15 * durM, boosted: evo
+          });
+        }
+      }
+    }
+
+    // 14. turret_pod (자동 포탑 비콘 / EVO: 이지스 화력 거점)
+    if (g.atkTraits.turret_pod) {
+      const lv = g.atkTraits.turret_pod;
+      const evo = !!g.evos.turret_pod;
+      if (tick('turret_pod', evo ? 0.85 : Math.max(1.05, 2.1 - lv * 0.18))) {
+        const shots = (evo ? 8 : 3 + lv) + Math.min(2, pierceB);
+        const sm = g.build.summonDmgMult || 1;
+        const tgt = findNearestEnemy(g, g.x, g.y, 440);
+        const aimA = tgt ? Math.atan2(tgt.y - g.y, tgt.x - g.x) : g.turAng;
+        for (let i = 0; i < shots; i++) {
+          const a = evo ? (aimA + (i * Math.PI * 2) / shots) : (aimA + (i - (shots - 1) / 2) * 0.22);
+          const spd = (evo ? 560 : 460) * spdM;
+          g.bullets.push({
+            kind: 'ally', x: g.x + Math.cos(a) * 18, y: g.y + Math.sin(a) * 18,
+            vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+            r: evo ? 7 : 5, dmg: atk * (evo ? 1.55 : 0.78 + lv * 0.18) * sm,
+            aoe: evo ? 42 : 0, pierce: (evo ? 2 : 1) + pierceB, life: 1.5 * durM, boosted: evo
+          });
+        }
+      }
+    }
   }
 
   // ===========================================================================
@@ -1753,7 +1990,34 @@
 
     let bodyHtml = '';
     if (activeTab === 'deploy') {
-      const baseAtk = ATK_BY_ID[selCh.startAtk];
+      const unlockedList = Array.isArray(SAVE.unlockedChassis) ? SAVE.unlockedChassis : ['vanguard'];
+      const chCardsHtml = CHASSIS.map(c => {
+        const owned = unlockedList.includes(c.id);
+        const sel = owned && SAVE.selChassis === c.id;
+        const isEpic = c.grade === '에픽';
+        const perksHtml = (c.perks || []).map(p => `<div style="font-size:11px;color:${isEpic ? '#7dd3fc' : '#94a3b8'};margin-top:2px">${p}</div>`).join('');
+        const actionHtml = owned
+          ? (sel ? '<span class="badge" style="background:rgba(56,189,248,0.25);color:#7dd3fc">✓ 출격 선택됨</span>' : '<span class="badge">클릭하여 선택</span>')
+          : `<button class="gold" data-buy-ch="${c.id}" style="padding:5px 11px;font-size:11.5px" ${(SAVE.crystals || 0) >= c.priceCrystals ? '' : 'disabled'}>💎 ${c.priceCrystals.toLocaleString()} 크리스탈로 해금</button>`;
+        return `<div class="card ${sel ? 't-atk' : ''}" ${owned ? `data-ch="${c.id}"` : ''} style="${isEpic ? 'border-color:#22d3ee;background:linear-gradient(145deg,rgba(14,116,144,0.22),rgba(15,23,42,0.88));' : ''}${owned ? '' : 'cursor:default;opacity:0.95;'}">
+          <div class="card-head" style="justify-content:space-between;align-items:flex-start">
+            <div style="display:flex;gap:8px;align-items:center">
+              ${UI.iconHtml(c.icon, 38)}
+              <div class="card-head-text">
+                <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">
+                  <span class="badge" style="${isEpic ? 'background:rgba(192,132,252,0.25);color:#e9d5ff;border:1px solid #a855f7' : ''}">${c.grade} 캐릭터</span>
+                  <span class="badge">HP ${c.hp} · ATK ${c.atk} · SPD ${c.spd}</span>
+                </div>
+                <h3 style="margin:2px 0 0">${c.name}</h3>
+              </div>
+            </div>
+            <div>${actionHtml}</div>
+          </div>
+          <p style="margin:4px 0 2px">${c.desc}</p>
+          ${perksHtml}
+        </div>`;
+      }).join('');
+
       const stHtml = STAGES.map(s => {
         const btns = DIFFS.map(d => {
           const isSel = SAVE.selStage === s.id && SAVE.selDiff === d.id;
@@ -1774,11 +2038,9 @@
       }).join('');
 
       bodyHtml = `
-        <div class="card t-atk" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;cursor:default">
-          <div class="card-head" style="margin-bottom:0">${UI.iconHtml(selCh.icon, 36)}<div class="card-head-text"><div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center"><span class="badge">기본 기체</span><span class="badge">시작 무기: ${baseAtk.name}</span>${attrPillHtml(baseAtk.attr)}</div><h3 style="margin:2px 0 0">${selCh.name}</h3></div></div>
-          <div style="font-size:11.5px;color:#cbd5e1;text-align:right">기본 스탯 HP ${selCh.hp} · ATK ${selCh.atk} · SPD ${selCh.spd}<br><span style="font-size:10.5px;color:#94a3b8">장비 세팅으로 전투 스타일 커스터마이징 (향후 캐릭터 BM 확장 예정)</span></div>
-        </div>
-        <h2>무한 오픈필드 작전 구역 & 난이도</h2>
+        <h2>1. 캐릭터 선택 (기본 / 에픽 캐릭터 BM · 무기 파츠 공용 부착)</h2>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(310px,1fr));margin-bottom:10px">${chCardsHtml}</div>
+        <h2>2. 무한 오픈필드 작전 구역 & 난이도</h2>
         <div class="sgrid">${stHtml}</div>
         <div class="row">
           <button id="startRunBtn" class="gold" style="font-size:14px;padding:10px 22px">🚀 작전 출격</button>
@@ -1790,11 +2052,11 @@
         const it = SAVE.equipped[s.id];
         const g = it ? it.grade : 0;
         const val = itemStatValue(it);
-        return `<div class="eq-slot eq-g${g} ${selectedEqSlot === s.id ? 'sel' : ''}" data-eqslot="${s.id}">
+        return `<div class="eq-slot eq-g${g} ${it.isSPlus ? 'eq-splus' : ''} ${selectedEqSlot === s.id ? 'sel' : ''}" data-eqslot="${s.id}">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
             ${UI.iconHtml(s.id, 30)}
             <div>
-              <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${UI.gradeBadgeHtml(g, `Lv.${it.lv}`)}${attrPillHtml(it.attr)}${it.isSPlus ? '<span class="splus-pill">✦ S+</span>' : ''}</div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${UI.gradeBadgeHtml(g, `Lv.${it.lv}`, it.isSPlus)}${attrPillHtml(it.attr)}</div>
               <div style="font-size:12px;font-weight:700;color:#f8fafc;margin-top:2px">${it.name}</div>
             </div>
           </div>
@@ -1808,8 +2070,12 @@
       const upCostBp = 1 + Math.floor(curItem.lv / 3);
       const canUp = SAVE.samples >= upCostSamples && SAVE.blueprints >= upCostBp;
 
-      const sameInv = SAVE.inventory.filter(x => x.slot === curItem.slot && x.grade === curItem.grade);
-      const canMerge = curItem.grade < 6 && sameInv.length >= 2;
+      const { recipe: mergeRecipe, matches: mergeMatches } = findMergeCandidates(curItem, SAVE.inventory);
+      const canMerge = !!(mergeRecipe && mergeMatches.length >= mergeRecipe.needCount);
+      const mergeBtnText = mergeRecipe
+        ? `합성 → ${mergeRecipe.nextLabel} (${mergeMatches.length}/${mergeRecipe.needCount})`
+        : '최고 등급 달성 (MAX)';
+      const batchPreview = simulateBatchMerge(SAVE.inventory);
 
       const curOpts = getItemOptions(curItem);
       const optListHtml = curOpts.map(o => `
@@ -1831,60 +2097,88 @@
         const spRows = tree.splus.map(o => `<div class="opt-row unlocked splus"><span><strong>[${o.tier}]</strong> ${o.label}</span></div>`).join('');
         eqCodexHtml = `
           <div class="card" style="cursor:default;margin-top:8px;border-color:#38bdf8">
-            <h2 style="margin-top:0">📖 7속성 장비 옵션 도감 (S / S+ / UR / UR+)</h2>
+            <h2 style="margin-top:0">📖 7속성 장비 옵션 도감 & 합성 공식 (C → UR+)</h2>
             <div class="tabs" style="margin-bottom:8px">${attrTabs}</div>
             <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
               <div>
-                <div style="font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:4px">일반 장비 옵션 트리</div>
+                <div style="font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:4px">일반 장비 옵션 트리 (S / S2 / SS / UR)</div>
                 <div class="opt-list">${normRows}</div>
               </div>
               <div>
-                <div style="font-size:12px;font-weight:700;color:#fde047;margin-bottom:4px">✦ S+ 전용 장비 옵션 트리</div>
+                <div style="font-size:12px;font-weight:700;color:#fde047;margin-bottom:4px">✦ S+ 전용 장비 옵션 트리 (고급 뽑기 전용)</div>
                 <div class="opt-list">${spRows}</div>
               </div>
             </div>
-            <p class="sub" style="margin:8px 0 0">• <strong>주무장 포신(S+ 이상)</strong> 장착 시 동일 속성 특성이 매 선택지 1종 확정 등장합니다.<br>• <strong>복합 장갑(지원 S 이상)</strong> 장착 시 1부위 한정 1회 긴급 부활이 활성화됩니다.</p>
+            <p class="sub" style="margin:8px 0 0;line-height:1.5">
+              • <strong>기본 합성</strong>: C×3 → B · B×3 → A · A×3 → S (동일 부위+속성, <em>S+는 고급 뽑기 전용</em>)<br>
+              • <strong>에픽/전설/신화 승급 (탕탕특공대 공식)</strong>: S/S+ + 같은부위 S 1 → S1/S1+ → (+S 2) → S2/S2+ → (+동일 S2/S2+ 1) → SS/SS+ → (+같은부위 SS 1씩) → SS1→SS2→SS3 → (+동일 SS/SS+ 2) → UR/UR+<br>
+              • <strong>주무장 포신(S+ 이상)</strong>: 동일 속성 특성 매 선택지 1종 확정 · <strong>지원 복합 장갑(S 이상)</strong>: 1회 긴급 부활
+            </p>
           </div>
         `;
       }
 
       const invHtml = SAVE.inventory.map((it, idx) => {
         const s = EQ_SLOT_BY_ID[it.slot];
-        return `<div class="eq-slot eq-g${it.grade}" data-inv="${idx}">
+        return `<div class="eq-slot eq-g${it.grade} ${it.isSPlus ? 'eq-splus' : ''}" data-inv="${idx}">
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap">
             ${UI.iconHtml(it.slot, 24)}
-            ${UI.gradeBadgeHtml(it.grade, `Lv.${it.lv}`)}
+            ${UI.gradeBadgeHtml(it.grade, `Lv.${it.lv}`, it.isSPlus)}
             ${attrPillHtml(it.attr)}
-            ${it.isSPlus ? '<span class="splus-pill">✦ S+</span>' : ''}
           </div>
           <div style="font-size:11.5px;font-weight:700;color:#f8fafc">${it.name}</div>
           <div style="font-size:10.5px;color:#94a3b8">${s.name} · +${itemStatValue(it)} (클릭 장착)</div>
         </div>`;
       }).join('') || '<p class="sub">보유 중인 예비 장비가 없습니다. 보급 상자를 열어 획득하세요.</p>';
 
+      const pitySLeft = Math.max(1, 10 - (SAVE.pityS || 0));
+      const pitySPLeft = Math.max(1, 50 - (SAVE.pitySPlus || 0));
+      const welcomeClaimed = !!(SAVE.claimedEvents && SAVE.claimedEvents.welcome);
+
       bodyHtml = `
-        <h2>장착 중인 6부위 장비 (7등급 C~UR+ · 7속성)</h2>
+        <h2>장착 중인 6부위 장비 (C~UR+ 11단계 · 7속성)</h2>
         ${sPlusBanner}
         <div class="eq-grid">${slotsHtml}</div>
         <div class="eq-detail" style="flex-direction:column;align-items:stretch">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
             <div>
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${UI.iconHtml(curItem.slot, 34)} <strong>${curItem.name}</strong> ${UI.gradeBadgeHtml(curItem.grade, `Lv.${curItem.lv}`)} ${attrPillHtml(curItem.attr)} ${curItem.isSPlus ? '<span class="splus-pill">✦ S+ 전용</span>' : ''}</div>
-              <p class="sub" style="margin:4px 0 0">${curSlot.name} (${curSlot.bonusDesc}) · 현재 보너스: <strong>${curSlot.statType === 'atk' ? 'ATK' : 'HP'} +${itemStatValue(curItem)}</strong></p>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${UI.iconHtml(curItem.slot, 34)} <strong>${curItem.name}</strong> ${UI.gradeBadgeHtml(curItem.grade, `Lv.${curItem.lv}`, curItem.isSPlus)} ${attrPillHtml(curItem.attr)}</div>
+              <p class="sub" style="margin:4px 0 0">${curSlot.name} (${curSlot.bonusDesc}) · 현재 보너스: <strong>${curSlot.statType === 'atk' ? 'ATK' : 'HP'} +${itemStatValue(curItem)}</strong>${mergeRecipe ? ` · 승급 조건: <span style="color:#fde047">${mergeRecipe.ruleDesc}</span>` : ''}</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button id="eqUpBtn" ${canUp ? '' : 'disabled'}>강화 (🧪${upCostSamples} · 📘${upCostBp})</button>
-              <button id="eqMergeBtn" class="gold" ${canMerge ? '' : 'disabled'}>3개 합성 승급 (${sameInv.length + 1}/3)</button>
+              <button id="eqMergeBtn" class="gold" ${canMerge ? '' : 'disabled'}>${mergeBtnText}</button>
             </div>
           </div>
           <div class="opt-list">${optListHtml}</div>
         </div>
-        <h2>보급 상자 (C 64.0% · B 22.0% · A 8.8% · S 3.2% · S+ 1.4% · UR 0.5% · UR+ 0.1%)</h2>
+
+        <div class="card" style="cursor:default;margin-top:10px;border-color:#a855f7;background:linear-gradient(145deg,rgba(88,28,135,0.24),rgba(15,23,42,0.88))">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <div>
+              <h2 style="margin:0;color:#f0abfc">💎 고급 뽑기 — S+ 군수 보급 (S+ 유일 획득처)</h2>
+              <p class="sub" style="margin:3px 0 0">확률: B 45% · A 36% · S 14% · <strong style="color:#fde047">✦ S+ 5%</strong> · 천장: S 이상 <strong>${pitySLeft}회</strong> / ✦ S+ 확정 <strong>${pitySPLeft}회</strong> 남음</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button id="premDraw1Btn" style="background:#7e22ce;border:1px solid #d8b4fe" ${SAVE.crystals >= 300 ? '' : 'disabled'}>💎 1회 고급 뽑기 (300)</button>
+              <button id="premDraw10Btn" class="gold" ${SAVE.crystals >= 2680 ? '' : 'disabled'}>💎 10회 고급 뽑기 (2,680)</button>
+            </div>
+          </div>
+          <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(148,163,184,0.2);display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <span style="font-size:11px;color:#cbd5e1;font-weight:700">유료 재화(💎 크리스탈 — 이벤트·과금 전용):</span>
+            <button id="evWelcomeBtn" class="sec" style="padding:4px 9px;font-size:11px" ${welcomeClaimed ? 'disabled' : ''}>${welcomeClaimed ? '✓ 웰컴 이벤트 수령 완료' : '🎉 웰컴 이벤트 (+3,000💎)'}</button>
+            <button id="shopPack1Btn" class="sec" style="padding:4px 9px;font-size:11px">💳 스타터 팩 +600💎 (₩5,500)</button>
+            <button id="shopPack2Btn" class="sec" style="padding:4px 9px;font-size:11px">💳 보급 팩 +3,000💎 (₩29,000)</button>
+            <button id="shopPack3Btn" class="sec" style="padding:4px 9px;font-size:11px">💳 마스터 팩 +6,500💎 (₩59,000)</button>
+          </div>
+        </div>
+
+        <h2>📦 일반 보급 상자 (🧪 샘플 · C 66% · B 23% · A 8.5% · S 2.5% · S+ 미출현)</h2>
         <div class="row" style="margin-top:4px;margin-bottom:8px;flex-wrap:wrap">
           <button id="draw1Btn" ${SAVE.samples >= 60 ? '' : 'disabled'}>📦 1회 보급 (🧪 60)</button>
           <button id="draw5Btn" class="gold" ${SAVE.samples >= 270 ? '' : 'disabled'}>📦 5회 연속 보급 (🧪 270)</button>
-          <button id="eqGiveSPlusBtn" style="background:#6b21a8;border:1px solid #c084fc">🎁 S+ 테스트 세트 지급</button>
-          <button id="eqCodexToggleBtn" class="sec">${showEqCodex ? '📖 장비 도감 닫기' : '📖 장비 도감'}</button>
+          <button id="eqBatchMergeBtn" style="background:#0284c7;border:1px solid #38bdf8" ${batchPreview.totalMerges > 0 ? '' : 'disabled'}>⚡ 일괄 합성 C→S (${batchPreview.totalMerges}건 가능)</button>
+          <button id="eqCodexToggleBtn" class="sec">${showEqCodex ? '📖 장비 도감·합성표 닫기' : '📖 장비 도감·합성표'}</button>
           <button id="eqClearInvBtn" class="sec" ${SAVE.inventory.length ? '' : 'disabled'}>🗑 전체 비우기</button>
         </div>
         ${eqCodexHtml}
@@ -1893,9 +2187,9 @@
       `;
     } else if (activeTab === 'codex') {
       const typeBtns = [
-        { id: 'all', label: '전체 (24)' },
-        { id: 'atk', label: '⚔ 공격 무기 (12)' },
-        { id: 'sup', label: '🛡 지원 특성 (12)' }
+        { id: 'all', label: `전체 (${ATTACK_TRAITS.length + SUPPORT_TRAITS.length})` },
+        { id: 'atk', label: `⚔ 공격 무기 (${ATTACK_TRAITS.length})` },
+        { id: 'sup', label: `🛡 지원 특성 (${SUPPORT_TRAITS.length})` }
       ].map(t => `<button class="tab-btn ${codexTypeFilter === t.id ? 'active' : ''}" data-ctype="${t.id}" style="padding:4px 10px;font-size:11.5px">${t.label}</button>`).join('');
 
       const attrBtns = `<button class="tab-btn ${codexAttrFilter === 'all' ? 'active' : ''}" data-cattr="all" style="padding:4px 9px;font-size:11px">전체 속성</button>` +
@@ -1961,7 +2255,7 @@
       bodyHtml = `
         <h2>영구 격납고 강화</h2>
         <div class="grid">${upHtml}</div>
-        <h2>🔥 12 × 12 전용 1:1 특성 융합 도감 (동일 등급)</h2>
+        <h2>🔥 14 × 14 (7속성 × 4종) 전용 1:1 특성 융합 도감</h2>
         <table class="evo-table">
           <thead><tr><th>공격 무기 (★5)</th><th>전용 1:1 지원 파트너</th><th>EVO 각성 무기</th></tr></thead>
           <tbody>${evoRows}</tbody>
@@ -1972,6 +2266,7 @@
     panel.innerHTML = `
       <h1>STEEL GEAR ROGUE v2.0 — 격납고</h1>
       <div class="stat-banner">
+        <span class="stat-chip" style="border-color:#c084fc;color:#f0abfc">💎 크리스탈 ${SAVE.crystals.toLocaleString()}</span>
         <span class="stat-chip">🧪 샘플 ${SAVE.samples}</span>
         <span class="stat-chip">📘 설계도 ${SAVE.blueprints}</span>
         <span class="stat-chip">⚔ 총 공격력 ${totalAtk}</span>
@@ -2021,6 +2316,26 @@
     panel.querySelectorAll('[data-ctype]').forEach(b => b.addEventListener('click', () => { codexTypeFilter = b.dataset.ctype; renderHangar(); }));
     panel.querySelectorAll('[data-cattr]').forEach(b => b.addEventListener('click', () => { codexAttrFilter = b.dataset.cattr; renderHangar(); }));
     panel.querySelectorAll('[data-eqcodex]').forEach(b => b.addEventListener('click', () => { eqCodexAttr = b.dataset.eqcodex; renderHangar(); }));
+    panel.querySelectorAll('[data-ch]').forEach(el => el.addEventListener('click', () => {
+      const cid = el.dataset.ch;
+      if ((SAVE.unlockedChassis || ['vanguard']).includes(cid)) {
+        SAVE.selChassis = cid;
+        persistSave(); playSfx('level'); renderHangar();
+      }
+    }));
+    panel.querySelectorAll('[data-buy-ch]').forEach(btn => btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const cid = btn.dataset.buyCh;
+      const ch = CHASSIS.find(c => c.id === cid);
+      if (!ch || (SAVE.crystals || 0) < ch.priceCrystals) return;
+      SAVE.crystals -= ch.priceCrystals;
+      if (!Array.isArray(SAVE.unlockedChassis)) SAVE.unlockedChassis = ['vanguard'];
+      if (!SAVE.unlockedChassis.includes(cid)) SAVE.unlockedChassis.push(cid);
+      SAVE.selChassis = cid;
+      persistSave(); playSfx('evo');
+      showToast(`🎉 에픽 캐릭터 [${ch.name}] 해금 및 장착 완료!`, 3000);
+      renderHangar();
+    }));
     panel.querySelectorAll('[data-st]').forEach(el => el.addEventListener('click', () => { SAVE.selStage = Number(el.dataset.st); SAVE.selDiff = Number(el.dataset.df); persistSave(); renderHangar(); }));
     if ($('startRunBtn')) $('startRunBtn').addEventListener('click', () => startRun(false));
     if ($('startTestBtn')) $('startTestBtn').addEventListener('click', () => startRun(true));
@@ -2036,34 +2351,27 @@
     });
     if ($('eqMergeBtn')) $('eqMergeBtn').addEventListener('click', () => {
       const it = SAVE.equipped[selectedEqSlot];
-      if (it.grade >= 6) return;
-      let removed = 0;
-      SAVE.inventory = SAVE.inventory.filter(x => {
-        if (removed < 2 && x.slot === it.slot && x.grade === it.grade) { removed++; return false; }
-        return true;
-      });
-      if (removed === 2) {
-        it.grade++;
-        it.isSPlus = !!(it.isSPlus || it.grade >= 4);
-        const upgraded = makeItem(it.slot, it.grade, it.lv, it.attr, it.isSPlus);
-        it.name = upgraded.name;
-        persistSave(); playSfx('evo'); showToast(`장비 합성 성공! [${UI.EQ_GRADES[it.grade].label}] ${it.name}`, 2500);
-        renderHangar();
-      }
-    });
-    if ($('eqGiveSPlusBtn')) $('eqGiveSPlusBtn').addEventListener('click', () => {
-      const setPlan = [
-        ['weapon', 'aoe'], ['optics', 'sub'], ['servo', 'summon'],
-        ['armor', 'support'], ['reactor', 'debuff'], ['treads', 'mobility']
-      ];
-      setPlan.forEach(([slot, attr]) => {
-        const prev = SAVE.equipped[slot];
-        SAVE.equipped[slot] = makeItem(slot, 4, prev ? Math.max(5, prev.lv) : 5, attr, true);
-      });
-      SAVE.inventory.push(makeItem('weapon', 4, 1, 'aoe', true), makeItem('weapon', 4, 1, 'aoe', true));
-      SAVE.samples += 300; SAVE.blueprints += 15;
+      const { recipe, matches } = findMergeCandidates(it, SAVE.inventory);
+      if (!recipe || matches.length < recipe.needCount) return;
+      const toRemove = new Set(matches.slice(0, recipe.needCount));
+      SAVE.inventory = SAVE.inventory.filter((_, idx) => !toRemove.has(idx));
+      it.grade = recipe.nextGrade;
+      it.isSPlus = recipe.nextIsSPlus;
+      it.name = makeItem(it.slot, it.grade, it.lv, it.attr, it.isSPlus).name;
       persistSave(); playSfx('evo');
-      showToast('🎁 S+ 6부위 테스트 세트 장착 + 합성용 S+ 주포 2개 지급!', 3000);
+      showToast(`장비 합성 승급! [${recipe.nextLabel}] ${it.name}`, 2800);
+      renderHangar();
+    });
+    if ($('eqBatchMergeBtn')) $('eqBatchMergeBtn').addEventListener('click', () => {
+      const res = simulateBatchMerge(SAVE.inventory);
+      if (res.totalMerges <= 0) return;
+      SAVE.inventory = res.pool;
+      persistSave(); playSfx('evo');
+      const parts = [];
+      if (res.created[1]) parts.push(`B +${res.created[1]}`);
+      if (res.created[2]) parts.push(`A +${res.created[2]}`);
+      if (res.created[3]) parts.push(`S +${res.created[3]}`);
+      showToast(`⚡ 일괄 합성 완료 (${res.totalMerges}건): ${parts.join(', ')}`, 3200);
       renderHangar();
     });
     if ($('eqCodexToggleBtn')) $('eqCodexToggleBtn').addEventListener('click', () => {
@@ -2077,23 +2385,60 @@
       showToast('🗑 예비 장비 인벤토리를 모두 비웠습니다.', 2000);
       renderHangar();
     });
-    const doDraw = (count, cost) => {
+    const doNormalDraw = (count, cost) => {
       if (SAVE.samples < cost) return;
       SAVE.samples -= cost;
       const got = [];
       for (let i = 0; i < count; i++) {
         const slot = EQ_SLOTS[Math.floor(Math.random() * EQ_SLOTS.length)].id;
-        const grade = rollEquipmentGrade();
-        const item = makeItem(slot, grade, 1);
+        const grade = rollNormalGrade();
+        const item = makeItem(slot, grade, 1, null, false);
         SAVE.inventory.push(item);
-        got.push(`[${UI.EQ_GRADES[grade].label}] ${item.name}`);
+        got.push(`[${UI.gradeLabel(grade, false)}] ${item.name}`);
       }
       persistSave(); playSfx('chest');
-      showToast(`보급 획득: ${got.join(', ')}`, 3200);
+      showToast(`일반 보급 획득: ${got.join(', ')}`, 3200);
       renderHangar();
     };
-    if ($('draw1Btn')) $('draw1Btn').addEventListener('click', () => doDraw(1, 60));
-    if ($('draw5Btn')) $('draw5Btn').addEventListener('click', () => doDraw(5, 270));
+    if ($('draw1Btn')) $('draw1Btn').addEventListener('click', () => doNormalDraw(1, 60));
+    if ($('draw5Btn')) $('draw5Btn').addEventListener('click', () => doNormalDraw(5, 270));
+
+    const doPremiumDraw = (count, cost) => {
+      if ((SAVE.crystals || 0) < cost) return;
+      SAVE.crystals -= cost;
+      const got = [];
+      let gotSPlus = 0;
+      for (let i = 0; i < count; i++) {
+        const item = rollPremiumItem();
+        SAVE.inventory.push(item);
+        if (item.isSPlus) gotSPlus++;
+        got.push(`[${UI.gradeLabel(item.grade, item.isSPlus)}] ${item.name}`);
+      }
+      persistSave(); playSfx(gotSPlus ? 'evo' : 'chest');
+      const summary = count > 3 ? `총 ${count}개 (✦ S+ ${gotSPlus}개 포함) — ${got.slice(0, 4).join(', ')} ...` : got.join(', ');
+      showToast(`💎 고급 뽑기 결과: ${summary}`, 3600);
+      renderHangar();
+    };
+    if ($('premDraw1Btn')) $('premDraw1Btn').addEventListener('click', () => doPremiumDraw(1, 300));
+    if ($('premDraw10Btn')) $('premDraw10Btn').addEventListener('click', () => doPremiumDraw(10, 2680));
+
+    if ($('evWelcomeBtn')) $('evWelcomeBtn').addEventListener('click', () => {
+      if (SAVE.claimedEvents && SAVE.claimedEvents.welcome) return;
+      SAVE.claimedEvents = Object.assign({}, SAVE.claimedEvents, { welcome: true });
+      SAVE.crystals = (SAVE.crystals || 0) + 3000;
+      persistSave(); playSfx('chest');
+      showToast('🎉 오픈 웰컴 이벤트 보상: 💎 퀀텀 크리스탈 +3,000 수령!', 2800);
+      renderHangar();
+    });
+    const buyCrystalPack = (amount, label) => {
+      SAVE.crystals = (SAVE.crystals || 0) + amount;
+      persistSave(); playSfx('chest');
+      showToast(`💳 [${label}] 모의 결제 완료! 💎 +${amount.toLocaleString()} 크리스탈 지급`, 2800);
+      renderHangar();
+    };
+    if ($('shopPack1Btn')) $('shopPack1Btn').addEventListener('click', () => buyCrystalPack(600, '스타터 팩'));
+    if ($('shopPack2Btn')) $('shopPack2Btn').addEventListener('click', () => buyCrystalPack(3000, '전술 보급 팩'));
+    if ($('shopPack3Btn')) $('shopPack3Btn').addEventListener('click', () => buyCrystalPack(6500, '지휘관 마스터 팩'));
     panel.querySelectorAll('[data-inv]').forEach(el => el.addEventListener('click', () => {
       const idx = Number(el.dataset.inv);
       const picked = SAVE.inventory[idx];
@@ -2160,8 +2505,12 @@
 
     if (G.radarBoostT > 0) G.radarBoostT = Math.max(0, G.radarBoostT - dt);
     const tInfo = TERRAIN.getTerrainInfo(G.x, G.y, G.terrain.seed);
+    // Shark Tank Special: Cancel river slowdown penalty AND add +50% speed while crossing rivers
+    const effectiveTerrainSpd = (tInfo.inRiver && !tInfo.onBridge && G.ch.riverSpdBonus)
+      ? (1 + G.ch.riverSpdBonus)
+      : tInfo.spdMult;
     const boostMult = (G.dashActive > 0 ? 2.45 : 1.0) * (G.radarBoostT > 0 ? 1.18 : 1.0) * (G.playerSlowT > 0 ? 0.62 : 1.0);
-    const spd = G.ch.spd * G.build.spdMult * tInfo.spdMult * boostMult;
+    const spd = G.ch.spd * G.build.spdMult * effectiveTerrainSpd * boostMult;
     G.vx = mx * spd;
     G.vy = my * spd;
     G.x += G.vx * dt;

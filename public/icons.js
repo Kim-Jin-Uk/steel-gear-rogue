@@ -3,15 +3,19 @@
   // Steel Gear Rogue v2.0 — Equal-Tier Trait Icons & Survivor-Style Gear Grades
   // ===========================================================================
 
-  // Equipment Grades ONLY (Traits have NO rarity tiers)
+  // Equipment Grades (11-Tier Survivor.io Progression: C -> B -> A -> S/S1/S2 -> SS/SS1/SS2/SS3 -> UR, with S+ line)
   const EQ_GRADES = [
-    { id: 'common',    idx: 0, label: '일반',    short: 'C',   color: '#94a3b8', bg: 'rgba(148,163,184,0.16)', border: '#64748b', mult: 1.00 },
-    { id: 'good',      idx: 1, label: '고급',    short: 'B',   color: '#4ade80', bg: 'rgba(74,222,128,0.16)',  border: '#16a34a', mult: 1.35 },
-    { id: 'rare',      idx: 2, label: '희귀',    short: 'A',   color: '#38bdf8', bg: 'rgba(56,189,248,0.18)',  border: '#0284c7', mult: 1.75 },
-    { id: 'epic',      idx: 3, label: '에픽 S',  short: 'S',   color: '#c084fc', bg: 'rgba(192,132,252,0.20)', border: '#9333ea', mult: 2.30 },
-    { id: 'legendary', idx: 4, label: '전설 S+', short: 'S+',  color: '#fbbf24', bg: 'rgba(251,191,36,0.24)',  border: '#d97706', mult: 3.10, sPlus: true },
-    { id: 'mythic',    idx: 5, label: '신화 UR', short: 'UR',  color: '#fb7185', bg: 'rgba(244,63,94,0.22)',   border: '#e11d48', mult: 4.10 },
-    { id: 'transcend', idx: 6, label: '초월 UR+',short: 'UR+', color: '#f0abfc', bg: 'rgba(232,121,249,0.26)', border: '#d946ef', mult: 5.40, sPlus: true }
+    { id: 'c',   idx: 0,  label: 'C 일반',  short: 'C',   sPlusShort: 'C',    color: '#94a3b8', bg: 'rgba(148,163,184,0.16)', border: '#64748b', mult: 1.00 },
+    { id: 'b',   idx: 1,  label: 'B 고급',  short: 'B',   sPlusShort: 'B',    color: '#4ade80', bg: 'rgba(74,222,128,0.16)',  border: '#16a34a', mult: 1.35 },
+    { id: 'a',   idx: 2,  label: 'A 희귀',  short: 'A',   sPlusShort: 'A',    color: '#38bdf8', bg: 'rgba(56,189,248,0.18)',  border: '#0284c7', mult: 1.75 },
+    { id: 's',   idx: 3,  label: 'S',       short: 'S',   sPlusShort: 'S+',   color: '#c084fc', bg: 'rgba(192,132,252,0.20)', border: '#9333ea', mult: 2.30 },
+    { id: 's1',  idx: 4,  label: 'S1',      short: 'S1',  sPlusShort: 'S1+',  color: '#d8b4fe', bg: 'rgba(192,132,252,0.24)', border: '#a855f7', mult: 2.75 },
+    { id: 's2',  idx: 5,  label: 'S2',      short: 'S2',  sPlusShort: 'S2+',  color: '#e879f9', bg: 'rgba(217,70,239,0.24)',  border: '#c026d3', mult: 3.25 },
+    { id: 'ss',  idx: 6,  label: 'SS',      short: 'SS',  sPlusShort: 'SS+',  color: '#fbbf24', bg: 'rgba(251,191,36,0.22)',  border: '#d97706', mult: 3.90 },
+    { id: 'ss1', idx: 7,  label: 'SS1',     short: 'SS1', sPlusShort: 'SS1+', color: '#fcd34d', bg: 'rgba(251,191,36,0.25)',  border: '#f59e0b', mult: 4.45 },
+    { id: 'ss2', idx: 8,  label: 'SS2',     short: 'SS2', sPlusShort: 'SS2+', color: '#fde047', bg: 'rgba(250,204,21,0.28)',  border: '#eab308', mult: 5.05 },
+    { id: 'ss3', idx: 9,  label: 'SS3',     short: 'SS3', sPlusShort: 'SS3+', color: '#fef08a', bg: 'rgba(254,240,138,0.28)', border: '#facc15', mult: 5.70 },
+    { id: 'ur',  idx: 10, label: 'UR 신화', short: 'UR',  sPlusShort: 'UR+',  color: '#fb7185', bg: 'rgba(244,63,94,0.26)',   border: '#e11d48', mult: 6.60 }
   ];
 
   const SVGS = {
@@ -28,6 +32,8 @@
     forcefield:  `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13" fill="#052e16" stroke="#22c55e" stroke-width="2"/><circle cx="16" cy="16" r="9" stroke="#4ade80" stroke-width="2" stroke-dasharray="4 2"/><circle cx="16" cy="16" r="4.5" fill="#86efac" opacity="0.85"/></svg>`,
     missile:     `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13" fill="#3b0764" stroke="#f43f5e" stroke-width="2"/><path d="M23 9l-3 9-6-6 9-3z" fill="#fda4af"/><path d="M14 12l6 6-7 5-4-4 5-7z" fill="#f43f5e" stroke="#ffe4e6" stroke-width="1"/><path d="M9 21l-3 4 4-3" stroke="#fde047" stroke-width="2"/></svg>`,
     laser:       `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13" fill="#2e1065" stroke="#e879f9" stroke-width="2"/><rect x="13.5" y="5" width="5" height="22" rx="2" fill="#e879f9"/><rect x="15" y="5" width="2" height="22" fill="#ffffff"/><circle cx="16" cy="23" r="4.5" stroke="#f0abfc" stroke-width="1.6"/></svg>`,
+    shock_dash:  `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13" fill="#422006" stroke="#facc15" stroke-width="2"/><path d="M7 16c3-6 8-9 15-9-2 4-2 14 0 18-7 0-12-3-15-9z" fill="#fde047" opacity="0.85"/><path d="M12 16h12M18 11l6 5-6 5" stroke="#fef9c3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    turret_pod:  `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13" fill="#2e1065" stroke="#a855f7" stroke-width="2"/><rect x="10" y="13" width="12" height="9" rx="2" fill="#c084fc"/><rect x="18" y="15" width="9" height="3" rx="1" fill="#f0abfc"/><path d="M9 24h14M12 22l-2 3M20 22l2 3" stroke="#e9d5ff" stroke-width="2" stroke-linecap="round"/></svg>`,
 
     // 12 Support Traits
     sup_aoe:     `<svg viewBox="0 0 32 32" fill="none"><rect x="3" y="3" width="26" height="26" rx="6" fill="#431407" stroke="#fb923c" stroke-width="2"/><circle cx="16" cy="16" r="8" stroke="#fdba74" stroke-width="2" stroke-dasharray="3 2"/><path d="M16 6v4M16 22v4M6 16h4M22 16h4" stroke="#fef08a" stroke-width="2"/></svg>`,
@@ -42,6 +48,10 @@
     sup_armor:   `<svg viewBox="0 0 32 32" fill="none"><rect x="3" y="3" width="26" height="26" rx="6" fill="#14532d" stroke="#22c55e" stroke-width="2"/><path d="M16 6l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10v-6z" fill="#22c55e" stroke="#bbf7d0" stroke-width="1.2"/></svg>`,
     sup_maxhp:   `<svg viewBox="0 0 32 32" fill="none"><rect x="3" y="3" width="26" height="26" rx="6" fill="#4c0519" stroke="#fb7185" stroke-width="2"/><path d="M16 24s-8-4.8-8-10.5A4.5 4.5 0 0116 10a4.5 4.5 0 018 3.5C24 19.2 16 24 16 24z" fill="#f43f5e" stroke="#ffe4e6" stroke-width="1.2"/></svg>`,
     sup_pierce:  `<svg viewBox="0 0 32 32" fill="none"><rect x="3" y="3" width="26" height="26" rx="6" fill="#312e81" stroke="#a78bfa" stroke-width="2"/><path d="M7 23L23 7M15 7h8v8" stroke="#e9d5ff" stroke-width="2.4" stroke-linecap="round"/><circle cx="15" cy="15" r="3" stroke="#f472b6" stroke-width="1.8"/></svg>`,
+    sup_melee:   `<svg viewBox="0 0 32 32" fill="none"><rect x="3" y="3" width="26" height="26" rx="6" fill="#450a0a" stroke="#f87171" stroke-width="2"/><path d="M9 23L23 9M15 9h8v8" stroke="#fecaca" stroke-width="2.4" stroke-linecap="round"/><path d="M8 15l9 9" stroke="#fb923c" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+    sup_blast:   `<svg viewBox="0 0 32 32" fill="none"><rect x="3" y="3" width="26" height="26" rx="6" fill="#431407" stroke="#f97316" stroke-width="2"/><path d="M16 6l2.5 6 6.5-1.5-4 5.5 5 4.5-6.5.5 1 6-4.5-4.5-4.5 4.5 1-6-6.5-.5 5-4.5-4-5.5 6.5 1.5z" fill="#fb923c" stroke="#fef08a" stroke-width="1"/></svg>`,
+    sup_vuln:    `<svg viewBox="0 0 32 32" fill="none"><rect x="3" y="3" width="26" height="26" rx="6" fill="#1a2e05" stroke="#a3e635" stroke-width="2"/><circle cx="16" cy="16" r="7" stroke="#bef264" stroke-width="2"/><path d="M16 9v14M9 16h14" stroke="#ecfccb" stroke-width="2"/><circle cx="16" cy="16" r="2.5" fill="#ef4444"/></svg>`,
+    sup_crit:    `<svg viewBox="0 0 32 32" fill="none"><rect x="3" y="3" width="26" height="26" rx="6" fill="#422006" stroke="#facc15" stroke-width="2"/><polygon points="16,6 19,13 26,16 19,19 16,26 13,19 6,16 13,13" fill="#fde047" stroke="#fef9c3" stroke-width="1.2"/></svg>`,
 
     // 6 Equipment Slots
     weapon:  `<svg viewBox="0 0 32 32" fill="none"><rect x="3" y="3" width="26" height="26" rx="6" fill="#29150b" stroke="#f97316" stroke-width="1.8"/><rect x="6" y="13" width="16" height="6" rx="1.5" fill="#fb923c"/><rect x="20" y="14.5" width="7" height="3" rx="1" fill="#fef08a"/><rect x="8" y="19" width="5" height="5" rx="1" fill="#9a3412"/></svg>`,
@@ -62,6 +72,7 @@
 
     // Chassis Icons
     cannon:     `<svg viewBox="0 0 32 32" fill="none"><rect x="4" y="12" width="16" height="10" rx="2" fill="#4d5d42" stroke="#a3b18a" stroke-width="1.5"/><rect x="16" y="15" width="12" height="4" rx="1" fill="#cbd5e1"/><circle cx="12" cy="17" r="4" fill="#6b7f5e"/></svg>`,
+    shark:      `<svg viewBox="0 0 32 32" fill="none"><path d="M5 18l4-7 5-5 3 5h6l5 4-4 6H7z" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.5"/><path d="M12 11l3-6 2 6z" fill="#0ea5e9" stroke="#bae6fd" stroke-width="1"/><path d="M20 18l2-2 2 2 2-2 2 2" stroke="#f8fafc" stroke-width="1.5" stroke-linejoin="round"/><rect x="16" y="12" width="12" height="3" rx="1" fill="#94a3b8"/><path d="M9 17h4M9 19.5h3" stroke="#22d3ee" stroke-width="1.4" stroke-linecap="round"/></svg>`,
     siege:      `<svg viewBox="0 0 32 32" fill="none"><rect x="3" y="10" width="16" height="12" rx="2" fill="#3f5236" stroke="#fbbf24" stroke-width="1.5"/><rect x="16" y="12" width="13" height="3.2" rx="1" fill="#e2e8f0"/><rect x="16" y="16.8" width="13" height="3.2" rx="1" fill="#e2e8f0"/></svg>`,
     gatling_ch: `<svg viewBox="0 0 32 32" fill="none"><rect x="5" y="10" width="14" height="12" rx="2" fill="#8c7d5e" stroke="#fb923c" stroke-width="1.5"/><rect x="17" y="10" width="11" height="2.4" fill="#fde047"/><rect x="17" y="14.8" width="11" height="2.4" fill="#fde047"/><rect x="17" y="19.6" width="11" height="2.4" fill="#fde047"/></svg>`,
     blade_ch:   `<svg viewBox="0 0 32 32" fill="none"><rect x="4" y="12" width="12" height="10" rx="2" fill="#3b4d5e" stroke="#38bdf8" stroke-width="1.5"/><path d="M15 15l14-5-4 7 4 3-14-1z" fill="#22d3ee" stroke="#e0f2fe" stroke-width="1"/></svg>`,
@@ -92,10 +103,16 @@
     return `<span class="rbadge" style="color:#bbf7d0;background:rgba(34,197,94,0.20);border:1px solid #16a34a">🛡 지원 특성${extra ? ' · ' + extra : ''}</span>`;
   }
 
-  function gradeBadgeHtml(gradeIdx, extra = '') {
+  function gradeLabel(gradeIdx, isSPlus = false) {
     const g = EQ_GRADES[Math.max(0, Math.min(EQ_GRADES.length - 1, gradeIdx || 0))];
-    return `<span class="rbadge" style="color:${g.color};background:${g.bg};border:1px solid ${g.border}">${g.label}${extra ? ' · ' + extra : ''}</span>`;
+    return (isSPlus && g.idx >= 3) ? g.sPlusShort : g.short;
   }
 
-  window.SGR_UI = { EQ_GRADES, iconHtml, starsHtml, traitBadgeHtml, gradeBadgeHtml };
+  function gradeBadgeHtml(gradeIdx, extra = '', isSPlus = false) {
+    const g = EQ_GRADES[Math.max(0, Math.min(EQ_GRADES.length - 1, gradeIdx || 0))];
+    const lbl = (isSPlus && g.idx >= 3) ? `✦ ${g.sPlusShort}` : g.label;
+    return `<span class="rbadge" style="color:${g.color};background:${g.bg};border:1px solid ${g.border}">${lbl}${extra ? ' · ' + extra : ''}</span>`;
+  }
+
+  window.SGR_UI = { EQ_GRADES, iconHtml, starsHtml, traitBadgeHtml, gradeBadgeHtml, gradeLabel };
 })();

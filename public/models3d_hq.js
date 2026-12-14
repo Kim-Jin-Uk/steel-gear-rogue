@@ -1008,6 +1008,267 @@
   }
 
   // ===========================================================================
+  // 1.5 Epic Character 3D Model: SHARK TANK (Amphibious Naval Assault Tank)
+  //     Faithfully modeled from Shark Tank Concept Art + Shared Weapon Hardpoints
+  // ===========================================================================
+  function createSharkTank(masterFlags = 0) {
+    const root = new THREE.Group();
+    root.name = 'SGR_SharkTank_Root';
+    const hasMaster = masterFlags !== 0;
+
+    const sharkHullMat = new THREE.MeshStandardMaterial({ color: 0x3b506b, roughness: 0.48, metalness: 0.52 });
+    const sharkDarkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55, metalness: 0.55 });
+    const sharkLightMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.42, metalness: 0.48 });
+    const teethMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35, metalness: 0.35 });
+    const gillGlowMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
+    const stripeMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.45, metalness: 0.2 });
+
+    const flames = [];
+    const spinners = [];
+    let bladePivot = null;
+    let auraGroup = null;
+
+    const shadow = addMesh(
+      root,
+      new THREE.CircleGeometry(2.55, 24),
+      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.44, depthWrite: false }),
+      0, 0.03, 0, -Math.PI / 2
+    );
+
+    if (hasMaster) {
+      auraGroup = new THREE.Group();
+      auraGroup.position.set(0, 0.08, 0);
+      root.add(auraGroup);
+      addMesh(auraGroup, new THREE.PlaneGeometry(7.0, 7.0), MATS.auraDisc, 0, 0.02, 0, -Math.PI / 2);
+      const outerRing = addMesh(auraGroup, new THREE.RingGeometry(2.65, 2.86, 36), MATS.auraRing, 0, 0.06, 0, -Math.PI / 2);
+      const motes = [];
+      const moteGeo = new THREE.OctahedronGeometry(0.11, 0);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const m = addMesh(auraGroup, moteGeo, MATS.auraMote, Math.cos(a) * 2.55, 0.48 + (i % 3) * 0.35, Math.sin(a) * 2.55);
+        motes.push({ mesh: m, baseA: a, baseY: 0.48 + (i % 3) * 0.35 });
+      }
+      auraGroup.userData = { outerRing, motes };
+    }
+
+    // 1. Hydrodynamic Naval Steel-Blue Main Hull
+    addMesh(root, createSlopedHullGeo(1.90, 3.35, 0.78), sharkHullMat, 0, 0.25, 0);
+    addMesh(root, new THREE.BoxGeometry(1.48, 0.16, 2.05), sharkDarkMat, 0, 1.04, -0.15);
+
+    // 2. Menacing Shark-Jaw Front Prow + Serrated Teeth Spikes + Glowing Eyes
+    addMesh(root, new THREE.ConeGeometry(1.12, 1.25, 4), sharkHullMat, 0, 0.62, 1.85, Math.PI / 2, Math.PI / 4, 0);
+    for (let i = -3; i <= 3; i++) {
+      const tx = i * 0.24;
+      const tz = 1.98 - Math.abs(i) * 0.12;
+      addMesh(root, new THREE.ConeGeometry(0.085, 0.36, 4), teethMat, tx, 0.34, tz, Math.PI, 0, 0);
+    }
+    // Glowing Shark Eyes on front brow
+    for (const sx of [-0.56, 0.56]) {
+      addMesh(root, new THREE.BoxGeometry(0.28, 0.09, 0.16), gillGlowMat, sx, 0.80, 1.56, 0.15, sx > 0 ? -0.35 : 0.35, 0);
+      addMesh(root, new THREE.BoxGeometry(0.18, 0.36, 0.10), stripeMat, sx * 1.95, 0.56, 0.92);
+    }
+
+    // 3. Glowing Cyan-Teal Lateral Gill Vents (5 slits per side)
+    for (const sx of [-1.02, 1.02]) {
+      for (let g = 0; g < 5; g++) {
+        addMesh(root, new THREE.BoxGeometry(0.06, 0.28, 0.08), gillGlowMat, sx, 0.78, 0.42 - g * 0.22, 0.25, 0, 0);
+      }
+      // Wide Amphibious Armored Treads + Track Skirts
+      addMesh(root, new THREE.BoxGeometry(0.56, 0.66, 3.28), MATS.rubber, sx * 1.15, 0.34, -0.05);
+      addMesh(root, new THREE.BoxGeometry(0.62, 0.36, 3.36), sharkDarkMat, sx * 1.15, 0.62, -0.05);
+      addMesh(root, new THREE.BoxGeometry(0.64, 0.08, 0.42), stripeMat, sx * 1.15, 0.64, 0.82);
+      for (let w = -2; w <= 2; w++) {
+        addMesh(root, new THREE.CylinderGeometry(0.22, 0.22, 0.60, 10), sharkLightMat, sx * 1.15, 0.24, w * 0.62, 0, 0, Math.PI / 2);
+      }
+    }
+
+    // 4. Twin Rear Hydro-Jet Thrusters (for +50% River Crossing Speed)
+    for (const sx of [-0.56, 0.56]) {
+      addMesh(root, new THREE.CylinderGeometry(0.28, 0.34, 0.55, 14), sharkDarkMat, sx, 0.58, -1.78, Math.PI / 2);
+      addMesh(root, new THREE.TorusGeometry(0.26, 0.045, 8, 16), gillGlowMat, sx, 0.58, -2.02);
+      const jet = addMesh(root, new THREE.ConeGeometry(0.20, 0.85, 10), MATS.cyanGlow, sx, 0.58, -2.35, -Math.PI / 2);
+      flames.push(jet);
+    }
+
+    // 5. Heavy Naval Shark Turret + Dorsal Shark-Fin Radar + Wide-Bore Cannon
+    const turret = new THREE.Group();
+    turret.position.set(0, 1.12, -0.06);
+    root.add(turret);
+    addMesh(turret, new THREE.CylinderGeometry(0.95, 1.12, 0.62, 8), sharkHullMat, 0, 0.31, 0, 0, Math.PI / 8);
+    addMesh(turret, new THREE.BoxGeometry(1.16, 0.42, 1.38), sharkLightMat, 0, 0.36, -0.20);
+    addMesh(turret, new THREE.BoxGeometry(0.42, 0.14, 0.48), gillGlowMat, 0, 0.64, 0.28);
+    // Tall Armored Dorsal Shark-Fin Radar on Turret Roof
+    const finShape = new THREE.Shape();
+    finShape.moveTo(0, 0);
+    finShape.lineTo(0.85, 0);
+    finShape.lineTo(0.22, 1.05);
+    finShape.lineTo(-0.18, 0.92);
+    finShape.lineTo(-0.08, 0);
+    finShape.closePath();
+    const finGeo = new THREE.ExtrudeGeometry(finShape, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 1 });
+    finGeo.translate(0, 0, -0.07);
+    finGeo.rotateY(Math.PI / 2);
+    addMesh(turret, finGeo, sharkDarkMat, 0, 0.56, -0.25);
+    addMesh(turret, new THREE.BoxGeometry(0.06, 0.72, 0.08), gillGlowMat, 0, 1.05, -0.45, -0.22, 0, 0);
+    // Wide-Bore Naval Cannon + Perforated Muzzle Brake
+    addMesh(turret, new THREE.BoxGeometry(0.56, 0.42, 0.62), sharkDarkMat, 0, 0.34, 0.78);
+    addMesh(turret, new THREE.CylinderGeometry(0.16, 0.20, 2.25, 16), MATS.gunmetal, 0, 0.34, 1.85, Math.PI / 2);
+    addMesh(turret, new THREE.CylinderGeometry(0.24, 0.22, 0.46, 12), sharkDarkMat, 0, 0.34, 3.02, Math.PI / 2);
+    addMesh(turret, new THREE.TorusGeometry(0.20, 0.035, 8, 16), stripeMat, 0, 0.34, 1.45);
+    // Turret-Side Cheek Hardpoint Pods
+    for (const sx of [-0.92, 0.92]) {
+      addMesh(turret, new THREE.BoxGeometry(0.26, 0.34, 0.64), sharkDarkMat, sx, 0.34, 0.06);
+      addMesh(turret, new THREE.BoxGeometry(0.28, 0.08, 0.22), stripeMat, sx, 0.46, 0.24);
+    }
+
+    root.userData = { turret, flames, spinners, shadow, bladePivot, auraGroup, isShark: true };
+    return root;
+  }
+
+  // ===========================================================================
+  // 1.6 Modular Attachable Tank Weapon Parts (Lv.1~4 Base / Lv.5+EVO Upgraded)
+  //     Compatible with BOTH SGR-01 Vanguard AND Shark Tank
+  // ===========================================================================
+  function createWeaponPart3D(weaponId, tier = 1) {
+    const g = new THREE.Group();
+    const up = tier >= 2;
+    const accent = up ? MATS.goldCore : MATS.cyanGlow;
+    const glow = up ? MATS.violetGlow : MATS.cyanGlow;
+    const body = up ? MATS.steelLight : MATS.oliveDark;
+
+    if (weaponId === 'he_cannon') {
+      // Heavy Recoil Shroud & Twin-Sleeve Upgrade
+      addMesh(g, new THREE.BoxGeometry(0.62, 0.48, 0.85), body, 0, 0.36, 1.05);
+      addMesh(g, new THREE.TorusGeometry(0.22, 0.04, 8, 16), accent, 0, 0.36, 1.65);
+      if (up) {
+        for (const sx of [-0.26, 0.26]) {
+          addMesh(g, new THREE.CylinderGeometry(0.09, 0.11, 2.25, 10), MATS.gunmetal, sx, 0.36, 1.95, Math.PI / 2);
+          addMesh(g, new THREE.TorusGeometry(0.12, 0.03, 6, 12), MATS.fireOrange, sx, 0.36, 2.75);
+        }
+      }
+    } else if (weaponId === 'missile') {
+      // Twin Turret-Side Rocket Pods
+      for (const sx of [-1.22, 1.22]) {
+        addMesh(g, new THREE.BoxGeometry(0.42, up ? 0.56 : 0.42, up ? 0.96 : 0.78), body, sx, 0.42, -0.05);
+        const rows = up ? [-0.14, 0.02, 0.18] : [-0.08, 0.10];
+        for (const ry of rows) {
+          for (const rx of [-0.10, 0.10]) {
+            addMesh(g, new THREE.ConeGeometry(0.06, 0.22, 8), up ? MATS.fireOrange : MATS.empCrimson, sx + rx, 0.42 + ry, 0.42, Math.PI / 2);
+          }
+        }
+        if (up) addMesh(g, new THREE.BoxGeometry(0.46, 0.08, 0.42), MATS.hazard, sx, 0.72, 0.08);
+      }
+    } else if (weaponId === 'gatling') {
+      // Roof Coaxial Rotary Gatling Turret
+      const xs = up ? [-0.66, 0.66] : [0.62];
+      for (const sx of xs) {
+        addMesh(g, new THREE.BoxGeometry(0.32, 0.26, 0.56), MATS.gunmetal, sx, 0.76, 0.15);
+        for (let b = 0; b < (up ? 6 : 4); b++) {
+          const ba = (b / (up ? 6 : 4)) * Math.PI * 2;
+          addMesh(g, new THREE.CylinderGeometry(0.032, 0.032, up ? 1.45 : 1.10, 6), MATS.steelLight, sx + Math.cos(ba) * 0.09, 0.76 + Math.sin(ba) * 0.09, 0.95, Math.PI / 2);
+        }
+        if (up) addMesh(g, new THREE.TorusGeometry(0.14, 0.03, 6, 12), MATS.tracerGold, sx, 0.76, 1.35);
+      }
+    } else if (weaponId === 'blade') {
+      // Front Prow Plasma Greatsword Mount
+      addMesh(g, new THREE.BoxGeometry(0.72, 0.20, 0.34), MATS.gunmetal, 0, 0.62, 1.75);
+      const bLen = up ? 2.45 : 1.65;
+      addMesh(g, new THREE.BoxGeometry(0.14, 0.12, bLen), up ? MATS.crimsonCore : MATS.cyanGlow, 0, 0.62, 1.85 + bLen * 0.5);
+      if (up) {
+        for (const sx of [-0.26, 0.26]) {
+          addMesh(g, new THREE.BoxGeometry(0.08, 0.08, bLen * 0.8), MATS.whiteHot, sx, 0.66, 1.85 + bLen * 0.42);
+        }
+      }
+    } else if (weaponId === 'orbital_saw') {
+      // Side Hull Saw-Docking Pylons
+      for (const sx of [-1.42, 1.42]) {
+        addMesh(g, new THREE.CylinderGeometry(0.14, 0.18, 0.36, 10), body, sx, 0.78, 0.12);
+        addMesh(g, new THREE.TorusGeometry(up ? 0.36 : 0.26, 0.05, 8, 16), up ? MATS.empCrimson : MATS.cyanGlow, sx, 0.98, 0.12, Math.PI / 2);
+      }
+    } else if (weaponId === 'lightning') {
+      // Rear Turret Tesla Coil Spire
+      const xs = up ? [-0.46, 0.46] : [-0.48];
+      for (const sx of xs) {
+        addMesh(g, new THREE.CylinderGeometry(0.09, 0.15, up ? 1.15 : 0.85, 10), MATS.copper, sx, 1.02, -0.58);
+        addMesh(g, new THREE.TorusGeometry(0.22, 0.04, 8, 14), glow, sx, 1.24, -0.58, Math.PI / 2);
+        addMesh(g, new THREE.SphereGeometry(up ? 0.20 : 0.14, 10, 10), glow, sx, up ? 1.62 : 1.46, -0.58);
+      }
+    } else if (weaponId === 'drill') {
+      // Side-Mounted Electromagnetic Rail-Drill Accelerator
+      addMesh(g, new THREE.BoxGeometry(0.28, 0.28, 1.55), body, -1.05, 0.42, 0.72);
+      addMesh(g, new THREE.ConeGeometry(up ? 0.24 : 0.18, up ? 0.88 : 0.62, 8), MATS.steelLight, -1.05, 0.42, 1.82, Math.PI / 2);
+      addMesh(g, new THREE.TorusGeometry(0.22, 0.035, 6, 14), glow, -1.05, 0.42, 1.25);
+      if (up) addMesh(g, new THREE.TorusGeometry(0.22, 0.035, 6, 14), MATS.whiteHot, -1.05, 0.42, 1.60);
+    } else if (weaponId === 'molotov') {
+      // Rear-Deck Pressurized Napalm Canister Rack
+      for (const sx of [-0.52, 0.52]) {
+        addMesh(g, new THREE.CylinderGeometry(0.18, 0.18, up ? 0.88 : 0.66, 10), up ? MATS.cyanGlow : MATS.fireOrange, sx, 1.15, -1.12, Math.PI / 2);
+        addMesh(g, new THREE.TorusGeometry(0.20, 0.03, 6, 12), MATS.gunmetal, sx, 1.15, -1.12);
+      }
+    } else if (weaponId === 'boomerang') {
+      // Turret-Cheek Magnetic Disc Launcher
+      addMesh(g, new THREE.BoxGeometry(0.32, 0.18, 0.68), body, 1.02, 0.44, 0.48);
+      addMesh(g, new THREE.TorusGeometry(up ? 0.34 : 0.24, 0.045, 6, 16), up ? MATS.crimsonCore : MATS.cyanGlow, 1.02, 0.54, 0.72, Math.PI / 2);
+    } else if (weaponId === 'shock_dash') {
+      // Side-Hull Sonic Thruster Pods
+      for (const sx of [-1.26, 1.26]) {
+        addMesh(g, new THREE.BoxGeometry(0.32, 0.30, up ? 1.18 : 0.88), body, sx, 0.68, -0.58);
+        addMesh(g, new THREE.ConeGeometry(up ? 0.22 : 0.15, up ? 0.78 : 0.52, 8), up ? MATS.goldCore : MATS.cyanGlow, sx, 0.68, -1.28, -Math.PI / 2);
+      }
+    } else if (weaponId === 'drone') {
+      // Rear-Deck Drone Launch Bay
+      addMesh(g, new THREE.BoxGeometry(1.12, 0.12, 0.86), MATS.gunmetal, 0, 1.14, -1.18);
+      addMesh(g, new THREE.TorusGeometry(up ? 0.46 : 0.36, 0.04, 6, 18), up ? MATS.emeraldGlow : MATS.cyanGlow, 0, 1.22, -1.18, Math.PI / 2);
+    } else if (weaponId === 'turret_pod') {
+      // Hull Shoulder Auto-Sentry Pod
+      const xs = up ? [-0.92, 0.92] : [0.92];
+      for (const sx of xs) {
+        addMesh(g, new THREE.CylinderGeometry(0.20, 0.24, 0.28, 10), body, sx, 1.12, 0.75);
+        addMesh(g, new THREE.CylinderGeometry(0.05, 0.05, 0.72, 8), MATS.steelLight, sx, 1.18, 1.12, Math.PI / 2);
+        if (up) addMesh(g, new THREE.SphereGeometry(0.12, 8, 8), MATS.violetGlow, sx, 1.32, 0.75);
+      }
+    } else if (weaponId === 'forcefield') {
+      // Turret Top Geodesic Emitter Dome
+      addMesh(g, new THREE.SphereGeometry(up ? 0.36 : 0.26, 12, 10, 0, Math.PI * 2, 0, Math.PI / 2), up ? MATS.violetGlow : MATS.emeraldGlow, 0, 0.78, -0.05);
+      if (up) addMesh(g, new THREE.TorusGeometry(0.46, 0.035, 8, 20), MATS.violetGlow, 0, 0.88, -0.05, Math.PI / 2);
+    } else if (weaponId === 'laser') {
+      // Turret Rear Orbital Laser Uplink Dish
+      addMesh(g, new THREE.CylinderGeometry(0.08, 0.12, 0.52, 8), MATS.gunmetal, 0.44, 0.92, -0.62);
+      addMesh(g, new THREE.ConeGeometry(up ? 0.38 : 0.28, 0.26, 14), up ? MATS.violetGlow : MATS.goldCore, 0.44, 1.22, -0.62, Math.PI);
+    }
+    return g;
+  }
+
+  const TURRET_MOUNTED_PARTS = new Set(['he_cannon', 'missile', 'gatling', 'lightning', 'drill', 'boomerang', 'forcefield', 'laser']);
+
+  function attachWeaponParts(tankGroup, atkTraits, evos) {
+    if (!tankGroup || !atkTraits) return;
+    const ud = tankGroup.userData || {};
+    const turret = ud.turret || tankGroup;
+    if (ud.hullPartsGroup) tankGroup.remove(ud.hullPartsGroup);
+    if (ud.turretPartsGroup) turret.remove(ud.turretPartsGroup);
+    const hullParts = new THREE.Group();
+    hullParts.name = 'AttachedHullParts';
+    const turretParts = new THREE.Group();
+    turretParts.name = 'AttachedTurretParts';
+    const ids = Object.keys(atkTraits);
+    for (let i = 0; i < ids.length; i++) {
+      const id = ids[i];
+      const lv = atkTraits[id] || 0;
+      if (lv <= 0) continue;
+      const tier = (lv >= 5 || (evos && evos[id])) ? 2 : 1;
+      const part = createWeaponPart3D(id, tier);
+      if (TURRET_MOUNTED_PARTS.has(id)) turretParts.add(part);
+      else hullParts.add(part);
+    }
+    tankGroup.add(hullParts);
+    turret.add(turretParts);
+    ud.hullPartsGroup = hullParts;
+    ud.turretPartsGroup = turretParts;
+    tankGroup.userData = ud;
+  }
+
+  // ===========================================================================
   // 2. Stage-Themed 3D Environment Models (Rocks, Ruins, Bunkers, Silos, Xeno)
   // ===========================================================================
   function createEnvObject(type) {
@@ -1594,9 +1855,13 @@
   // --- Remaining 2D-to-3D World VFX (Treads, Blade Crescent Slash, Enemy Hazard Zones) ---
   function createTreadMark3D() {
     const g = new THREE.Group();
-    const mat = new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.42, depthWrite: false });
-    addMesh(g, new THREE.PlaneGeometry(4.5, 8), mat, -11, 0.35, 0, -Math.PI / 2);
-    addMesh(g, new THREE.PlaneGeometry(4.5, 8), mat, 11, 0.35, 0, -Math.PI / 2);
+    const mat = new THREE.MeshBasicMaterial({
+      color: 0x0f172a, transparent: true, opacity: 0.44,
+      side: THREE.DoubleSide, depthWrite: false,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
+    });
+    addMesh(g, new THREE.PlaneGeometry(4.6, 8.2), mat, -11, 0.06, 0, -Math.PI / 2);
+    addMesh(g, new THREE.PlaneGeometry(4.6, 8.2), mat, 11, 0.06, 0, -Math.PI / 2);
     g.userData = { mat };
     return g;
   }
@@ -1607,37 +1872,63 @@
     const outerMat = new THREE.MeshBasicMaterial({
       color: evo ? 0xf43f5e : 0x38bdf8,
       transparent: true,
-      opacity: 0.78,
+      opacity: 0.80,
       side: THREE.DoubleSide,
       depthWrite: false
     });
     const coreMat = new THREE.MeshBasicMaterial({
       color: 0xffffff,
       transparent: true,
-      opacity: 0.94,
+      opacity: 0.95,
       side: THREE.DoubleSide,
       depthWrite: false
     });
-    const outer = new THREE.Mesh(new THREE.RingGeometry(0.78, 1.04, 24, 1, -arcHalf, span), outerMat);
+    const outer = new THREE.Mesh(new THREE.RingGeometry(0.76, 1.04, 24, 1, -arcHalf, span), outerMat);
     outer.rotation.x = -Math.PI / 2;
     g.add(outer);
-    const core = new THREE.Mesh(new THREE.RingGeometry(0.88, 0.96, 24, 1, -arcHalf * 0.88, span * 0.88), coreMat);
+    const core = new THREE.Mesh(new THREE.RingGeometry(0.87, 0.96, 24, 1, -arcHalf * 0.88, span * 0.88), coreMat);
     core.rotation.x = -Math.PI / 2;
     core.position.y = 0.04;
     g.add(core);
+    if (evo) {
+      // Awakened Excalibur: Secondary shockwave crown + jagged plasma teeth
+      const crown = new THREE.Mesh(new THREE.RingGeometry(1.06, 1.24, 28, 1, -arcHalf * 1.06, span * 1.06), outerMat);
+      crown.rotation.x = -Math.PI / 2;
+      crown.position.y = 0.06;
+      g.add(crown);
+      const trail = new THREE.Mesh(new THREE.RingGeometry(0.56, 0.72, 24, 1, -arcHalf * 0.85, span * 0.85), coreMat);
+      trail.rotation.x = -Math.PI / 2;
+      trail.position.y = 0.03;
+      g.add(trail);
+      for (let i = 0; i < 7; i++) {
+        const a = -arcHalf + (span * i) / 6;
+        const spike = addMesh(g, new THREE.ConeGeometry(0.055, 0.22, 4), coreMat, Math.cos(a) * 1.18, 0.08, -Math.sin(a) * 1.18, Math.PI / 2, 0, -a + Math.PI / 2);
+        spike.scale.set(1, 1, 0.6);
+      }
+    }
     g.userData = { outerMat, coreMat };
     return g;
   }
 
-  function createEnemyZone3D(colHex = 0xf43f5e, kind = 'mortar') {
+  // All Enemy Attack Zones use High-Visibility Red/Crimson Palette
+  function createEnemyZone3D(colHex = 0xff1e42, kind = 'mortar') {
     const g = new THREE.Group();
-    const ringMat = new THREE.MeshBasicMaterial({ color: colHex, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false });
-    const fillMat = new THREE.MeshBasicMaterial({ color: colHex, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false });
-    const ring = addMesh(g, new THREE.TorusGeometry(1.0, 0.045, 8, 28), ringMat, 0, 0.06, 0, Math.PI / 2);
-    const disc = addMesh(g, new THREE.CircleGeometry(1.0, 24), fillMat, 0, 0.03, 0, -Math.PI / 2);
+    const isHeal = kind === 'heal';
+    const cHex = isHeal ? 0xfb7185 : 0xff1e42;
+    const innerHex = isHeal ? 0xf43f5e : 0xdc2626;
+    const ringMat = new THREE.MeshBasicMaterial({ color: cHex, transparent: true, opacity: 0.88, side: THREE.DoubleSide, depthWrite: false });
+    const fillMat = new THREE.MeshBasicMaterial({ color: innerHex, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false });
+    const ring = addMesh(g, new THREE.TorusGeometry(1.0, 0.055, 8, 28), ringMat, 0, 0.08, 0, Math.PI / 2);
+    addMesh(g, new THREE.TorusGeometry(0.65, 0.025, 6, 24), ringMat, 0, 0.07, 0, Math.PI / 2);
+    const disc = addMesh(g, new THREE.CircleGeometry(1.0, 24), fillMat, 0, 0.04, 0, -Math.PI / 2);
     let dome = null;
     if (kind === 'emp' || kind === 'gravity' || kind === 'heal') {
-      dome = addMesh(g, new THREE.SphereGeometry(1.0, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.45), fillMat, 0, 0.02, 0);
+      dome = addMesh(g, new THREE.SphereGeometry(1.0, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.45), fillMat, 0, 0.04, 0);
+    }
+    if (kind === 'mortar') {
+      // Red crosshair bars for artillery impact telegraph
+      addMesh(g, new THREE.BoxGeometry(1.8, 0.02, 0.05), ringMat, 0, 0.09, 0);
+      addMesh(g, new THREE.BoxGeometry(0.05, 0.02, 1.8), ringMat, 0, 0.09, 0);
     }
     g.userData = { ring, disc, dome, ringMat, fillMat };
     return g;
@@ -1715,69 +2006,93 @@
   }
   GEO.crescent = createCrescentGeo();
 
-  // 8.1 Heavy Military Artillery HE Shell (3D Spinning Warhead + Drop Shadow)
+  // 8.1 Heavy Military Artillery HE Shell (Upgraded Cluster Warhead Geometry when EVO/Boosted)
   function createShellProjectile(boosted = false) {
     const root = new THREE.Group();
     const shadow = addMesh(root, GEO.projShadow, PROJ_SHADOW_MAT, 0, -1.45, 0, -Math.PI / 2);
-    shadow.scale.set(0.95, 1.55, 1);
+    shadow.scale.set(boosted ? 1.25 : 0.95, boosted ? 1.9 : 1.55, 1);
     const spinBody = new THREE.Group();
     root.add(spinBody);
     addMesh(spinBody, GEO.shellBody, MATS.brassShell, 0, 0, -0.10, Math.PI / 2);
     addMesh(spinBody, GEO.shellBand, MATS.hazard, 0, 0, 0.30, Math.PI / 2);
-    addMesh(spinBody, GEO.shellNose, boosted ? MATS.violetGlow : MATS.oliveCamo, 0, 0, 0.80, Math.PI / 2);
+    addMesh(spinBody, GEO.shellNose, boosted ? MATS.fireOrange : MATS.oliveCamo, 0, 0, 0.80, Math.PI / 2);
     addMesh(spinBody, GEO.shellTip, MATS.gunmetal, 0, 0, 1.18, Math.PI / 2);
     for (let i = 0; i < 4; i++) {
       const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-      addMesh(spinBody, GEO.shellFin, MATS.oliveDark, Math.cos(a) * 0.36, Math.sin(a) * 0.36, -0.58, 0, 0, a);
+      addMesh(spinBody, GEO.shellFin, boosted ? MATS.steelLight : MATS.oliveDark, Math.cos(a) * 0.36, Math.sin(a) * 0.36, -0.58, 0, 0, a);
     }
-    const flame = addMesh(spinBody, GEO.shellFlame, boosted ? MATS.violetGlow : MATS.flameGlow, 0, 0, -1.16, -Math.PI / 2);
-    root.userData = { flames: [flame], spinBody, spinRoll: 10, shadow };
+    const flames = [addMesh(spinBody, GEO.shellFlame, boosted ? MATS.fireOrange : MATS.flameGlow, 0, 0, -1.16, -Math.PI / 2)];
+    if (boosted) {
+      // Awakened Juggernaut Shell: Twin plasma accelerator rings + armored shroud + dual side micro-boosters
+      addMesh(spinBody, new THREE.TorusGeometry(0.56, 0.06, 8, 18), MATS.goldCore, 0, 0, 0.15);
+      addMesh(spinBody, new THREE.TorusGeometry(0.46, 0.05, 8, 16), MATS.fireYellow, 0, 0, 0.65);
+      for (const sx of [-0.46, 0.46]) {
+        addMesh(spinBody, new THREE.CylinderGeometry(0.11, 0.13, 0.85, 8), MATS.gunmetal, sx, 0, -0.18, Math.PI / 2);
+        flames.push(addMesh(spinBody, new THREE.ConeGeometry(0.11, 0.72, 6), MATS.fireYellow, sx, 0, -0.92, -Math.PI / 2));
+      }
+    }
+    root.userData = { flames, spinBody, spinRoll: boosted ? 14 : 10, shadow };
     return root;
   }
 
-  // 8.2 Armor-Piercing Gatling / Ally Tracer Bullet (3D Cased Round + Drop Shadow)
+  // 8.2 Armor-Piercing Gatling / Ally Tracer Bullet (Upgraded Winged Plasma Lance when EVO/Boosted)
   function createBulletProjectile(kind = 'mg', boosted = false) {
     const root = new THREE.Group();
     const shadow = addMesh(root, GEO.projShadow, PROJ_SHADOW_MAT, 0, -1.45, 0, -Math.PI / 2);
-    shadow.scale.set(0.55, 1.15, 1);
+    shadow.scale.set(boosted ? 0.85 : 0.55, boosted ? 1.55 : 1.15, 1);
     const glowMat = boosted ? MATS.violetGlow : (kind === 'ally' ? MATS.emeraldGlow : MATS.tracerGold);
     addMesh(root, GEO.bulletCase, MATS.brassShell, 0, 0, -0.10, Math.PI / 2);
     addMesh(root, GEO.bulletNeck, MATS.copper, 0, 0, 0.30, Math.PI / 2);
     addMesh(root, GEO.bulletTip, glowMat, 0, 0, 0.60, Math.PI / 2);
     const flame = addMesh(root, GEO.bulletTrail, glowMat, 0, 0, -1.08, -Math.PI / 2);
+    if (boosted) {
+      // Awakened Quad-Vulcan Round: Swept plasma winglets + dual energy rings + white-hot spear tip
+      addMesh(root, new THREE.BoxGeometry(0.68, 0.05, 0.42), glowMat, 0, 0, -0.15);
+      addMesh(root, new THREE.TorusGeometry(0.28, 0.035, 6, 14), MATS.whiteHot, 0, 0, 0.22);
+      addMesh(root, new THREE.ConeGeometry(0.14, 0.65, 8), MATS.whiteHot, 0, 0, 0.92, Math.PI / 2);
+    }
     root.userData = { flames: [flame], shadow };
     return root;
   }
 
-  // 8.2b Finned Tactical Homing Missile (3D Fuselage + Canards + Exhaust Plume + Shadow)
+  // 8.2b Finned Tactical Homing Missile (Upgraded Sharkmouth Heavy Cluster Rocket when EVO/Boosted)
   function createHomingMissile3D(boosted = false) {
     const root = new THREE.Group();
     const shadow = addMesh(root, GEO.projShadow, PROJ_SHADOW_MAT, 0, -1.45, 0, -Math.PI / 2);
-    shadow.scale.set(0.95, 2.0, 1);
+    shadow.scale.set(boosted ? 1.35 : 0.95, boosted ? 2.4 : 2.0, 1);
     const spinBody = new THREE.Group();
     root.add(spinBody);
-    addMesh(spinBody, GEO.missileBody, MATS.warheadWhite, 0, 0, 0, Math.PI / 2);
-    addMesh(spinBody, GEO.missileBand, boosted ? MATS.violetGlow : MATS.hazard, 0, 0, 0.42, Math.PI / 2);
-    addMesh(spinBody, GEO.missileNose, boosted ? MATS.violetGlow : MATS.empCrimson, 0, 0, 1.08, Math.PI / 2);
+    addMesh(spinBody, GEO.missileBody, boosted ? MATS.steelLight : MATS.warheadWhite, 0, 0, 0, Math.PI / 2);
+    addMesh(spinBody, GEO.missileBand, boosted ? MATS.goldCore : MATS.hazard, 0, 0, 0.42, Math.PI / 2);
+    addMesh(spinBody, GEO.missileNose, boosted ? MATS.fireOrange : MATS.empCrimson, 0, 0, 1.08, Math.PI / 2);
     addMesh(spinBody, GEO.missileNozzle, MATS.gunmetal, 0, 0, -0.86, Math.PI / 2);
     for (let i = 0; i < 4; i++) {
       const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-      addMesh(spinBody, GEO.missileFin, boosted ? MATS.xenoIndigo : MATS.empCrimson, Math.cos(a) * 0.34, Math.sin(a) * 0.34, -0.60, 0, 0, a);
+      addMesh(spinBody, GEO.missileFin, boosted ? MATS.fireOrange : MATS.empCrimson, Math.cos(a) * 0.34, Math.sin(a) * 0.34, -0.60, 0, 0, a);
       addMesh(spinBody, GEO.missileCanard, MATS.gunmetal, Math.cos(a) * 0.28, Math.sin(a) * 0.28, 0.56, 0, 0, a);
     }
-    const flame = addMesh(spinBody, GEO.missileFlame, boosted ? MATS.violetGlow : MATS.flameGlow, 0, 0, -1.48, -Math.PI / 2);
+    const flames = [addMesh(spinBody, GEO.missileFlame, boosted ? MATS.fireYellow : MATS.flameGlow, 0, 0, -1.48, -Math.PI / 2)];
+    if (boosted) {
+      // Awakened Heavy Cluster Rocket: Side twin sub-munition pods + plasma collar + double thruster flares
+      addMesh(spinBody, new THREE.TorusGeometry(0.42, 0.055, 8, 16), MATS.goldCore, 0, 0, 0.20);
+      for (const sx of [-0.42, 0.42]) {
+        addMesh(spinBody, new THREE.CylinderGeometry(0.12, 0.13, 1.10, 8), MATS.gunmetal, sx, 0, -0.10, Math.PI / 2);
+        addMesh(spinBody, new THREE.ConeGeometry(0.12, 0.36, 8), MATS.fireYellow, sx, 0, 0.60, Math.PI / 2);
+        flames.push(addMesh(spinBody, new THREE.ConeGeometry(0.10, 0.82, 6), MATS.fireOrange, sx, 0, -0.95, -Math.PI / 2));
+      }
+    }
     const smoke1 = addMesh(root, GEO.missileSmoke, MATS.smokeDark, 0, 0.04, -2.05);
     const smoke2 = addMesh(root, GEO.missileSmoke, MATS.smokeDark, 0.06, 0.08, -2.55);
     smoke2.scale.setScalar(1.32);
-    root.userData = { flames: [flame], smokePuffs: [smoke1, smoke2], spinBody, spinRoll: 4.5, shadow };
+    root.userData = { flames, smokePuffs: [smoke1, smoke2], spinBody, spinRoll: boosted ? 6.5 : 4.5, shadow };
     return root;
   }
 
-  // 8.2c Corkscrew Armor-Piercing Rail-Drill (3D Fluted Cone + Helical Rings)
+  // 8.2c Corkscrew Armor-Piercing Rail-Drill (Upgraded Whistling Arrow Accelerator when EVO/Boosted)
   function createRailDrill3D(boosted = false) {
     const root = new THREE.Group();
     const shadow = addMesh(root, GEO.projShadow, PROJ_SHADOW_MAT, 0, -1.45, 0, -Math.PI / 2);
-    shadow.scale.set(0.85, 1.75, 1);
+    shadow.scale.set(boosted ? 1.15 : 0.85, boosted ? 2.1 : 1.75, 1);
     const spinBody = new THREE.Group();
     root.add(spinBody);
     const glowMat = boosted ? MATS.violetGlow : MATS.cyanGlow;
@@ -1790,65 +2105,91 @@
       const a = (i / 4) * Math.PI * 2;
       addMesh(spinBody, GEO.drillFin, MATS.oliveDark, Math.cos(a) * 0.34, Math.sin(a) * 0.34, -0.64, 0, 0, a);
     }
+    if (boosted) {
+      // Awakened Whistling Arrow: Extended spearhead + twin swept energy wings + outer plasma coil
+      addMesh(spinBody, new THREE.ConeGeometry(0.22, 0.95, 8), MATS.whiteHot, 0, 0, 1.48, Math.PI / 2);
+      addMesh(spinBody, new THREE.TorusGeometry(0.56, 0.055, 8, 18), glowMat, 0, 0, 0.02);
+      addMesh(spinBody, new THREE.BoxGeometry(1.35, 0.06, 0.46), glowMat, 0, 0, -0.35);
+      addMesh(spinBody, new THREE.BoxGeometry(0.06, 1.35, 0.46), glowMat, 0, 0, -0.35);
+    }
     const flame = addMesh(spinBody, GEO.shellFlame, glowMat, 0, 0, -1.24, -Math.PI / 2);
-    root.userData = { flames: [flame], spinBody, spinRoll: 24, shadow };
+    root.userData = { flames: [flame], spinBody, spinRoll: boosted ? 30 : 24, shadow };
     return root;
   }
 
-  // 8.2d 3D Spinning Energy Chakram Gyro-Boomerang
+  // 8.2d 3D Spinning Energy Chakram Gyro-Boomerang (Dual-Tier 8-Blade Star when EVO/Boosted)
   function createGyroBoomerang3D(boosted = false) {
     const root = new THREE.Group();
     const shadow = addMesh(root, GEO.projShadow, PROJ_SHADOW_MAT, 0, -1.45, 0, -Math.PI / 2);
-    shadow.scale.set(1.45, 1.45, 1);
+    shadow.scale.set(boosted ? 1.85 : 1.45, boosted ? 1.85 : 1.45, 1);
     const rotor = new THREE.Group();
     root.add(rotor);
-    const glowMat = boosted ? MATS.crimsonCore : MATS.cyanGlow;
+    const glowMat = boosted ? MATS.goldCore : MATS.cyanGlow;
     addMesh(rotor, GEO.chakramHub, MATS.gunmetal, 0, 0, 0);
     addMesh(rotor, GEO.chakramCore, glowMat, 0, 0.04, 0, Math.PI / 2);
-    for (let i = 0; i < 4; i++) {
-      const a = (i / 4) * Math.PI * 2;
+    const bladeCount = boosted ? 8 : 4;
+    for (let i = 0; i < bladeCount; i++) {
+      const a = (i / bladeCount) * Math.PI * 2;
       const arm = new THREE.Group();
       arm.rotation.y = a;
-      addMesh(arm, GEO.chakramBlade, MATS.steelLight, 0.72, 0.02, 0.18, 0, -0.32, 0);
-      addMesh(arm, GEO.chakramEdge, glowMat, 0.76, 0.05, 0.28, 0, -0.32, 0);
+      const yOff = (boosted && i % 2 === 1) ? 0.16 : 0.02;
+      addMesh(arm, GEO.chakramBlade, MATS.steelLight, 0.76, yOff, 0.18, 0, -0.32, 0);
+      addMesh(arm, GEO.chakramEdge, glowMat, 0.80, yOff + 0.03, 0.28, 0, -0.32, 0);
       rotor.add(arm);
+    }
+    if (boosted) {
+      addMesh(rotor, new THREE.TorusGeometry(1.12, 0.06, 8, 24), MATS.violetGlow, 0, 0.08, 0, Math.PI / 2);
+      addMesh(rotor, new THREE.OctahedronGeometry(0.32, 0), MATS.whiteHot, 0, 0.24, 0);
     }
     root.userData = { rotors: [rotor], shadow };
     return root;
   }
 
-  // 8.3 Cyan Plasma Crescent Sword Wave
+  // 8.3 Cyan Plasma Crescent Sword Wave (Triple Stacked Shock-Crescent when EVO/Boosted)
   function createWaveProjectile(boosted = false) {
     const root = new THREE.Group();
     const shadow = addMesh(root, GEO.projShadow, PROJ_SHADOW_MAT, 0, -1.45, 0, -Math.PI / 2);
-    shadow.scale.set(1.35, 0.85, 1);
+    shadow.scale.set(boosted ? 1.75 : 1.35, boosted ? 1.15 : 0.85, 1);
     const outer = addMesh(root, GEO.crescent, boosted ? MATS.violetGlow : MATS.cyanGlow, 0, 0, 0);
     const inner = addMesh(root, GEO.crescent, MATS.whiteHot, 0, 0.05, 0.08);
     inner.scale.set(0.76, 0.72, 0.76);
+    if (boosted) {
+      const front = addMesh(root, GEO.crescent, MATS.goldCore, 0, 0.08, 0.32);
+      front.scale.set(1.22, 1.1, 1.22);
+      const rear = addMesh(root, GEO.crescent, MATS.cyanGlow, 0, -0.02, -0.28);
+      rear.scale.set(0.92, 0.9, 0.92);
+      addMesh(root, new THREE.TorusGeometry(0.55, 0.045, 6, 16), MATS.whiteHot, 0, 0.06, -0.10, Math.PI / 2);
+    }
     root.userData = { outer, shadow };
     return root;
   }
 
-  // 8.4 Enemy Crimson Plasma Energy Orb (3D Dual-Gyro Core + Drop Shadow)
+  // 8.4 Enemy Crimson Plasma Energy Orb (ALL Enemy Attacks Unified to High-Visibility Red/Crimson)
   function createEnemyOrbProjectile(isSlow = false) {
     const root = new THREE.Group();
     const shadow = addMesh(root, GEO.projShadow, PROJ_SHADOW_MAT, 0, -1.5, 0, -Math.PI / 2);
-    shadow.scale.set(1.05, 1.05, 1);
-    const primaryHex = isSlow ? 0x38bdf8 : 0xff1e56;
-    const haloHex = isSlow ? 0x7dd3fc : 0xff5c8a;
-    const outlineMat = new THREE.MeshBasicMaterial({ color: 0x090d16, side: THREE.DoubleSide });
+    shadow.scale.set(1.15, 1.15, 1);
+    const primaryHex = isSlow ? 0xff3b30 : 0xff1744;
+    const haloHex = isSlow ? 0xff7043 : 0xff5252;
+    const outlineMat = new THREE.MeshBasicMaterial({ color: 0x160509, side: THREE.DoubleSide });
     const whiteCoreMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    const auraMat = new THREE.MeshBasicMaterial({ color: primaryHex, transparent: true, opacity: 0.82, blending: THREE.AdditiveBlending, depthWrite: false });
-    const haloRingMat = new THREE.MeshBasicMaterial({ color: haloHex, transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false });
-    addMesh(root, new THREE.RingGeometry(0.68, 0.98, 16), outlineMat, 0, 0.02, 0, -Math.PI / 2);
-    addMesh(root, new THREE.RingGeometry(0.52, 0.76, 16), haloRingMat, 0, 0.05, 0, -Math.PI / 2);
-    const core = addMesh(root, new THREE.SphereGeometry(0.46, 10, 10), whiteCoreMat, 0, 0, 0);
-    addMesh(root, new THREE.SphereGeometry(0.76, 12, 12), auraMat, 0, 0, 0);
-    const ring1 = addMesh(root, GEO.orbRing, isSlow ? MATS.cyanGlow : MATS.empRedGlow, 0, 0, 0, 0.65, 0.35, 0);
-    ring1.scale.setScalar(1.35);
-    const ring2 = addMesh(root, GEO.orbRing, MATS.tracerGold, 0, 0, 0, -0.55, 0, 0.65);
-    ring2.scale.setScalar(1.2);
-    const tail = addMesh(root, new THREE.ConeGeometry(0.42, 2.0, 8), auraMat, 0, 0, -1.05, -Math.PI / 2);
+    const auraMat = new THREE.MeshBasicMaterial({ color: primaryHex, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false });
+    const haloRingMat = new THREE.MeshBasicMaterial({ color: haloHex, transparent: true, opacity: 0.96, side: THREE.DoubleSide, depthWrite: false });
+    addMesh(root, new THREE.RingGeometry(0.70, 1.04, 16), outlineMat, 0, 0.02, 0, -Math.PI / 2);
+    addMesh(root, new THREE.RingGeometry(0.54, 0.80, 16), haloRingMat, 0, 0.05, 0, -Math.PI / 2);
+    const core = addMesh(root, new THREE.SphereGeometry(0.48, 10, 10), whiteCoreMat, 0, 0, 0);
+    addMesh(root, new THREE.SphereGeometry(0.80, 12, 12), auraMat, 0, 0, 0);
+    const ring1 = addMesh(root, GEO.orbRing, MATS.empRedGlow, 0, 0, 0, 0.65, 0.35, 0);
+    ring1.scale.setScalar(1.38);
+    const ring2 = addMesh(root, GEO.orbRing, MATS.fireOrange, 0, 0, 0, -0.55, 0, 0.65);
+    ring2.scale.setScalar(1.22);
+    if (isSlow) {
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2;
+        addMesh(root, new THREE.ConeGeometry(0.14, 0.42, 4), haloRingMat, Math.cos(a) * 0.92, 0.04, Math.sin(a) * 0.92, 0, -a, -Math.PI / 2);
+      }
+    }
+    const tail = addMesh(root, new THREE.ConeGeometry(0.46, 2.15, 8), auraMat, 0, 0, -1.10, -Math.PI / 2);
     root.userData = { spinCore: core, ring1, ring2, shadow, tail };
     return root;
   }
@@ -2077,62 +2418,96 @@
     return root;
   }
 
-  // 8.11 3D Serrated Orbital Saw Blade Satellite
+  // 8.11 3D Serrated Orbital Saw Blade Satellite (Double-Layer Armored Guardian Saw when EVO)
   function createOrbitalSaw3D(evo = false) {
     const root = new THREE.Group();
     const shadow = addMesh(root, GEO.projShadow, PROJ_SHADOW_MAT, 0, -1.25, 0, -Math.PI / 2);
-    shadow.scale.set(1.6, 1.6, 1);
+    shadow.scale.set(evo ? 2.0 : 1.6, evo ? 2.0 : 1.6, 1);
     const rotor = new THREE.Group();
     root.add(rotor);
     addMesh(rotor, GEO.sawDisc, evo ? MATS.empCrimson : MATS.steelLight, 0, 0, 0);
     addMesh(rotor, GEO.sawHub, MATS.gunmetal, 0, 0.05, 0);
     addMesh(rotor, GEO.sawRim, evo ? MATS.goldCore : MATS.cyanGlow, 0, 0.02, 0, Math.PI / 2);
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2;
-      addMesh(rotor, GEO.sawTooth, evo ? MATS.tracerGold : MATS.steelLight, Math.cos(a) * 1.05, 0.01, Math.sin(a) * 1.05, Math.PI / 2, 0, -a - 0.35);
+    const toothCount = evo ? 12 : 8;
+    for (let i = 0; i < toothCount; i++) {
+      const a = (i / toothCount) * Math.PI * 2;
+      const t = addMesh(rotor, GEO.sawTooth, evo ? MATS.tracerGold : MATS.steelLight, Math.cos(a) * (evo ? 1.18 : 1.05), 0.01, Math.sin(a) * (evo ? 1.18 : 1.05), Math.PI / 2, 0, -a - 0.35);
+      if (evo) t.scale.set(1.25, 1.35, 1.25);
+    }
+    if (evo) {
+      // Awakened Guardian Saw: Upper counter-beveled rotor disc + glowing outer plasma ring + core dome
+      addMesh(rotor, new THREE.CylinderGeometry(0.72, 0.86, 0.16, 16), MATS.gunmetal, 0, 0.16, 0);
+      addMesh(rotor, new THREE.TorusGeometry(1.32, 0.06, 8, 28), MATS.fireOrange, 0, 0.04, 0, Math.PI / 2);
+      addMesh(rotor, new THREE.SphereGeometry(0.28, 10, 10), MATS.goldCore, 0, 0.24, 0);
     }
     root.userData = { rotors: [rotor], shadow };
     return root;
   }
 
-  // 8.12 3D Volumetric Napalm / Blue-Hellfire Zone
+  // 8.12 3D Volumetric Napalm / Blue-Hellfire Zone (High-Visibility DoubleSide + 3D Flame Pillars)
   function createMolotovZone3D(evo = false) {
     const root = new THREE.Group();
-    const baseMat = new THREE.MeshBasicMaterial({ color: evo ? 0x0284c7 : 0x7c2d12, transparent: true, opacity: 0.42, depthWrite: false });
-    const ringMat = new THREE.MeshBasicMaterial({ color: evo ? 0x38bdf8 : 0xf97316, transparent: true, opacity: 0.78, depthWrite: false, blending: THREE.AdditiveBlending });
+    const baseMat = new THREE.MeshBasicMaterial({
+      color: evo ? 0x0369a1 : 0xb45309, transparent: true, opacity: 0.56,
+      side: THREE.DoubleSide, depthWrite: false,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
+    });
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: evo ? 0x38bdf8 : 0xf97316, transparent: true, opacity: 0.92,
+      side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
+    });
     const flameMat = evo ? MATS.cyanGlow : MATS.fireOrange;
     const tipMat = evo ? MATS.whiteHot : MATS.fireYellow;
-    addMesh(root, new THREE.CircleGeometry(1, 20), baseMat, 0, 0.05, 0, -Math.PI / 2);
-    addMesh(root, new THREE.RingGeometry(0.84, 1.0, 24), ringMat, 0, 0.08, 0, -Math.PI / 2);
+    addMesh(root, new THREE.CircleGeometry(1.0, 24), baseMat, 0, 0.04, 0, -Math.PI / 2);
+    addMesh(root, new THREE.RingGeometry(0.80, 1.02, 28), ringMat, 0, 0.08, 0, -Math.PI / 2);
+    addMesh(root, new THREE.TorusGeometry(0.95, 0.045, 8, 28), ringMat, 0, 0.12, 0, Math.PI / 2);
     const tongues = [];
-    const offsets = [[0, 0], [0.46, 0.28], [-0.44, 0.32], [0.36, -0.45], [-0.42, -0.36], [0.64, -0.05], [-0.62, 0.06]];
+    const offsets = evo
+      ? [[0, 0], [0.46, 0.28], [-0.44, 0.32], [0.36, -0.45], [-0.42, -0.36], [0.68, -0.05], [-0.66, 0.06], [0.05, 0.68], [-0.08, -0.66]]
+      : [[0, 0], [0.46, 0.28], [-0.44, 0.32], [0.36, -0.45], [-0.42, -0.36], [0.64, -0.05], [-0.62, 0.06]];
     offsets.forEach(([ox, oz], idx) => {
-      const m = addMesh(root, GEO.flameCone, idx % 2 === 0 ? flameMat : tipMat, ox, 0.35, oz);
-      m.scale.set(0.42, 0.55 + (idx % 3) * 0.16, 0.42);
-      tongues.push({ mesh: m, phase: idx * 1.15, baseScaleY: 0.55 + (idx % 3) * 0.16 });
+      const h = (evo ? 0.85 : 0.62) + (idx % 3) * 0.22;
+      const m = addMesh(root, GEO.flameCone, idx % 2 === 0 ? flameMat : tipMat, ox, h * 0.48 + 0.08, oz);
+      m.scale.set(evo ? 0.34 : 0.28, h, evo ? 0.34 : 0.28);
+      tongues.push({ mesh: m, phase: idx * 1.15, baseScaleY: h });
     });
+    if (evo) {
+      // Awakened Fuel-Barrel Hellfire: Central burning barrel core + outer blue-plasma vortex ring
+      addMesh(root, new THREE.CylinderGeometry(0.18, 0.20, 0.45, 10), MATS.gunmetal, 0, 0.24, 0);
+      addMesh(root, new THREE.TorusGeometry(0.55, 0.04, 8, 24), MATS.whiteHot, 0, 0.22, 0, Math.PI / 2);
+      addMesh(root, new THREE.TorusGeometry(1.12, 0.035, 8, 28), ringMat, 0, 0.16, 0, Math.PI / 2);
+    }
     root.userData = { tongues, baseMat, ringMat };
     return root;
   }
 
-  // 8.13 3D Geodesic Forcefield Dome
+  // 8.13 3D Geodesic Forcefield Dome (Double-Shell Gravity Rings when EVO)
   function createForcefield3D(evo = false) {
     const root = new THREE.Group();
     const col = evo ? 0xc084fc : 0x4ade80;
-    const domeMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: evo ? 0.16 : 0.13, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
-    const wireMat = new THREE.MeshBasicMaterial({ color: evo ? 0xe879f9 : 0x86efac, wireframe: true, transparent: true, opacity: evo ? 0.30 : 0.24, depthWrite: false, blending: THREE.AdditiveBlending });
-    const ringMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.72, depthWrite: false, blending: THREE.AdditiveBlending });
+    const domeMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: evo ? 0.18 : 0.14, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+    const wireMat = new THREE.MeshBasicMaterial({ color: evo ? 0xe879f9 : 0x86efac, wireframe: true, transparent: true, opacity: evo ? 0.34 : 0.24, depthWrite: false, blending: THREE.AdditiveBlending });
+    const ringMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.78, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
     const dome = addMesh(root, GEO.ffDome, domeMat, 0, 0.02, 0);
     const wire = addMesh(root, GEO.ffDome, wireMat, 0, 0.03, 0);
     const ring = addMesh(root, GEO.ffRing, ringMat, 0, 0.05, 0, Math.PI / 2);
+    if (evo) {
+      // Awakened Pressure Forcefield: Tilted dual gravity rings + 4 perimeter emitter pylons
+      addMesh(root, new THREE.TorusGeometry(1.06, 0.035, 8, 32), ringMat, 0, 0.35, 0, Math.PI / 2 + 0.26, 0, 0.18);
+      addMesh(root, new THREE.TorusGeometry(0.82, 0.03, 8, 28), ringMat, 0, 0.58, 0, Math.PI / 2 - 0.24, 0, -0.22);
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2;
+        addMesh(root, new THREE.OctahedronGeometry(0.09, 0), MATS.violetGlow, Math.cos(a) * 1.02, 0.22, Math.sin(a) * 1.02);
+      }
+    }
     root.userData = { dome, wire, ring, domeMat, wireMat, ringMat };
     return root;
   }
 
-  // 8.14 3D Jagged Sky-to-Ground Tesla Lightning Bolt
+  // 8.14 3D Jagged Sky-to-Ground Tesla Lightning Bolt (Forked Branches + Impact Spikes when EVO)
   function createLightningBolt3D(evo = false) {
     const root = new THREE.Group();
-    const mat = new THREE.MeshBasicMaterial({ color: evo ? 0xe879f9 : 0x7dd3fc, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending });
+    const mat = new THREE.MeshBasicMaterial({ color: evo ? 0xe879f9 : 0x7dd3fc, transparent: true, opacity: 0.96, depthWrite: false, blending: THREE.AdditiveBlending });
     const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.98, depthWrite: false });
     const pts = [
       [0, 0, 0],
@@ -2150,11 +2525,23 @@
       const mid = new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5);
       const seg = new THREE.Mesh(GEO.boltSeg, i % 2 === 0 ? mat : coreMat);
       seg.position.copy(mid);
-      seg.scale.set(evo ? 1.35 : 1.0, len, evo ? 1.35 : 1.0);
+      seg.scale.set(evo ? 1.45 : 1.0, len, evo ? 1.45 : 1.0);
       seg.quaternion.setFromUnitVectors(up, dir.normalize());
       root.add(seg);
     }
     const ring = addMesh(root, GEO.boltRing, mat, 0, 0.12, 0, Math.PI / 2);
+    if (evo) {
+      // Awakened Supercell Thunderstorm: Forked secondary arcs + electrified impact spikes
+      for (let f = 0; f < 3; f++) {
+        const fa = (f / 3) * Math.PI * 2;
+        const branch = new THREE.Mesh(GEO.boltSeg, mat);
+        branch.position.set(Math.cos(fa) * 1.1, 4.2 + f * 1.5, Math.sin(fa) * 1.1);
+        branch.scale.set(0.85, 5.2, 0.85);
+        branch.rotation.set(0.55 * Math.sin(fa), 0, -0.55 * Math.cos(fa));
+        root.add(branch);
+      }
+      addMesh(root, new THREE.TorusGeometry(2.1, 0.14, 8, 24), coreMat, 0, 0.18, 0, Math.PI / 2);
+    }
     root.userData = { mat, coreMat, ring };
     return root;
   }
@@ -2519,12 +2906,21 @@
         if (!seenEnv.has(id)) { this.scene.remove(obj); this.envMap.delete(id); }
       }
 
-      // 1. Sync Player SGR-00 3D Tank (aligned to 3D elevation & slope)
+      // 1. Sync Player 3D Tank (Vanguard or Epic Shark Tank + Modular Weapon Parts)
+      const chassisId = (G.ch && G.ch.id) ? G.ch.id : 'vanguard';
       const mode = (G.ch && G.ch.mode) ? G.ch.mode : 'cannon';
-      const pKey = `${mode}_${masterFlags}`;
+      const partsSig = G.atkTraits
+        ? Object.keys(G.atkTraits).sort().map(k => {
+            const lv = G.atkTraits[k] || 0;
+            if (lv <= 0) return '';
+            return `${k}:${(lv >= 5 || (G.evos && G.evos[k])) ? 2 : 1}`;
+          }).filter(Boolean).join(',')
+        : '';
+      const pKey = `${chassisId}_${mode}_${masterFlags}_${partsSig}`;
       if (this.playerKey !== pKey) {
         if (this.playerMesh) this.scene.remove(this.playerMesh);
-        this.playerMesh = createSGR00Tank(mode, masterFlags);
+        this.playerMesh = chassisId === 'shark' ? createSharkTank(masterFlags) : createSGR00Tank(mode, masterFlags);
+        attachWeaponParts(this.playerMesh, G.atkTraits, G.evos);
         this.playerMesh.scale.setScalar(11.2);
         this.scene.add(this.playerMesh);
         this.playerKey = pKey;
@@ -2866,7 +3262,7 @@
           const z = G.molotovZones[i];
           if (!z._gid) z._gid = this._nextId++;
           const zx = (z.x - cX) - halfW, zz = (z.y - cY) - halfH;
-          if (Math.abs(zx) > halfW + z.r + 40 || Math.abs(zz) > halfH + z.r + 40) continue;
+          if (Math.abs(zx) > halfW + z.r + 60 || Math.abs(zz) > halfH + z.r + 60) continue;
           seenZones.add(z._gid);
           let obj = this.molotovMap.get(z._gid);
           if (!obj) {
@@ -2875,15 +3271,16 @@
             this.molotovMap.set(z._gid, obj);
           }
           const zh = getEntityHeight(z.x, z.y, seed);
-          obj.position.set(zx, zh + 1.2, zz);
-          obj.scale.set(z.r, Math.max(24, z.r * 0.45), z.r);
+          obj.position.set(zx, zh + 3.2, zz);
+          this._alignGroundUnit(obj, z.x, z.y, seed, 0, 0.85);
+          obj.scale.set(z.r, Math.max(32, z.r * 0.62), z.r);
           const fade = Math.min(1, z.life / 0.65);
           const ud = obj.userData;
           if (ud) {
-            ud.baseMat.opacity = 0.40 * fade;
-            ud.ringMat.opacity = (0.65 + Math.sin(time * 9 + i) * 0.16) * fade;
+            ud.baseMat.opacity = 0.56 * fade;
+            ud.ringMat.opacity = (0.82 + Math.sin(time * 10 + i) * 0.16) * fade;
             for (const tg of ud.tongues) {
-              const flick = 0.72 + Math.sin(time * 16 + tg.phase) * 0.34;
+              const flick = 0.78 + Math.sin(time * 16 + tg.phase) * 0.34;
               tg.mesh.scale.y = tg.baseScaleY * flick * fade;
               tg.mesh.rotation.y += dt * 3.5;
             }
@@ -2959,8 +3356,9 @@
             this.scene.add(obj);
             this.treadMap.set(tr._gid, obj);
           }
-          obj.position.set(tx, getEntityHeight(tr.x, tr.y, seed) + 0.4, tz);
-          obj.rotation.y = Math.PI / 2 - (tr.ang || 0);
+          const tn = getTerrainNormal(tr.x, tr.y, seed);
+          obj.position.set(tx + tn.x * 1.3, getEntityHeight(tr.x, tr.y, seed) + tn.y * 1.3, tz + tn.z * 1.3);
+          this._alignGroundUnit(obj, tr.x, tr.y, seed, Math.PI / 2 - (tr.ang || 0), 0.96);
           if (obj.userData && obj.userData.mat) {
             obj.userData.mat.opacity = Math.max(0, Math.min(0.45, (tr.life || 0) * 0.34));
           }
@@ -3008,8 +3406,7 @@
           seenEZ.add(ez._gid);
           let obj = this.enemyZoneMap.get(ez._gid);
           if (!obj) {
-            const colHex = typeof ez.col === 'number' ? ez.col : (ez.kind === 'emp' ? 0x38bdf8 : (ez.kind === 'gravity' ? 0xa855f7 : (ez.kind === 'heal' ? 0x4ade80 : 0xf43f5e)));
-            obj = createEnemyZone3D(colHex, ez.kind || 'mortar');
+            obj = createEnemyZone3D(0xff1e42, ez.kind || 'mortar');
             this.scene.add(obj);
             this.enemyZoneMap.set(ez._gid, obj);
           }
@@ -3065,6 +3462,9 @@
   window.SGR3D_HQ = {
     MATS,
     createSGR00Tank,
+    createSharkTank,
+    createWeaponPart3D,
+    attachWeaponParts,
     createEnvObject,
     createEmpireTank,
     createPrismDrone,
