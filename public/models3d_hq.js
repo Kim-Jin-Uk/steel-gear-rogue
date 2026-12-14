@@ -6,14 +6,347 @@
   const THREE = window.THREE;
 
   // ===========================================================================
-  // Steel Gear Rogue v1.8 — Military-Painted WebGL PBR 3D Model Factory
-  // Features:
-  //   - Matte Military Camo / Olive Drab / Desert Khaki / Panzer Crimson Paint
-  //   - Sleek Golden Aura Ring for Lv.5 Mastery (no gaudy solid-gold hulls!)
-  //   - Real-Time 3D Blade Length Scaling for Melee Traits (1.0x -> 2.4x)
-  //   - 10 Stage-Themed 3D Environment Models (Rocks, Ruins, Bunkers, Silos,
-  //     Supply Crates, Anti-Tank Traps, Foundry Pipes, Alien Monoliths/Spires)
-  //   - Open-Field Scrolling Camera Sync (7200x5400) with Viewport Culling
+  // 0. Infinite 3D Elevation Heightfield, Broad Mountain Ranges, Mesas, Canyons
+  //    & Flowing Rivers (Zero World Bounds: -∞ .. +∞)
+  // ===========================================================================
+  const RIVER_BAND_SPACING = 2400;
+  const BRIDGE_SPACING = 760;
+  const BRIDGE_HALF_W = 54;
+  const RIVER_HALF_W = 86;
+
+  function hash2(ix, iy, seed = 1337) {
+    let n = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(seed | 0, 1442695041);
+    n = (n ^ (n >>> 13)) | 0;
+    n = Math.imul(n, 1274126177);
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+  }
+
+  function smoothstep(t) {
+    return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+  }
+
+  function valueNoise2D(x, y, scale, seed = 1337) {
+    const sx = x / scale;
+    const sy = y / scale;
+    const ix = Math.floor(sx);
+    const iy = Math.floor(sy);
+    const fx = smoothstep(sx - ix);
+    const fy = smoothstep(sy - iy);
+    const a = hash2(ix, iy, seed);
+    const b = hash2(ix + 1, iy, seed);
+    const c = hash2(ix, iy + 1, seed);
+    const d = hash2(ix + 1, iy + 1, seed);
+    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+  }
+
+  function getRiverY(x, seed = 1337, bandIdx = 0) {
+    const base = bandIdx * RIVER_BAND_SPACING + 420;
+    const p1 = (seed % 97) * 0.13 + bandIdx * 1.7;
+    const p2 = (seed % 53) * 0.21 - bandIdx * 0.9;
+    return base + Math.sin(x * 0.00145 + p1) * 240 + Math.sin(x * 0.0033 + p2) * 95;
+  }
+
+  function getRiverSlope(x, seed = 1337, bandIdx = 0) {
+    const p1 = (seed % 97) * 0.13 + bandIdx * 1.7;
+    const p2 = (seed % 53) * 0.21 - bandIdx * 0.9;
+    return Math.cos(x * 0.00145 + p1) * 240 * 0.00145 + Math.cos(x * 0.0033 + p2) * 95 * 0.0033;
+  }
+
+  function getNearestRiverInfo(x, y, seed = 1337) {
+    const approxBand = Math.round((y - 420) / RIVER_BAND_SPACING);
+    let bestDist = Infinity;
+    let bestBand = approxBand;
+    let bestRy = 0;
+    for (let b = approxBand - 1; b <= approxBand + 1; b++) {
+      const ry = getRiverY(x, seed, b);
+      const d = Math.abs(y - ry);
+      if (d < bestDist) {
+        bestDist = d;
+        bestBand = b;
+        bestRy = ry;
+      }
+    }
+    const bridgeIdx = Math.round(x / BRIDGE_SPACING);
+    const bridgeX = bridgeIdx * BRIDGE_SPACING;
+    const onBridge = bestDist < RIVER_HALF_W + 42 && Math.abs(x - bridgeX) < BRIDGE_HALF_W;
+    return {
+      dist: bestDist,
+      bandIdx: bestBand,
+      riverY: bestRy,
+      slope: getRiverSlope(x, seed, bestBand),
+      inRiver: bestDist < RIVER_HALF_W && !onBridge,
+      onBridge,
+      bridgeX,
+      bridgeIdx
+    };
+  }
+
+  function getTerrainHeight(x, y, seed = 1337) {
+    const s = seed || 1337;
+    // 1. Broad Mountain Ranges (420-650px wide chains up to +112)
+    const warpX = x + (valueNoise2D(x, y, 520, s + 11) - 0.5) * 260;
+    const warpY = y + (valueNoise2D(x, y, 520, s + 29) - 0.5) * 260;
+    const ridgeRaw = 1 - Math.abs(valueNoise2D(warpX * 0.85, warpY * 1.15, 680, s + 43) * 2 - 1);
+    const mountainMask = smoothstep((valueNoise2D(x, y, 1350, s + 61) - 0.48) / 0.34);
+    const mountainH = Math.pow(Math.max(0, ridgeRaw), 2.15) * 108 * mountainMask;
+
+    // 2. Stepped Mesas / Plateaus (flat-topped tactical high ground +56)
+    const mesaN = valueNoise2D(x, y, 560, s + 83);
+    let mesaH = 0;
+    if (mesaN > 0.58) {
+      const t = smoothstep((mesaN - 0.58) / 0.14);
+      mesaH = t * 54 + (mesaN > 0.78 ? smoothstep((mesaN - 0.78) / 0.10) * 16 : 0);
+    }
+
+    // 3. Deep Canyons / Valleys (-26)
+    const canyonN = valueNoise2D(x, y, 640, s + 109);
+    const canyonH = canyonN < 0.24 ? -smoothstep((0.24 - canyonN) / 0.16) * 26 : 0;
+
+    // 4. Rolling Foothills (+18..-10)
+    const hillsH = (valueNoise2D(x, y, 270, s + 137) - 0.46) * 32
+      + (valueNoise2D(x, y, 115, s + 173) - 0.5) * 11;
+
+    // Keep spawn area around (0, 0) reasonably navigable
+    const spawnDist = Math.hypot(x, y);
+    const spawnFade = smoothstep((spawnDist - 140) / 360);
+    let h = (mountainH + mesaH + canyonH) * spawnFade + hillsH * (0.45 + 0.55 * spawnFade);
+
+    // 5. Carve infinite winding riverbed & smooth banks
+    const rv = getNearestRiverInfo(x, y, s);
+    if (rv.dist < RIVER_HALF_W + 130) {
+      const bankT = smoothstep((rv.dist - RIVER_HALF_W) / 130);
+      const bedDepth = rv.dist < RIVER_HALF_W
+        ? -24 - (1 - rv.dist / RIVER_HALF_W) * 8
+        : -24 * (1 - bankT);
+      h = h * bankT + bedDepth * (1 - bankT * 0.88);
+    }
+    return h;
+  }
+
+  function getEntityHeight(x, y, seed = 1337) {
+    const s = seed || 1337;
+    const rv = getNearestRiverInfo(x, y, s);
+    if (rv.onBridge) return 10;
+    const h = getTerrainHeight(x, y, s);
+    return Math.max(-10, h);
+  }
+
+  function getTerrainNormal(x, y, seed = 1337) {
+    const eps = 14;
+    const s = seed || 1337;
+    const hx1 = getTerrainHeight(x - eps, y, s);
+    const hx2 = getTerrainHeight(x + eps, y, s);
+    const hz1 = getTerrainHeight(x, y - eps, s);
+    const hz2 = getTerrainHeight(x, y + eps, s);
+    const nx = -(hx2 - hx1) / (2 * eps);
+    const nz = -(hz2 - hz1) / (2 * eps);
+    const ny = 1;
+    const len = Math.hypot(nx, ny, nz) || 1;
+    return { x: nx / len, y: ny / len, z: nz / len };
+  }
+
+  function getTerrainInfo(x, y, seed = 1337) {
+    const s = seed || 1337;
+    const rv = getNearestRiverInfo(x, y, s);
+    const h = getTerrainHeight(x, y, s);
+    const n = getTerrainNormal(x, y, s);
+    const slope = 1 - n.y;
+    if (rv.onBridge) {
+      return { h: 10, slope: 0, zone: 'bridge', label: '🌉 교량', onBridge: true, inRiver: false, spdMult: 1.06, dmgMult: 1.05 };
+    }
+    if (rv.inRiver) {
+      return { h, slope, zone: 'river', label: '🌊 강가 (감속)', onBridge: false, inRiver: true, spdMult: 0.72, dmgMult: 0.95 };
+    }
+    if (h >= 68) {
+      return { h, slope, zone: 'mountain', label: '🏔 산맥 고지 (+20% 화력)', onBridge: false, inRiver: false, spdMult: 0.84, dmgMult: 1.20 };
+    }
+    if (h >= 34) {
+      return { h, slope, zone: 'mesa', label: '⛰ 고원 지대 (+12% 화력)', onBridge: false, inRiver: false, spdMult: 0.94, dmgMult: 1.12 };
+    }
+    if (h <= -14) {
+      return { h, slope, zone: 'canyon', label: '🏜 협곡 저지대', onBridge: false, inRiver: false, spdMult: 0.95, dmgMult: 0.96 };
+    }
+    return { h, slope, zone: 'plain', label: '🌿 평원', onBridge: false, inRiver: false, spdMult: 1.0, dmgMult: 1.0 };
+  }
+
+  window.SGR_TERRAIN = {
+    RIVER_BAND_SPACING,
+    BRIDGE_SPACING,
+    BRIDGE_HALF_W,
+    RIVER_HALF_W,
+    getRiverY,
+    getRiverSlope,
+    getNearestRiverInfo,
+    getTerrainHeight,
+    getEntityHeight,
+    getTerrainNormal,
+    getTerrainInfo
+  };
+
+  function getTacticalGroundTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#dcdcdc';
+    g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 650; i++) {
+      const v = 195 + ((i * 37) % 45);
+      g.fillStyle = `rgb(${v},${v},${v})`;
+      g.fillRect((i * 73) % 256, (i * 131) % 256, 3, 3);
+    }
+    g.strokeStyle = 'rgba(20,30,45,0.12)';
+    g.lineWidth = 1;
+    for (let p = 0; p < 256; p += 64) {
+      g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 256); g.stroke();
+      g.beginPath(); g.moveTo(0, p); g.lineTo(256, p); g.stroke();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(16, 12);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  function createWaterBumpTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#808080';
+    g.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y += 2) {
+      for (let x = 0; x < 256; x += 4) {
+        const w = Math.sin(x * 0.09 + y * 0.035) * 28 + Math.cos(x * 0.045 - y * 0.075) * 22;
+        const v = Math.max(0, Math.min(255, Math.round(128 + w)));
+        g.fillStyle = `rgb(${v},${v},${v})`;
+        g.fillRect(x, y, 4, 2);
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(9, 6);
+    return tex;
+  }
+
+  function createWaterCurrentTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    g.clearRect(0, 0, 256, 256);
+    for (let i = 0; i < 42; i++) {
+      const y = (i * 23) % 256;
+      const x = (i * 67) % 256;
+      const len = 36 + (i % 5) * 18;
+      const gr = g.createLinearGradient(x, y, x + len, y);
+      gr.addColorStop(0, 'rgba(186,230,253,0)');
+      gr.addColorStop(0.45, 'rgba(224,242,254,0.52)');
+      gr.addColorStop(0.7, 'rgba(125,211,252,0.34)');
+      gr.addColorStop(1, 'rgba(186,230,253,0)');
+      g.fillStyle = gr;
+      g.fillRect(x, y, len, 2.5 + (i % 2));
+      if (x + len > 256) g.fillRect(x - 256, y, len, 2.5 + (i % 2));
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(8, 6);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  function sampleBiomeColor(h, slope, stageIdx, alienStage, targetColor) {
+    let r, g, b;
+    if (alienStage) {
+      if (h < -12) { r = 0.08; g = 0.14; b = 0.26; }
+      else if (h < 4) { r = 0.16; g = 0.22; b = 0.34; }
+      else if (h < 32) { r = 0.22; g = 0.18; b = 0.38; }
+      else if (h < 64) { r = 0.36; g = 0.24; b = 0.54; }
+      else { r = 0.58; g = 0.44; b = 0.78; }
+    } else if (stageIdx % 3 === 1) {
+      // Desert / Mesa Canyon palette
+      if (h < -12) { r = 0.24; g = 0.21; b = 0.17; }
+      else if (h < 4) { r = 0.48; g = 0.41; b = 0.29; }
+      else if (h < 32) { r = 0.58; g = 0.48; b = 0.33; }
+      else if (h < 64) { r = 0.68; g = 0.52; b = 0.34; }
+      else { r = 0.78; g = 0.70; b = 0.58; }
+    } else {
+      // Temperate Tactical Highlands palette
+      if (h < -12) { r = 0.17; g = 0.22; b = 0.19; }
+      else if (h < 3) { r = 0.36; g = 0.38; b = 0.28; }
+      else if (h < 30) { r = 0.26; g = 0.40; b = 0.23; }
+      else if (h < 60) { r = 0.40; g = 0.46; b = 0.28; }
+      else if (h < 84) { r = 0.46; g = 0.45; b = 0.42; }
+      else { r = 0.76; g = 0.79; b = 0.82; }
+    }
+    // Exposed rocky cliff strata on steep slopes
+    if (slope > 0.11) {
+      const rockMix = Math.min(0.75, (slope - 0.11) * 4.2);
+      const rr = alienStage ? 0.24 : 0.34;
+      const rg = alienStage ? 0.20 : 0.32;
+      const rb = alienStage ? 0.34 : 0.29;
+      r = r * (1 - rockMix) + rr * rockMix;
+      g = g * (1 - rockMix) + rg * rockMix;
+      b = b * (1 - rockMix) + rb * rockMix;
+    }
+    // Crisp subtle contour bands every 18 units so elevation reads at a glance
+    const band = Math.abs(((h % 18) + 18) % 18 - 9);
+    if (band < 0.75 && h > -10) {
+      r *= 0.86; g *= 0.86; b *= 0.86;
+    }
+    targetColor.setRGB(r, g, b);
+  }
+
+  function createBridge3D() {
+    const g = new THREE.Group();
+    const deckMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.78, metalness: 0.25 });
+    const railMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.55, metalness: 0.35 });
+    const pillarMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85, metalness: 0.15 });
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(BRIDGE_HALF_W * 2, 7, RIVER_HALF_W * 2 + 88), deckMat);
+    deck.position.set(0, 6.5, 0);
+    g.add(deck);
+    for (const sx of [-BRIDGE_HALF_W + 4, BRIDGE_HALF_W - 4]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(5, 9, RIVER_HALF_W * 2 + 84), railMat);
+      rail.position.set(sx, 14, 0);
+      g.add(rail);
+      for (const pz of [-RIVER_HALF_W * 0.65, 0, RIVER_HALF_W * 0.65]) {
+        const pil = new THREE.Mesh(new THREE.BoxGeometry(10, 38, 12), pillarMat);
+        pil.position.set(sx, -14, pz);
+        g.add(pil);
+      }
+    }
+    return g;
+  }
+
+  function createChest3D(jackpot = false) {
+    const g = new THREE.Group();
+    const baseMat = new THREE.MeshStandardMaterial({
+      color: jackpot ? 0xf59e0b : 0xd97706,
+      emissive: jackpot ? 0xb45309 : 0x78350f,
+      emissiveIntensity: jackpot ? 0.95 : 0.55,
+      metalness: 0.65,
+      roughness: 0.28
+    });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 1.4, metalness: 0.8, roughness: 0.2 });
+    const box = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.45, 1.55), baseMat);
+    box.position.y = 0.8;
+    g.add(box);
+    const lid = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.35, 1.65), trimMat);
+    lid.position.y = 1.65;
+    g.add(lid);
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(1.6, 2.0, 24),
+      new THREE.MeshBasicMaterial({ color: jackpot ? 0xf43f5e : 0xfde047, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.12;
+    g.add(ring);
+    g.userData = { ring, bob: true, body: box, baseY: 0.8 };
+    return g;
+  }
+
+  // ===========================================================================
+  // Steel Gear Rogue v2.0 — Military-Painted WebGL PBR 3D Model Factory
   // ===========================================================================
 
   function createArmorBumpTexture() {
@@ -1058,37 +1391,95 @@
       this.W = width;
       this.H = height;
       this.pitch = 0.96;
-      this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+      this.renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: true, powerPreference: 'high-performance' });
       this.renderer.setSize(width, height, false);
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      this.renderer.toneMappingExposure = 1.24;
+      this.renderer.toneMappingExposure = 1.22;
       this.renderer.outputEncoding = THREE.sRGBEncoding;
 
       this.scene = new THREE.Scene();
+      this.scene.background = new THREE.Color(0x16202c);
       const sinP = Math.sin(this.pitch), cosP = Math.cos(this.pitch);
       this.camera = new THREE.OrthographicCamera(
         -width / 2, width / 2,
         (height / 2) * sinP, -(height / 2) * sinP,
-        1, 2200
+        1, 2400
       );
-      this.camera.position.set(0, 800 * sinP, 800 * cosP);
+      this.camera.position.set(0, 820 * sinP, 820 * cosP);
       this.camera.lookAt(0, 0, 0);
 
-      this.hemi = new THREE.HemisphereLight(0xdbeafe, 0x3b352a, 1.05);
+      // Grazing sunlight + cool sky/ground fill for crisp 3D elevation relief
+      this.hemi = new THREE.HemisphereLight(0xdbeafe, 0x2d3228, 0.92);
       this.scene.add(this.hemi);
 
-      this.keyLight = new THREE.DirectionalLight(0xfff5e4, 1.65);
-      this.keyLight.position.set(260, 500, 260);
+      this.keyLight = new THREE.DirectionalLight(0xfff1d6, 1.85);
+      this.keyLight.position.set(420, 310, 210);
       this.scene.add(this.keyLight);
 
-      this.rimLight = new THREE.DirectionalLight(0x38bdf8, 0.95);
-      this.rimLight.position.set(-280, 260, -240);
+      this.rimLight = new THREE.DirectionalLight(0x38bdf8, 0.78);
+      this.rimLight.position.set(-340, 220, -260);
       this.scene.add(this.rimLight);
 
-      this.playerGlow = new THREE.PointLight(0x22d3ee, 1.2, 180);
+      this.playerGlow = new THREE.PointLight(0x22d3ee, 1.35, 220);
       this.scene.add(this.playerGlow);
 
+      // Rolling 3D Terrain + 2-Layer Animated Flowing Water + Infinite Bridges
+      this.terrainW = 1480;
+      this.terrainH = 1120;
+      this.segX = 56;
+      this.segZ = 42;
+      this.snapStep = 28;
+      this._lastSnapX = 1e9;
+      this._lastSnapZ = 1e9;
+      this._lastTerrainKey = '';
+
+      this.groundTex = getTacticalGroundTexture();
+      const tGeo = new THREE.PlaneGeometry(this.terrainW, this.terrainH, this.segX, this.segZ);
+      tGeo.rotateX(-Math.PI / 2);
+      const vCount = tGeo.attributes.position.count;
+      tGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(vCount * 3), 3));
+      this.terrainMat = new THREE.MeshStandardMaterial({
+        map: this.groundTex,
+        vertexColors: true,
+        roughness: 0.90,
+        metalness: 0.06
+      });
+      this.terrainMesh = new THREE.Mesh(tGeo, this.terrainMat);
+      this.scene.add(this.terrainMesh);
+
+      this.waterBump = createWaterBumpTexture();
+      this.waterCurrent = createWaterCurrentTexture();
+      const wGeo = new THREE.PlaneGeometry(this.terrainW, this.terrainH, 1, 1);
+      wGeo.rotateX(-Math.PI / 2);
+      this.waterBaseMat = new THREE.MeshStandardMaterial({
+        color: 0x0e6b9c,
+        emissive: 0x072c46,
+        emissiveIntensity: 0.35,
+        roughness: 0.22,
+        metalness: 0.42,
+        bumpMap: this.waterBump,
+        bumpScale: 1.6,
+        transparent: true,
+        opacity: 0.84
+      });
+      this.waterBaseMesh = new THREE.Mesh(wGeo, this.waterBaseMat);
+      this.waterBaseMesh.position.y = -6.5;
+      this.scene.add(this.waterBaseMesh);
+
+      this.waterFlowMat = new THREE.MeshBasicMaterial({
+        map: this.waterCurrent,
+        color: 0xbae6fd,
+        transparent: true,
+        opacity: 0.56,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      this.waterFlowMesh = new THREE.Mesh(wGeo, this.waterFlowMat);
+      this.waterFlowMesh.position.y = -5.6;
+      this.scene.add(this.waterFlowMesh);
+
+      this.bridgeMap = new Map();
       this.playerMesh = null;
       this.playerKey = '';
       this.entityMap = new Map();
@@ -1098,9 +1489,16 @@
       this.eBulletMap = new Map();
       this.mineMap = new Map();
       this.orbMap = new Map();
+      this.chestMap = new Map();
       this.fxMap = new Map();
       this.envStageKey = '';
       this._nextId = 1;
+
+      this._upVec = new THREE.Vector3(0, 1, 0);
+      this._normVec = new THREE.Vector3();
+      this._tiltQuat = new THREE.Quaternion();
+      this._yawQuat = new THREE.Quaternion();
+      this._tmpColor = new THREE.Color();
     }
 
     _clearMap(m) {
@@ -1117,63 +1515,173 @@
       this._clearMap(this.eBulletMap);
       this._clearMap(this.mineMap);
       this._clearMap(this.orbMap);
+      this._clearMap(this.chestMap);
       this._clearMap(this.fxMap);
+      this._clearMap(this.bridgeMap);
       this.envStageKey = '';
-      this.renderer.clear();
+      this._lastSnapX = 1e9;
+      this._lastSnapZ = 1e9;
+      this.renderer.render(this.scene, this.camera);
+    }
+
+    _alignGroundUnit(obj, wx, wy, seed, yawRad, tiltStrength = 0.72) {
+      const n = getTerrainNormal(wx, wy, seed);
+      this._normVec.set(n.x * tiltStrength, 1, n.z * tiltStrength).normalize();
+      this._tiltQuat.setFromUnitVectors(this._upVec, this._normVec);
+      this._yawQuat.setFromAxisAngle(this._upVec, yawRad);
+      obj.quaternion.copy(this._tiltQuat).multiply(this._yawQuat);
+    }
+
+    _updateRollingTerrain(camX, camY, seed, stageIdx, alienStage, time) {
+      const halfW = this.W / 2, halfH = this.H / 2;
+      const centerX = camX + halfW;
+      const centerZ = camY + halfH;
+      const snapX = Math.round(centerX / this.snapStep) * this.snapStep;
+      const snapZ = Math.round(centerZ / this.snapStep) * this.snapStep;
+      const tKey = `${seed}_${stageIdx}_${alienStage ? 1 : 0}`;
+
+      // Keep mesh centered smoothly around camera
+      this.terrainMesh.position.set(snapX - centerX, 0, snapZ - centerZ);
+      this.waterBaseMesh.position.set(snapX - centerX, -6.5 + Math.sin(time * 2.1) * 0.65, snapZ - centerZ);
+      this.waterFlowMesh.position.set(snapX - centerX, -5.6 + Math.sin(time * 2.1) * 0.65, snapZ - centerZ);
+
+      // Animate flowing water UVs (world-anchored + downstream current)
+      this.waterBump.offset.set(centerX * 0.0022 - time * 0.16, centerZ * 0.0022 + Math.sin(time * 0.7) * 0.04);
+      this.waterCurrent.offset.set(centerX * 0.0032 - time * 0.42, centerZ * 0.0032 + Math.cos(time * 0.9) * 0.03);
+      this.waterBaseMat.color.setHex(alienStage ? 0x3b1f6e : 0x0e6b9c);
+      this.waterFlowMat.color.setHex(alienStage ? 0xd8b4fe : 0xbae6fd);
+      this.scene.background.setHex(alienStage ? 0x151026 : (stageIdx % 3 === 1 ? 0x241d15 : 0x14201c));
+
+      if (snapX !== this._lastSnapX || snapZ !== this._lastSnapZ || tKey !== this._lastTerrainKey) {
+        this._lastSnapX = snapX;
+        this._lastSnapZ = snapZ;
+        this._lastTerrainKey = tKey;
+
+        const geo = this.terrainMesh.geometry;
+        const pos = geo.attributes.position;
+        const col = geo.attributes.color;
+        const n = pos.count;
+        for (let i = 0; i < n; i++) {
+          const lx = pos.getX(i);
+          const lz = pos.getZ(i);
+          const wx = snapX + lx;
+          const wz = snapZ + lz;
+          const h = getTerrainHeight(wx, wz, seed);
+          pos.setY(i, h);
+          const norm = getTerrainNormal(wx, wz, seed);
+          const slope = 1 - norm.y;
+          sampleBiomeColor(h, slope, stageIdx, alienStage, this._tmpColor);
+          col.setXYZ(i, this._tmpColor.r, this._tmpColor.g, this._tmpColor.b);
+        }
+        pos.needsUpdate = true;
+        col.needsUpdate = true;
+        geo.computeVertexNormals();
+        this.groundTex.offset.set((snapX % 256) / 256, -(snapZ % 256) / 256);
+      }
+
+      // Sync infinite 3D bridges over visible river bands
+      const minBand = Math.floor((centerZ - 900 - 420) / RIVER_BAND_SPACING);
+      const maxBand = Math.ceil((centerZ + 900 - 420) / RIVER_BAND_SPACING);
+      const minBx = Math.floor((centerX - 900) / BRIDGE_SPACING);
+      const maxBx = Math.ceil((centerX + 900) / BRIDGE_SPACING);
+      const seenBridges = new Set();
+      for (let b = minBand; b <= maxBand; b++) {
+        for (let bi = minBx; bi <= maxBx; bi++) {
+          const bx = bi * BRIDGE_SPACING;
+          const by = getRiverY(bx, seed, b);
+          if (Math.abs(bx - centerX) > 920 || Math.abs(by - centerZ) > 760) continue;
+          const bKey = `${b}_${bi}`;
+          seenBridges.add(bKey);
+          let br = this.bridgeMap.get(bKey);
+          if (!br) {
+            br = createBridge3D();
+            this.scene.add(br);
+            this.bridgeMap.set(bKey, br);
+          }
+          br.position.set(bx - centerX, 0, by - centerZ);
+          br.rotation.y = -Math.atan(getRiverSlope(bx, seed, b)) * 0.45;
+        }
+      }
+      for (const [k, obj] of this.bridgeMap.entries()) {
+        if (!seenBridges.has(k)) { this.scene.remove(obj); this.bridgeMap.delete(k); }
+      }
     }
 
     syncAndRender(G, dt, time, masterFlags, alienStage, camX = 0, camY = 0) {
       if (!G) { this.clear(); return; }
+      const seed = (G.terrain && G.terrain.seed) ? G.terrain.seed : 1337;
+      const shakeX = G.shakeX || 0;
+      const shakeY = G.shakeY || 0;
+      const cX = camX + shakeX;
+      const cY = camY + shakeY;
+
       this.rimLight.color.setHex(alienStage ? 0xc084fc : 0x38bdf8);
       const halfW = this.W / 2, halfH = this.H / 2;
 
+      // -1. Update infinite rolling 3D terrain, 2-layer flowing river & bridges
+      this._updateRollingTerrain(cX, cY, seed, G.stageIdx || 0, !!alienStage, time);
+
       // 0. Sync 3D Stage Environment Objects (Rocks, Ruins, Bunkers, Silos, Monoliths)
-      const stageKey = `${G.stageIdx}_${G.envObjs ? G.envObjs.length : 0}`;
+      const stageKey = `${G.stageIdx || 0}_${seed}`;
       if (this.envStageKey !== stageKey) {
         this._clearMap(this.envMap);
         this.envStageKey = stageKey;
       }
+      const seenEnv = new Set();
       if (G.envObjs) {
         for (let i = 0; i < G.envObjs.length; i++) {
           const eo = G.envObjs[i];
-          const ex = (eo.x - camX) - halfW, ez = (eo.y - camY) - halfH;
-          const onScreen = Math.abs(ex) < halfW + 160 && Math.abs(ez) < halfH + 160;
+          const ex = (eo.x - cX) - halfW, ez = (eo.y - cY) - halfH;
+          if (Math.abs(ex) > halfW + 180 || Math.abs(ez) > halfH + 180) continue;
+          seenEnv.add(eo.id);
           let mesh = this.envMap.get(eo.id);
-          if (onScreen) {
-            if (!mesh) {
-              mesh = createEnvObject(eo.type);
-              mesh.scale.setScalar(eo.scale || 12);
-              mesh.rotation.y = eo.rot || 0;
-              this.scene.add(mesh);
-              this.envMap.set(eo.id, mesh);
-            }
-            mesh.visible = true;
-            mesh.position.set(ex, 0, ez);
-            if (mesh.userData && (mesh.userData.bob || mesh.userData.spinCore)) {
-              animateModel(mesh, dt, time, undefined, undefined, { seed: i * 1.7 });
-            }
-          } else if (mesh) {
-            mesh.visible = false;
+          if (!mesh) {
+            mesh = createEnvObject(eo.type);
+            mesh.scale.setScalar(eo.scale || 12);
+            mesh.rotation.y = eo.rot || 0;
+            this.scene.add(mesh);
+            this.envMap.set(eo.id, mesh);
+          }
+          const eh = getEntityHeight(eo.x, eo.y, seed);
+          mesh.visible = true;
+          mesh.position.set(ex, eh, ez);
+          if (mesh.userData && (mesh.userData.bob || mesh.userData.spinCore)) {
+            animateModel(mesh, dt, time, undefined, undefined, { seed: i * 1.7 });
           }
         }
       }
+      for (const [id, obj] of this.envMap.entries()) {
+        if (!seenEnv.has(id)) { this.scene.remove(obj); this.envMap.delete(id); }
+      }
 
-      // 1. Sync Player SGR-00 3D Tank
-      const pKey = `${G.ch.mode}_${masterFlags}`;
+      // 1. Sync Player SGR-00 3D Tank (aligned to 3D elevation & slope)
+      const mode = (G.ch && G.ch.mode) ? G.ch.mode : 'cannon';
+      const pKey = `${mode}_${masterFlags}`;
       if (this.playerKey !== pKey) {
         if (this.playerMesh) this.scene.remove(this.playerMesh);
-        this.playerMesh = createSGR00Tank(G.ch.mode, masterFlags);
+        this.playerMesh = createSGR00Tank(mode, masterFlags);
         this.playerMesh.scale.setScalar(11.2);
         this.scene.add(this.playerMesh);
         this.playerKey = pKey;
       }
-      const px = (G.x - camX) - halfW, pz = (G.y - camY) - halfH;
-      this.playerMesh.position.set(px, 0, pz);
-      this.playerGlow.position.set(px, 28, pz);
-      this.playerGlow.color.setHex(masterFlags !== 0 ? 0xfbbf24 : 0x22d3ee);
-      const tur = G.ch.mode === 'blade' ? G.bladeAng : (G.ch.mode === 'command' ? G.radarAng : G.turAng);
+      const px = (G.x - cX) - halfW, pz = (G.y - cY) - halfH;
+      const ph = getEntityHeight(G.x, G.y, seed);
+      this.playerMesh.position.set(px, ph, pz);
+      this.playerGlow.position.set(px, ph + 32, pz);
+      if (G.hitFlash > 0) {
+        this.playerGlow.color.setHex(0xef4444);
+        this.playerGlow.intensity = 3.6;
+      } else {
+        this.playerGlow.color.setHex(masterFlags !== 0 ? 0xfbbf24 : 0x22d3ee);
+        this.playerGlow.intensity = 1.35;
+      }
+      const tur = mode === 'blade' ? (G.bladeAng || 0) : (mode === 'command' ? (G.radarAng || 0) : (G.turAng || 0));
       const meleeScale = 1 + ((G.build && G.build.meleeReach) || 0);
-      animateModel(this.playerMesh, dt, time, G.ang, tur, { dashActive: G.dashActive > 0, meleeScale });
+      animateModel(this.playerMesh, dt, time, G.ang || 0, tur, { dashActive: G.dashActive > 0, meleeScale });
+      this._alignGroundUnit(this.playerMesh, G.x, G.y, seed, Math.PI / 2 - (G.ang || 0), 0.72);
+      if (this.playerMesh.userData && this.playerMesh.userData.turret) {
+        this.playerMesh.userData.turret.rotation.y = (Math.PI / 2 - tur) - (Math.PI / 2 - (G.ang || 0));
+      }
 
       // 2. Sync Enemies, Bosses & Pylons
       const seenEnemies = new Set();
@@ -1194,20 +1702,27 @@
           this.scene.add(obj);
           this.entityMap.set(e._gid, obj);
         }
-        const ex = (e.x - camX) - halfW, ez = (e.y - camY) - halfH;
-        const onScreen = Math.abs(ex) < halfW + 130 && Math.abs(ez) < halfH + 130;
+        const ex = (e.x - cX) - halfW, ez = (e.y - cY) - halfH;
+        const onScreen = Math.abs(ex) < halfW + 140 && Math.abs(ez) < halfH + 140;
         obj.visible = onScreen;
         if (onScreen) {
-          obj.position.set(ex, 0, ez);
+          const eh = getEntityHeight(e.x, e.y, seed);
+          obj.position.set(ex, eh, ez);
           animateModel(obj, dt, time, e.ang || 0, e.turAng || 0, { seed: e._gid });
+          if (!obj.userData?.bob) {
+            this._alignGroundUnit(obj, e.x, e.y, seed, Math.PI / 2 - (e.ang || 0), 0.65);
+            if (obj.userData && obj.userData.turret) {
+              obj.userData.turret.rotation.y = (Math.PI / 2 - (e.turAng || 0)) - (Math.PI / 2 - (e.ang || 0));
+            }
+          }
         }
       }
       for (const [id, obj] of this.entityMap.entries()) {
         if (!seenEnemies.has(id)) { this.scene.remove(obj); this.entityMap.delete(id); }
       }
 
-      // 3. Sync Allied Tactical 3D Drones (Recon / Heavy Missile-Repair)
-      const droneVar = (G.build && (G.build.droneDouble > 0 || G.build.droneBlast > 0 || G.build.droneHeal >= 8)) ? 'heavy' : 'recon';
+      // 3. Sync Allied Tactical 3D Drones
+      const droneVar = (G.evos && G.evos.drone) ? 'heavy' : 'recon';
       const seenAllies = new Set();
       if (G.allies) {
         for (let i = 0; i < G.allies.length; i++) {
@@ -1218,34 +1733,35 @@
           let obj = this.allyMap.get(key);
           if (!obj) {
             obj = createAllyDrone(droneVar);
-            obj.scale.setScalar(droneVar === 'heavy' ? 8.2 : 7.5);
+            obj.scale.setScalar(droneVar === 'heavy' ? 8.4 : 7.5);
             this.scene.add(obj);
             this.allyMap.set(key, obj);
           }
-          obj.position.set((al.x - camX) - halfW, 0, (al.y - camY) - halfH);
-          animateModel(obj, dt, time, G.turAng, G.turAng, { seed: i * 2.1 });
+          const ah = getEntityHeight(al.x, al.y, seed);
+          obj.position.set((al.x - cX) - halfW, ah + 14, (al.y - cY) - halfH);
+          animateModel(obj, dt, time, G.turAng || 0, G.turAng || 0, { seed: i * 2.1 });
         }
       }
       for (const [id, obj] of this.allyMap.entries()) {
         if (!seenAllies.has(id)) { this.scene.remove(obj); this.allyMap.delete(id); }
       }
 
-      // 4. Sync Player 3D Projectiles (HE Shells, AP Bullets, Crescent Waves, Kamikaze Drones)
+      // 4. Sync Player 3D Projectiles
       const seenBullets = new Set();
       for (let i = 0; i < G.bullets.length; i++) {
         const bl = G.bullets[i];
         if (!bl._gid) bl._gid = this._nextId++;
-        const bx = (bl.x - camX) - halfW, bz = (bl.y - camY) - halfH;
-        if (Math.abs(bx) > halfW + 70 || Math.abs(bz) > halfH + 70) continue;
+        const bx = (bl.x - cX) - halfW, bz = (bl.y - cY) - halfH;
+        if (Math.abs(bx) > halfW + 75 || Math.abs(bz) > halfH + 75) continue;
         seenBullets.add(bl._gid);
         let obj = this.bulletMap.get(bl._gid);
         if (!obj) {
-          if (bl.kind === 'kamikaze') {
+          if (bl.kind === 'kamikaze' || bl.kind === 'missile') {
             obj = createKamikazeDrone();
-            obj.scale.setScalar(8.4);
-          } else if (bl.wave || bl.kind === 'wave') {
+            obj.scale.setScalar(bl.boosted ? 9.2 : 7.8);
+          } else if (bl.wave || bl.kind === 'wave' || bl.kind === 'boomerang') {
             obj = createWaveProjectile(!!bl.boosted);
-            obj.scale.setScalar(Math.max(10, (bl.r || 14) * 0.92));
+            obj.scale.setScalar(Math.max(9.5, (bl.r || 13) * 0.88));
           } else if (bl.kind === 'shell' || bl.aoe > 0) {
             obj = createShellProjectile(!!bl.boosted);
             obj.scale.setScalar(Math.max(7.2, (bl.r || 7) * 1.05));
@@ -1256,9 +1772,10 @@
           this.scene.add(obj);
           this.bulletMap.set(bl._gid, obj);
         }
+        const bh = getEntityHeight(bl.x, bl.y, seed);
         const ang = Math.atan2(bl.vy, bl.vx);
-        obj.position.set(bx, 14, bz);
-        obj.rotation.y = Math.PI / 2 - ang;
+        obj.position.set(bx, bh + 16, bz);
+        obj.rotation.y = bl.kind === 'boomerang' ? (time * 16) : (Math.PI / 2 - ang);
         if (obj.userData && obj.userData.flames) animateModel(obj, dt, time, undefined, undefined, {});
       }
       for (const [id, obj] of this.bulletMap.entries()) {
@@ -1270,8 +1787,8 @@
       for (let i = 0; i < G.eBullets.length; i++) {
         const eb = G.eBullets[i];
         if (!eb._gid) eb._gid = this._nextId++;
-        const bx = (eb.x - camX) - halfW, bz = (eb.y - camY) - halfH;
-        if (Math.abs(bx) > halfW + 50 || Math.abs(bz) > halfH + 50) continue;
+        const bx = (eb.x - cX) - halfW, bz = (eb.y - cY) - halfH;
+        if (Math.abs(bx) > halfW + 55 || Math.abs(bz) > halfH + 55) continue;
         seenEB.add(eb._gid);
         let obj = this.eBulletMap.get(eb._gid);
         if (!obj) {
@@ -1280,8 +1797,9 @@
           this.scene.add(obj);
           this.eBulletMap.set(eb._gid, obj);
         }
+        const bh = getEntityHeight(eb.x, eb.y, seed);
         const ang = Math.atan2(eb.vy, eb.vx);
-        obj.position.set(bx, 13, bz);
+        obj.position.set(bx, bh + 15, bz);
         obj.rotation.y = Math.PI / 2 - ang;
         animateModel(obj, dt, time, undefined, undefined, {});
       }
@@ -1289,26 +1807,26 @@
         if (!seenEB.has(id)) { this.scene.remove(obj); this.eBulletMap.delete(id); }
       }
 
-      // 6. Sync 3D Tactical Proximity Mines (Player deployed + Stage mines)
+      // 6. Sync 3D Tactical Proximity Mines
       const seenMines = new Set();
-      const mineSources = [];
-      if (G.mines) G.mines.forEach(m => { if (!m.zone) mineSources.push(m); });
-      if (G.props) G.props.forEach(p => { if (p.t === 'mine') mineSources.push(p); });
-      for (let i = 0; i < mineSources.length; i++) {
-        const m = mineSources[i];
-        if (!m._gid) m._gid = this._nextId++;
-        const mx = (m.x - camX) - halfW, mz = (m.y - camY) - halfH;
-        if (Math.abs(mx) > halfW + 60 || Math.abs(mz) > halfH + 60) continue;
-        seenMines.add(m._gid);
-        let obj = this.mineMap.get(m._gid);
-        if (!obj) {
-          obj = createTacticalMine();
-          obj.scale.setScalar(8.5);
-          this.scene.add(obj);
-          this.mineMap.set(m._gid, obj);
+      if (G.mines) {
+        for (let i = 0; i < G.mines.length; i++) {
+          const m = G.mines[i];
+          if (m.zone) continue;
+          if (!m._gid) m._gid = this._nextId++;
+          const mx = (m.x - cX) - halfW, mz = (m.y - cY) - halfH;
+          if (Math.abs(mx) > halfW + 60 || Math.abs(mz) > halfH + 60) continue;
+          seenMines.add(m._gid);
+          let obj = this.mineMap.get(m._gid);
+          if (!obj) {
+            obj = createTacticalMine();
+            obj.scale.setScalar(8.5);
+            this.scene.add(obj);
+            this.mineMap.set(m._gid, obj);
+          }
+          obj.position.set(mx, getEntityHeight(m.x, m.y, seed), mz);
+          animateModel(obj, dt, time, undefined, undefined, {});
         }
-        obj.position.set(mx, 0, mz);
-        animateModel(obj, dt, time, undefined, undefined, {});
       }
       for (const [id, obj] of this.mineMap.entries()) {
         if (!seenMines.has(id)) { this.scene.remove(obj); this.mineMap.delete(id); }
@@ -1319,8 +1837,8 @@
       for (let i = 0; i < G.orbs.length; i++) {
         const o = G.orbs[i];
         if (!o._gid) o._gid = this._nextId++;
-        const ox = (o.x - camX) - halfW, oz = (o.y - camY) - halfH;
-        if (Math.abs(ox) > halfW + 40 || Math.abs(oz) > halfH + 40) continue;
+        const ox = (o.x - cX) - halfW, oz = (o.y - cY) - halfH;
+        if (Math.abs(ox) > halfW + 45 || Math.abs(oz) > halfH + 45) continue;
         seenOrbs.add(o._gid);
         let obj = this.orbMap.get(o._gid);
         if (!obj) {
@@ -1329,20 +1847,48 @@
           this.scene.add(obj);
           this.orbMap.set(o._gid, obj);
         }
-        obj.position.set(ox, 0, oz);
+        obj.position.set(ox, getEntityHeight(o.x, o.y, seed), oz);
         animateModel(obj, dt, time, undefined, undefined, { seed: o._gid });
       }
       for (const [id, obj] of this.orbMap.entries()) {
         if (!seenOrbs.has(id)) { this.scene.remove(obj); this.orbMap.delete(id); }
       }
 
-      // 8. Sync 3D Volumetric Explosions & Orbital Laser Pillars (capped for 60fps)
+      // 7.5 Sync 3D Boss Lucky Chests
+      const seenChests = new Set();
+      if (G.chests) {
+        for (let i = 0; i < G.chests.length; i++) {
+          const ch = G.chests[i];
+          if (!ch._gid) ch._gid = this._nextId++;
+          const cx = (ch.x - cX) - halfW, cz = (ch.y - cY) - halfH;
+          if (Math.abs(cx) > halfW + 80 || Math.abs(cz) > halfH + 80) continue;
+          seenChests.add(ch._gid);
+          let obj = this.chestMap.get(ch._gid);
+          if (!obj) {
+            obj = createChest3D(ch.rolls >= 5);
+            obj.scale.setScalar(10.5);
+            this.scene.add(obj);
+            this.chestMap.set(ch._gid, obj);
+          }
+          obj.position.set(cx, getEntityHeight(ch.x, ch.y, seed), cz);
+          obj.rotation.y = time * 1.4;
+          if (obj.userData && obj.userData.ring) {
+            const s = 0.95 + Math.sin(time * 5) * 0.14;
+            obj.userData.ring.scale.setScalar(s);
+          }
+        }
+      }
+      for (const [id, obj] of this.chestMap.entries()) {
+        if (!seenChests.has(id)) { this.scene.remove(obj); this.chestMap.delete(id); }
+      }
+
+      // 8. Sync 3D Volumetric Explosions & Orbital Laser Pillars
       const seenFx = new Set();
       let expCount = 0;
       for (let i = 0; i < G.fx.length; i++) {
         const f = G.fx[i];
         if (f.t !== 'ring' && f.t !== 'beam') continue;
-        const fx = (f.x - camX) - halfW, fz = (f.y - camY) - halfH;
+        const fx = (f.x - cX) - halfW, fz = (f.y - cY) - halfH;
         if (Math.abs(fx) > halfW + 180 || Math.abs(fz) > halfH + 180) continue;
         if (f.t === 'ring' && expCount >= 28) continue;
         if (!f._gid) f._gid = this._nextId++;
@@ -1365,7 +1911,7 @@
           this.scene.add(obj);
           this.fxMap.set(f._gid, obj);
         }
-        obj.position.set(fx, 0, fz);
+        obj.position.set(fx, getEntityHeight(f.x, f.y, seed), fz);
         const prog = 1 - Math.max(0, f.life / (f.max || 0.32));
         if (f.t === 'ring') {
           expCount++;
