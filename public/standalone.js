@@ -1969,8 +1969,25 @@
     }
   }
 
-  // Procedural infinite environment chunk streaming (zero world boundaries!)
+  // Procedural Stitched Multi-Case Open-World Set-Piece & Chunk Streamer (8 Distinct Region Cases!)
   const ENV_CHUNK_SIZE = 540;
+  function _pickStageThemedProp(st, role) {
+    const alien = !!st.alien;
+    if (role === 'fort') return alien ? (st.env.includes('dyson_node') ? 'dyson_node' : 'cyber_tower') : 'bunker';
+    if (role === 'industry') return alien ? (st.env.includes('hive_pod') ? 'hive_pod' : 'dyson_node') : (st.env.includes('foundry') ? 'foundry' : 'silo');
+    if (role === 'urban') return alien ? 'cyber_tower' : (st.env.includes('ruin') ? 'ruin' : 'bunker');
+    if (role === 'sacred') return st.env.includes('warp_gate') ? 'warp_gate' : (alien ? 'conduit' : 'monolith');
+    if (role === 'crater') return st.env.includes('lava_vent') ? 'lava_vent' : (alien ? 'spire' : 'rock');
+    if (role === 'ridge') return st.env.includes('dino_fossil') ? 'dino_fossil' : (st.env.includes('ice_crystal') ? 'ice_crystal' : 'spire');
+    if (role === 'flora') {
+      for (const f of ['jungle_tree', 'pine_tree', 'cactus', 'ice_crystal', 'hive_pod', 'dead_tree']) {
+        if (st.env.includes(f)) return f;
+      }
+      return alien ? 'spire' : 'pine_tree';
+    }
+    return st.env[0] || 'rock';
+  }
+
   function streamEnvChunks(g) {
     const cx = Math.floor(g.x / ENV_CHUNK_SIZE);
     const cy = Math.floor(g.y / ENV_CHUNK_SIZE);
@@ -1981,33 +1998,128 @@
     const seed = g.terrain.seed;
     const objs = [];
     const hazards = [];
+
+    const tryPushProp = (id, wx, wy, type, scale, rot = 0) => {
+      if (Math.hypot(wx, wy) < 175) return;
+      const rv = TERRAIN.getNearestRiverInfo(wx, wy, seed);
+      if (rv.dist < 132) return;
+      objs.push({ id, x: wx, y: wy, type, scale, rot, r: scale * 2.05 });
+    };
+
+    // 1. Bespoke Architectural Set-Pieces Anchored to Each Nearby Stitched Open-World Region Case!
+    const sites = TERRAIN.getRegionSitesNear ? TERRAIN.getRegionSitesNear(g.x, g.y, 2400, seed) : [];
+    for (let si = 0; si < sites.length; si++) {
+      const reg = sites[si];
+      const rcx = reg.cx, rcy = reg.cy;
+      const cid = reg.caseIdx;
+      if (cid === 0) {
+        // Case 0: Tactical Highway Crossroads — 4 Corner Checkpoint Bunkers (leaving + Highway wide open)
+        const fortT = _pickStageThemedProp(st, 'fort');
+        let idx = 0;
+        for (const sx of [-210, 210]) {
+          for (const sy of [-210, 210]) {
+            tryPushProp(`reg_${reg.key}_cp_${idx++}`, rcx + sx, rcy + sy, fortT, 13.5, Math.atan2(-sy, -sx));
+          }
+        }
+      } else if (cid === 1) {
+        // Case 1: Fortified Trench & Artillery Ramparts — Twin Chevron Bunker & Silo Pillbox Lines
+        const fortT = _pickStageThemedProp(st, 'fort');
+        const indT = _pickStageThemedProp(st, 'industry');
+        for (let k = -2; k <= 2; k++) {
+          if (k === 0) continue; // Keep breach & central Armory clear
+          tryPushProp(`reg_${reg.key}_trN_${k}`, rcx + k * 145, rcy - 210 + Math.abs(k) * 28, k % 2 === 0 ? indT : fortT, 13.2, 0.2);
+          tryPushProp(`reg_${reg.key}_trS_${k}`, rcx + k * 145, rcy + 210 - Math.abs(k) * 28, k % 2 === 0 ? fortT : indT, 13.2, -2.9);
+        }
+      } else if (cid === 2) {
+        // Case 2: Impact Caldera Crater — 9 Jagged Spire/Vent Shards Crowning the Crater Rim
+        const crT = _pickStageThemedProp(st, 'crater');
+        for (let k = 0; k < 9; k++) {
+          if (k % 3 === 0) continue; // Leave the 3 wide caldera breach gates open!
+          const a = (k / 9) * Math.PI * 2 + 0.35;
+          tryPushProp(`reg_${reg.key}_rim_${k}`, rcx + Math.cos(a) * 415, rcy + Math.sin(a) * 415, crT, 14.2, a);
+        }
+        if (st.hazard || st.alien) {
+          hazards.push({ id: `reg_hz_${reg.key}`, x: rcx + 165, y: rcy - 120, r: 74, kind: st.hazard || 'lava_pool' });
+        }
+      } else if (cid === 3) {
+        // Case 3: Terraced Mesa & Canyon Gateway — Twin Monumental Canyon Gate Pillars + Terrace Ruins
+        const gateT = _pickStageThemedProp(st, 'sacred');
+        const ruinT = _pickStageThemedProp(st, 'urban');
+        for (const gyOff of [-340, 340]) {
+          const passX = Math.sin(gyOff * 0.0044 + (rcx * 0.001)) * 145;
+          tryPushProp(`reg_${reg.key}_gateL_${gyOff}`, rcx + passX - 135, rcy + gyOff, gateT, 15.0, 0);
+          tryPushProp(`reg_${reg.key}_gateR_${gyOff}`, rcx + passX + 135, rcy + gyOff, gateT, 15.0, Math.PI);
+        }
+        tryPushProp(`reg_${reg.key}_mesaL`, rcx - 310, rcy, ruinT, 13.6, 0.5);
+        tryPushProp(`reg_${reg.key}_mesaR`, rcx + 310, rcy, ruinT, 13.6, -0.5);
+      } else if (cid === 4) {
+        // Case 4: Industrial Foundry & Urban 3x3 Street Grid — Structured City Blocks (Streets 100% Open!)
+        const indT = _pickStageThemedProp(st, 'industry');
+        const urbT = _pickStageThemedProp(st, 'urban');
+        let bIdx = 0;
+        for (let by = -1; by <= 1; by++) {
+          for (let bx = -1; bx <= 1; bx++) {
+            if (bx === 0 && by === 0) continue; // Central plaza reserved for Armory POI
+            const px = rcx + bx * 310;
+            const py = rcy + by * 310;
+            tryPushProp(`reg_${reg.key}_blk_${bIdx++}`, px, py, ((bx + by) & 1) === 0 ? indT : urbT, 14.4, (bIdx % 4) * (Math.PI * 0.5));
+          }
+        }
+      } else if (cid === 5) {
+        // Case 5: Ancient Monolith Sanctuary — 8-Pillar Stonehenge Circle Around Central Shrine
+        const sacT = _pickStageThemedProp(st, 'sacred');
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * Math.PI * 2 + Math.PI / 8; // Offset from 4 cardinal ramp causeways!
+          tryPushProp(`reg_${reg.key}_ring_${k}`, rcx + Math.cos(a) * 238, rcy + Math.sin(a) * 238, sacT, 14.0, a + Math.PI * 0.5);
+        }
+      } else if (cid === 6) {
+        // Case 6: Crescent Oasis Lagoon — Shoreline Flora/Crystal Arc (Leaving Stone Causeway Clear)
+        const flT = _pickStageThemedProp(st, 'flora');
+        for (let k = 0; k < 9; k++) {
+          const a = (k / 9) * Math.PI * 2;
+          const ox = Math.cos(a) * 410 - 25;
+          const oy = Math.sin(a) * 410 + 15;
+          if (Math.abs(oy * 0.94 - ox * 0.34) < 115) continue; // Keep causeway approach clear
+          tryPushProp(`reg_${reg.key}_oas_${k}`, rcx + ox, rcy + oy, flT, 13.0 + (k % 3), a);
+        }
+      } else {
+        // Case 7: Dragon-Spine Mountain Ridge — Spine Ribs & Saddle-Pass Ambush Bunkers
+        const rdgT = _pickStageThemedProp(st, 'ridge');
+        const fortT = _pickStageThemedProp(st, 'fort');
+        for (const sOff of [-390, -110, 110, 390]) {
+          const wx = rcx - sOff * 0.69;
+          const wy = rcy + sOff * 0.72;
+          tryPushProp(`reg_${reg.key}_sp_${sOff}`, wx, wy, Math.abs(sOff) < 150 ? fortT : rdgT, 14.6, 0.78);
+        }
+      }
+    }
+
+    // 2. Sparse Border/Wilderness Props Between Region Plazas (Strictly Avoiding Roads, Plazas & Rivers)
     for (let dy = -3; dy <= 2; dy++) {
       for (let dx = -3; dx <= 3; dx++) {
         const gx = cx + dx;
         const gy = cy + dy;
         const hBase = Math.imul(gx, 73856093) ^ Math.imul(gy, 19349663) ^ Math.imul(seed, 83492791);
-        const count = 2 + (Math.abs(hBase) % 2);
-        for (let i = 0; i < count; i++) {
-          const h1 = Math.imul(hBase + i * 97, 2654435761) >>> 0;
-          const h2 = Math.imul(h1 ^ 0x5bd1e995, 1597334677) >>> 0;
-          const wx = gx * ENV_CHUNK_SIZE + ((h1 % 1000) / 1000) * (ENV_CHUNK_SIZE - 80) + 40;
-          const wy = gy * ENV_CHUNK_SIZE + ((h2 % 1000) / 1000) * (ENV_CHUNK_SIZE - 80) + 40;
-          // Keep spawn origin & rivers clear
-          if (Math.hypot(wx, wy) < 160) continue;
-          const rv = TERRAIN.getNearestRiverInfo(wx, wy, seed);
-          if (rv.dist < 135) continue;
-          const type = st.env[(h1 >>> 8) % st.env.length];
-          const scale = 10 + ((h2 >>> 12) % 6);
-          const rot = ((h1 >>> 16) % 628) / 100;
-          objs.push({ id: `${gx}_${gy}_${i}`, x: wx, y: wy, type, scale, rot, r: scale * 2.1 });
-        }
-        // Stage-specific interactive ground hazards (Quicksand, Molten Lava Pool, Glacial Ice Patch)
-        if (st.hazard && ((Math.abs(hBase >>> 5) % 3) !== 0)) {
+        const h1 = Math.imul(hBase + 97, 2654435761) >>> 0;
+        const h2 = Math.imul(h1 ^ 0x5bd1e995, 1597334677) >>> 0;
+        const wx = gx * ENV_CHUNK_SIZE + ((h1 % 1000) / 1000) * (ENV_CHUNK_SIZE - 90) + 45;
+        const wy = gy * ENV_CHUNK_SIZE + ((h2 % 1000) / 1000) * (ENV_CHUNK_SIZE - 90) + 45;
+        const reg = TERRAIN.getRegionAt ? TERRAIN.getRegionAt(wx, wy, seed) : null;
+        if (reg && Math.hypot(wx - reg.cx, wy - reg.cy) < 480) continue; // Keep bespoke set-piece interior clean
+        const tInfo = TERRAIN.getTerrainInfo(wx, wy, seed, g.stageIdx);
+        if (tInfo.onRoad || tInfo.inRiver || tInfo.onBridge) continue;
+        const type = st.env[(h1 >>> 8) % st.env.length];
+        const scale = 10 + ((h2 >>> 12) % 5);
+        const rot = ((h1 >>> 16) % 628) / 100;
+        tryPushProp(`wild_${gx}_${gy}`, wx, wy, type, scale, rot);
+
+        if (st.hazard && ((Math.abs(hBase >>> 5) % 3) === 0)) {
           const hh1 = Math.imul(hBase ^ 0x27d4eb2d, 2246822519) >>> 0;
           const hx = gx * ENV_CHUNK_SIZE + ((hh1 % 1000) / 1000) * (ENV_CHUNK_SIZE - 140) + 70;
           const hy = gy * ENV_CHUNK_SIZE + (((hh1 >>> 10) % 1000) / 1000) * (ENV_CHUNK_SIZE - 140) + 70;
-          if (Math.hypot(hx, hy) > 195 && TERRAIN.getNearestRiverInfo(hx, hy, seed).dist > 110) {
-            const hr = 62 + ((hh1 >>> 20) % 28);
+          const hzInfo = TERRAIN.getTerrainInfo(hx, hy, seed, g.stageIdx);
+          if (Math.hypot(hx, hy) > 220 && !hzInfo.onRoad && TERRAIN.getNearestRiverInfo(hx, hy, seed).dist > 120) {
+            const hr = 64 + ((hh1 >>> 20) % 28);
             hazards.push({ id: `hz_${gx}_${gy}`, x: hx, y: hy, r: hr, kind: st.hazard });
           }
         }
@@ -2017,7 +2129,7 @@
     g.fieldHazards = hazards;
   }
 
-  // Infinite open-world landmarks / POIs (Supply Outposts, Radar Relays, Mountain Peaks, Bridges)
+  // Infinite open-world landmarks / POIs (Supply, Magnet Relay, Armory, Dimensional Shrine, Bridges)
   function streamOpenWorldPois(g) {
     if (!TERRAIN.getOpenWorldPoisInRange) return;
     const dx = g.x - g.lastPoiX;
@@ -2029,27 +2141,30 @@
   }
 
   function spawnRaidBoss(g, phase = 1) {
-    const hp = Math.round(68000 * Math.pow(1.65, phase - 1));
-    const dmg = Math.round(38 * Math.pow(1.22, phase - 1));
+    const hp = Math.round(150000 * Math.pow(1.72, phase - 1));
+    const dmg = Math.round(66 * Math.pow(1.25, phase - 1));
     const bossModels = ['boss_overlord', 'boss_monolith', 'boss_colossus', 'boss_leviathan'];
+    const raidPatterns = ['cosmic_apocalypse', 'singularity_storm', 'laser_cross_nova', 'chrono_prison'];
     g.enemies.push({
-      x: g.x, y: g.y - 310, r: 46, scale: 14.8,
+      x: g.x, y: g.y - 380, r: 74, scale: 26.5 + Math.min(4.5, (phase - 1) * 1.1),
       hp, maxHp: hp,
-      spd: 92 + phase * 4,
+      spd: 98 + phase * 4.5,
       dmg,
       xp: 0,
       boss: true, isRaidBoss: true, raidPhase: phase, bossTier: 'final',
       bossName: `레이드 결전 보스 [PHASE ${phase}]: 아콘 아포칼립스 타이탄`,
-      bossGimmickText: `페이즈 ${phase} · 격파 시 다음 페이즈 즉시 강림 · 누적 피해량 레이드 랭킹 집계`,
+      bossGimmickText: `페이즈 ${phase} · 체력 50% 이하 폭주 · 누적 피해량 레이드 랭킹 집계`,
+      bossPattern: raidPatterns[(phase - 1) % raidPatterns.length],
       typeId: 'void_reaper',
       model: bossModels[(phase - 1) % bossModels.length],
       gimmick: 'boss',
-      ang: Math.PI / 2,
-      shootCd: 1.5,
-      phaseCd: 4.2,
+      ang: Math.PI / 2, turAng: Math.PI / 2,
+      fireCd: 1.05, gimmickCd: 2.3, spiralPhase: 0,
+      shootCd: 1.2,
+      phaseCd: 3.6,
       flash: 0
     });
-    if (window.SGR_BGM && window.SGR_BGM.playBossStinger) window.SGR_BGM.playBossStinger();
+    if (window.SGR_BGM && window.SGR_BGM.playBossStinger) window.SGR_BGM.playBossStinger('final');
   }
 
   function startRun(openTest = false, endlessMode = false, raidPreset = null) {
@@ -2241,8 +2356,9 @@
     const meleeMult = isMelee ? (g.build.meleeDmgMult || 1) : 1.0;
     const summonMult = isSummon ? (g.build.summonDmgMult || 1) : 1.0;
     const evoMult = (opts && opts.isEvo) ? (g.build.evoDmgMult || 1) : 1.0;
+    const armoryMult = (g.armoryBuffT && g.armoryBuffT > 0) ? 1.35 : 1.0;
     const critMult = crit ? (g.build.critMult || 1.65) : 1;
-    const dmg = Math.max(1, Math.round(rawDmg * tInfo.dmgMult * shieldMult * bossMult * vulnMult * berserkMult * meleeMult * summonMult * evoMult * critMult));
+    const dmg = Math.max(1, Math.round(rawDmg * tInfo.dmgMult * armoryMult * shieldMult * bossMult * vulnMult * berserkMult * meleeMult * summonMult * evoMult * critMult));
     e.hp -= dmg;
     if (g.raidMode) g.raidTotalDamage = (g.raidTotalDamage || 0) + dmg;
     const execRatio = (g.meta && g.meta.acc && g.meta.acc.reaperExecPct) || 0;
@@ -3188,30 +3304,32 @@
       const tierKey = isFinal ? 'final' : (isElite ? 'elite' : 'mid');
       const stBosses = STAGE_BOSSES[g.stageIdx] || STAGE_BOSSES[0];
       const bDef = stBosses[tierKey] || stBosses.mid;
-      const hp = Math.round((isFinal ? 5200 : isElite ? 2800 : 1450) * baseMultHp);
+      const hp = Math.round((isFinal ? 13500 : isElite ? 6800 : 3400) * baseMultHp);
+      const bScale = isFinal ? 24.5 : (isElite ? 20.4 : 17.2);
+      const bRad = isFinal ? 68 : (isElite ? 56 : 48);
       g.enemies.push({
-        x: ex, y: ey, r: isFinal ? 40 : 32, scale: isFinal ? 13 : 11,
+        x: ex, y: ey, r: bRad, scale: bScale,
         hp, maxHp: hp,
-        spd: (isFinal ? 92 : 84) * timeSpdM,
-        dmg: Math.round((isFinal ? 36 : 24) * baseMultDmg),
-        xp: isFinal ? 250 : 120,
+        spd: (isFinal ? 98 : (isElite ? 92 : 88)) * timeSpdM,
+        dmg: Math.round((isFinal ? 65 : (isElite ? 48 : 38)) * baseMultDmg),
+        xp: isFinal ? 480 : (isElite ? 260 : 180),
         boss: true, bossTier: tierKey,
         bossName: bDef.name,
         bossGimmickText: bDef.gimmick,
         bossPattern: bDef.pattern,
         model: bDef.model,
         tint: bDef.tint,
-        fireCd: 1.5, gimmickCd: 2.8, spiralPhase: 0,
+        fireCd: 1.15, gimmickCd: 2.3, spiralPhase: 0,
         ang: 0, turAng: 0, flash: 0
       });
-      // ★ Boss Appearance Dramatic FX + Short Boss Warning BGM Stinger!
+      // ★ Colossal Boss Appearance Dramatic FX + Short Boss Warning BGM Stinger!
       if (window.SGR_BGM) {
         window.SGR_BGM.playBossStinger(tierKey);
         window.SGR_BGM.setBossActive(true);
       }
-      g.shakeT = Math.max(g.shakeT || 0, 0.55);
-      g.fx.push({ t: 'beam', x: ex, y: ey, r: isFinal ? 125 : 95, col: '#f43f5e', life: 0.75, max: 0.75 });
-      g.fx.push({ t: 'ring', x: ex, y: ey, r: isFinal ? 210 : 160, col: '#fde047', life: 0.65, max: 0.65 });
+      g.shakeT = Math.max(g.shakeT || 0, 0.72);
+      g.fx.push({ t: 'beam', x: ex, y: ey, r: isFinal ? 185 : 140, col: '#f43f5e', life: 0.85, max: 0.85 });
+      g.fx.push({ t: 'ring', x: ex, y: ey, r: isFinal ? 290 : 220, col: '#fde047', life: 0.75, max: 0.75 });
       g.bossIntro = { name: bDef.name, sub: bDef.gimmick, tier: tierKey, x: ex, y: ey, t: 0, dur: 2.8 };
       const bw = $('bossWarningBanner');
       if (bw) {
@@ -7005,7 +7123,10 @@
         G.fx.push({ t: 'txt', x: G.x, y: G.y - 24, txt: `🔥-${burn}`, col: '#fb923c', life: 0.45, max: 0.45 });
       }
     }
-    const boostMult = (G.dashActive > 0 ? 2.45 : 1.0) * (G.radarBoostT > 0 ? 1.18 : 1.0) * (G.playerSlowT > 0 ? 0.62 : 1.0) * hazardSpdM;
+    if (G.armoryBuffT > 0) G.armoryBuffT = Math.max(0, G.armoryBuffT - dt);
+    if (G.shrineBuffT > 0) G.shrineBuffT = Math.max(0, G.shrineBuffT - dt);
+    const shrineSpdM = (G.shrineBuffT && G.shrineBuffT > 0) ? 1.20 : 1.0;
+    const boostMult = (G.dashActive > 0 ? 2.45 : 1.0) * (G.radarBoostT > 0 ? 1.18 : 1.0) * shrineSpdM * (G.playerSlowT > 0 ? 0.62 : 1.0) * hazardSpdM;
     const spd = G.ch.spd * G.build.spdMult * effectiveTerrainSpd * boostMult;
     G.vx = mx * spd + pullX;
     G.vy = my * spd + pullY;
@@ -7013,30 +7134,59 @@
     G.y += G.vy * dt;
     resolveObstacleCollision(G, 19, G.envObjs);
 
-    // Camera smoothly follows player across infinite world
+    // Camera smoothly follows player across stitched multi-case open world
     G.camX = G.x - W / 2;
     G.camY = G.y - H / 2;
     streamEnvChunks(G);
     streamOpenWorldPois(G);
 
-    // Capture infinite open-world Supply Outposts & Global Magnet Relays
+    // Announce newly discovered Open-World Region Cases!
+    if (TERRAIN.getRegionAt) {
+      const curReg = TERRAIN.getRegionAt(G.x, G.y, G.terrain.seed);
+      const regKey = `${curReg.gx}_${curReg.gy}`;
+      if (!G._seenRegions) G._seenRegions = new Set(['0_0']);
+      if (G._curRegKey !== regKey) {
+        G._curRegKey = regKey;
+        if (!G._seenRegions.has(regKey) && curReg.blendWeight > 0.62) {
+          G._seenRegions.add(regKey);
+          showToast(`🗺 오픈월드 신규 구역: [${curReg.name}] — ${curReg.desc}`, 2700);
+        }
+      }
+    }
+
+    // Capture Open-World Tactical Landmarks (Supply, Magnet Relay, Overdrive Armory, Dimensional Shrine)
     if (G.pois && G.pois.length) {
       for (let i = 0; i < G.pois.length; i++) {
         const p = G.pois[i];
-        if (p.type !== 'supply' && p.type !== 'radar') continue;
+        if (p.type !== 'supply' && p.type !== 'radar' && p.type !== 'armory' && p.type !== 'shrine') continue;
         if (G.visitedPois.has(p.id)) continue;
-        if (Math.hypot(p.x - G.x, p.y - G.y) <= 48) {
+        if (Math.hypot(p.x - G.x, p.y - G.y) <= 54) {
           G.visitedPois.add(p.id);
           if (p.type === 'supply') {
-            const heal = Math.round(G.maxHp * 0.28);
+            const heal = Math.round(G.maxHp * 0.30);
             G.hp = Math.min(G.maxHp, G.hp + heal);
-            G.scrap += Math.round(65 * G.build.scrapMult);
-            G.xp += Math.round(45 * G.build.xpMult);
-            G.fx.push({ t: 'ring', x: p.x, y: p.y, r: 85, col: '#4ade80', life: 0.45, max: 0.45 });
-            showToast(`📦 야전 보급 기지 확보! 체력 +${heal} · 고철 +65 · XP +45`, 2800);
+            G.scrap += Math.round(75 * G.build.scrapMult);
+            G.xp += Math.round(50 * G.build.xpMult);
+            G.fx.push({ t: 'ring', x: p.x, y: p.y, r: 95, col: '#4ade80', life: 0.45, max: 0.45 });
+            showToast(`📦 야전 보급 기지 확보! 체력 +${heal} · 고철 +75 · XP +50`, 2800);
             playSfx('chest');
+          } else if (p.type === 'armory') {
+            G.armoryBuffT = 18.0;
+            G.dashCharges = G.maxDash;
+            G.scrap += Math.round(90 * G.build.scrapMult);
+            G.fx.push({ t: 'ring', x: p.x, y: p.y, r: 135, col: '#f59e0b', life: 0.55, max: 0.55 });
+            showToast('⚔ 전술 화력 무기고 가동! 18초간 모든 화력 +35% · 대시 즉시 완충!', 3000);
+            playSfx('evo');
+          } else if (p.type === 'shrine') {
+            const addShield = Math.round(G.maxHp * 0.35);
+            G.shieldHp = Math.min(G.maxHp, (G.shieldHp || 0) + addShield);
+            G.shrineBuffT = 15.0;
+            G.xp += Math.round(85 * G.build.xpMult);
+            G.fx.push({ t: 'ring', x: p.x, y: p.y, r: 155, col: '#c084fc', life: 0.60, max: 0.60 });
+            showToast(`⛩ 차원 수호 성역 공명! 보호막 +${addShield} · 15초간 기동력 +20% · XP +85!`, 3000);
+            playSfx('level');
           } else {
-            G.globalMagnetT = 2.8;
+            G.globalMagnetT = 3.0;
             const totalOrbs = G.orbs.length;
             for (let oi = 0; oi < G.orbs.length; oi++) G.orbs[oi].magnetAll = true;
             G.fx.push({ t: 'ring', x: p.x, y: p.y, r: 220, col: '#38bdf8', life: 0.65, max: 0.65 });
@@ -7572,103 +7722,110 @@
           }
         }
       } else {
-        // Stage & Alien War Boss Pattern Engine (16 distinct boss patterns)
-        e.fireCd -= dt;
-        e.gimmickCd = (e.gimmickCd || 2.8) - dt;
+        // Empowered Colossal Boss Pattern Engine + <50% HP Overdrive Enrage!
+        const enraged = e.hp <= e.maxHp * 0.5;
+        const cdScale = enraged ? 0.75 : 1.0;
+        const bSpdM = enraged ? 1.15 : 1.0;
+        e.fireCd = (e.fireCd || 1.2) - dt;
+        e.gimmickCd = (e.gimmickCd || 2.4) - dt;
         const pat = e.bossPattern || 'barrage';
-        if (e.fireCd <= 0 && d < 680) {
-          e.fireCd = e.bossTier === 'final' ? 1.25 : 1.65;
+        if (e.fireCd <= 0 && d < 880) {
+          e.fireCd = (e.bossTier === 'final' ? 1.08 : (e.bossTier === 'elite' ? 1.28 : 1.45)) * cdScale;
           if (pat === 'spiral_bullet' || pat === 'singularity_storm') {
             e.spiralPhase = (e.spiralPhase || 0) + 0.45;
-            const cnt = e.bossTier === 'final' ? 10 : 8;
+            const cnt = (e.bossTier === 'final' ? 12 : 9) + (enraged ? 2 : 0);
             for (let s = 0; s < cnt; s++) {
               const sa = e.spiralPhase + (s / cnt) * Math.PI * 2;
-              G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 260, vy: Math.sin(sa) * 260, r: 8, dmg: e.dmg, life: 3.6 });
+              G.eBullets.push({ fromBoss: true, x: e.x, y: e.y, vx: Math.cos(sa) * 285 * bSpdM, vy: Math.sin(sa) * 285 * bSpdM, r: 11, dmg: e.dmg, life: 3.8 });
               if (pat === 'singularity_storm' && s % 2 === 0) {
                 const rsa = -e.spiralPhase + (s / cnt) * Math.PI * 2;
-                G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(rsa) * 215, vy: Math.sin(rsa) * 215, r: 7, dmg: e.dmg * 0.9, slow: true, life: 3.6 });
+                G.eBullets.push({ fromBoss: true, x: e.x, y: e.y, vx: Math.cos(rsa) * 235 * bSpdM, vy: Math.sin(rsa) * 235 * bSpdM, r: 10, dmg: e.dmg * 0.95, slow: true, life: 3.8 });
               }
             }
           } else if (pat === 'sniper_volley' || pat === 'chrono_prison') {
-            for (let s = -1; s <= 1; s++) {
-              const sa = a + s * 0.12;
-              G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 435, vy: Math.sin(sa) * 435, r: 7, dmg: e.dmg * 1.15, life: 3.0 });
+            const halfS = enraged ? 2 : 1;
+            for (let s = -halfS; s <= halfS; s++) {
+              const sa = a + s * 0.11;
+              G.eBullets.push({ fromBoss: true, x: e.x, y: e.y, vx: Math.cos(sa) * 465 * bSpdM, vy: Math.sin(sa) * 465 * bSpdM, r: 10, dmg: e.dmg * 1.2, life: 3.2 });
             }
           } else if (pat === 'laser_cross_nova') {
             e.spiralPhase = ((e.spiralPhase || 0) + Math.PI / 8) % (Math.PI / 4);
-            for (let s = 0; s < 8; s++) {
-              const sa = e.spiralPhase + (s / 8) * Math.PI * 2;
-              G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 365, vy: Math.sin(sa) * 365, r: 8, dmg: e.dmg * 1.05, life: 3.2 });
+            const spokes = enraged ? 10 : 8;
+            for (let s = 0; s < spokes; s++) {
+              const sa = e.spiralPhase + (s / spokes) * Math.PI * 2;
+              G.eBullets.push({ fromBoss: true, x: e.x, y: e.y, vx: Math.cos(sa) * 385 * bSpdM, vy: Math.sin(sa) * 385 * bSpdM, r: 11, dmg: e.dmg * 1.1, life: 3.4 });
             }
           } else {
-            const shots = e.bossTier === 'final' ? 7 : 5;
+            const shots = (e.bossTier === 'final' ? 9 : (e.bossTier === 'elite' ? 7 : 5)) + (enraged ? 2 : 0);
             for (let s = 0; s < shots; s++) {
-              const sa = a + (s - (shots - 1) / 2) * 0.24;
-              G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 285, vy: Math.sin(sa) * 285, r: 8, dmg: e.dmg, life: 3.4 });
+              const sa = a + (s - (shots - 1) / 2) * 0.21;
+              G.eBullets.push({ fromBoss: true, x: e.x, y: e.y, vx: Math.cos(sa) * 310 * bSpdM, vy: Math.sin(sa) * 310 * bSpdM, r: 11, dmg: e.dmg, life: 3.6 });
             }
           }
         }
-        if (e.gimmickCd <= 0 && d < 680) {
-          e.gimmickCd = e.bossTier === 'final' ? 3.2 : 4.0;
+        if (e.gimmickCd <= 0 && d < 880) {
+          e.gimmickCd = (e.bossTier === 'final' ? 2.85 : 3.55) * cdScale;
           if (pat === 'mortar_rain') {
-            for (let m = 0; m < 4; m++) {
-              G.enemyZones.push({ x: G.x + (Math.random() - 0.5) * 190, y: G.y + (Math.random() - 0.5) * 190, r: 64, dmg: e.dmg * 1.15, kind: 'mortar', col: 0xf43f5e, life: 1.15, max: 1.15 });
+            const mCnt = enraged ? 6 : 5;
+            for (let m = 0; m < mCnt; m++) {
+              G.enemyZones.push({ x: G.x + (Math.random() - 0.5) * 230, y: G.y + (Math.random() - 0.5) * 230, r: 78, dmg: e.dmg * 1.22, kind: 'mortar', col: 0xf43f5e, life: 1.1, max: 1.1 });
             }
           } else if (pat === 'charge_nova' || pat === 'blade_whirl') {
-            e.chargeT = 0.85;
-            const ringCnt = 12;
+            e.chargeT = 0.95;
+            const ringCnt = enraged ? 16 : 14;
             for (let s = 0; s < ringCnt; s++) {
               const sa = (s / ringCnt) * Math.PI * 2;
-              G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 260, vy: Math.sin(sa) * 260, r: 7, dmg: e.dmg * 0.85, life: 3.0 });
+              G.eBullets.push({ fromBoss: true, x: e.x, y: e.y, vx: Math.cos(sa) * 285 * bSpdM, vy: Math.sin(sa) * 285 * bSpdM, r: 10, dmg: e.dmg * 0.92, life: 3.2 });
             }
           } else if (pat === 'summon_escort' && G.enemies.length < 240) {
-            for (let k = 0; k < 2; k++) spawnEnemy(G, 'normal');
+            for (let k = 0; k < 3; k++) spawnEnemy(G, k === 0 ? 'elite' : 'normal');
           } else if (pat === 'emp_slam') {
-            G.enemyZones.push({ x: e.x, y: e.y, r: 165, dmg: 0, kind: 'emp', col: 0x38bdf8, life: 1.1, max: 1.1 });
+            G.enemyZones.push({ x: e.x, y: e.y, r: 205, dmg: e.dmg * 0.45, kind: 'emp', col: 0x38bdf8, life: 1.2, max: 1.2 });
           } else if (pat === 'gravity_pull' || pat === 'singularity_storm') {
-            G.enemyZones.push({ x: e.x, y: e.y, r: 225, dmg: 0, kind: 'gravity', col: 0xa855f7, life: 1.85, max: 1.85 });
+            G.enemyZones.push({ x: e.x, y: e.y, r: 260, dmg: 0, kind: 'gravity', col: 0xa855f7, life: 2.0, max: 2.0 });
           } else if (pat === 'void_blink') {
             const ba = a + (Math.random() < 0.5 ? 1.4 : -1.4);
-            e.x = G.x + Math.cos(ba) * 195;
-            e.y = G.y + Math.sin(ba) * 195;
-            G.fx.push({ t: 'ring', x: e.x, y: e.y, r: 88, col: '#e879f9', life: 0.35, max: 0.35 });
-            for (let s = 0; s < 10; s++) {
-              const sa = (s / 10) * Math.PI * 2;
-              G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * 290, vy: Math.sin(sa) * 290, r: 7, dmg: e.dmg * 0.9, life: 3.0 });
+            e.x = G.x + Math.cos(ba) * 225;
+            e.y = G.y + Math.sin(ba) * 225;
+            G.fx.push({ t: 'ring', x: e.x, y: e.y, r: 120, col: '#e879f9', life: 0.38, max: 0.38 });
+            const bCnt = enraged ? 14 : 12;
+            for (let s = 0; s < bCnt; s++) {
+              const sa = (s / bCnt) * Math.PI * 2;
+              G.eBullets.push({ fromBoss: true, x: e.x, y: e.y, vx: Math.cos(sa) * 310 * bSpdM, vy: Math.sin(sa) * 310 * bSpdM, r: 10, dmg: e.dmg * 0.96, life: 3.2 });
             }
           } else if (pat === 'acid_tempest') {
-            for (let m = 0; m < 4; m++) {
-              const ma = (m / 4) * Math.PI * 2 + G.elapsed;
-              G.enemyZones.push({ x: G.x + Math.cos(ma) * 95, y: G.y + Math.sin(ma) * 95, r: 62, dmg: e.dmg * 0.65, kind: 'acid', col: 0xff1e42, life: 2.8, max: 2.8, tickCd: 0.3 });
+            for (let m = 0; m < 5; m++) {
+              const ma = (m / 5) * Math.PI * 2 + G.elapsed;
+              G.enemyZones.push({ x: G.x + Math.cos(ma) * 110, y: G.y + Math.sin(ma) * 110, r: 76, dmg: e.dmg * 0.72, kind: 'acid', col: 0xff1e42, life: 3.0, max: 3.0, tickCd: 0.28 });
             }
           } else if (pat === 'brood_armada') {
             if (G.enemies.length < 245) {
-              for (let k = 0; k < 3; k++) {
-                const ba = a + (k - 1) * 0.85;
-                spawnEnemy(G, 'normal', G.stageIdx >= 10 ? 'xeno_stalker' : null, e.x + Math.cos(ba) * 52, e.y + Math.sin(ba) * 52);
+              for (let k = 0; k < 4; k++) {
+                const ba = a + (k - 1.5) * 0.75;
+                spawnEnemy(G, k === 0 ? 'elite' : 'normal', G.stageIdx >= 10 ? 'xeno_stalker' : null, e.x + Math.cos(ba) * 72, e.y + Math.sin(ba) * 72);
               }
             }
           } else if (pat === 'laser_cross_nova') {
-            for (let m = 0; m < 3; m++) {
-              G.enemyZones.push({ x: G.x + (Math.random() - 0.5) * 170, y: G.y + (Math.random() - 0.5) * 170, r: 62, dmg: e.dmg * 1.15, kind: 'mortar', col: 0xff1e42, life: 1.05, max: 1.05 });
+            for (let m = 0; m < 4; m++) {
+              G.enemyZones.push({ x: G.x + (Math.random() - 0.5) * 200, y: G.y + (Math.random() - 0.5) * 200, r: 76, dmg: e.dmg * 1.22, kind: 'mortar', col: 0xff1e42, life: 1.05, max: 1.05 });
             }
           } else if (pat === 'chrono_prison') {
             for (let m = 0; m < 4; m++) {
               const ma = (m / 4) * Math.PI * 2;
-              G.enemyZones.push({ x: G.x + Math.cos(ma) * 125, y: G.y + Math.sin(ma) * 125, r: 68, dmg: 0, kind: 'emp', col: 0xff1e42, life: 1.6, max: 1.6 });
+              G.enemyZones.push({ x: G.x + Math.cos(ma) * 135, y: G.y + Math.sin(ma) * 135, r: 80, dmg: e.dmg * 0.4, kind: 'emp', col: 0xff1e42, life: 1.7, max: 1.7 });
             }
           } else if (pat === 'cosmic_apocalypse') {
             const ba = a + (Math.random() < 0.5 ? 1.35 : -1.35);
-            e.x = G.x + Math.cos(ba) * 215;
-            e.y = G.y + Math.sin(ba) * 215;
-            G.fx.push({ t: 'ring', x: e.x, y: e.y, r: 105, col: '#f43f5e', life: 0.38, max: 0.38 });
-            for (let s = 0; s < 14; s++) {
-              const sa = (s / 14) * Math.PI * 2;
-              const spd = (s % 2 === 0) ? 320 : 225;
-              G.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(sa) * spd, vy: Math.sin(sa) * spd, r: 8, dmg: e.dmg, life: 3.4 });
+            e.x = G.x + Math.cos(ba) * 240;
+            e.y = G.y + Math.sin(ba) * 240;
+            G.fx.push({ t: 'ring', x: e.x, y: e.y, r: 145, col: '#f43f5e', life: 0.42, max: 0.42 });
+            for (let s = 0; s < 16; s++) {
+              const sa = (s / 16) * Math.PI * 2;
+              const spd = ((s % 2 === 0) ? 345 : 245) * bSpdM;
+              G.eBullets.push({ fromBoss: true, x: e.x, y: e.y, vx: Math.cos(sa) * spd, vy: Math.sin(sa) * spd, r: 11, dmg: e.dmg * 1.05, life: 3.6 });
             }
-            for (let m = 0; m < 3; m++) {
-              G.enemyZones.push({ x: G.x + (Math.random() - 0.5) * 160, y: G.y + (Math.random() - 0.5) * 160, r: 68, dmg: e.dmg * 1.25, kind: 'mortar', col: 0xff1e42, life: 1.1, max: 1.1 });
+            for (let m = 0; m < 4; m++) {
+              G.enemyZones.push({ x: G.x + (Math.random() - 0.5) * 195, y: G.y + (Math.random() - 0.5) * 195, r: 82, dmg: e.dmg * 1.3, kind: 'mortar', col: 0xff1e42, life: 1.1, max: 1.1 });
             }
           }
         }
@@ -8340,26 +8497,26 @@
     // Open-world POI floating labels (3D beacon structure rendered by WebGL; 2D ring only on fallback)
     if (G.pois && G.pois.length) {
       for (const p of G.pois) {
-        if (p.type !== 'supply' && p.type !== 'radar') continue;
-        if (Math.abs(p.x - G.x) > W * 0.95 || (p.y - G.y) < -H * 1.45 || (p.y - G.y) > H * 0.75) continue;
+        if (p.type !== 'supply' && p.type !== 'radar' && p.type !== 'armory' && p.type !== 'shrine') continue;
+        if (Math.abs(p.x - G.x) > W * 0.98 || (p.y - G.y) < -H * 1.52 || (p.y - G.y) > H * 0.78) continue;
         const visited = G.visitedPois && G.visitedPois.has(p.id);
-        const isSupply = p.type === 'supply';
-        const sx = projX(p.x, p.y, 44), sy = projY(p.x, p.y, 44);
+        const colActive = p.type === 'supply' ? '#86efac' : (p.type === 'armory' ? '#fcd34d' : (p.type === 'shrine' ? '#e9d5ff' : '#7dd3fc'));
+        const labelDone = p.type === 'supply' ? '보급 완료' : (p.type === 'armory' ? '무기고 가동됨' : (p.type === 'shrine' ? '성역 공명됨' : '회수 완료'));
+        const labelReady = p.type === 'supply' ? '+ 야전 보급 기지' : (p.type === 'armory' ? '⚔ 화력 증폭 무기고' : (p.type === 'shrine' ? '⛩ 차원 수호 성역' : '◎ 자력 회수 기지'));
+        const sx = projX(p.x, p.y, 48), sy = projY(p.x, p.y, 48);
         ctx.save();
         if (!glRenderer) {
           const pulse = visited ? 0 : Math.sin(G.elapsed * 4.2) * 3;
           ctx.beginPath();
-          ctx.arc(p.x - camX, p.y - camY, 26 + pulse, 0, Math.PI * 2);
-          ctx.fillStyle = visited ? 'rgba(100,116,139,0.12)' : (isSupply ? 'rgba(34,197,94,0.16)' : 'rgba(56,189,248,0.16)');
-          ctx.fill();
+          ctx.arc(p.x - camX, p.y - camY, 28 + pulse, 0, Math.PI * 2);
+          ctx.strokeStyle = visited ? 'rgba(148,163,184,0.4)' : colActive;
           ctx.lineWidth = visited ? 1.2 : 2.2;
-          ctx.strokeStyle = visited ? 'rgba(148,163,184,0.4)' : (isSupply ? '#4ade80' : '#38bdf8');
           ctx.stroke();
         }
-        ctx.fillStyle = visited ? '#94a3b8' : (isSupply ? '#86efac' : '#7dd3fc');
+        ctx.fillStyle = visited ? '#94a3b8' : colActive;
         ctx.font = 'bold 11px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(visited ? (isSupply ? '보급 완료' : '회수 완료') : (isSupply ? '+ 야전 보급 기지' : '◎ 자력 회수 기지'), sx, sy);
+        ctx.fillText(visited ? labelDone : labelReady, sx, sy);
         ctx.restore();
       }
     }
@@ -8373,18 +8530,20 @@
       ctx.fillText(ch.label, sx, sy);
     }
 
-    // Enemy HP bars (3D perspective-locked above each enemy/boss)
+    // Enemy & Colossal Boss HP bars (3D perspective-locked above each enemy/boss)
     for (const e of G.enemies) {
-      if (Math.abs(e.x - G.x) > W * 0.92 || (e.y - G.y) < -H * 1.40 || (e.y - G.y) > H * 0.72) continue;
+      if (Math.abs(e.x - G.x) > W * 0.98 || (e.y - G.y) < -H * 1.52 || (e.y - G.y) > H * 0.78) continue;
       if (e.hp < e.maxHp || e.boss || e.elite) {
-        const bw = e.boss ? 68 : (e.elite ? 38 : 26);
-        const lift = (e.r || 16) * 1.35 + 16;
+        const bw = e.boss ? (e.isRaidBoss ? 118 : (e.bossTier === 'final' ? 104 : 88)) : (e.elite ? 38 : 26);
+        const bh = e.boss ? 7 : 5;
+        const lift = e.boss ? ((e.r || 54) * 1.48 + 26) : ((e.r || 16) * 1.35 + 16);
         const sx = projX(e.x, e.y, lift), sy = projY(e.x, e.y, lift);
         const bx = sx - bw / 2, by = sy;
-        ctx.fillStyle = 'rgba(15,23,42,0.78)';
-        ctx.fillRect(bx, by, bw, 5);
-        ctx.fillStyle = e.boss ? '#f43f5e' : (e.elite ? '#fb923c' : '#ef4444');
-        ctx.fillRect(bx, by, bw * Math.max(0, e.hp / e.maxHp), 5);
+        ctx.fillStyle = 'rgba(15,23,42,0.85)';
+        ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+        const enraged = e.boss && e.hp <= e.maxHp * 0.5;
+        ctx.fillStyle = e.boss ? (enraged ? '#fbbf24' : '#f43f5e') : (e.elite ? '#fb923c' : '#ef4444');
+        ctx.fillRect(bx, by, bw * Math.max(0, e.hp / e.maxHp), bh);
       }
     }
 
@@ -8809,10 +8968,13 @@
           if (rv.onBridge) radarCacheCtx.fillStyle = 'rgba(245,158,11,0.82)';
           else if (rv.inRiver) radarCacheCtx.fillStyle = 'rgba(14,165,233,0.72)';
           else {
-            const h = TERRAIN.getTerrainHeight(wx, wy, seed);
-            if (h >= 62) radarCacheCtx.fillStyle = 'rgba(226,232,240,0.52)';
-            else if (h >= 28) radarCacheCtx.fillStyle = 'rgba(163,230,53,0.28)';
-            else if (h <= -14) radarCacheCtx.fillStyle = 'rgba(15,23,42,0.72)';
+            const ti = TERRAIN.getTerrainInfo(wx, wy, seed, g.stageIdx);
+            if (ti.inWater) radarCacheCtx.fillStyle = 'rgba(14,165,233,0.62)';
+            else if (ti.onRoad) radarCacheCtx.fillStyle = 'rgba(148,163,184,0.48)';
+            else if (ti.h >= 62) radarCacheCtx.fillStyle = 'rgba(226,232,240,0.52)';
+            else if (ti.h >= 28) radarCacheCtx.fillStyle = 'rgba(163,230,53,0.30)';
+            else if (ti.zone === 'caldera') radarCacheCtx.fillStyle = 'rgba(249,115,22,0.22)';
+            else if (ti.zone === 'sanctuary') radarCacheCtx.fillStyle = 'rgba(192,132,252,0.28)';
             else radarCacheCtx.fillStyle = 'rgba(34,197,94,0.14)';
           }
           radarCacheCtx.fillRect(px, py, step, step);
@@ -8906,6 +9068,19 @@
           ctx.fillStyle = visited ? '#64748b' : '#4ade80';
           ctx.fillRect(rx - 3.5, ry - 1.2, 7, 2.4);
           ctx.fillRect(rx - 1.2, ry - 3.5, 2.4, 7);
+        } else if (p.type === 'armory') {
+          ctx.fillStyle = visited ? '#64748b' : '#f59e0b';
+          ctx.beginPath();
+          ctx.moveTo(rx, ry - 4.2); ctx.lineTo(rx + 4.2, ry); ctx.lineTo(rx, ry + 4.2); ctx.lineTo(rx - 4.2, ry);
+          ctx.closePath(); ctx.fill();
+        } else if (p.type === 'shrine') {
+          ctx.strokeStyle = visited ? '#64748b' : '#c084fc';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(rx, ry, 4.0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = visited ? '#64748b' : '#fde047';
+          ctx.fillRect(rx - 1.5, ry - 1.5, 3, 3);
         } else if (p.type === 'radar') {
           ctx.strokeStyle = visited ? '#64748b' : '#38bdf8';
           ctx.lineWidth = 1.4;
@@ -9042,7 +9217,7 @@
     const isMaxLv = G.level >= MAX_INGAME_LEVEL;
     if ($('hLv')) $('hLv').textContent = G.raidMode ? `LV.${G.level}(레이드)` : (isMaxLv ? `LV.${G.level}(MAX)` : `LV.${G.level}`);
     if ($('hSlots')) $('hSlots').textContent = `공격 ${getUsedAtkSlots(G)}/${getMaxAtkSlots(G)} · 지원 ${Object.keys(G.supTraits).length}/${MAX_SUP_SLOTS}`;
-    if ($('hTerrain')) $('hTerrain').textContent = `[${TERRAIN.getSectorLabel ? TERRAIN.getSectorLabel(G.x, G.y) : '중앙 기점'}] ${tInfo.label}`;
+    if ($('hTerrain')) $('hTerrain').textContent = `[${TERRAIN.getSectorLabel ? TERRAIN.getSectorLabel(G.x, G.y, G.terrain.seed) : '중앙 기점'}] ${tInfo.label}`;
     const raidRem = Math.max(0, Math.ceil((G.raidTimeLimit || 180) - G.elapsed));
     if ($('hElapsed')) $('hElapsed').textContent = G.raidMode ? `남은 ${fmtTime(raidRem)}` : (G.endless ? `♾${fmtTime(G.elapsed)}` : fmtTime(G.elapsed));
     const waveLeft = G.raidMode ? raidRem : Math.max(0, WAVE_DUR - Math.floor(G.elapsed % WAVE_DUR));
@@ -9069,8 +9244,10 @@
     if (bb) {
       if (boss) {
         bb.style.display = 'block';
-        if ($('bossName')) $('bossName').textContent = boss.bossName || 'BOSS';
-        if ($('bossStatus')) $('bossStatus').textContent = `HP ${Math.max(0, Math.ceil(boss.hp))} / ${boss.maxHp}`;
+        const bossCp = Math.round(boss.maxHp * 0.42 + (boss.dmg || 40) * 85);
+        const enragedTag = boss.hp <= boss.maxHp * 0.5 ? ' [🔥폭주]' : '';
+        if ($('bossName')) $('bossName').textContent = `${boss.bossName || 'BOSS'}${enragedTag}`;
+        if ($('bossStatus')) $('bossStatus').textContent = `전투력 ${bossCp.toLocaleString()} · HP ${Math.max(0, Math.ceil(boss.hp)).toLocaleString()} / ${boss.maxHp.toLocaleString()}`;
         if ($('bossHpFill')) $('bossHpFill').style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
         if ($('bossGimmick')) $('bossGimmick').textContent = boss.bossGimmickText || (boss.bossTier === 'elite' ? '격파 시 5회 잭팟 강화·융합 상자 드랍!' : '격파 시 3회 다중 강화·융합 상자 드랍!');
       } else {

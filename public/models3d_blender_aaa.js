@@ -1875,21 +1875,50 @@
   }
 
   function createPoiAAA(type = 'supply') {
-    const isSupply = type === 'supply';
     return cloneBakedModel(`world_poi_${type}`, () => {
       const g = new THREE.Group();
       const padMat = getPbrMat(0x243040, { metal: 0.72, rough: 0.36, coat: 0.35, bump: 'armor' });
-      const glowCol = isSupply ? 0x22c55e : 0x38bdf8;
-      const glowMat = getPbrMat(glowCol, { metal: 0.15, rough: 0.12, coat: 0.5, bump: 'none', emHex: glowCol, emInt: 2.8 });
-      addPart(g, cylGeo(3.3, 3.7, 0.48, 12), padMat, 0, 0.24, 0);
-      const ring = addPart(g, new THREE.RingGeometry(3.55, 4.15, 32), glowMat, 0, 0.08, 0, -Math.PI / 2);
+      const glowCol = type === 'supply' ? 0x22c55e : (type === 'armory' ? 0xf59e0b : (type === 'shrine' ? 0xc084fc : 0x38bdf8));
+      const glowMat = getPbrMat(glowCol, { metal: 0.15, rough: 0.12, coat: 0.5, bump: 'none', emHex: glowCol, emInt: 2.9 });
+      addPart(g, cylGeo(3.4, 3.8, 0.48, 12), padMat, 0, 0.24, 0);
+      const ring = addPart(g, new THREE.RingGeometry(3.65, 4.28, 32), glowMat, 0, 0.09, 0, -Math.PI / 2);
       const rotors = [];
-      if (isSupply) {
+      if (type === 'supply') {
         const crateMat = getPbrMat(0x166534, { metal: 0.48, rough: 0.36, coat: 0.50, bump: 'armor' });
         addPart(g, chamferBox(2.1, 1.42, 1.75, 0.08), crateMat, -0.25, 1.18, 0);
         addPart(g, chamferBox(1.15, 0.95, 1.15, 0.06), COMMON_MATS.gunmetal(), 1.15, 0.95, 0.45, 0, 0.35, 0);
         addPart(g, chamferBox(1.12, 0.22, 0.30, 0.02), glowMat, -0.25, 1.94, 0);
         addPart(g, chamferBox(0.30, 0.22, 1.12, 0.02), glowMat, -0.25, 1.94, 0);
+      } else if (type === 'armory') {
+        // Tactical Overdrive Armory: Twin Missile Ordnance Racks + Spinning Ammo Core
+        const rackMat = getPbrMat(0x7c2d12, { metal: 0.76, rough: 0.28, coat: 0.52, bump: 'armor' });
+        for (const sx of [-1.25, 1.25]) {
+          addPart(g, chamferBox(0.86, 2.25, 1.24, 0.06), rackMat, sx, 1.55, 0, 0, 0, sx * -0.10);
+          for (const mz of [-0.32, 0.32]) {
+            addPart(g, cylGeo(0.05, 0.16, 1.65, 12), COMMON_MATS.chrome(), sx, 2.55, mz);
+            addPart(g, cylGeo(0.01, 0.16, 0.42, 10), glowMat, sx, 3.55, mz);
+          }
+        }
+        const corePivot = new THREE.Group();
+        corePivot.position.set(0, 2.35, 0);
+        g.add(corePivot);
+        addPart(corePivot, new THREE.OctahedronGeometry(0.68, 0), glowMat, 0, 0, 0);
+        addPart(corePivot, torusGeo(1.05, 0.08, 8, 24), COMMON_MATS.royalGold(), 0, 0, 0, Math.PI / 3);
+        rotors.push(corePivot);
+      } else if (type === 'shrine') {
+        // Ancient Dimensional Sanctuary Shrine: 4 Runic Obelisks + Levitating Crystal Altar
+        const obMat = getPbrMat(0x312e81, { metal: 0.65, rough: 0.22, coat: 0.78, bump: 'chitin' });
+        for (let k = 0; k < 4; k++) {
+          const ka = (k * Math.PI) / 2 + Math.PI / 4;
+          addPart(g, cylGeo(0.16, 0.36, 2.95, 6), obMat, Math.cos(ka) * 2.15, 1.72, Math.sin(ka) * 2.15, 0, -ka, 0.10);
+          addPart(g, chamferBox(0.12, 1.95, 0.14, 0.02), glowMat, Math.cos(ka) * 1.98, 1.72, Math.sin(ka) * 1.98);
+        }
+        const altarPivot = new THREE.Group();
+        altarPivot.position.set(0, 2.75, 0);
+        g.add(altarPivot);
+        addPart(altarPivot, new THREE.OctahedronGeometry(0.86, 0), glowMat, 0, 0, 0);
+        addPart(altarPivot, torusGeo(1.38, 0.07, 8, 28), COMMON_MATS.royalGold(), 0, 0, 0, Math.PI / 2);
+        rotors.push(altarPivot);
       } else {
         addPart(g, cylGeo(0.32, 0.58, 3.15, 12), COMMON_MATS.gunmetal(), 0, 1.82, 0);
         const dishPivot = new THREE.Group();

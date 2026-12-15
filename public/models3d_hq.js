@@ -43,13 +43,13 @@
     const base = bandIdx * RIVER_BAND_SPACING + 420;
     const p1 = (seed % 97) * 0.13 + bandIdx * 1.7;
     const p2 = (seed % 53) * 0.21 - bandIdx * 0.9;
-    return base + Math.sin(x * 0.00145 + p1) * 240 + Math.sin(x * 0.0033 + p2) * 95;
+    return base + Math.sin(x * 0.00046 + p1 * 1.65) * 320 + Math.sin(x * 0.00145 + p1) * 220 + Math.sin(x * 0.0033 + p2) * 85;
   }
 
   function getRiverSlope(x, seed = 1337, bandIdx = 0) {
     const p1 = (seed % 97) * 0.13 + bandIdx * 1.7;
     const p2 = (seed % 53) * 0.21 - bandIdx * 0.9;
-    return Math.cos(x * 0.00145 + p1) * 240 * 0.00145 + Math.cos(x * 0.0033 + p2) * 95 * 0.0033;
+    return Math.cos(x * 0.00046 + p1 * 1.65) * 320 * 0.00046 + Math.cos(x * 0.00145 + p1) * 220 * 0.00145 + Math.cos(x * 0.0033 + p2) * 85 * 0.0033;
   }
 
   const BRIDGE_SPAN_HALF = RIVER_HALF_W + 58;
@@ -98,57 +98,294 @@
     };
   }
 
-  function getTerrainHeight(x, y, seed = 1337) {
-    const s = seed || 1337;
-    // 1. Broad Mountain Ranges (420-650px wide chains up to +112)
-    const warpX = x + (valueNoise2D(x, y, 520, s + 11) - 0.5) * 260;
-    const warpY = y + (valueNoise2D(x, y, 520, s + 29) - 0.5) * 260;
-    const ridgeRaw = 1 - Math.abs(valueNoise2D(warpX * 0.85, warpY * 1.15, 680, s + 43) * 2 - 1);
-    const mountainMask = smoothstep((valueNoise2D(x, y, 1350, s + 61) - 0.48) / 0.34);
-    const mountainH = Math.pow(Math.max(0, ridgeRaw), 2.15) * 108 * mountainMask;
+  // ===========================================================================
+  // 8-Case Seamless Warped-Voronoi Stitched Open-World Atlas (Zero Seams!)
+  // ===========================================================================
+  const REGION_CELL_SIZE = 1620;
+  const REGION_BLEND_WIDTH = 290;
+  const OPEN_WORLD_CASES = [
+    { idx: 0, id: 'highway_cross',      name: '중앙 전술 교차로',     poi: 'supply', desc: '포장 전술 고속도로 교차망 · 도로 주행 시 기동력 증가' },
+    { idx: 1, id: 'trench_fortress',    name: '참호 방어선 성루',     poi: 'armory', desc: '대전차 참호 회랑 & 포병 벙커 진지 · 화력 무기고 배치' },
+    { idx: 2, id: 'impact_caldera',     name: '운석 칼데라 분화구',   poi: 'radar',  desc: '원형 분화구 외벽 & 중앙 고밀도 코어 분지' },
+    { idx: 3, id: 'mesa_canyon',        name: '계단식 고원 협곡문',   poi: 'supply', desc: '3단 계단식 고지대 & S자 협곡 돌파 회랑' },
+    { idx: 4, id: 'industrial_grid',    name: '중공업 제련 시가지',   poi: 'armory', desc: '격자형 콘크리트 시가지 대로 & 제련소 블록' },
+    { idx: 5, id: 'monolith_sanctuary', name: '고대 환상열석 성역',   poi: 'shrine', desc: '원형 의식 제단 & 4방위 진입로 · 차원 수호 성역 배치' },
+    { idx: 6, id: 'crescent_oasis',     name: '초승달 오아시스 유역', poi: 'supply', desc: '초승달 석호 수역 & 중앙 육교 방조제' },
+    { idx: 7, id: 'dragon_ridge',       name: '용의 등뼈 산맥고개',   poi: 'shrine', desc: '거대 대각선 산맥 능선 & 지그재그 안부 고개' }
+  ];
 
-    // 2. Stepped Mesas / Plateaus (flat-topped tactical high ground +56)
-    const mesaN = valueNoise2D(x, y, 560, s + 83);
-    let mesaH = 0;
-    if (mesaN > 0.58) {
-      const t = smoothstep((mesaN - 0.58) / 0.14);
-      mesaH = t * 54 + (mesaN > 0.78 ? smoothstep((mesaN - 0.78) / 0.10) * 16 : 0);
+  const _RING8_DIRS = [
+    [-1, -1], [0, -1], [1, -1],
+    [-1,  0],          [1,  0],
+    [-1,  1], [0,  1], [1,  1]
+  ];
+  const _RING8_CASES = [1, 3, 5, 2, 4, 6, 7, 2];
+
+  function _getCellCaseAndCenter(gx, gy, s, outObj) {
+    if (gx === 0 && gy === 0) {
+      outObj.cx = 0; outObj.cy = 0; outObj.caseIdx = 0;
+      return;
     }
-
-    // 3. Cohesive Connected Mainland Foothills (Always >= +2.6 above water so NO fragmented micro-islands occur!)
-    const basinN = valueNoise2D(x, y, 720, s + 109);
-    const valleyDip = basinN < 0.26 ? -smoothstep((0.26 - basinN) / 0.20) * 5.5 : 0;
-    const hillsRaw = (valueNoise2D(x, y, 340, s + 137) - 0.35) * 24
-      + (valueNoise2D(x, y, 155, s + 173) - 0.5) * 6.5;
-
-    const spawnDist = Math.hypot(x, y);
-    const spawnFade = smoothstep((spawnDist - 140) / 360);
-    let h = 7.2 + (mountainH + mesaH + valleyDip) * spawnFade + hillsRaw * (0.45 + 0.55 * spawnFade);
-    // Guarantee dry mainland never randomly dips below water (-4.6) to pinch off small islands!
-    h = Math.max(2.6, h);
-
-    const rv = getNearestRiverInfo(x, y, s);
-
-    // 4. Sparse, cleanly-bounded single-basin oasis puddles far from rivers (zero internal bumps -> zero tiny islands!)
-    if (rv.dist > RIVER_HALF_W + 320 && spawnDist > 260) {
-      const cellS = 1350;
-      const cx = Math.floor(x / cellS);
-      const cy = Math.floor(y / cellS);
-      if (hash2(cx, cy, s + 311) < 0.32) {
-        const px = (cx + 0.28 + hash2(cx, cy, s + 317) * 0.44) * cellS;
-        const py = (cy + 0.28 + hash2(cx, cy, s + 331) * 0.44) * cellS;
-        const pr = 92 + hash2(cx, cy, s + 347) * 54;
-        const ang = Math.atan2(y - py, x - px);
-        const lobe = 1 + 0.14 * Math.sin(ang * 3 + cx) + 0.08 * Math.cos(ang * 2 - cy);
-        const pd = Math.hypot(x - px, y - py) / (pr * lobe);
-        if (pd < 1.35) {
-          const pondT = 1 - smoothstep(pd / 1.35);
-          h = h * (1 - pondT) + (-9.4) * pondT;
+    const jx = 0.24 + hash2(gx, gy, s + 709) * 0.52;
+    const jy = 0.24 + hash2(gx, gy, s + 727) * 0.52;
+    outObj.cx = (gx + jx) * REGION_CELL_SIZE;
+    outObj.cy = (gy + jy) * REGION_CELL_SIZE;
+    if (Math.abs(gx) <= 1 && Math.abs(gy) <= 1) {
+      for (let k = 0; k < 8; k++) {
+        if (_RING8_DIRS[k][0] === gx && _RING8_DIRS[k][1] === gy) {
+          const rot = (Math.abs(s) * 3) % 7;
+          outObj.caseIdx = ((_RING8_CASES[k] - 1 + rot) % 7) + 1;
+          return;
         }
       }
     }
+    const shift = (Math.abs(s) * 5) & 7;
+    const jitterBit = hash2(gx, gy, s + 743) < 0.5 ? 0 : 1;
+    outObj.caseIdx = (((gx * 2 + gy * 5 + jitterBit + shift) % 8) + 8) % 8;
+  }
 
-    // 5. Carve continuous winding riverbed & smooth unbroken banks
+  const _cellTmp = { cx: 0, cy: 0, caseIdx: 0 };
+  const _blendScratch = {
+    c1: 0, cx1: 0, cy1: 0, gx1: 0, gy1: 0, w1: 1,
+    c2: 0, cx2: 0, cy2: 0, gx2: 0, gy2: 0, w2: 0
+  };
+
+  function _computeRegionBlend(x, y, s, out) {
+    const wx = x + (valueNoise2D(x, y, 680, s + 911) - 0.5) * 275;
+    const wy = y + (valueNoise2D(x, y, 680, s + 929) - 0.5) * 275;
+    const gx0 = Math.floor(wx / REGION_CELL_SIZE);
+    const gy0 = Math.floor(wy / REGION_CELL_SIZE);
+    let d1 = 1e9, d2 = 1e9;
+    for (let dy = -1; dy <= 1; dy++) {
+      const gy = gy0 + dy;
+      for (let dx = -1; dx <= 1; dx++) {
+        const gx = gx0 + dx;
+        _getCellCaseAndCenter(gx, gy, s, _cellTmp);
+        const dist = Math.hypot(wx - _cellTmp.cx, wy - _cellTmp.cy);
+        if (dist < d1) {
+          d2 = d1;
+          out.c2 = out.c1; out.cx2 = out.cx1; out.cy2 = out.cy1; out.gx2 = out.gx1; out.gy2 = out.gy1;
+          d1 = dist;
+          out.c1 = _cellTmp.caseIdx; out.cx1 = _cellTmp.cx; out.cy1 = _cellTmp.cy; out.gx1 = gx; out.gy1 = gy;
+        } else if (dist < d2) {
+          d2 = dist;
+          out.c2 = _cellTmp.caseIdx; out.cx2 = _cellTmp.cx; out.cy2 = _cellTmp.cy; out.gx2 = gx; out.gy2 = gy;
+        }
+      }
+    }
+    const edge = d2 - d1;
+    if (edge >= REGION_BLEND_WIDTH) {
+      out.w1 = 1.0; out.w2 = 0.0;
+    } else {
+      const t = smoothstep(edge / REGION_BLEND_WIDTH);
+      out.w1 = 0.5 + 0.5 * t;
+      out.w2 = 1.0 - out.w1;
+    }
+    return out;
+  }
+
+  const _caseOut1 = { h: 8, road: 0, tint: 0, allowWater: false };
+  const _caseOut2 = { h: 8, road: 0, tint: 0, allowWater: false };
+
+  // tint codes: 0=default, 1=road/asphalt, 2=caldera_scorch, 3=concrete_plaza, 4=sanctuary_rune
+  function _evalSingleCaseProfile(caseIdx, x, y, cx, cy, s, hillsRaw, out) {
+    const dx = x - cx;
+    const dy = y - cy;
+    out.road = 0;
+    out.tint = 0;
+    out.allowWater = false;
+
+    if (caseIdx === 0) {
+      // Case 0: Tactical Highway Crossroads (+ Asphalt Roads & Gentle Berms)
+      const roadDist = Math.min(Math.abs(dx), Math.abs(dy));
+      const hubDist = Math.hypot(dx, dy);
+      const rMask = Math.max(1 - smoothstep((roadDist - 54) / 36), 1 - smoothstep((hubDist - 125) / 48));
+      const cornerBerm = smoothstep((roadDist - 135) / 140) * Math.max(0, (valueNoise2D(x, y, 420, s + 43) - 0.35) * 32);
+      const plainH = Math.max(3.5, 7.6 + hillsRaw * 0.65 + cornerBerm);
+      out.h = plainH * (1 - rMask) + 9.5 * rMask;
+      out.road = rMask;
+      out.tint = rMask > 0.45 ? 1 : 0;
+    } else if (caseIdx === 1) {
+      // Case 1: Fortified Trench & Artillery Rampart Line
+      const ang = ((gxHashAngle(cx, cy, s)) * 0.65) - 0.32;
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const ux = dx * ca - dy * sa;
+      const uy = dx * sa + dy * ca;
+      const chevronY = uy + Math.abs((ux % 460) - 230) * 0.28;
+      const band = Math.sin(chevronY * 0.0175);
+      const breach = 1 - smoothstep((Math.abs(((ux + 190) % 380 + 380) % 380 - 190) - 46) / 36);
+      const centerPocket = 1 - smoothstep((Math.hypot(dx, dy) - 130) / 70);
+      let h = 8.0 + hillsRaw * 0.35;
+      if (band > 0.15) {
+        const rampart = smoothstep((band - 0.15) / 0.55) * 38 * (1 - breach * 0.86) * (1 - centerPocket * 0.85);
+        h += rampart;
+      } else if (band < -0.20) {
+        const trench = smoothstep((-0.20 - band) / 0.50) * 5.2 * (1 - centerPocket);
+        h = Math.max(2.8, h - trench);
+        out.tint = 2;
+      }
+      if (breach > 0.4 || centerPocket > 0.4) { out.road = Math.max(breach, centerPocket) * 0.7; }
+      out.h = Math.max(2.8, h);
+    } else if (caseIdx === 2) {
+      // Case 2: Impact Caldera Crater Basin (Raised Jagged Rim + 3 Breach Gates + Glowing Core Mound)
+      const r = Math.hypot(dx, dy);
+      const th = Math.atan2(dy, dx);
+      const wob = 1 + 0.07 * Math.sin(th * 3 + 0.7) + 0.05 * Math.cos(th * 5 - 1.1);
+      const rw = r * wob;
+      const gateCos = Math.cos(th * 3 + (cx * 0.001));
+      const gateMask = smoothstep((gateCos - 0.72) / 0.22);
+      let h = 7.5 + hillsRaw * 0.45;
+      if (rw < 540) {
+        const rimT = Math.exp(-Math.pow((rw - 415) / 82, 2));
+        const basinT = 1 - smoothstep((rw - 285) / 85);
+        const coreT = 1 - smoothstep(rw / 96);
+        h = h * (1 - basinT) + 3.8 * basinT + rimT * 54 * (1 - gateMask * 0.84) + coreT * 21;
+        if (rw < 390) out.tint = 2;
+        if (coreT > 0.35) out.tint = 4;
+      }
+      out.h = Math.max(2.8, h);
+    } else if (caseIdx === 3) {
+      // Case 3: Terraced Mesa Citadel & S-Curve Canyon Pass
+      const passOffset = Math.sin(dy * 0.0044 + (cx * 0.001)) * 145;
+      const passDist = Math.abs(dx - passOffset);
+      const passMask = 1 - smoothstep((passDist - 68) / 52);
+      const rawMesa = valueNoise2D(x * 0.9, y * 0.9, 440, s + 83) * 0.65 + (1 - smoothstep((Math.hypot(dx, dy) - 220) / 480)) * 0.45;
+      let stepH = 8.0;
+      if (rawMesa > 0.36) stepH += smoothstep((rawMesa - 0.36) / 0.10) * 24;
+      if (rawMesa > 0.56) stepH += smoothstep((rawMesa - 0.56) / 0.10) * 26;
+      if (rawMesa > 0.75) stepH += smoothstep((rawMesa - 0.75) / 0.09) * 24;
+      out.h = Math.max(3.0, (stepH + hillsRaw * 0.25) * (1 - passMask) + 7.8 * passMask);
+      out.road = passMask;
+      if (passMask > 0.45) out.tint = 1;
+    } else if (caseIdx === 4) {
+      // Case 4: Industrial Foundry & Urban 3x3 Street Grid
+      const inTown = 1 - smoothstep((Math.max(Math.abs(dx), Math.abs(dy)) - 520) / 180);
+      const gxMod = Math.abs(((dx + 155) % 310 + 310) % 310 - 155);
+      const gyMod = Math.abs(((dy + 155) % 310 + 310) % 310 - 155);
+      const streetDist = Math.min(gxMod, gyMod);
+      const streetMask = (1 - smoothstep((streetDist - 46) / 22)) * inTown;
+      const padH = 14.6;
+      const streetH = 9.2;
+      const urbanH = padH * (1 - streetMask) + streetH * streetMask;
+      const outerH = Math.max(3.2, 8.2 + hillsRaw * 0.6);
+      out.h = outerH * (1 - inTown) + urbanH * inTown;
+      out.road = streetMask;
+      out.tint = streetMask > 0.45 ? 1 : (inTown > 0.45 ? 3 : 0);
+    } else if (caseIdx === 5) {
+      // Case 5: Ancient Monolith Ring & 4-Causeway Dimensional Sanctuary
+      const r = Math.hypot(dx, dy);
+      const daisMask = 1 - smoothstep((r - 305) / 75);
+      const causewayDist = Math.min(Math.abs(dx), Math.abs(dy));
+      const causewayMask = (1 - smoothstep((causewayDist - 54) / 34)) * (1 - smoothstep((r - 560) / 90));
+      const rampElev = 8.5 + (1 - smoothstep((r - 290) / 260)) * 19.0;
+      const baseH = Math.max(3.4, 7.2 + hillsRaw * 0.5);
+      let h = baseH * (1 - daisMask) + 27.5 * daisMask;
+      if (causewayMask > 0.01 && r >= 290) {
+        h = h * (1 - causewayMask) + Math.min(27.5, rampElev) * causewayMask;
+      }
+      out.h = h;
+      out.road = Math.max(causewayMask * 0.85, daisMask * 0.4);
+      const ringBand = Math.abs(r - 150) < 18 || Math.abs(r - 275) < 18;
+      out.tint = (daisMask > 0.5 && ringBand) ? 4 : (daisMask > 0.5 ? 3 : 0);
+    } else if (caseIdx === 6) {
+      // Case 6: Crescent Oasis Lagoon & Central Stone Causeway Land-Bridge
+      const rMain = Math.hypot(dx + 35, dy - 20);
+      const rCut = Math.hypot(dx - 135, dy + 85);
+      const lagoonRaw = (1 - smoothstep((rMain - 330) / 105)) * smoothstep((rCut - 145) / 110);
+      const causewayDist = Math.abs(dy * 0.94 - dx * 0.34);
+      const causewayMask = (1 - smoothstep((causewayDist - 56) / 36)) * (1 - smoothstep((rMain - 460) / 90));
+      const duneH = Math.max(3.5, 9.5 + hillsRaw * 0.75 + smoothstep((rMain - 350) / 160) * 14);
+      let h = duneH * (1 - lagoonRaw) + (-11.6) * lagoonRaw;
+      h = h * (1 - causewayMask) + 10.4 * causewayMask;
+      out.h = h;
+      out.allowWater = lagoonRaw > 0.25 && causewayMask < 0.4;
+      out.road = causewayMask;
+      out.tint = causewayMask > 0.45 ? 1 : 0;
+    } else {
+      // Case 7: Dragon-Spine Serrated Mountain Ridge & Twin Switchback Saddle Passes
+      const spineX = dx * 0.72 + dy * 0.69 + Math.sin((dx - dy) * 0.0042) * 92;
+      const along = -dx * 0.69 + dy * 0.72;
+      const spineDist = Math.abs(spineX);
+      const pass1 = 1 - smoothstep((Math.abs(along - 245) - 64) / 48);
+      const pass2 = 1 - smoothstep((Math.abs(along + 245) - 64) / 48);
+      const passMask = Math.max(pass1, pass2);
+      const serration = 0.82 + 0.18 * Math.abs(Math.sin(along * 0.016));
+      const ridgeH = (1 - smoothstep(spineDist / 335)) * 102 * serration * (1 - passMask * 0.88);
+      const baseH = Math.max(3.4, 8.2 + hillsRaw * 0.7);
+      out.h = baseH + ridgeH;
+      out.road = passMask * (1 - smoothstep(spineDist / 340)) * 0.8;
+      if (out.road > 0.45) out.tint = 1;
+    }
+  }
+
+  function gxHashAngle(cx, cy, s) {
+    return hash2(Math.round(cx * 0.01), Math.round(cy * 0.01), s + 577) * Math.PI;
+  }
+
+  function getRegionAt(x, y, seed = 1337) {
+    const s = seed || 1337;
+    const b = _computeRegionBlend(x, y, s, _blendScratch);
+    const meta = OPEN_WORLD_CASES[b.c1] || OPEN_WORLD_CASES[0];
+    return {
+      caseIdx: b.c1,
+      id: meta.id,
+      name: meta.name,
+      poi: meta.poi,
+      desc: meta.desc,
+      cx: b.cx1,
+      cy: b.cy1,
+      gx: b.gx1,
+      gy: b.gy1,
+      blendWeight: b.w1
+    };
+  }
+
+  function getRegionSitesNear(x, y, range = 2200, seed = 1337) {
+    const s = seed || 1337;
+    const sites = [];
+    const minGx = Math.floor((x - range) / REGION_CELL_SIZE) - 1;
+    const maxGx = Math.ceil((x + range) / REGION_CELL_SIZE) + 1;
+    const minGy = Math.floor((y - range) / REGION_CELL_SIZE) - 1;
+    const maxGy = Math.ceil((y + range) / REGION_CELL_SIZE) + 1;
+    const tmp = { cx: 0, cy: 0, caseIdx: 0 };
+    for (let gy = minGy; gy <= maxGy; gy++) {
+      for (let gx = minGx; gx <= maxGx; gx++) {
+        _getCellCaseAndCenter(gx, gy, s, tmp);
+        if (Math.abs(tmp.cx - x) <= range && Math.abs(tmp.cy - y) <= range) {
+          const meta = OPEN_WORLD_CASES[tmp.caseIdx] || OPEN_WORLD_CASES[0];
+          sites.push({
+            key: `${gx}_${gy}`,
+            gx, gy,
+            cx: tmp.cx, cy: tmp.cy,
+            caseIdx: tmp.caseIdx,
+            caseId: meta.id,
+            name: meta.name,
+            poi: meta.poi
+          });
+        }
+      }
+    }
+    return sites;
+  }
+
+  function getTerrainHeight(x, y, seed = 1337) {
+    const s = seed || 1337;
+    const hillsRaw = (valueNoise2D(x, y, 330, s + 137) - 0.38) * 20
+      + (valueNoise2D(x, y, 150, s + 173) - 0.5) * 5.8;
+    const b = _computeRegionBlend(x, y, s, _blendScratch);
+    _evalSingleCaseProfile(b.c1, x, y, b.cx1, b.cy1, s, hillsRaw, _caseOut1);
+    let h = _caseOut1.h;
+    let allowLagoon = _caseOut1.allowWater;
+    if (b.w2 > 0.001) {
+      _evalSingleCaseProfile(b.c2, x, y, b.cx2, b.cy2, s, hillsRaw, _caseOut2);
+      h = h * b.w1 + _caseOut2.h * b.w2;
+      allowLagoon = allowLagoon || (_caseOut2.allowWater && b.w2 > 0.35);
+    }
+    if (!allowLagoon) h = Math.max(2.6, h);
+
+    const rv = getNearestRiverInfo(x, y, s);
+
+    // Carve continuous winding riverbed & smooth unbroken banks across all stitched open-world regions
     if (rv.dist < RIVER_HALF_W + 118) {
       const bankT = smoothstep((rv.dist - RIVER_HALF_W) / 118);
       const bedDepth = rv.dist < RIVER_HALF_W
@@ -157,7 +394,7 @@
       h = h * bankT + bedDepth * (1 - bankT);
     }
 
-    // 6. Grade bridge abutments & approaches smoothly so bridges never clip into cliffs or float
+    // Grade bridge abutments & approaches smoothly so bridges never clip into cliffs or float
     const absBX = Math.abs(rv.bridgeLocalX);
     const absBZ = Math.abs(rv.bridgeLocalZ);
     if (absBX < BRIDGE_HALF_W + 58 && absBZ > RIVER_HALF_W + 12 && absBZ < BRIDGE_SPAN_HALF + 96) {
@@ -229,60 +466,58 @@
       }
       return { h, slope: 0, zone: 'puddle', label: '💧 작은 물웅덩이 (이속 -30% · 화력 -10%)', onBridge: false, inRiver: true, inPuddle: true, inWater: true, spdMult: 0.70, dmgMult: 0.90 };
     }
+    const b = _computeRegionBlend(x, y, s, _blendScratch);
+    _evalSingleCaseProfile(b.c1, x, y, b.cx1, b.cy1, s, 0, _caseOut1);
+    if (_caseOut1.road >= 0.48 && h > WATER_SURFACE_Y + 2) {
+      return { h, slope, zone: 'road', label: '🛣 전술 포장도로 (이속 +12%)', onBridge: false, inRiver: false, onRoad: true, spdMult: 1.12, dmgMult: 1.0 };
+    }
     if (h >= 68) {
       const mSpd = +(0.54 * slopePenalty).toFixed(3);
-      return { h, slope, zone: 'mountain', label: `🏔 산맥 험지 (이속 -${Math.round((1 - mSpd) * 100)}% · 화력 +20%)`, onBridge: false, inRiver: false, spdMult: mSpd, dmgMult: 1.20 };
+      return { h, slope, zone: 'mountain', label: `🏔 산맥 고지 (이속 -${Math.round((1 - mSpd) * 100)}% · 화력 +20%)`, onBridge: false, inRiver: false, spdMult: mSpd, dmgMult: 1.20 };
     }
     if (h >= 34) {
-      const gSpd = +(0.73 * slopePenalty).toFixed(3);
-      return { h, slope, zone: 'mesa', label: `⛰ 산악 경사지 (이속 -${Math.round((1 - gSpd) * 100)}% · 화력 +12%)`, onBridge: false, inRiver: false, spdMult: gSpd, dmgMult: 1.12 };
+      const gSpd = +(0.76 * slopePenalty).toFixed(3);
+      return { h, slope, zone: 'mesa', label: `⛰ 고원 성루 (이속 -${Math.round((1 - gSpd) * 100)}% · 화력 +12%)`, onBridge: false, inRiver: false, spdMult: gSpd, dmgMult: 1.12 };
     }
-    if (h <= -14) {
-      return { h, slope, zone: 'canyon', label: '🏜 협곡 저지대', onBridge: false, inRiver: false, spdMult: 0.93, dmgMult: 0.96 };
+    if (_caseOut1.tint === 2) {
+      return { h, slope, zone: 'caldera', label: '☄ 분화구·참호 분지 (화력 +6%)', onBridge: false, inRiver: false, spdMult: 0.98, dmgMult: 1.06 };
     }
-    return { h, slope, zone: 'plain', label: '🌿 평원', onBridge: false, inRiver: false, spdMult: 1.0, dmgMult: 1.0 };
+    if (_caseOut1.tint === 4) {
+      return { h, slope, zone: 'sanctuary', label: '⛩ 고대 공명 제단 (화력 +10%)', onBridge: false, inRiver: false, spdMult: 1.04, dmgMult: 1.10 };
+    }
+    return { h, slope, zone: 'plain', label: '🌿 개활 전술지', onBridge: false, inRiver: false, spdMult: 1.0, dmgMult: 1.0 };
   }
 
-  // Infinite Open-World Macro-Cell POIs (Supply Outposts, Magnet Relays, Mountain Peaks, Bridges)
-  const POI_CELL_SIZE = 1550;
+  // Infinite Open-World Macro-Cell POIs Anchored to Stitched Region Cases!
+  const POI_CELL_SIZE = REGION_CELL_SIZE;
 
-  function getSectorLabel(x, y) {
+  function getSectorLabel(x, y, seed = 1337) {
     const sx = Math.round(x / 1000);
     const sy = Math.round(y / 1000);
-    if (sx === 0 && sy === 0) return '중앙 기점';
-    const ew = sx >= 0 ? `E${sx}` : `W${Math.abs(sx)}`;
-    const ns = sy <= 0 ? `N${Math.abs(sy)}` : `S${sy}`;
-    return `${ew}·${ns}`;
+    const reg = getRegionAt(x, y, seed);
+    const coord = (sx === 0 && sy === 0) ? '기점' : `${sx >= 0 ? `E${sx}` : `W${Math.abs(sx)}`}·${sy <= 0 ? `N${Math.abs(sy)}` : `S${sy}`}`;
+    return `${coord} · ${reg.name}`;
   }
 
-  function getOpenWorldPoisInRange(cx, cy, range = 2200, seed = 1337) {
+  function getOpenWorldPoisInRange(cx, cy, range = 2400, seed = 1337) {
     const s = seed || 1337;
     const pois = [];
-    const minGx = Math.floor((cx - range) / POI_CELL_SIZE);
-    const maxGx = Math.floor((cx + range) / POI_CELL_SIZE);
-    const minGy = Math.floor((cy - range) / POI_CELL_SIZE);
-    const maxGy = Math.floor((cy + range) / POI_CELL_SIZE);
-
-    for (let gy = minGy; gy <= maxGy; gy++) {
-      for (let gx = minGx; gx <= maxGx; gx++) {
-        if (gx === 0 && gy === 0) continue;
-        const r1 = hash2(gx, gy, s + 401);
-        const r2 = hash2(gx, gy, s + 509);
-        const r3 = hash2(gx, gy, s + 617);
-        const wx = gx * POI_CELL_SIZE + 180 + r1 * (POI_CELL_SIZE - 360);
-        const wy = gy * POI_CELL_SIZE + 180 + r2 * (POI_CELL_SIZE - 360);
-        if (Math.abs(wx - cx) > range || Math.abs(wy - cy) > range) continue;
-        const rv = getNearestRiverInfo(wx, wy, s);
-        if (rv.dist < RIVER_HALF_W + 115) continue;
-        const h = getTerrainHeight(wx, wy, s);
-        if (h >= 58) {
-          pois.push({ id: `peak_${gx}_${gy}`, type: 'peak', x: wx, y: wy, label: '산맥 고지' });
-        } else if (r3 < 0.24) {
-          pois.push({ id: `supply_${gx}_${gy}`, type: 'supply', x: wx, y: wy, label: '보급 기지' });
-        } else if (r3 < 0.40) {
-          pois.push({ id: `radar_${gx}_${gy}`, type: 'radar', x: wx, y: wy, label: '자력 회수 기지' });
-        }
+    const sites = getRegionSitesNear(cx, cy, range, s);
+    for (let i = 0; i < sites.length; i++) {
+      const st = sites[i];
+      if (st.gx === 0 && st.gy === 0) continue;
+      // Place signature POI right at the region focal plaza (or offset onto causeway/pass if river overlaps)
+      let px = st.cx;
+      let py = st.cy;
+      if (st.caseIdx === 6) { px = st.cx + 15; py = st.cy + 5; }
+      else if (st.caseIdx === 7) { px = st.cx - 170; py = st.cy + 175; }
+      const rv = getNearestRiverInfo(px, py, s);
+      if (rv.dist < RIVER_HALF_W + 95) {
+        py += (py >= rv.riverY ? 1 : -1) * (RIVER_HALF_W + 125);
       }
+      const pType = st.poi || 'supply';
+      const labelMap = { supply: '야전 보급 기지', radar: '자력 회수 기지', armory: '화력 증폭 무기고', shrine: '차원 수호 성역' };
+      pois.push({ id: `${pType}_${st.gx}_${st.gy}`, type: pType, x: px, y: py, label: labelMap[pType] || '전술 거점', regionName: st.name });
     }
 
     const minBand = Math.floor((cy - range - 420) / RIVER_BAND_SPACING);
@@ -307,9 +542,13 @@
     BRIDGE_HALF_W,
     RIVER_HALF_W,
     POI_CELL_SIZE,
+    REGION_CELL_SIZE,
+    OPEN_WORLD_CASES,
     getRiverY,
     getRiverSlope,
     getNearestRiverInfo,
+    getRegionAt,
+    getRegionSitesNear,
     getTerrainHeight,
     getEntityHeight,
     getTerrainNormal,
@@ -513,6 +752,40 @@
     else if (hh < 64) c = ramp[3];
     else c = ramp[4];
     let r = c[0], g = c[1], b = c[2];
+
+    // Regional Open-World Case Surface Tints (Paved Tactical Highways, Charred Calderas, Industrial Slabs, Runic Sanctuaries)
+    if (h > WATER_SURFACE_Y + 1.5) {
+      const reg = _computeRegionBlend(wx, wz, seed || 1337, _blendScratch);
+      _evalSingleCaseProfile(reg.c1, wx, wz, reg.cx1, reg.cy1, seed || 1337, 0, _caseOut1);
+      const roadW = _caseOut1.road * reg.w1;
+      if (roadW > 0.15) {
+        const m = Math.min(0.84, roadW * 0.85);
+        const asphR = alienStage ? 0.16 : 0.21;
+        const asphG = alienStage ? 0.19 : 0.24;
+        const asphB = alienStage ? 0.28 : 0.28;
+        r = r * (1 - m) + asphR * m;
+        g = g * (1 - m) + asphG * m;
+        b = b * (1 - m) + asphB * m;
+        if (roadW > 0.42 && roadW < 0.56) {
+          r = Math.min(1, r + 0.16); g = Math.min(1, g + 0.14); b = Math.min(1, b + 0.05);
+        }
+      } else if (_caseOut1.tint === 2) {
+        const m = 0.48 * reg.w1;
+        r = r * (1 - m) + 0.13 * m;
+        g = g * (1 - m) + 0.10 * m;
+        b = b * (1 - m) + 0.11 * m;
+      } else if (_caseOut1.tint === 3) {
+        const m = 0.44 * reg.w1;
+        r = r * (1 - m) + 0.34 * m;
+        g = g * (1 - m) + 0.37 * m;
+        b = b * (1 - m) + 0.41 * m;
+      } else if (_caseOut1.tint === 4) {
+        const m = 0.55 * reg.w1;
+        r = Math.min(1, r * (1 - m) + (alienStage ? 0.58 : 0.72) * m);
+        g = Math.min(1, g * (1 - m) + (alienStage ? 0.32 : 0.58) * m);
+        b = Math.min(1, b * (1 - m) + (alienStage ? 0.85 : 0.24) * m);
+      }
+    }
 
     // Exposed rocky cliff strata on steep slopes
     if (slope > 0.11) {
@@ -5542,8 +5815,8 @@
         }
         const isFlame = eb.kind === 'flame';
         const ageGrow = isFlame ? (1.0 + Math.max(0, 1 - (eb.life || 0.8) / 1.15) * 0.72) : 1.0;
-        const baseScale = isFlame ? (13.0 * ageGrow) : ((eb.r && eb.r >= 8) ? 14.0 : 12.0);
-        const pulse = 1 + Math.sin(time * 22 + eb._gid) * (isFlame ? 0.16 : 0.10);
+        const baseScale = isFlame ? (13.5 * ageGrow) : (eb.fromBoss ? 19.5 : ((eb.r && eb.r >= 8) ? 14.5 : 12.0));
+        const pulse = 1 + Math.sin(time * 22 + eb._gid) * (isFlame ? 0.16 : 0.12);
         obj.scale.setScalar(baseScale * pulse);
         const bh = getEntityHeight(eb.x, eb.y, seed);
         const ang = Math.atan2(eb.vy, eb.vx);
@@ -5639,19 +5912,21 @@
       if (G.pois) {
         for (let i = 0; i < G.pois.length; i++) {
           const p = G.pois[i];
-          if (p.type !== 'supply' && p.type !== 'radar') continue;
+          if (p.type !== 'supply' && p.type !== 'radar' && p.type !== 'armory' && p.type !== 'shrine') continue;
           const px2 = (p.x - cX) - halfW, pz2 = (p.y - cY) - halfH;
-          if (!this._inView(px2, pz2, 160)) continue;
+          if (!this._inView(px2, pz2, 175)) continue;
           seenPois.add(p.id);
           let obj = this.poiMap.get(p.id);
           if (!obj) {
             obj = this._acquirePooled(`poi_${p.type}`, () => createPoi3D(p.type));
-            obj.scale.setScalar(11.5);
+            obj.scale.setScalar(12.2);
             this.scene.add(obj);
             this.poiMap.set(p.id, obj);
           }
           obj.position.set(px2, getEntityHeight(p.x, p.y, seed), pz2);
           const visited = G.visitedPois && G.visitedPois.has(p.id);
+          obj.scale.setScalar(visited ? 9.5 : 12.6);
+          animateModel(obj, dt * (visited ? 0.25 : 1.0), time, undefined, undefined, {});
           if (obj.userData && obj.userData.glowMat) {
             obj.userData.glowMat.opacity = visited ? 0.18 : (0.55 + Math.sin(time * 4.2 + i) * 0.22);
           }
