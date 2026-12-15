@@ -91,6 +91,20 @@
     osc.stop(now + dur + 0.02);
   }
 
+  let _snareBuf = null;
+  let _hatBuf = null;
+  function getDrumBuffer(kind) {
+    if (kind === 'snare' && _snareBuf) return _snareBuf;
+    if (kind === 'hat' && _hatBuf) return _hatBuf;
+    const dur = kind === 'snare' ? 0.11 : 0.04;
+    const bufSize = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 1.8);
+    if (kind === 'snare') _snareBuf = buf; else _hatBuf = buf;
+    return buf;
+  }
+
   function playDrumHit(kind, vol = 0.25) {
     if (!ctx || !bgmEnabled) return;
     const now = ctx.currentTime;
@@ -108,12 +122,8 @@
       osc.stop(now + 0.15);
     } else if (kind === 'snare' || kind === 'hat') {
       const dur = kind === 'snare' ? 0.11 : 0.04;
-      const bufSize = Math.floor(ctx.sampleRate * dur);
-      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 1.8);
       const src = ctx.createBufferSource();
-      src.buffer = buf;
+      src.buffer = getDrumBuffer(kind);
       const flt = ctx.createBiquadFilter();
       flt.type = kind === 'snare' ? 'bandpass' : 'highpass';
       flt.frequency.value = kind === 'snare' ? 1400 : 5200;

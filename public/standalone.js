@@ -1981,8 +1981,8 @@
     const seed = g.terrain.seed;
     const objs = [];
     const hazards = [];
-    for (let dy = -2; dy <= 2; dy++) {
-      for (let dx = -2; dx <= 2; dx++) {
+    for (let dy = -3; dy <= 2; dy++) {
+      for (let dx = -3; dx <= 3; dx++) {
         const gx = cx + dx;
         const gy = cy + dy;
         const hBase = Math.imul(gx, 73856093) ^ Math.imul(gy, 19349663) ^ Math.imul(seed, 83492791);
@@ -7063,9 +7063,9 @@
 
     G.tTread -= dt;
     if (G.tTread <= 0 && mLen > 0.1) {
-      G.tTread = 0.09;
-      G.treads.push({ x: G.x, y: G.y, ang: G.ang, skin: G.ch ? G.ch.id : 'vanguard', life: 1.4 });
-      if (G.treads.length > 60) G.treads.shift();
+      G.tTread = 0.085;
+      G.treads.push({ x: G.x, y: G.y, ang: G.ang, skin: G.ch ? G.ch.id : 'vanguard', life: 2.8, maxLife: 2.8 });
+      if (G.treads.length > 92) G.treads.shift();
     }
     for (let i = G.treads.length - 1; i >= 0; i--) {
       G.treads[i].life -= dt;
@@ -8161,13 +8161,13 @@
 
     // 2D fallback world VFX (rendered 100% in 3D PBR by models3d_hq.js when WebGL is active)
     if (!glRenderer) {
-      // Track treads & hover wakes (13 Skin-specific styles)
+      // Track treads & hover wakes (13 Giant Skin-specific styles)
       const TREAD_2D_COLS = {
-        vanguard: 'rgba(54,83,20,0.36)', rhino_bastion: 'rgba(217,119,6,0.42)', shark: 'rgba(56,189,248,0.45)',
-        wolfhound: 'rgba(34,211,238,0.45)', scorpion_king: 'rgba(132,204,22,0.46)', goliath_carrier: 'rgba(250,204,21,0.40)',
-        salamander: 'rgba(249,115,22,0.48)', stealth_phantom: 'rgba(192,132,252,0.45)', aegis_paladin: 'rgba(251,191,36,0.44)',
-        nemesis_prime: 'rgba(244,63,94,0.48)', astral_dragon: 'rgba(34,211,238,0.50)', chronos_titan: 'rgba(103,232,249,0.48)',
-        omega_seraphim: 'rgba(254,240,138,0.50)'
+        vanguard: 'rgba(132,204,22,0.55)', rhino_bastion: 'rgba(245,158,11,0.65)', shark: 'rgba(34,211,238,0.68)',
+        wolfhound: 'rgba(56,189,248,0.72)', scorpion_king: 'rgba(163,230,53,0.68)', goliath_carrier: 'rgba(250,204,21,0.66)',
+        salamander: 'rgba(249,115,22,0.72)', stealth_phantom: 'rgba(192,132,252,0.68)', aegis_paladin: 'rgba(251,191,36,0.70)',
+        nemesis_prime: 'rgba(244,63,94,0.74)', astral_dragon: 'rgba(45,212,191,0.74)', chronos_titan: 'rgba(103,232,249,0.72)',
+        omega_seraphim: 'rgba(254,240,138,0.76)'
       };
       for (const tr of G.treads) {
         ctx.save();
@@ -8175,24 +8175,25 @@
         ctx.rotate(tr.ang);
         const sk = tr.skin || 'vanguard';
         const col = TREAD_2D_COLS[sk] || TREAD_2D_COLS.vanguard;
+        ctx.globalAlpha = Math.max(0, Math.min(1, tr.life / (tr.maxLife || 2.8)));
         ctx.strokeStyle = col;
         ctx.fillStyle = col;
         if (sk === 'shark' || sk === 'wolfhound' || sk === 'nemesis_prime') {
-          ctx.lineWidth = 2.2;
+          ctx.lineWidth = 4.2;
           ctx.beginPath();
-          ctx.moveTo(-12, -14); ctx.lineTo(-6, -11); ctx.lineTo(-12, -8);
-          ctx.moveTo(-12, 8); ctx.lineTo(-6, 11); ctx.lineTo(-12, 14);
+          ctx.moveTo(-20, -24); ctx.lineTo(-7, -18); ctx.lineTo(-20, -12);
+          ctx.moveTo(-20, 12); ctx.lineTo(-7, 18); ctx.lineTo(-20, 24);
           ctx.stroke();
         } else if (sk === 'stealth_phantom' || sk === 'astral_dragon' || sk === 'chronos_titan' || sk === 'omega_seraphim') {
-          ctx.lineWidth = 1.8;
+          ctx.lineWidth = 3.2;
           ctx.beginPath();
-          ctx.arc(-9, -11, 3.5, 0, Math.PI * 2);
-          ctx.arc(-9, 11, 3.5, 0, Math.PI * 2);
+          ctx.arc(-14, -19, 7.2, 0, Math.PI * 2);
+          ctx.arc(-14, 19, 7.2, 0, Math.PI * 2);
           ctx.stroke();
         } else {
-          const w = sk === 'rhino_bastion' || sk === 'goliath_carrier' ? 8 : 6;
-          ctx.fillRect(-10, -13, w, 4.5);
-          ctx.fillRect(-10, 9, w, 4.5);
+          const w = sk === 'rhino_bastion' || sk === 'goliath_carrier' ? 16 : 13;
+          ctx.fillRect(-16, -24, w, 10);
+          ctx.fillRect(-16, 14, w, 10);
         }
         ctx.restore();
       }
@@ -8329,18 +8330,26 @@
       }
     }
 
+    // Exit 2D camera-offset space so 3D Perspective Projection maps directly to screen pixels!
+    ctx.restore();
+    const tSeed = (G.terrain && G.terrain.seed) ? G.terrain.seed : 1337;
+    const hasProj = !!(glRenderer && glRenderer.projectWorld);
+    const projX = (wx, wy, yLift = 0) => hasProj ? glRenderer.projectWorld(wx, wy, yLift, tSeed).x : (wx - camX);
+    const projY = (wx, wy, yLift = 0) => hasProj ? glRenderer.projectWorld(wx, wy, yLift, tSeed).y : (wy - camY - yLift * 0.6);
+
     // Open-world POI floating labels (3D beacon structure rendered by WebGL; 2D ring only on fallback)
     if (G.pois && G.pois.length) {
       for (const p of G.pois) {
         if (p.type !== 'supply' && p.type !== 'radar') continue;
-        if (Math.abs(p.x - G.x) > W * 0.65 || Math.abs(p.y - G.y) > H * 0.65) continue;
+        if (Math.abs(p.x - G.x) > W * 0.95 || (p.y - G.y) < -H * 1.45 || (p.y - G.y) > H * 0.75) continue;
         const visited = G.visitedPois && G.visitedPois.has(p.id);
         const isSupply = p.type === 'supply';
+        const sx = projX(p.x, p.y, 44), sy = projY(p.x, p.y, 44);
         ctx.save();
         if (!glRenderer) {
           const pulse = visited ? 0 : Math.sin(G.elapsed * 4.2) * 3;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 26 + pulse, 0, Math.PI * 2);
+          ctx.arc(p.x - camX, p.y - camY, 26 + pulse, 0, Math.PI * 2);
           ctx.fillStyle = visited ? 'rgba(100,116,139,0.12)' : (isSupply ? 'rgba(34,197,94,0.16)' : 'rgba(56,189,248,0.16)');
           ctx.fill();
           ctx.lineWidth = visited ? 1.2 : 2.2;
@@ -8350,25 +8359,28 @@
         ctx.fillStyle = visited ? '#94a3b8' : (isSupply ? '#86efac' : '#7dd3fc');
         ctx.font = 'bold 11px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(visited ? (isSupply ? '보급 완료' : '회수 완료') : (isSupply ? '+ 야전 보급 기지' : '◎ 자력 회수 기지'), p.x, p.y - 32);
+        ctx.fillText(visited ? (isSupply ? '보급 완료' : '회수 완료') : (isSupply ? '+ 야전 보급 기지' : '◎ 자력 회수 기지'), sx, sy);
         ctx.restore();
       }
     }
 
     // Boss chest labels
     for (const ch of G.chests) {
+      const sx = projX(ch.x, ch.y, 38), sy = projY(ch.x, ch.y, 38);
       ctx.fillStyle = '#fde047';
       ctx.font = 'bold 12px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(ch.label, ch.x, ch.y - 28);
+      ctx.fillText(ch.label, sx, sy);
     }
 
-    // Enemy HP bars (compact & crisp)
+    // Enemy HP bars (3D perspective-locked above each enemy/boss)
     for (const e of G.enemies) {
-      if (Math.abs(e.x - G.x) > W * 0.6 || Math.abs(e.y - G.y) > H * 0.6) continue;
+      if (Math.abs(e.x - G.x) > W * 0.92 || (e.y - G.y) < -H * 1.40 || (e.y - G.y) > H * 0.72) continue;
       if (e.hp < e.maxHp || e.boss || e.elite) {
         const bw = e.boss ? 68 : (e.elite ? 38 : 26);
-        const bx = e.x - bw / 2, by = e.y - e.r - 16;
+        const lift = (e.r || 16) * 1.35 + 16;
+        const sx = projX(e.x, e.y, lift), sy = projY(e.x, e.y, lift);
+        const bx = sx - bw / 2, by = sy;
         ctx.fillStyle = 'rgba(15,23,42,0.78)';
         ctx.fillRect(bx, by, bw, 5);
         ctx.fillStyle = e.boss ? '#f43f5e' : (e.elite ? '#fb923c' : '#ef4444');
@@ -8376,7 +8388,9 @@
       }
     }
 
-    // Player HP bar + On-tank mini XP gauge (and near-level-up readiness arc)
+    // Player HP bar + On-tank mini XP gauge (locked to 3D tank screen projection)
+    const pScreenX = projX(G.x, G.y, 0);
+    const pScreenY = projY(G.x, G.y, 0);
     const xpRatio = Math.max(0, Math.min(1, G.xp / Math.max(1, G.xpNeed)));
     if (xpRatio >= 0.82) {
       const pulse = 0.55 + Math.sin(G.elapsed * 9) * 0.35;
@@ -8384,48 +8398,50 @@
       ctx.strokeStyle = `rgba(250,204,21,${pulse})`;
       ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.arc(G.x, G.y, 28, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * xpRatio);
+      ctx.arc(pScreenX, pScreenY, 30, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * xpRatio);
       ctx.stroke();
       ctx.restore();
     }
     ctx.fillStyle = 'rgba(15,23,42,0.84)';
-    ctx.fillRect(G.x - 24, G.y + 26, 48, 6);
+    ctx.fillRect(pScreenX - 24, pScreenY + 28, 48, 6);
     ctx.fillStyle = G.hp / G.maxHp > 0.35 ? '#22c55e' : '#ef4444';
-    ctx.fillRect(G.x - 24, G.y + 26, 48 * Math.max(0, G.hp / G.maxHp), 6);
-    // Mini XP gauge right under HP bar
+    ctx.fillRect(pScreenX - 24, pScreenY + 28, 48 * Math.max(0, G.hp / G.maxHp), 6);
     ctx.fillStyle = 'rgba(15,23,42,0.84)';
-    ctx.fillRect(G.x - 24, G.y + 33, 48, 4);
+    ctx.fillRect(pScreenX - 24, pScreenY + 35, 48, 4);
     ctx.fillStyle = xpRatio >= 0.8 ? '#facc15' : '#38bdf8';
-    ctx.fillRect(G.x - 24, G.y + 33, 48 * xpRatio, 4);
+    ctx.fillRect(pScreenX - 24, pScreenY + 35, 48 * xpRatio, 4);
 
-    // Floating damage text
+    // Floating damage text (3D perspective-projected)
     ctx.font = 'bold 12px sans-serif';
     ctx.textAlign = 'center';
     for (const f of G.fx) {
       if (f.t !== 'txt') continue;
+      const rise = (1 - Math.max(0, f.life / (f.max || 0.5))) * 18;
+      const sx = projX(f.x, f.y, 26 + rise), sy = projY(f.x, f.y, 26 + rise);
       ctx.globalAlpha = Math.max(0, f.life / f.max);
       ctx.fillStyle = f.col;
-      ctx.fillText(f.txt, f.x, f.y);
+      ctx.fillText(f.txt, sx, sy);
     }
     ctx.globalAlpha = 1;
-    ctx.restore();
 
-    // Parabolic Napalm Landing Reticles & Hazard Labels in World Space
+    // Parabolic Napalm Landing Reticles (Foreshortened 3D ground ellipses in perspective!)
     if (G.lobProjectiles && G.lobProjectiles.length) {
       ctx.save();
-      ctx.translate(-camX, -camY);
       const lobAlpha = Math.max(0.20, 0.62 / (1 + Math.max(0, G.lobProjectiles.length - 1) * 0.25));
       for (const lp of G.lobProjectiles) {
         const p = Math.min(1, lp.t / Math.max(0.1, lp.dur));
+        const sx = projX(lp.tx, lp.ty, 2), sy = projY(lp.tx, lp.ty, 2);
+        const rx = lp.r * (0.35 + p * 0.65);
+        const ry = hasProj ? rx * 0.68 : rx;
         ctx.strokeStyle = lp.evo ? `rgba(56,189,248,${lobAlpha})` : `rgba(251,146,60,${lobAlpha})`;
         ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.arc(lp.tx, lp.ty, lp.r * (0.35 + p * 0.65), 0, Math.PI * 2);
+        ctx.ellipse(sx, sy, rx, ry, 0, 0, Math.PI * 2);
         ctx.stroke();
         if (!glRenderer) {
           ctx.fillStyle = lp.evo ? '#38bdf8' : '#f97316';
           ctx.beginPath();
-          ctx.arc(lp.x, lp.y - (lp.arcZ || 0) * 0.55, 7, 0, Math.PI * 2);
+          ctx.arc(lp.x - camX, lp.y - camY - (lp.arcZ || 0) * 0.55, 7, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -8765,7 +8781,7 @@
     const needRedraw = !radarCacheState.valid ||
       radarCacheState.wide !== !!g.radarWide ||
       radarCacheState.seed !== seed ||
-      Math.hypot(g.x - radarCacheState.x, g.y - radarCacheState.y) >= 36;
+      Math.hypot(g.x - radarCacheState.x, g.y - radarCacheState.y) >= 136;
 
     if (!radarCacheCanvas && typeof document !== 'undefined' && document.createElement) {
       radarCacheCanvas = document.createElement('canvas');
