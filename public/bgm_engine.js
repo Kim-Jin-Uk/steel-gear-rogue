@@ -319,3 +319,17 @@
     STAGE_THEMES
   };
 })();
+
+;(function wrapSgrBgmSafely() {
+  if (!window.SGR_BGM || window.SGR_BGM.__SGR_BGM_SAFE_WRAPPED__) return;
+  const api = window.SGR_BGM;
+  Object.keys(api).forEach((k) => {
+    if (typeof api[k] === 'function') {
+      const orig = api[k];
+      api[k] = function () {
+        try { return orig.apply(api, arguments); } catch (_) { return null; }
+      };
+    }
+  });
+  api.__SGR_BGM_SAFE_WRAPPED__ = true;
+})();

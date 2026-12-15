@@ -252,7 +252,7 @@
   // 2. Global Zero-Recompile Material Cache (Desktop Full PBR / Mobile Fast Lambert)
   // ---------------------------------------------------------------------------
   const IS_MOBILE_3D = Boolean(
-    (typeof window !== 'undefined' && window.__SGR_IS_MOBILE) ||
+    (typeof window !== 'undefined' && (window.__SGR_IS_MOBILE || window.__SGR_NATIVE_IOS)) ||
     /Android|iPhone|iPad|iPod|Mobile/i.test((typeof navigator !== 'undefined' && navigator.userAgent) || '') ||
     (typeof window !== 'undefined' && ('ontouchstart' in window) && Math.min(window.innerWidth, window.innerHeight) < 1024) ||
     (typeof location !== 'undefined' && /[?&]mobile=1/.test(location.search || ''))
@@ -365,6 +365,7 @@
       secGlow:   getPbrMat(th.eg, { metal: 0.15, rough: 0.12, coat: 0.50, bump: 'none', emHex: th.eg, emInt: 2.8 }),
       gunmetal:  COMMON_MATS.gunmetal(),
       chrome:    COMMON_MATS.chrome(),
+      dark:      COMMON_MATS.darkSteel(),
       darkSteel: COMMON_MATS.darkSteel(),
       rubber:    COMMON_MATS.rubber(),
       ivory:     COMMON_MATS.ivoryFang()
@@ -1035,18 +1036,21 @@
     const tex = new THREE.CanvasTexture(c);
     if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
     tex.needsUpdate = true;
-    const mat = new MatClass({
+    const matParams = {
       map: tex,
       transparent: true,
       alphaTest: 0.04,
-      roughness: 0.32,
-      metalness: 0.18,
       side: THREE.DoubleSide,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -3,
       polygonOffsetUnits: -3
-    });
+    };
+    if (!IS_MOBILE_3D) {
+      matParams.roughness = 0.32;
+      matParams.metalness = 0.18;
+    }
+    const mat = new MatClass(matParams);
     _GRAFFITI_MAT_CACHE.set(key, mat);
     return mat;
   }
@@ -1147,7 +1151,7 @@
       addPart(root, sphereGeo(0.095, 12, 10), P.glow, sx * 1.38, 0.84, hullL * 0.50);
       addPart(root, chamferBox(0.28, 0.03, 0.12, 0.008), P.crown, sx * 1.38, 0.96, hullL * 0.45);
       // Rear Perforated Exhaust Muffler + Red Tactical Tail-Light
-      addPart(root, cylGeo(0.11, 0.11, 0.62, 14), P.dark, sx * 1.32, 0.96, -hullL * 0.43, 0, 0, Math.PI / 2);
+      addPart(root, cylGeo(0.11, 0.11, 0.62, 14), P.darkSteel, sx * 1.32, 0.96, -hullL * 0.43, 0, 0, Math.PI / 2);
       addPart(root, chamferBox(0.16, 0.07, 0.06, 0.01), tailRedMat, sx * 1.44, 0.78, -hullL * 0.48);
     }
 
@@ -1362,7 +1366,7 @@
       addPart(noseCore, torusGeo(0.34, 0.032, 8, 20), P.crown, 0, 0, 0, Math.PI / 2.6);
       rotors.push(noseCore);
       // 3. Menacing Predator V-Visor Brow on Turret + Tilted Crimson Eclipse Halo Ring
-      addPart(turret, slopedArmorGeo(1.46, 0.26, 1.68, 0.78, 0.30, 0.03), P.dark, 0, 0.48, 0.16);
+      addPart(turret, slopedArmorGeo(1.46, 0.26, 1.68, 0.78, 0.30, 0.03), P.darkSteel, 0, 0.48, 0.16);
       for (const sx of [-1, 1]) {
         addPart(turret, chamferBox(0.56, 0.065, 0.10, 0.01), P.glow, sx * 0.34, 0.52, 0.96, 0, sx * -0.28, sx * -0.12);
       }
@@ -1480,7 +1484,7 @@
     if (chassisId === 'nemesis_prime') {
       // Nemesis Prime Bespoke Twin Electromagnetic Reaper Railgun Shrouds
       for (const sx of [-0.22, 0.22]) {
-        addPart(weaponSocket, chamferBox(0.16, 0.24, 2.58, 0.022), P.dark, sx, 0.02, 1.38);
+        addPart(weaponSocket, chamferBox(0.16, 0.24, 2.58, 0.022), P.darkSteel, sx, 0.02, 1.38);
         addPart(weaponSocket, chamferBox(0.06, 0.09, 2.38, 0.01), P.glow, sx, 0.02, 1.42);
         addPart(weaponSocket, chamferBox(0.18, 0.05, 1.95, 0.008), P.crown, sx, 0.15, 1.24);
       }

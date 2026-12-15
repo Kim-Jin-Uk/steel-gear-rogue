@@ -11,23 +11,43 @@
   const appRoot = document.getElementById('sgrAppRoot') || document.body;
   const overlayEl = document.getElementById('overlay');
 
-  const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
-    (('ontouchstart' in window || navigator.maxTouchPoints > 0) && Math.min(window.innerWidth, window.innerHeight) < 1024) ||
+  const isNativeIos = Boolean(window.__SGR_NATIVE_IOS);
+  const isMobileDevice = Boolean(window.__SGR_IS_MOBILE) || isNativeIos ||
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
+    (('ontouchstart' in window || navigator.maxTouchPoints > 0) && Math.min(window.innerWidth || 9999, window.innerHeight || 9999) < 1024) ||
     /[?&]mobile=1/.test(location.search || '');
   window.__SGR_IS_MOBILE = isMobileDevice;
   if (isMobileDevice) {
     document.body.classList.add('is-mobile-ui');
   }
 
-  // Forced Landscape Layout & Coordinate Remapper (Works even on iOS Safari with Portrait Orientation Lock ON)
+  // Forced Landscape Layout & Coordinate Remapper (Native iOS WKWebView handles OS landscape directly without double 90deg CSS rotation)
   let rotatedPortrait = false;
-  let landW = window.innerWidth;
-  let landH = window.innerHeight;
+  let landW = Math.max(320, window.innerWidth || 852);
+  let landH = Math.max(240, window.innerHeight || 393);
+
+  function readSafeViewport() {
+    let vw = Number(window.innerWidth) || 0;
+    let vh = Number(window.innerHeight) || 0;
+    if (vw < 80 || vh < 80) {
+      const sw = Number(window.screen && window.screen.width) || 852;
+      const sh = Number(window.screen && window.screen.height) || 393;
+      vw = Math.max(sw, sh);
+      vh = Math.min(sw, sh);
+    }
+    return { vw, vh };
+  }
 
   function syncLandscapeLayout() {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    if (isMobileDevice && vh > vw) {
+    const { vw, vh } = readSafeViewport();
+    if (window.__SGR_NATIVE_IOS) {
+      rotatedPortrait = false;
+      landW = Math.max(vw, vh);
+      landH = Math.min(vw, vh);
+      appRoot.style.width = '100%';
+      appRoot.style.height = '100%';
+      appRoot.style.transform = 'none';
+    } else if (isMobileDevice && vh > vw) {
       rotatedPortrait = true;
       landW = vh;
       landH = vw;
@@ -47,18 +67,23 @@
       window.__SGR_ON_VIEWPORT_RESIZE(landW, landH);
     }
   }
+  window.__SGR_FORCE_LAYOUT_SYNC = syncLandscapeLayout;
 
   function toLandscapeXY(clientX, clientY) {
     if (!rotatedPortrait) {
       return { x: clientX, y: clientY };
     }
-    const vw = window.innerWidth;
+    const { vw } = readSafeViewport();
     return { x: clientY, y: vw - clientX };
   }
   window.__SGR_TO_LANDSCAPE_XY = toLandscapeXY;
 
   window.addEventListener('resize', syncLandscapeLayout, { passive: true });
   window.addEventListener('orientationchange', () => setTimeout(syncLandscapeLayout, 60), { passive: true });
+  window.addEventListener('load', syncLandscapeLayout, { passive: true });
+  window.addEventListener('pageshow', syncLandscapeLayout, { passive: true });
+  setTimeout(syncLandscapeLayout, 120);
+  setTimeout(syncLandscapeLayout, 400);
   syncLandscapeLayout();
 
   // Attempt OS-level Screen Orientation Lock on first user gesture where supported (Android Chrome / Installed PWA)

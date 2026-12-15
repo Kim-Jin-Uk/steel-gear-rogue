@@ -4302,7 +4302,7 @@
   }
 
   const IS_MOBILE_HQ = Boolean(
-    (typeof window !== 'undefined' && window.__SGR_IS_MOBILE) ||
+    (typeof window !== 'undefined' && (window.__SGR_IS_MOBILE || window.__SGR_NATIVE_IOS)) ||
     /Android|iPhone|iPad|iPod|Mobile/i.test((typeof navigator !== 'undefined' && navigator.userAgent) || '') ||
     (typeof window !== 'undefined' && ('ontouchstart' in window) && Math.min(window.innerWidth, window.innerHeight) < 1024) ||
     (typeof location !== 'undefined' && /[?&]mobile=1/.test(location.search || ''))
@@ -5222,7 +5222,7 @@
     constructor(canvas, width, height) {
       this.W = width;
       this.H = height;
-      this.isMobile = IS_MOBILE_HQ;
+      this.isMobile = Boolean(IS_MOBILE_HQ || window.__SGR_IS_MOBILE || window.__SGR_NATIVE_IOS);
       this._frameTick = 0;
       this._chunkHasWater = true;
       // Orbitable & Tiltable Tactical 3/4 Perspective Camera (Zoomed closer on mobile so tank is crisp & large!)
@@ -5239,14 +5239,25 @@
       this._projVec = new THREE.Vector3();
       this._projOut = { x: 0, y: 0, visible: true };
 
-      this.renderer = new THREE.WebGLRenderer({
+      const glOpts = {
         canvas,
         alpha: false,
         antialias: !this.isMobile,
-        stencil: false,
-        powerPreference: 'high-performance'
-      });
-      this.renderer.setSize(width, height, false);
+        depth: true,
+        stencil: true
+      };
+      if (!this.isMobile) glOpts.powerPreference = 'high-performance';
+      this.renderer = new THREE.WebGLRenderer(glOpts);
+      this.isContextLost = () => {
+        try {
+          const gl = this.renderer && this.renderer.getContext && this.renderer.getContext();
+          return !gl || (typeof gl.isContextLost === 'function' && gl.isContextLost());
+        } catch (_) {
+          return true;
+        }
+      };
+      if (this.isContextLost()) throw new Error('WebGL context lost during initialization');
+      this.renderer.setSize(Math.max(1, width), Math.max(1, height), false);
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.isMobile ? 1.0 : 1.5));
       this.renderer.toneMapping = this.isMobile ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
       this.renderer.toneMappingExposure = 1.24;
@@ -6643,6 +6654,7 @@
     createTreadMark3D,
     animateModel,
     // Live Interactive 3D Hangar Tank Renderer (Single Persistent WebGL Canvas + Auto-Fit Camera!)
+    disposeHangarPreviews: () => { if (window.__SGR_DISPOSE_HANGAR_PREVIEWS) window.__SGR_DISPOSE_HANGAR_PREVIEWS(); },
     mountHangarTankPreview: (() => {
       const instances = new Map();
 
@@ -6654,78 +6666,22 @@
         st.camera.lookAt(0, cy, 0);
       }
 
-      function ensureLoop(st) {
-        if (st.raf) return;
-        const tick = (now) => {
-          if (!st.pCanvas || !st.pCanvas.isConnected) {
-            st.raf = 0;
-            return;
-          }
-          st.raf = requestAnimationFrame(tick);
-          const cw = st.pCanvas.clientWidth;
-          const ch = st.pCanvas.clientHeight;
-          if (cw > 20 && ch > 20 && (Math.abs(cw - st.lastW) > 2 || Math.abs(ch - st.lastH) > 2)) {
-            st.lastW = cw;
-            st.lastH = ch;
-            st.renderer.setSize(cw, ch, false);
-            st.camera.aspect = cw / Math.max(1, ch);
-            st.camera.updateProjectionMatrix();
-          }
-          const dt = 0.016;
-          const t = now * 0.001;
-          if (!st.dragging && st.autoRotate !== false) st.rotY += 0.0085;
-          if (st.tank) {
-            st.tank.rotation.y = st.rotY;
-            animateModel(st.tank, dt, t, 0, 0.32 * Math.sin(t * 0.72), {});
-          }
-          st.renderer.render(st.scene, st.camera);
-        };
-        st.raf = requestAnimationFrame(tick);
-      }
-
-      function createPreviewInstance(slotKey, heightPx) {
+      const activePreviewSet = new Set();
+      function buildPreviewRendererAndCanvas(heightPx) {
+        const isMobPrev = Boolean(IS_MOBILE_HQ || window.__SGR_IS_MOBILE || window.__SGR_NATIVE_IOS);
         const pCanvas = document.createElement('canvas');
         pCanvas.className = 'sgr-preview-canvas';
         pCanvas.style.cssText = `width:100%;height:${heightPx}px;display:block;cursor:grab;touch-action:none;`;
-        const renderer = new THREE.WebGLRenderer({ canvas: pCanvas, antialias: true, alpha: true });
-        renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        const renderer = new THREE.WebGLRenderer({ canvas: pCanvas, antialias: !isMobPrev, alpha: true, stencil: true });
+        renderer.setPixelRatio(Math.min(isMobPrev ? 1.25 : 2, window.devicePixelRatio || 1));
+        renderer.toneMapping = isMobPrev ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.24;
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        const scene = new THREE.Scene();
-        if (window.SGR_BLENDER_AAA && window.SGR_BLENDER_AAA.ensureStudioEnvironment) {
-          window.SGR_BLENDER_AAA.ensureStudioEnvironment(renderer, scene);
-        }
-        const camera = new THREE.PerspectiveCamera(33, 300 / heightPx, 0.1, 140);
+        renderer.shadowMap.enabled = !isMobPrev;
+        if (!isMobPrev) renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        return { pCanvas, renderer, isMobPrev };
+      }
 
-        scene.add(new THREE.AmbientLight(0xdbeafe, 1.12));
-        const keyL = new THREE.DirectionalLight(0xfff7ed, 1.78);
-        keyL.position.set(6, 10, 7);
-        keyL.castShadow = true;
-        keyL.shadow.mapSize.width = 1024;
-        keyL.shadow.mapSize.height = 1024;
-        keyL.shadow.bias = -0.0005;
-        scene.add(keyL);
-        const rimL = new THREE.DirectionalLight(0x38bdf8, 1.05);
-        rimL.position.set(-7, 5, -6);
-        scene.add(rimL);
-        const fillL = new THREE.DirectionalLight(0xf59e0b, 0.52);
-        fillL.position.set(0, 3, 9);
-        scene.add(fillL);
-
-        const pad = new THREE.Group();
-        const padBase = addMesh(pad, new THREE.CylinderGeometry(3.25, 3.55, 0.24, 40), MATS.gunmetal, 0, -0.12, 0);
-        padBase.receiveShadow = true;
-        addMesh(pad, new THREE.TorusGeometry(3.26, 0.048, 8, 44), MATS.cyanGlow, 0, 0.01, 0, Math.PI / 2);
-        addMesh(pad, new THREE.RingGeometry(2.02, 2.09, 36), MATS.goldCore, 0, 0.015, 0, -Math.PI / 2);
-        scene.add(pad);
-
-        const st = {
-          slotKey, pCanvas, renderer, scene, camera, tank: null, sig: '',
-          rotY: 0.58, pitch: 0.36, zoom: 1.0, baseDist: 8.2, lookY: 0.95,
-          autoRotate: true, dragging: false, lastX: 0, lastY: 0, raf: 0, lastW: 0, lastH: 0
-        };
+      function bindPreviewCanvasEvents(st, pCanvas) {
         pCanvas.addEventListener('pointerdown', e => {
           st.dragging = true;
           st.lastX = e.clientX;
@@ -6752,6 +6708,112 @@
           st.zoom = Math.max(0.68, Math.min(1.52, st.zoom + (e.deltaY > 0 ? 0.08 : -0.08)));
           updateCameraOrbit(st);
         }, { passive: false });
+      }
+
+      window.__SGR_DISPOSE_HANGAR_PREVIEWS = function disposeHangarPreviews() {
+        for (const st of activePreviewSet) {
+          if (st.raf) {
+            cancelAnimationFrame(st.raf);
+            st.raf = 0;
+          }
+          if (st.renderer) {
+            try { st.renderer.dispose(); } catch (_) {}
+            try { if (st.renderer.forceContextLoss) st.renderer.forceContextLoss(); } catch (_) {}
+            st.renderer = null;
+          }
+          st.disposed = true;
+          st.lastW = 0;
+          st.lastH = 0;
+        }
+      };
+
+      function ensureLoop(st) {
+        if (st.disposed || !st.renderer) {
+          try {
+            const built = buildPreviewRendererAndCanvas(st.heightPx || 154);
+            if (st.pCanvas && st.pCanvas.parentNode) {
+              st.pCanvas.parentNode.replaceChild(built.pCanvas, st.pCanvas);
+            }
+            st.pCanvas = built.pCanvas;
+            st.renderer = built.renderer;
+            st.disposed = false;
+            st.lastW = 0;
+            st.lastH = 0;
+            bindPreviewCanvasEvents(st, built.pCanvas);
+            if (!built.isMobPrev && window.SGR_BLENDER_AAA && window.SGR_BLENDER_AAA.ensureStudioEnvironment) {
+              window.SGR_BLENDER_AAA.ensureStudioEnvironment(st.renderer, st.scene);
+            }
+          } catch (_) {
+            return;
+          }
+        }
+        if (st.raf) return;
+        const tick = (now) => {
+          if (st.disposed || !st.renderer || !st.pCanvas || !st.pCanvas.isConnected) {
+            st.raf = 0;
+            return;
+          }
+          st.raf = requestAnimationFrame(tick);
+          const cw = st.pCanvas.clientWidth;
+          const ch = st.pCanvas.clientHeight;
+          if (cw > 20 && ch > 20 && (Math.abs(cw - st.lastW) > 2 || Math.abs(ch - st.lastH) > 2)) {
+            st.lastW = cw;
+            st.lastH = ch;
+            st.renderer.setSize(cw, ch, false);
+            st.camera.aspect = cw / Math.max(1, ch);
+            st.camera.updateProjectionMatrix();
+          }
+          const dt = 0.016;
+          const t = now * 0.001;
+          if (!st.dragging && st.autoRotate !== false) st.rotY += 0.0085;
+          if (st.tank) {
+            st.tank.rotation.y = st.rotY;
+            animateModel(st.tank, dt, t, 0, 0.32 * Math.sin(t * 0.72), {});
+          }
+          st.renderer.render(st.scene, st.camera);
+        };
+        st.raf = requestAnimationFrame(tick);
+      }
+
+      function createPreviewInstance(slotKey, heightPx) {
+        const { pCanvas, renderer, isMobPrev } = buildPreviewRendererAndCanvas(heightPx);
+        const scene = new THREE.Scene();
+        if (!isMobPrev && window.SGR_BLENDER_AAA && window.SGR_BLENDER_AAA.ensureStudioEnvironment) {
+          window.SGR_BLENDER_AAA.ensureStudioEnvironment(renderer, scene);
+        }
+        const camera = new THREE.PerspectiveCamera(33, 300 / heightPx, 0.1, 140);
+
+        scene.add(new THREE.AmbientLight(0xdbeafe, isMobPrev ? 1.24 : 1.12));
+        const keyL = new THREE.DirectionalLight(0xfff7ed, 1.78);
+        keyL.position.set(6, 10, 7);
+        keyL.castShadow = !isMobPrev;
+        if (!isMobPrev) {
+          keyL.shadow.mapSize.width = 1024;
+          keyL.shadow.mapSize.height = 1024;
+          keyL.shadow.bias = -0.0005;
+        }
+        scene.add(keyL);
+        const rimL = new THREE.DirectionalLight(0x38bdf8, 1.05);
+        rimL.position.set(-7, 5, -6);
+        scene.add(rimL);
+        const fillL = new THREE.DirectionalLight(0xf59e0b, 0.52);
+        fillL.position.set(0, 3, 9);
+        scene.add(fillL);
+
+        const pad = new THREE.Group();
+        const padBase = addMesh(pad, new THREE.CylinderGeometry(3.25, 3.55, 0.24, 40), MATS.gunmetal, 0, -0.12, 0);
+        padBase.receiveShadow = !isMobPrev;
+        addMesh(pad, new THREE.TorusGeometry(3.26, 0.048, 8, 44), MATS.cyanGlow, 0, 0.01, 0, Math.PI / 2);
+        addMesh(pad, new THREE.RingGeometry(2.02, 2.09, 36), MATS.goldCore, 0, 0.015, 0, -Math.PI / 2);
+        scene.add(pad);
+
+        const st = {
+          slotKey, heightPx, pCanvas, renderer, scene, camera, tank: null, sig: '',
+          rotY: 0.58, pitch: 0.36, zoom: 1.0, baseDist: 8.2, lookY: 0.95,
+          autoRotate: true, dragging: false, lastX: 0, lastY: 0, raf: 0, lastW: 0, lastH: 0, disposed: false
+        };
+        bindPreviewCanvasEvents(st, pCanvas);
+        activePreviewSet.add(st);
         return st;
       }
 

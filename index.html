@@ -39,9 +39,9 @@
 html,body{width:100%;height:100%;background:var(--bg-canvas);color:var(--ink-primary);overflow:hidden;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
 
 /* Root Full-Bleed Landscape Viewport Container (Rotates 90deg automatically if phone is held vertically) */
-#sgrAppRoot{position:fixed;left:0;top:0;width:100vw;height:100dvh;overflow:hidden;background:var(--bg-canvas);transform-origin:0 0}
+#sgrAppRoot{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;background:var(--bg-canvas);transform-origin:0 0}
 #stageWrap{position:absolute;inset:0;width:100%;height:100%;background:#121720;overflow:hidden}
-#gl3d,#game{position:absolute;inset:0;width:100%;height:100%;display:block}
+#gl3d,#game{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-transform:translateZ(0);transform:translateZ(0)}
 #gl3d{pointer-events:none;z-index:1}
 #game{background:transparent;z-index:2}
 #sgrHitVignette{position:absolute;inset:0;pointer-events:none;z-index:8;opacity:0;background:radial-gradient(circle at center,rgba(239,68,68,0) 48%,rgba(220,38,38,0.58) 100%);transition:opacity 90ms ease-out}

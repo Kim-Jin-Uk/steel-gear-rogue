@@ -106,6 +106,7 @@
   }
 
   async function loadFirebaseConfigFile() {
+    if (typeof location !== 'undefined' && !/^https?:$/i.test(location.protocol || '')) return null;
     const override = loadStoredFirebaseOverride();
     if (override) {
       state.firebaseCfg = override;

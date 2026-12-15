@@ -61,6 +61,29 @@
     console.warn('3D WebGL init failed, using 2D fallback:', err);
     glRenderer = null;
   }
+  function ensureGlRendererReady() {
+    if (glRenderer && typeof glRenderer.isContextLost === 'function' && glRenderer.isContextLost()) {
+      glRenderer = null;
+    }
+    if (!glRenderer && glCanvas && window.SGR3D_HQ && window.SGR3D_HQ.GameRenderer) {
+      try {
+        glRenderer = new window.SGR3D_HQ.GameRenderer(glCanvas, Math.max(320, W || 1120), Math.max(240, H || 560));
+      } catch (e) {
+        console.warn('3D WebGL re-init skipped, using 2.5D fallback:', e);
+        glRenderer = null;
+      }
+    }
+    return glRenderer;
+  }
+  if (glCanvas) {
+    glCanvas.addEventListener('webglcontextlost', (ev) => {
+      try { ev.preventDefault(); } catch (_) {}
+      glRenderer = null;
+    }, false);
+    glCanvas.addEventListener('webglcontextrestored', () => {
+      ensureGlRendererReady();
+    }, false);
+  }
 
   function applyDynamicWidescreen(vw, vh) {
     const effW = Math.max(vw || window.innerWidth, vh || window.innerHeight);
@@ -2263,6 +2286,11 @@
   }
 
   function startRun(openTest = false, endlessMode = false, raidPreset = null) {
+    try { if (typeof window.__SGR_FORCE_LAYOUT_SYNC === 'function') window.__SGR_FORCE_LAYOUT_SYNC(); } catch (_) {}
+    try { const cm = document.getElementById('sgrComicModal'); if (cm) cm.remove(); } catch (_) {}
+    try { if (typeof window.__SGR_DISPOSE_HANGAR_PREVIEWS === 'function') window.__SGR_DISPOSE_HANGAR_PREVIEWS(); } catch (_) {}
+    try { if (window.SGR3D_HQ && typeof window.SGR3D_HQ.disposeHangarPreviews === 'function') window.SGR3D_HQ.disposeHangarPreviews(); } catch (_) {}
+    try { if (typeof ensureGlRendererReady === 'function') ensureGlRendererReady(); } catch (_) {}
     const isRaid = !!raidPreset;
     const ch = CHASSIS.find(c => c.id === SAVE.selChassis) || CHASSIS[0];
     const st = (endlessMode || isRaid) ? STAGES[19] : (STAGES[SAVE.selStage] || STAGES[0]);
@@ -2394,7 +2422,7 @@
     if (window.SGR_BGM) window.SGR_BGM.startStageBgm(st.id, isRaid);
     const bw = $('bossWarningBanner');
     if (bw) bw.style.display = 'none';
-    if (glRenderer) glRenderer.clear();
+    if (glRenderer) { try { glRenderer.clear(); } catch (_) { glRenderer = null; } }
     overlay.classList.add('hidden');
     paused = false;
     if (openTest && !testModeActive) setTestModeActive(true, true);
@@ -4402,8 +4430,8 @@
         </div>
       `;
       overlay.classList.remove('hidden');
-      $('retryRaidBtn').addEventListener('click', () => { G = null; if (glRenderer) glRenderer.clear(); activeTab = 'raid'; openRaidLoadoutModal(); });
-      $('goRaidHangarBtn').addEventListener('click', () => { G = null; toggleTestDrawer(false); if (glRenderer) glRenderer.clear(); activeTab = 'raid'; renderHangar(); });
+      $('retryRaidBtn').addEventListener('click', () => { G = null; if (glRenderer) { try { glRenderer.clear(); } catch (_) { glRenderer = null; } } activeTab = 'raid'; openRaidLoadoutModal(); });
+      $('goRaidHangarBtn').addEventListener('click', () => { G = null; toggleTestDrawer(false); if (glRenderer) { try { glRenderer.clear(); } catch (_) { glRenderer = null; } } activeTab = 'raid'; renderHangar(); });
       return;
     }
 
@@ -4471,7 +4499,7 @@
     `;
     overlay.classList.remove('hidden');
     $('retryBtn').addEventListener('click', () => startRun(false, !!G.endless));
-    $('goHangarBtn').addEventListener('click', () => { G = null; toggleTestDrawer(false); if (glRenderer) glRenderer.clear(); renderHangar(); });
+    $('goHangarBtn').addEventListener('click', () => { G = null; toggleTestDrawer(false); if (glRenderer) { try { glRenderer.clear(); } catch (_) { glRenderer = null; } } renderHangar(); });
   }
 
   // ===========================================================================
@@ -7929,11 +7957,21 @@
     const camY = G.camY + G.shakeY;
 
     // 3D WebGL Background & Entities
-    if (glRenderer) {
-      const evoCount = Object.keys(G.evos).length;
+    let _sgrGlOk = false;
+    if (glRenderer && (typeof glRenderer.isContextLost !== 'function' || !glRenderer.isContextLost())) {
+      try {
+        const evoCount = Object.keys(G.evos).length;
       glRenderer.syncAndRender(G, dt, G.elapsed, evoCount > 0 ? 1 : 0, G.st.alien, camX, camY);
       ctx.clearRect(0, 0, W, H);
-    } else {
+        _sgrGlOk = true;
+      } catch (_glErr) {
+        console.warn('WebGL syncAndRender failed, switching to 2.5D fallback:', _glErr);
+        glRenderer = null;
+      }
+    } else if (glRenderer) {
+      glRenderer = null;
+    }
+    if (!_sgrGlOk) {
       // Full 2.5D shaded fallback when WebGL is unavailable
       ctx.fillStyle = G.st.alien ? '#19142b' : '#213022';
       ctx.fillRect(0, 0, W, H);
@@ -9319,6 +9357,7 @@
   }
 
   function maybeLaunchFirstPlayPrologueCartoon() {
+    if (G) return;
     if (isCurrentAccountBanned()) return;
     if (SAVE.introCartoonSeen) return;
     if (!window.SGR_STORY_CARTOON || typeof window.SGR_STORY_CARTOON.showPrologueCartoon !== 'function') return;
