@@ -758,6 +758,303 @@
   }
 
   // ---------------------------------------------------------------------------
+  // 5.5 Street-Tactical Graffiti, Nose-Art Murals & Asymmetric Two-Tone Liveries
+  // ---------------------------------------------------------------------------
+  const GRAFFITI_SPECS = {
+    vanguard:        { tag: 'REBEL 01',   sub: 'STEEL GEAR',   c1: '#a3e635', c2: '#facc15', c3: '#ffffff', motif: 'star_tiger',   stripe: 0xd99b26, stripe2: 0x84cc16 },
+    rhino_bastion:   { tag: 'CRUSH!',     sub: '99T SIEGE',    c1: '#fb923c', c2: '#fde047', c3: '#ffffff', motif: 'hazard_bull',  stripe: 0xf59e0b, stripe2: 0xdc2626 },
+    shark:           { tag: 'JAWS // 07', sub: 'APEX BITE',    c1: '#22d3ee', c2: '#f43f5e', c3: '#ffffff', motif: 'shark_jaws',   stripe: 0xe11d48, stripe2: 0x38bdf8 },
+    wolfhound:       { tag: 'FENRIR',     sub: 'ICE PACK',     c1: '#0284c7', c2: '#e11d48', c3: '#38bdf8', motif: 'wolf_claws',   stripe: 0x0284c7, stripe2: 0xf43f5e },
+    scorpion_king:   { tag: 'VENOM!',     sub: 'BIO-HAZARD',   c1: '#a3e635', c2: '#fde047', c3: '#ffffff', motif: 'bio_drip',     stripe: 0x84cc16, stripe2: 0x16a34a },
+    goliath_carrier: { tag: 'SKY-09',     sub: 'FLIGHT DECK',  c1: '#facc15', c2: '#38bdf8', c3: '#ffffff', motif: 'runway_wings', stripe: 0xfacc15, stripe2: 0x0ea5e9 },
+    salamander:      { tag: 'INFERNO',    sub: 'HELLFIRE',     c1: '#fde047', c2: '#fb923c', c3: '#ffffff', motif: 'hotrod_flames',stripe: 0xfacc15, stripe2: 0xf97316 },
+    stealth_phantom: { tag: 'GHOST 404',  sub: 'PHASE ZERO',   c1: '#22d3ee', c2: '#c084fc', c3: '#f43f5e', motif: 'cyber_glitch', stripe: 0xa855f7, stripe2: 0x22d3ee },
+    aegis_paladin:   { tag: 'SANCTUS',    sub: 'AEGIS VII',    c1: '#1d4ed8', c2: '#f59e0b', c3: '#dc2626', motif: 'wing_cross',   stripe: 0x1e40af, stripe2: 0xd97706 },
+    nemesis_prime:   { tag: 'REAPER X',   sub: 'DARK MATTER',  c1: '#f43f5e', c2: '#fde047', c3: '#ffffff', motif: 'reaper_skull', stripe: 0xe11d48, stripe2: 0xfbbf24 },
+    astral_dragon:   { tag: 'DRAGON 龍',  sub: 'AZURE WYRM',   c1: '#fde047', c2: '#2dd4bf', c3: '#f43f5e', motif: 'dragon_cloud', stripe: 0xfbbf24, stripe2: 0x22d3ee },
+    chronos_titan:   { tag: 'XII // ARC', sub: 'CHRONOS',      c1: '#67e8f9', c2: '#fbbf24', c3: '#f472b6', motif: 'clock_gear',   stripe: 0x38bdf8, stripe2: 0xf59e0b },
+    omega_seraphim:  { tag: 'OMEGA Ω',    sub: 'SERAPHIM',     c1: '#fbbf24', c2: '#e11d48', c3: '#38bdf8', motif: 'seraph_eye',   stripe: 0xe11d48, stripe2: 0xf59e0b }
+  };
+
+  const _GRAFFITI_MAT_CACHE = new Map();
+
+  function _drawGraffitiMotif(ctx, motif, x, y, scale, G) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    if (motif === 'shark_jaws') {
+      // Classic Flying-Tiger / Street Shark Jaws + Fierce Predator Eye
+      ctx.fillStyle = '#dc2626';
+      ctx.strokeStyle = '#090d16';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-68, 4); ctx.quadraticCurveTo(0, -34, 72, -6); ctx.quadraticCurveTo(10, 34, -68, 4);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      for (let t = -52; t <= 52; t += 17) {
+        ctx.beginPath(); ctx.moveTo(t, -10); ctx.lineTo(t + 8, 8); ctx.lineTo(t + 15, -9); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(t + 3, 15); ctx.lineTo(t + 9, 1); ctx.lineTo(t + 15, 14); ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.arc(38, -22, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(37, -28, 3, 12);
+    } else if (motif === 'wolf_claws') {
+      // 3 Jagged Neon-Cyan & Crimson Street Claw Slashes
+      for (let k = -1; k <= 1; k++) {
+        ctx.fillStyle = k === 0 ? G.c2 : G.c1;
+        ctx.strokeStyle = '#090d16';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-48 + k * 22, -34);
+        ctx.lineTo(-10 + k * 22, 2);
+        ctx.lineTo(42 + k * 22, 34);
+        ctx.lineTo(24 + k * 22, 36);
+        ctx.lineTo(-22 + k * 22, 4);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      }
+    } else if (motif === 'reaper_skull') {
+      // Stylized Street-Art Crimson-Bone Reaper Skull + Lightning Slash
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#090d16';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, -6, 24, Math.PI * 0.85, Math.PI * 0.15, false);
+      ctx.lineTo(14, 22); ctx.lineTo(-14, 22); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = G.c1;
+      ctx.beginPath(); ctx.polygon ? null : null;
+      ctx.beginPath(); ctx.arc(-9, -6, 6.5, 0, Math.PI * 2); ctx.arc(9, -6, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = G.c2; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(-48, -26); ctx.lineTo(-12, -2); ctx.lineTo(-24, 6); ctx.lineTo(48, 28); ctx.stroke();
+    } else if (motif === 'hotrod_flames') {
+      for (const [col, sc] of [[ '#dc2626', 1.0 ], [ '#f97316', 0.78 ], [ '#fde047', 0.52 ]]) {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(-65 * sc, 20);
+        ctx.quadraticCurveTo(-20 * sc, -36 * sc, 28 * sc, -14 * sc);
+        ctx.lineTo(8 * sc, -2 * sc);
+        ctx.quadraticCurveTo(45 * sc, -8 * sc, 70 * sc, 12 * sc);
+        ctx.quadraticCurveTo(10 * sc, 30 * sc, -65 * sc, 20);
+        ctx.fill();
+      }
+    } else if (motif === 'bio_drip') {
+      ctx.strokeStyle = G.c1; ctx.lineWidth = 7;
+      for (let k = 0; k < 3; k++) {
+        const a = (k * Math.PI * 2) / 3 - Math.PI / 2;
+        ctx.beginPath(); ctx.arc(Math.cos(a) * 14, Math.sin(a) * 14, 15, a - 1.1, a + 1.1); ctx.stroke();
+      }
+      ctx.fillStyle = G.c2; ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
+    } else if (motif === 'cyber_glitch') {
+      ctx.fillStyle = G.c2; ctx.fillRect(-48, -18, 66, 10);
+      ctx.fillStyle = G.c1; ctx.fillRect(-30, -4, 78, 9);
+      ctx.fillStyle = G.c3; ctx.fillRect(-42, 10, 54, 8);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(-20, -30); ctx.lineTo(8, -4); ctx.lineTo(-8, 2); ctx.lineTo(24, 30); ctx.stroke();
+    } else if (motif === 'dragon_cloud') {
+      ctx.strokeStyle = G.c1; ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(-55, 12); ctx.bezierCurveTo(-25, -32, 25, 34, 55, -14);
+      ctx.stroke();
+      ctx.strokeStyle = G.c2; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(-18, -4, 14, 0, Math.PI * 1.5); ctx.stroke();
+      ctx.beginPath(); ctx.arc(20, 6, 12, Math.PI * 0.4, Math.PI * 1.9); ctx.stroke();
+    } else if (motif === 'clock_gear') {
+      ctx.strokeStyle = G.c2; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = G.c1; ctx.lineWidth = 3.5;
+      for (let t = 0; t < 8; t++) {
+        const a = (t * Math.PI) / 4;
+        ctx.beginPath(); ctx.moveTo(Math.cos(a) * 18, Math.sin(a) * 18); ctx.lineTo(Math.cos(a) * 30, Math.sin(a) * 30); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -15); ctx.moveTo(0, 0); ctx.lineTo(13, 6); ctx.stroke();
+    } else if (motif === 'wing_cross' || motif === 'seraph_eye') {
+      ctx.fillStyle = G.c2;
+      ctx.strokeStyle = '#090d16'; ctx.lineWidth = 3;
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(s * 10, 0); ctx.lineTo(s * 54, -22); ctx.lineTo(s * 42, 4); ctx.lineTo(s * 50, 16); ctx.lineTo(s * 10, 10);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.fillStyle = G.c1;
+      ctx.fillRect(-6, -24, 12, 48); ctx.fillRect(-20, -8, 40, 12);
+    } else {
+      // Star / Hazard Rebel Crest + Diagonal Chevrons
+      ctx.fillStyle = G.c2;
+      for (let h = -2; h <= 1; h++) {
+        ctx.beginPath();
+        ctx.moveTo(h * 22, 24); ctx.lineTo(h * 22 + 12, 24); ctx.lineTo(h * 22 + 26, -24); ctx.lineTo(h * 22 + 14, -24);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#090d16'; ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      for (let p = 0; p < 10; p++) {
+        const r = p % 2 === 0 ? 24 : 10;
+        const a = (p * Math.PI) / 5 - Math.PI / 2;
+        if (p === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function getChassisGraffitiMat(chassisId = 'vanguard', placement = 'side') {
+    const key = `${chassisId}_${placement}`;
+    if (_GRAFFITI_MAT_CACHE.has(key)) return _GRAFFITI_MAT_CACHE.get(key);
+    const G = GRAFFITI_SPECS[chassisId] || GRAFFITI_SPECS.vanguard;
+    const isSide = placement === 'side';
+    const w = isSide ? 512 : 384;
+    const h = isSide ? 192 : 256;
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, w, h);
+
+    // 1. Aerosol Spray-Paint Mist Backdrop & Splatter Dots + Gravity Paint Drips
+    const cx = isSide ? w * 0.54 : w * 0.5;
+    const cy = h * 0.50;
+    const rg = ctx.createRadialGradient(cx, cy, 10, cx, cy, isSide ? 185 : 145);
+    rg.addColorStop(0, G.c1 + '66');
+    rg.addColorStop(0.55, G.c2 + '38');
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Deterministic aerosol splatter & paint drips
+    let seed = 0;
+    for (let i = 0; i < chassisId.length; i++) seed = (seed * 31 + chassisId.charCodeAt(i)) >>> 0;
+    const rnd = () => { seed = (Math.imul(seed ^ 0x9e3779b9, 1664525) + 1013904223) >>> 0; return (seed % 1000) / 1000; };
+    for (let s = 0; s < 38; s++) {
+      const sx = 28 + rnd() * (w - 56);
+      const sy = 20 + rnd() * (h - 40);
+      const sr = 2.2 + rnd() * 6.5;
+      ctx.fillStyle = s % 3 === 0 ? G.c1 : (s % 3 === 1 ? G.c2 : G.c3);
+      ctx.globalAlpha = 0.55 + rnd() * 0.4;
+      ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+    }
+    // Paint drips running downward from tag!
+    ctx.globalAlpha = 0.88;
+    for (let d = 0; d < 8; d++) {
+      const dx = (isSide ? 130 : 75) + d * (isSide ? 40 : 32) + rnd() * 14;
+      const dy = cy + 12 + rnd() * 12;
+      const dLen = 18 + rnd() * 38;
+      ctx.fillStyle = d % 2 === 0 ? G.c1 : G.c2;
+      ctx.fillRect(dx - 2.2, dy, 4.4, dLen);
+      ctx.beginPath(); ctx.arc(dx, dy + dLen, 3.6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1.0;
+
+    // 2. Diagonal Hazard Stencil Corner Bars & Kill-Tally Chalk Marks (||||/)
+    ctx.save();
+    ctx.fillStyle = G.c2;
+    for (let b = 0; b < 4; b++) {
+      ctx.beginPath();
+      ctx.moveTo(16 + b * 22, h - 14);
+      ctx.lineTo(27 + b * 22, h - 14);
+      ctx.lineTo(41 + b * 22, h - 42);
+      ctx.lineTo(30 + b * 22, h - 42);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = G.c3;
+    ctx.lineWidth = 3.2;
+    const tx0 = w - (isSide ? 88 : 78), ty0 = 22;
+    for (let k = 0; k < 4; k++) {
+      ctx.beginPath(); ctx.moveTo(tx0 + k * 11, ty0); ctx.lineTo(tx0 + k * 11 - 3, ty0 + 24); ctx.stroke();
+    }
+    ctx.strokeStyle = G.c1; ctx.lineWidth = 3.8;
+    ctx.beginPath(); ctx.moveTo(tx0 - 6, ty0 + 21); ctx.lineTo(tx0 + 40, ty0 + 3); ctx.stroke();
+    ctx.restore();
+
+    // 3. Bespoke Vector Nose-Art / Mascot Illustration
+    _drawGraffitiMotif(ctx, G.motif, isSide ? 105 : w * 0.5, isSide ? cy + 2 : h * 0.36, isSide ? 1.12 : 1.25, G);
+
+    // 4. Outlined Wildstyle Street-Graffiti Typography + Tactical Stencil Sub-Tag
+    ctx.save();
+    ctx.translate(isSide ? 305 : w * 0.5, isSide ? cy + 6 : h * 0.75);
+    ctx.rotate(-0.075);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `900 italic ${isSide ? 50 : 44}px Impact, "Arial Black", sans-serif`;
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 11;
+    ctx.strokeStyle = '#070a12';
+    ctx.strokeText(G.tag, 0, 0);
+    ctx.lineWidth = 4.5;
+    ctx.strokeStyle = G.c3;
+    ctx.strokeText(G.tag, -2, -2);
+    const tg = ctx.createLinearGradient(0, -24, 0, 24);
+    tg.addColorStop(0, G.c2);
+    tg.addColorStop(0.55, G.c1);
+    tg.addColorStop(1, G.c3);
+    ctx.fillStyle = tg;
+    ctx.fillText(G.tag, 0, 0);
+
+    ctx.font = '800 16px "Arial Black", sans-serif';
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#070a12';
+    ctx.strokeText(`[ ${G.sub} ]`, 0, 34);
+    ctx.fillStyle = G.c3;
+    ctx.fillText(`[ ${G.sub} ]`, 0, 34);
+    ctx.restore();
+
+    const tex = new THREE.CanvasTexture(c);
+    if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+    tex.needsUpdate = true;
+    const mat = new MatClass({
+      map: tex,
+      transparent: true,
+      alphaTest: 0.04,
+      roughness: 0.32,
+      metalness: 0.18,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+      polygonOffsetUnits: -3
+    });
+    _GRAFFITI_MAT_CACHE.set(key, mat);
+    return mat;
+  }
+
+  function attachChassisGraffitiAndLivery(root, turret, chassisId, hullW, hullL, turW, turL, podX, isHover, P) {
+    const G = GRAFFITI_SPECS[chassisId] || GRAFFITI_SPECS.vanguard;
+    const stripeMat1 = getPbrMat(G.stripe, { metal: 0.42, rough: 0.28, coat: 0.68, bump: 'armor' });
+    const stripeMat2 = getPbrMat(G.stripe2, { metal: 0.38, rough: 0.26, coat: 0.72, bump: 'armor' });
+    const sideDecalMat = getChassisGraffitiMat(chassisId, 'side');
+    const hoodDecalMat = getChassisGraffitiMat(chassisId, 'hood');
+
+    // 1. Asymmetric Two-Tone Racing & Tactical Camo Color-Block Stripes (breaks up monotone paint!)
+    addPart(root, chamferBox(0.32, 0.045, hullL * 0.70, 0.01), stripeMat1, hullW * 0.24, 1.155, -0.04);
+    addPart(root, chamferBox(0.14, 0.048, hullL * 0.66, 0.008), stripeMat2, hullW * 0.24 - 0.23, 1.158, -0.04);
+    addPart(turret, chamferBox(0.24, 0.045, turL * 0.68, 0.008), stripeMat1, turW * 0.20, 0.685, -0.06);
+    addPart(turret, chamferBox(0.11, 0.048, turL * 0.64, 0.006), stripeMat2, turW * 0.20 - 0.17, 0.688, -0.06);
+
+    // 2. Front Glacis Hood Graffiti Nose-Art Mural (clearly visible from 3/4 forward camera & Hangar!)
+    if (chassisId === 'nemesis_prime') {
+      for (const sx of [-0.82, 0.82]) {
+        addPart(root, new THREE.PlaneGeometry(0.66, 1.12), hoodDecalMat, sx, 0.85, 1.92, -Math.PI / 2 + 0.12, 0, sx > 0 ? -0.14 : 0.14);
+      }
+    } else {
+      addPart(root, new THREE.PlaneGeometry(hullW * 0.76, 1.08), hoodDecalMat, 0, 0.96, hullL * 0.33, -Math.PI / 2 + 0.42, 0, 0);
+    }
+
+    // 3. Left & Right Full-Length Side-Skirt / Outrigger Street-Graffiti Murals
+    const flankX = chassisId === 'nemesis_prime' ? 1.93 : (isHover ? podX + 0.34 : podX + 0.40);
+    const flankY = isHover ? 0.56 : 0.66;
+    const flankW = Math.min(3.15, hullL * 0.68);
+    addPart(root, new THREE.PlaneGeometry(flankW, 0.58), sideDecalMat,  flankX, flankY, 0.08, 0,  Math.PI / 2, 0);
+    addPart(root, new THREE.PlaneGeometry(flankW, 0.58), sideDecalMat, -flankX, flankY, 0.08, 0, -Math.PI / 2, 0);
+
+    // 4. Turret Roof & Left/Right Cheek Graffiti Stencils
+    addPart(turret, new THREE.PlaneGeometry(turW * 0.68, turL * 0.54), hoodDecalMat, 0.08, 0.695, -0.08, -Math.PI / 2, 0, 0);
+    const cheekX = turW * 0.515;
+    addPart(turret, new THREE.PlaneGeometry(turL * 0.62, 0.38), sideDecalMat,  cheekX, 0.34, -0.04, 0,  Math.PI / 2, -0.12);
+    addPart(turret, new THREE.PlaneGeometry(turL * 0.62, 0.38), sideDecalMat, -cheekX, 0.34, -0.04, 0, -Math.PI / 2,  0.12);
+  }
+
+  // ---------------------------------------------------------------------------
   // 6. All 13 High-Poly Player Chassis + Exo-Suit Pilot + Barrels
   // ---------------------------------------------------------------------------
   function buildPlayerChassisUncached(chassisId = 'vanguard', mode = 'cannon', masterFlags = 0, evoTier = 0) {
@@ -993,16 +1290,56 @@
       turret.add(ring1);
       addPart(ring1, torusGeo(0.96, 0.06, 10, 32), P.crown, 0, 0, 0, Math.PI / 2);
     } else if (chassisId === 'nemesis_prime') {
+      // ★ Complete Flagship Redesign: Split-Prong Stealth Supercar x Dark-Matter Reaper Dreadnought!
+      // 1. Twin Forward-Swept Catamaran Stealth Sponsons + Curved Plasma Reaper Scythes
       for (const sx of [-1, 1]) {
-        addPart(root, chamferBox(0.26, 0.16, 1.68, 0.025), P.sub, sx * 1.18, 0.44, 2.06, 0, sx * -0.22, 0);
-        for (let f = 0; f < 3; f++) {
-          const fx = sx * (1.16 + f * 0.36), fy = 1.04 + f * 0.24, fz = -0.48 - f * 0.24;
-          addPart(turret, chamferBox(0.16, 1.54, 0.44, 0.025), P.sub, fx, fy, fz, -0.34, 0, sx * (-0.26 - f * 0.14));
-          addPart(turret, chamferBox(0.18, 1.48, 0.10, 0.015), P.crown, fx, fy, fz + 0.18, -0.34, 0, sx * (-0.26 - f * 0.14));
-          addPart(turret, chamferBox(0.08, 1.28, 0.14, 0.01), P.glow, fx, fy, fz - 0.04, -0.34, 0, sx * (-0.26 - f * 0.14));
+        addPart(root, slopedArmorGeo(0.76, 0.44, 1.92, 0.88, 0.22, 0.035), P.body, sx * 0.82, 0.54, 1.98, 0.04, sx * -0.14, sx * -0.08);
+        addPart(root, chamferBox(0.62, 0.10, 1.56, 0.018), P.sub, sx * 0.84, 0.78, 1.92, 0.06, sx * -0.14, 0);
+        addPart(root, chamferBox(0.10, 0.08, 1.48, 0.012), P.crown, sx * 1.12, 0.64, 1.96, 0.04, sx * -0.14, 0);
+        // Forward Curved Reaper Scythe Blade + Glowing Crimson Plasma Cutting Edge
+        addPart(root, taperedSplineGeo(`nem_scythe_${sx}`, [
+          [sx * 0.92, 0.44, 2.55],
+          [sx * 1.16, 0.42, 3.18],
+          [sx * 0.68, 0.46, 3.62]
+        ], 0.13, 0.022, 16, 8), P.chrome);
+        addPart(root, taperedSplineGeo(`nem_scythe_glow_${sx}`, [
+          [sx * 0.84, 0.44, 2.60],
+          [sx * 1.04, 0.42, 3.15],
+          [sx * 0.62, 0.46, 3.56]
+        ], 0.055, 0.012, 14, 6), P.glow);
+        // Wide-Stance Aerodynamic Swept Stealth Outrigger Pods & Low Gullwing Rear Stabilizers
+        addPart(root, slopedArmorGeo(0.58, 0.30, 2.75, 0.76, 0.48, 0.03), P.body, sx * 1.62, 0.54, -0.08, 0, sx * -0.08, sx * -0.18);
+        addPart(root, chamferBox(0.48, 0.07, 2.35, 0.012), P.glow, sx * 1.64, 0.36, -0.06, 0, sx * -0.08, 0);
+        // Sleek Low-Slung Backward-Swept Gullwing Aero Cowls on Turret (replaces old vertical sticks!)
+        addPart(turret, slopedArmorGeo(0.92, 0.14, 1.95, 0.82, 0.35, 0.022), P.body, sx * 1.12, 0.54, -0.58, -0.14, sx * -0.34, sx * 0.16);
+        addPart(turret, chamferBox(0.76, 0.055, 1.62, 0.01), P.sub, sx * 1.18, 0.62, -0.62, -0.14, sx * -0.34, sx * 0.16);
+        addPart(turret, chamferBox(0.10, 0.05, 1.68, 0.008), P.glow, sx * 1.48, 0.56, -0.64, -0.14, sx * -0.34, sx * 0.16);
+        addPart(turret, chamferBox(0.08, 0.05, 1.52, 0.008), P.crown, sx * 0.82, 0.64, -0.56, -0.14, sx * -0.34, sx * 0.16);
+        // Flush Shoulder 3-Cell Micro-Missile Pods
+        addPart(turret, chamferBox(0.36, 0.24, 0.54, 0.025), P.gunmetal, sx * 0.88, 0.58, 0.28, -0.10, sx * -0.12, 0);
+        for (const mx of [-0.09, 0, 0.09]) {
+          addPart(turret, sphereGeo(0.038, 8, 8), P.secGlow, sx * 0.88 + mx, 0.59, 0.56);
         }
       }
-      addPart(turret, sphereGeo(0.30, 16, 12), P.glow, 0, 0.86, 0.12);
+      // 2. Recessed Center Singularity Core Between Split Front Prongs
+      const noseCore = new THREE.Group();
+      noseCore.position.set(0, 0.62, 2.15);
+      root.add(noseCore);
+      addPart(noseCore, new THREE.OctahedronGeometry(0.24, 0), P.glow, 0, 0, 0);
+      addPart(noseCore, torusGeo(0.34, 0.032, 8, 20), P.crown, 0, 0, 0, Math.PI / 2.6);
+      rotors.push(noseCore);
+      // 3. Menacing Predator V-Visor Brow on Turret + Tilted Crimson Eclipse Halo Ring
+      addPart(turret, slopedArmorGeo(1.46, 0.26, 1.68, 0.78, 0.30, 0.03), P.dark, 0, 0.48, 0.16);
+      for (const sx of [-1, 1]) {
+        addPart(turret, chamferBox(0.56, 0.065, 0.10, 0.01), P.glow, sx * 0.34, 0.52, 0.96, 0, sx * -0.28, sx * -0.12);
+      }
+      ring1 = new THREE.Group();
+      ring1.name = 'Archon_GyroRing_Outer';
+      ring1.position.set(0, 0.88, -0.72);
+      ring1.rotation.x = 1.18;
+      turret.add(ring1);
+      addPart(ring1, torusGeo(1.06, 0.055, 10, 32), P.crown);
+      addPart(ring1, torusGeo(0.88, 0.032, 8, 28), P.glow);
     } else if (chassisId === 'astral_dragon') {
       addPart(root, slopedArmorGeo(1.38, 0.48, 1.48, 0.68, 0.20, 0.04), P.body, 0, 0.76, 2.44);
       addPart(root, chamferBox(0.96, 0.16, 1.12, 0.025), P.crown, 0, 1.04, 2.50, 0.12, 0, 0);
@@ -1098,13 +1435,24 @@
       }
     }
 
+    // ★ Asymmetric Two-Tone Livery Armor Stripes + Custom Street-Tactical Graffiti & Nose-Art Murals!
+    attachChassisGraffitiAndLivery(root, turret, chassisId, hullW, hullL, turW, turL, podX, isHover, P);
+
     // Swappable Weapon_Socket (Unity Prefab Standard Naming!)
     const weaponSocket = new THREE.Group();
     weaponSocket.name = 'Weapon_Socket';
     weaponSocket.position.set(0, 0.28, 0.86);
     turret.add(weaponSocket);
     addPart(weaponSocket, chamferBox(0.62, 0.42, 0.66, 0.035), P.sub, 0, 0, 0);
-    if (mode === 'siege') {
+    if (chassisId === 'nemesis_prime') {
+      // Nemesis Prime Bespoke Twin Electromagnetic Reaper Railgun Shrouds
+      for (const sx of [-0.22, 0.22]) {
+        addPart(weaponSocket, chamferBox(0.16, 0.24, 2.58, 0.022), P.dark, sx, 0.02, 1.38);
+        addPart(weaponSocket, chamferBox(0.06, 0.09, 2.38, 0.01), P.glow, sx, 0.02, 1.42);
+        addPart(weaponSocket, chamferBox(0.18, 0.05, 1.95, 0.008), P.crown, sx, 0.15, 1.24);
+      }
+      addPart(weaponSocket, torusGeo(0.28, 0.032, 8, 20), P.glow, 0, 0.02, 2.25);
+    } else if (mode === 'siege') {
       for (const sx of [-0.22, 0.22]) {
         addPart(weaponSocket, lathedOrdnanceGeo('howitzer', 2.38, 0.15), P.gunmetal, sx, 0, 0.16);
         addPart(weaponSocket, torusGeo(0.18, 0.032, 8, 16), P.glow, sx, 0, 1.45);

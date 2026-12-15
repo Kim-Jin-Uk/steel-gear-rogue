@@ -37,7 +37,7 @@ CHASSIS_SPECS = {
     'salamander':      dict(hover=False, wide=False, sleek=False, body=(0.60, 0.11, 0.11), sub=(0.11, 0.10, 0.09), trim=(0.28, 0.05, 0.05), crown=(0.96, 0.62, 0.06), glow=(0.99, 0.48, 0.14)),
     'stealth_phantom': dict(hover=True,  wide=False, sleek=True,  body=(0.08, 0.10, 0.14), sub=(0.04, 0.05, 0.08), trim=(0.18, 0.22, 0.29), crown=(0.22, 0.74, 0.98), glow=(0.22, 0.74, 0.98)),
     'aegis_paladin':   dict(hover=False, wide=False, sleek=False, body=(0.96, 0.97, 0.99), sub=(0.12, 0.23, 0.54), trim=(0.78, 0.83, 0.89), crown=(0.96, 0.66, 0.12), glow=(0.99, 0.88, 0.28)),
-    'nemesis_prime':   dict(hover=True,  wide=False, sleek=False, body=(0.09, 0.09, 0.13), sub=(0.50, 0.11, 0.11), trim=(0.20, 0.25, 0.33), crown=(0.96, 0.62, 0.06), glow=(0.98, 0.32, 0.45)),
+    'nemesis_prime':   dict(hover=True,  wide=True,  sleek=True,  body=(0.07, 0.08, 0.12), sub=(0.56, 0.07, 0.16), trim=(0.82, 0.85, 0.91), crown=(0.96, 0.68, 0.12), glow=(0.98, 0.24, 0.38), graf=(0.98, 0.24, 0.38)),
     'astral_dragon':   dict(hover=True,  wide=False, sleek=True,  body=(0.05, 0.48, 0.55), sub=(0.03, 0.16, 0.23), trim=(0.08, 0.72, 0.65), crown=(0.98, 0.75, 0.14), glow=(0.14, 0.86, 0.96)),
     'chronos_titan':   dict(hover=True,  wide=True,  sleek=False, body=(0.94, 0.96, 0.98), sub=(0.06, 0.09, 0.16), trim=(0.20, 0.25, 0.33), crown=(0.92, 0.58, 0.08), glow=(0.22, 0.74, 0.98)),
     'omega_seraphim':  dict(hover=True,  wide=False, sleek=False, body=(1.00, 0.97, 0.96), sub=(0.53, 0.07, 0.22), trim=(0.99, 0.80, 0.83), crown=(0.98, 0.75, 0.14), glow=(0.98, 0.32, 0.45)),
@@ -73,6 +73,12 @@ def build_chassis_highpoly(cid, spec):
     # 2. Compound Multi-Angle Sloped Main Hull + Engine Louvers + Tow Shackles
     K.add_sloped_hull(f'{cid}_MainHull', width=hull_w, length=hull_l, height=0.72, nose_slope=0.62, tail_slope=0.38, loc=(0, 0.05, 0.58), mat=m_body, parent=root, bevel=0.045)
     K.add_sloped_hull(f'{cid}_UpperGlacis', width=hull_w * 0.82, length=hull_l * 0.72, height=0.24, nose_slope=0.45, tail_slope=0.30, loc=(0, -0.08, 1.02), mat=m_sub, parent=root, bevel=0.03)
+    # Asymmetric Two-Tone Racing / Graffiti Livery Armor Bands (Breaks monotone hull color)
+    m_graf = K.make_pbr_armor_mat(f'M_{cid}_GraffitiAccent', spec.get('graf', spec['glow']), metallic=0.25, roughness=0.34, coat=0.55, emit_rgb=spec['glow'], emit_strength=1.8)
+    K.add_chamfer_box(f'{cid}_LiveryStripePrimary', (hull_w * 0.22, hull_l * 0.78, 0.035), (-hull_w * 0.22, 0.12, 1.15), rot=(0, 0, 0.08), mat=m_graf, parent=root, bevel=0.008)
+    K.add_chamfer_box(f'{cid}_LiveryStripeSecondary', (hull_w * 0.09, hull_l * 0.72, 0.035), (-hull_w * 0.06, 0.14, 1.155), rot=(0, 0, 0.08), mat=m_crown, parent=root, bevel=0.006)
+    for sx in (-1, 1):
+        K.add_chamfer_box(f'{cid}_FlankGraffitiPanel_{sx}', (0.04, hull_l * 0.56, 0.34), (sx * (hull_w * 0.51), 0.10, 0.72), mat=m_graf, parent=root, bevel=0.006)
     for l_idx in range(5):
         K.add_chamfer_box(f'{cid}_EngineLouver_{l_idx}', (hull_w * 0.58, 0.12, 0.05), (0, -hull_l * 0.24 - l_idx * 0.18, 1.15), mat=m_gun, parent=root, bevel=0.01)
 
@@ -165,9 +171,17 @@ def build_chassis_highpoly(cid, spec):
             K.add_chamfer_box(f'Paladin_CrossH_{sx:.1f}', (0.22, 1.96, 0.22), (sx, 0.32, 0.98), rot=(0, 0, sx * -0.22), mat=m_crown, parent=root, bevel=0.015)
         K.add_torus('Paladin_Halo', major_r=0.94, minor_r=0.06, loc=(0, -0.18, 1.22), mat=m_crown, parent=turret)
     elif cid == 'nemesis_prime':
+        # Redesigned Split-Scythe Catamaran Stealth Dreadnought (Replaces vertical stick funnels)
+        K.add_sphere('Nemesis_SingularityCore', radius=0.26, segs=12, rings=10, loc=(0, 2.02, 0.64), mat=m_glow, parent=root)
+        K.add_torus('Nemesis_CoreRing', major_r=0.34, minor_r=0.04, loc=(0, 2.02, 0.64), rot=(math.pi / 2, 0, 0), mat=m_crown, parent=root)
         for sx in (-1, 1):
-            for f in range(3):
-                K.add_chamfer_box(f'Nemesis_Funnel_{sx}_{f}', (0.16, 0.44, 1.52), (sx * (1.16 + f * 0.36), -0.48 - f * 0.24, 1.12 + f * 0.24), rot=(-0.34, sx * (-0.26 - f * 0.14), 0), mat=m_sub, parent=turret, bevel=0.02)
+            K.add_sloped_hull(f'Nemesis_CatamaranProw_{sx}', width=0.68, length=1.82, height=0.44, nose_slope=0.82, tail_slope=0.22, loc=(sx * 0.84, 2.08, 0.58), rot=(0, 0, sx * -0.08), mat=m_body, parent=root, bevel=0.03)
+            K.add_spline_tube(f'Nemesis_ReaperScythe_{sx}', [(sx * 0.92, 1.95, 0.56), (sx * 1.46, 2.75, 0.54), (sx * 1.06, 3.52, 0.50)], r_start=0.16, r_end=0.015, mat=m_trim, parent=root)
+            K.add_sloped_hull(f'Nemesis_OutriggerPod_{sx}', width=0.56, length=3.45, height=0.36, nose_slope=0.72, tail_slope=0.45, loc=(sx * 1.72, -0.05, 0.56), mat=m_sub, parent=root, bevel=0.025)
+            for w in range(2):
+                K.add_chamfer_box(f'Nemesis_GullwingCowl_{sx}_{w}', (1.58 - w * 0.28, 0.68, 0.08), (sx * (1.28 + w * 0.34), -0.45 - w * 0.36, 0.64 + w * 0.22), rot=(0.18, sx * (0.34 - w * 0.14), sx * -0.48), mat=m_sub if w == 0 else m_body, parent=turret, bevel=0.018)
+            K.add_chamfer_box(f'Nemesis_RailShroud_{sx}', (0.16, 2.55, 0.18), (sx * 0.24, 1.42, 0.04), mat=m_body, parent=weapon_sock, bevel=0.018)
+        K.add_torus('Archon_GyroRing_Outer', major_r=1.18, minor_r=0.055, loc=(0, -0.34, 1.12), rot=(0.24, 0, 0), mat=m_glow, parent=turret)
     elif cid == 'astral_dragon':
         K.add_sloped_hull('Dragon_HeadProw', width=1.36, length=1.48, height=0.48, nose_slope=0.68, tail_slope=0.20, loc=(0, 2.42, 0.72), mat=m_body, parent=root, bevel=0.035)
         K.add_sphere('Dragon_ThunderPearl', radius=0.28, loc=(0, 3.28, 0.74), mat=m_glow, parent=root)

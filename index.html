@@ -3,6 +3,14 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#090c10" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="SteelGear" />
+<link rel="manifest" href="./public/manifest.webmanifest" />
+<link rel="icon" type="image/svg+xml" href="./public/app-icon.svg" />
+<link rel="apple-touch-icon" href="./public/app-icon.svg" />
 <meta name="page-type" content="software" />
 <meta name="site-kind" content="gaming" />
 <title>STEEL GEAR ROGUE — Tactical Armored Command</title>
@@ -227,7 +235,7 @@ button:disabled{opacity:.38;cursor:not-allowed;transform:none}
     <div><strong id="hStage">S1 [쉬움] W1/10</strong> | <span id="hChassis">-</span> | <span id="hHp">HP 0/0</span> | <span id="hAtk" style="color:#fda4af">ATK 0</span> | <span id="hLv">LV.1</span> | <span id="hSlots" style="color:#93c5fd">무기 1/6 · 지원 0/6</span> <span id="hTerrain" style="color:#fbbf24;font-weight:700"></span></div>
     <div style="display:flex;align-items:center;gap:6px">
       <span><strong id="hElapsed">00:00</strong>/20:00 (W <strong id="hTime">120s</strong>)</span> |
-      <span>대시 <span id="hDash">1</span></span> |
+      <span>시점 <strong id="hCamView">0°/42°</strong></span> |
       <span>스크랩 <strong id="hScrap">0</strong></span> |
       <span id="hSyn" style="color:#fda4af;font-weight:700">EVO 0</span>
       <button id="testBtn" title="단축키: T (특성·EVO·적·보스 실시간 테스트)">테스트</button>
@@ -281,6 +289,8 @@ button:disabled{opacity:.38;cursor:not-allowed;transform:none}
     'models3d.js',
     'icons.js',
     'bgm_engine.js',
+    'cloud_backend.js',
+    'story_cartoon.js',
     'standalone.js',
     'mobile_controls.js'
   ];
@@ -310,6 +320,11 @@ button:disabled{opacity:.38;cursor:not-allowed;transform:none}
     document.body.appendChild(s);
   }
   loadNext(false);
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./public/sw.js').catch(function () {});
+    });
+  }
 })();
 </script>
 </body>

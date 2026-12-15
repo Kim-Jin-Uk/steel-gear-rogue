@@ -1,0 +1,10 @@
+{
+  "provider": "auto",
+  "firebase": {
+    "apiKey": "",
+    "authDomain": "",
+    "databaseURL": "",
+    "projectId": ""
+  },
+  "restApiBase": "/api"
+}

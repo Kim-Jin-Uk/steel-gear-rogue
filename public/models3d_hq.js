@@ -368,22 +368,42 @@
     return sites;
   }
 
+  // Zero-GC 32,768-slot Quantized Spatial Height Memoization (Eliminates Voronoi/River CPU lag while moving on mobile)
+  const _QH_SIZE = 32768;
+  const _QH_MASK = _QH_SIZE - 1;
+  const _qhKeyX = new Int32Array(_QH_SIZE).fill(0x7fffffff);
+  const _qhKeyY = new Int32Array(_QH_SIZE).fill(0x7fffffff);
+  const _qhVal = new Float32Array(_QH_SIZE);
+  let _qhSeed = -999999;
+
   function getTerrainHeight(x, y, seed = 1337) {
     const s = seed || 1337;
-    const hillsRaw = (valueNoise2D(x, y, 330, s + 137) - 0.38) * 20
-      + (valueNoise2D(x, y, 150, s + 173) - 0.5) * 5.8;
-    const b = _computeRegionBlend(x, y, s, _blendScratch);
-    _evalSingleCaseProfile(b.c1, x, y, b.cx1, b.cy1, s, hillsRaw, _caseOut1);
+    if (_qhSeed !== s) {
+      _qhSeed = s;
+      _qhKeyX.fill(0x7fffffff);
+    }
+    const qx = Math.round(x * 0.125); // 8px spatial cell
+    const qy = Math.round(y * 0.125);
+    const slot = ((Math.imul(qx, 73856093) ^ Math.imul(qy, 19349663)) >>> 0) & _QH_MASK;
+    if (_qhKeyX[slot] === qx && _qhKeyY[slot] === qy) {
+      return _qhVal[slot];
+    }
+    const sx = qx * 8;
+    const sy = qy * 8;
+    const hillsRaw = (valueNoise2D(sx, sy, 330, s + 137) - 0.38) * 20
+      + (valueNoise2D(sx, sy, 150, s + 173) - 0.5) * 5.8;
+    const b = _computeRegionBlend(sx, sy, s, _blendScratch);
+    _evalSingleCaseProfile(b.c1, sx, sy, b.cx1, b.cy1, s, hillsRaw, _caseOut1);
     let h = _caseOut1.h;
     let allowLagoon = _caseOut1.allowWater;
     if (b.w2 > 0.001) {
-      _evalSingleCaseProfile(b.c2, x, y, b.cx2, b.cy2, s, hillsRaw, _caseOut2);
+      _evalSingleCaseProfile(b.c2, sx, sy, b.cx2, b.cy2, s, hillsRaw, _caseOut2);
       h = h * b.w1 + _caseOut2.h * b.w2;
       allowLagoon = allowLagoon || (_caseOut2.allowWater && b.w2 > 0.35);
     }
     if (!allowLagoon) h = Math.max(2.6, h);
 
-    const rv = getNearestRiverInfo(x, y, s);
+    const rv = getNearestRiverInfo(sx, sy, s);
 
     // Carve continuous winding riverbed & smooth unbroken banks across all stitched open-world regions
     if (rv.dist < RIVER_HALF_W + 118) {
@@ -406,6 +426,9 @@
         h = h * (1 - gradeW) + 9.5 * gradeW;
       }
     }
+    _qhKeyX[slot] = qx;
+    _qhKeyY[slot] = qy;
+    _qhVal[slot] = h;
     return h;
   }
 
@@ -5191,8 +5214,12 @@
     constructor(canvas, width, height) {
       this.W = width;
       this.H = height;
-      // Forward-Tilted Tactical 3/4 Perspective Camera (~41.8 deg elevation, tilted ~48.2 deg forward from vertical!)
+      this.isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test((typeof navigator !== 'undefined' && navigator.userAgent) || '') ||
+        (('ontouchstart' in window) && Math.min(window.innerWidth, window.innerHeight) < 1024);
+      // Orbitable & Tiltable Tactical 3/4 Perspective Camera (Controlled by Right Camera Touchpad!)
+      this.yaw = 0;
       this.pitch = 0.73;
+      this.zoom = 1.0;
       this.fov = 35;
       this.camLookZOffset = -42;
       this._camLeadX = 0;
@@ -5202,19 +5229,19 @@
       this._projVec = new THREE.Vector3();
       this._projOut = { x: 0, y: 0, visible: true };
 
-      this.renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: true, powerPreference: 'high-performance' });
+      this.renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: !this.isMobile, powerPreference: 'high-performance' });
       this.renderer.setSize(width, height, false);
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.isMobile ? 1.2 : 2));
       this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
       this.renderer.toneMappingExposure = 1.24;
       this.renderer.outputEncoding = THREE.sRGBEncoding;
-      this.renderer.shadowMap.enabled = true;
-      this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      this.renderer.shadowMap.enabled = !this.isMobile;
+      if (!this.isMobile) this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
       this.scene = new THREE.Scene();
       this.scene.background = new THREE.Color(0x16202c);
       this.scene.fog = new THREE.FogExp2(0x16202c, 0.00023);
-      if (window.SGR_BLENDER_AAA && window.SGR_BLENDER_AAA.ensureStudioEnvironment) {
+      if (!this.isMobile && window.SGR_BLENDER_AAA && window.SGR_BLENDER_AAA.ensureStudioEnvironment) {
         window.SGR_BLENDER_AAA.ensureStudioEnvironment(this.renderer, this.scene);
       }
       // Zero-Stutter Spatial Terrain Vertex Cache (16384 slots) & Universal Scene-Graph Object Pool
@@ -5230,27 +5257,29 @@
       const halfFovRad = (this.fov * 0.5) * (Math.PI / 180);
       this.camDist = (height * 0.54) / Math.tan(halfFovRad);
       const sinP = Math.sin(this.pitch), cosP = Math.cos(this.pitch);
-      this.camera = new THREE.PerspectiveCamera(this.fov, width / Math.max(1, height), 16, 3800);
+      this.camera = new THREE.PerspectiveCamera(this.fov, width / Math.max(1, height), 16, 4200);
       this.camera.position.set(0, this.camDist * sinP, this.camLookZOffset + this.camDist * cosP);
       this.camera.lookAt(0, 0, this.camLookZOffset);
 
-      // Grazing sunlight with Real-Time 2048px PCF Soft Shadows + Cool Sky/Ground Fill
-      this.hemi = new THREE.HemisphereLight(0xdbeafe, 0x2d3228, 0.94);
+      // Grazing sunlight (Real-time PCF shadows on desktop, zero-overhead analytic contact shadows on mobile)
+      this.hemi = new THREE.HemisphereLight(0xdbeafe, 0x2d3228, this.isMobile ? 1.12 : 0.94);
       this.scene.add(this.hemi);
 
       this.keyLight = new THREE.DirectionalLight(0xfff1d6, 1.92);
       this.keyLight.position.set(440, 560, 320);
-      this.keyLight.castShadow = true;
-      this.keyLight.shadow.mapSize.width = 2048;
-      this.keyLight.shadow.mapSize.height = 2048;
-      this.keyLight.shadow.camera.near = 60;
-      this.keyLight.shadow.camera.far = 2100;
-      this.keyLight.shadow.camera.left = -860;
-      this.keyLight.shadow.camera.right = 860;
-      this.keyLight.shadow.camera.top = 920;
-      this.keyLight.shadow.camera.bottom = -720;
-      this.keyLight.shadow.bias = -0.0005;
-      this.keyLight.shadow.normalBias = 0.04;
+      this.keyLight.castShadow = !this.isMobile;
+      if (!this.isMobile) {
+        this.keyLight.shadow.mapSize.width = 2048;
+        this.keyLight.shadow.mapSize.height = 2048;
+        this.keyLight.shadow.camera.near = 60;
+        this.keyLight.shadow.camera.far = 2100;
+        this.keyLight.shadow.camera.left = -860;
+        this.keyLight.shadow.camera.right = 860;
+        this.keyLight.shadow.camera.top = 920;
+        this.keyLight.shadow.camera.bottom = -720;
+        this.keyLight.shadow.bias = -0.0005;
+        this.keyLight.shadow.normalBias = 0.04;
+      }
       this.scene.add(this.keyLight);
 
       this.rimLight = new THREE.DirectionalLight(0x38bdf8, 0.82);
@@ -5260,19 +5289,19 @@
       this.playerGlow = new THREE.PointLight(0x22d3ee, 1.35, 230);
       this.scene.add(this.playerGlow);
 
-      // Expanded Rolling 3D Terrain (shifted forward in -Z so tilted PerspectiveCamera horizon is 100% seamless)
+      // Isotropic 360-deg Rolling 3D Terrain (Mobile uses 44x44 grid & 64px snapStep for 6x faster movement updates!)
       this.terrainW = 2496;
-      this.terrainH = 2176;
-      this.terrainForwardShiftZ = -256;
-      this.segX = 78;
-      this.segZ = 68;
-      this.snapStep = 32;
+      this.terrainH = 2496;
+      this.terrainForwardShiftZ = -240;
+      this.segX = this.isMobile ? 44 : 72;
+      this.segZ = this.isMobile ? 44 : 72;
+      this.snapStep = this.isMobile ? 64 : 36;
       this._lastSnapX = 1e9;
       this._lastSnapZ = 1e9;
       this._lastTerrainKey = '';
 
       this.groundTex = getTacticalGroundTexture();
-      this.groundTex.repeat.set(24, 21);
+      this.groundTex.repeat.set(24, 24);
       const tGeo = new THREE.PlaneGeometry(this.terrainW, this.terrainH, this.segX, this.segZ);
       tGeo.rotateX(-Math.PI / 2);
       const vCount = tGeo.attributes.position.count;
@@ -5373,7 +5402,8 @@
     }
 
     _inView(lx, lz, pad = 0) {
-      return Math.abs(lx) <= (this.W * 0.98 + pad) && lz >= -(this.H * 1.56 + pad) && lz <= (this.H * 0.78 + pad);
+      const maxR = 1180 + pad;
+      return (lx * lx + lz * lz) <= (maxR * maxR);
     }
 
     projectWorld(wx, wy, yLift = 0, seed = 1337) {
@@ -5444,9 +5474,18 @@
       this.renderer.render(this.scene, this.camera);
     }
 
-    _alignGroundUnit(obj, wx, wy, seed, yawRad, tiltStrength = 0.72) {
-      const n = getTerrainNormal(wx, wy, seed);
-      this._normVec.set(n.x * tiltStrength, 1, n.z * tiltStrength).normalize();
+    _alignGroundUnit(obj, wx, wy, seed, yawRad, tiltStrength = 0.72, isEnemy = false) {
+      let nx = 0, nz = 0;
+      const ud = obj.userData || (obj.userData = {});
+      if (isEnemy && ud._hasTilt && Math.abs(wx - ud._tx) < 22 && Math.abs(wy - ud._ty) < 22) {
+        nx = ud._tnx;
+        nz = ud._tnz;
+      } else {
+        const n = getTerrainNormal(wx, wy, seed);
+        nx = n.x; nz = n.z;
+        if (isEnemy) { ud._hasTilt = true; ud._tx = wx; ud._ty = wy; ud._tnx = nx; ud._tnz = nz; }
+      }
+      this._normVec.set(nx * tiltStrength, 1, nz * tiltStrength).normalize();
       this._tiltQuat.setFromUnitVectors(this._upVec, this._normVec);
       this._yawQuat.setFromAxisAngle(this._upVec, yawRad);
       obj.quaternion.copy(this._tiltQuat).multiply(this._yawQuat);
@@ -5456,17 +5495,19 @@
       const halfW = this.W / 2, halfH = this.H / 2;
       const centerX = camX + halfW;
       const centerZ = camY + halfH;
-      const fShiftZ = this.terrainForwardShiftZ || -256;
-      const snapX = Math.round(centerX / this.snapStep) * this.snapStep;
+      const shiftMag = Math.cos(this.pitch) * 280;
+      const fShiftX = -Math.sin(this.yaw) * shiftMag;
+      const fShiftZ = -Math.cos(this.yaw) * shiftMag;
+      const snapX = Math.round((centerX + fShiftX) / this.snapStep) * this.snapStep;
       const snapZ = Math.round((centerZ + fShiftZ) / this.snapStep) * this.snapStep;
       const tKey = `${seed}_${stageIdx}_${alienStage ? 1 : 0}`;
 
-      // Keep terrain mesh grid-snapped & water planes centered across forward-tilted frustum
+      // Keep terrain mesh grid-snapped & water planes shifted along current 360-deg camera gaze
       const waveBob = Math.sin(time * 2.0) * 0.55;
       this.terrainMesh.position.set(snapX - centerX, 0, snapZ - centerZ);
-      this.waterBaseMesh.position.set(0, -6.5 + waveBob, fShiftZ);
-      this.waterFlowMesh.position.set(0, -5.8 + waveBob, fShiftZ);
-      this.waterSparkleMesh.position.set(0, -5.3 + waveBob * 1.1, fShiftZ);
+      this.waterBaseMesh.position.set(fShiftX, -6.5 + waveBob, fShiftZ);
+      this.waterFlowMesh.position.set(fShiftX, -5.8 + waveBob, fShiftZ);
+      this.waterSparkleMesh.position.set(fShiftX, -5.3 + waveBob * 1.1, fShiftZ);
 
       // Animate 3-layer organic flowing water UVs (world-locked to exact plane repeat ratios)
       const uvScaleX = 1 / (this.terrainW + 240);
@@ -5535,7 +5576,7 @@
         col.needsUpdate = true;
         if (nrm) nrm.needsUpdate = true;
         const tileW = this.terrainW / 24;
-        const tileH = this.terrainH / 21;
+        const tileH = this.terrainH / 24;
         const uOff = ((snapX / tileW) % 1 + 1) % 1;
         const vOff = ((-snapZ / tileH) % 1 + 1) % 1;
         this.groundTex.offset.set(uOff, vOff);
@@ -5650,17 +5691,32 @@
       this.playerMesh.position.set(px, ph, pz);
       this.playerGlow.position.set(px, ph + 32, pz);
 
-      // Update Forward-Angled Tactical 3/4 Perspective Camera with subtle velocity look-ahead
-      const targetLeadX = Math.max(-22, Math.min(22, (G.vx || 0) * 0.08));
-      const targetLeadZ = Math.max(-22, Math.min(22, (G.vy || 0) * 0.08));
+      // Update Orbitable & Tiltable 3D Perspective Camera (Synced with Right-Side Camera Touchpad!)
+      const camCtrl = window.__SGR_CAMERA_CTRL;
+      if (camCtrl) {
+        const rotLerp = Math.min(1, (dt || 0.016) * 14.0);
+        let dYaw = (camCtrl.yaw || 0) - this.yaw;
+        this.yaw += dYaw * rotLerp;
+        this.pitch += ((camCtrl.pitch || 0.73) - this.pitch) * rotLerp;
+        this.zoom += ((camCtrl.zoom || 1.0) - this.zoom) * rotLerp;
+      }
+      const targetLeadX = Math.max(-20, Math.min(20, (G.vx || 0) * 0.07));
+      const targetLeadZ = Math.max(-20, Math.min(20, (G.vy || 0) * 0.07));
       const camLerp = Math.min(1, (dt || 0.016) * 5.5);
       this._camLeadX += (targetLeadX - this._camLeadX) * camLerp;
       this._camLeadZ += (targetLeadZ - this._camLeadZ) * camLerp;
+      const effDist = this.camDist * this.zoom;
       const sinP = Math.sin(this.pitch), cosP = Math.cos(this.pitch);
-      const focusX = px + this._camLeadX;
+      const horizDist = effDist * cosP;
+      const lookAheadMag = 46 * cosP;
+      const focusX = px + this._camLeadX - Math.sin(this.yaw) * lookAheadMag;
       const focusY = ph * 0.42;
-      const focusZ = pz + this.camLookZOffset + this._camLeadZ;
-      this.camera.position.set(focusX, focusY + this.camDist * sinP, focusZ + this.camDist * cosP);
+      const focusZ = pz + this._camLeadZ - Math.cos(this.yaw) * lookAheadMag;
+      this.camera.position.set(
+        focusX + Math.sin(this.yaw) * horizDist,
+        focusY + effDist * sinP,
+        focusZ + Math.cos(this.yaw) * horizDist
+      );
       this.camera.lookAt(focusX, focusY, focusZ);
       this.camera.updateMatrixWorld();
       if (G.hitFlash > 0) {
@@ -5712,7 +5768,7 @@
           obj.position.set(ex, eh, ez);
           animateModel(obj, dt, time, e.ang || 0, e.turAng || 0, { seed: e._gid });
           if (!obj.userData?.bob) {
-            this._alignGroundUnit(obj, e.x, e.y, seed, Math.PI / 2 - (e.ang || 0), 0.65);
+            this._alignGroundUnit(obj, e.x, e.y, seed, Math.PI / 2 - (e.ang || 0), 0.65, true);
             if (obj.userData && obj.userData.turret) {
               obj.userData.turret.rotation.y = (Math.PI / 2 - (e.turAng || 0)) - (Math.PI / 2 - (e.ang || 0));
             }

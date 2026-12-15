@@ -1,0 +1,19 @@
+{
+  "name": "Steel Gear Rogue",
+  "short_name": "SteelGear",
+  "description": "3D 오픈월드 기갑 로그라이크 — Steel Gear Rogue",
+  "start_url": "../index.html",
+  "scope": "../",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#090c10",
+  "theme_color": "#090c10",
+  "icons": [
+    {
+      "src": "./app-icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="108" fill="#090c10"/>
+  <rect x="20" y="20" width="472" height="472" rx="92" fill="#121822" stroke="#e09f3e" stroke-width="14"/>
+  <ellipse cx="256" cy="148" rx="134" ry="34" transform="rotate(-9 256 148)" stroke="#f43f5e" stroke-width="16" stroke-dasharray="48 18"/>
+  <polygon points="62,336 148,208 338,200 448,262 346,314 436,364 288,382 124,374" fill="#0d1118" stroke="#f43f5e" stroke-width="14"/>
+  <polygon points="318,186 462,132 396,222" fill="#e2e8f0" stroke="#e11d48" stroke-width="10"/>
+  <polygon points="316,348 456,388 386,316" fill="#cbd5e1" stroke="#e11d48" stroke-width="10"/>
+  <polygon points="126,214 48,144 210,182" fill="#9f1239" stroke="#fb7185" stroke-width="10"/>
+  <line x1="274" y1="236" x2="462" y2="208" stroke="#fde047" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="294" cy="276" r="32" fill="#f43f5e" stroke="#fef08a" stroke-width="10"/>
+  <text x="256" y="452" fill="#f3c669" font-size="44" font-weight="900" font-family="Impact,sans-serif" letter-spacing="4" text-anchor="middle">STEEL GEAR</text>
+</svg>

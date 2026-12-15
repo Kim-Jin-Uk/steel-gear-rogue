@@ -239,7 +239,7 @@
     { id: 'sup_bounce',       attr: 'sub',      name: '자기 반발 코어',   partner: 'ricochet_disc',   stat: '도탄 +1 · 탄속 +8% / Lv',           desc: '원반·드릴의 도탄 횟수와 비행 탄속을 높입니다.' },
     // 기동 (mobility) 4종
     { id: 'sup_spd',          attr: 'mobility', name: '고출력 추진기',    partner: 'boomerang',       stat: '이동속도 +10% / Lv',                desc: '전차 주행 속도와 회피 기동력을 높입니다.' },
-    { id: 'sup_crit',         attr: 'mobility', name: '전술 기동 사격칩', partner: 'shock_dash',      stat: '치명타 +7% · 대시쿨 -10% / Lv',     desc: '기동 중 치명타 확률을 높이고 대시 재사용 대기시간을 단축합니다.' },
+    { id: 'sup_crit',         attr: 'mobility', name: '전술 기동 사격칩', partner: 'shock_dash',      stat: '치명타 +8% · 기동 사격 보정 / Lv',  desc: '기동 중 치명타 확률과 주행 선회 반응성을 높입니다.' },
     { id: 'sup_turbo',        attr: 'mobility', name: '애프터버너 터보',  partner: 'afterburner_trail',stat:'이동속도 +7% · 험지저항 +10% / Lv', desc: '강물·산악·모래지옥의 이동속도 감소를 상쇄하고 기동력을 높입니다.' },
     { id: 'sup_evasion',      attr: 'mobility', name: '위상 회피 자이로', partner: 'arc_whip',        stat: '피격 회피율 +6% / Lv (최대 35%)',   desc: '적의 공격을 위상 기동으로 완전 회피할 확률을 부여합니다.' },
     // 소환 (summon) 4종
@@ -345,9 +345,9 @@
     {
       id: 'wolfhound', name: '펜리르 울프하운드', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'wolfhound',
       startAtk: 'shock_dash', hp: 320, atk: 49, spd: 238, specMult: 2.0, priceCrystals: 66000, codexGems: 1800,
-      spdBonus: 0.22, dashCdBonus: 0.25, critBonus: 0.12,
+      spdBonus: 0.26, evasionBonus: 0.10, critBonus: 0.12,
       desc: '사이버 울프 하악·6연장 티타늄 송곳니 스나우트, 포탑 센서 이어, 4기의 측면 슈라우드 VTOL 터보팬을 갖춘 고속 추격 전차.',
-      perks: ['에픽 2.0× 강화 스펙', '이동속도 +22% · 대시 쿨다운 -25%', '치명타 확률 +12%']
+      perks: ['에픽 2.0× 강화 스펙', '이동속도 +26% · 피격 회피율 +10%', '치명타 확률 +12%']
     },
     // [에픽 3/8] 데저트 스콜피온 (2.0x, +20% 가격 = 69,600)
     {
@@ -394,8 +394,8 @@
       id: 'nemesis_prime', name: '네메시스 오버로드', grade: '에픽', tierRank: 2, mode: 'cannon', icon: 'nemesis_prime',
       startAtk: 'laser', hp: 350, atk: 52, spd: 224, specMult: 2.0, priceCrystals: 0, unlockRule: 'hard_all', codexGems: 1800,
       bossDmgBonus: 0.35, skillPowBonus: 0.20, voidChainKill: true,
-      desc: '외계 아콘 기함을 노획·개조해 6연장 부유 핀 판넬과 전면 사이드 아웃리거, 노출 특이점 코어를 장착한 에픽 결전 기체.',
-      perks: ['에픽 2.0× 강화 스펙', '보스 피해 +35% · 모든 무기 화력 +20% · 처치 시 연쇄 유폭', '획득 조건: 스테이지 1~20 [어려움] 전체 클리어']
+      desc: '전면 트윈 리퍼 사이드 블레이드 카타마란 차체와 후퇴익 걸윙 에어로 카울, 틸트 이클립스 헤일로 및 REAPER X 커스텀 그래피티 리버리를 적용한 에픽 결전 기체.',
+      perks: ['에픽 2.0× 강화 스펙 · REAPER X 커스텀 그래피티 도색', '보스 피해 +35% · 모든 무기 화력 +20% · 처치 시 연쇄 유폭', '획득 조건: 스테이지 1~20 [어려움] 전체 클리어']
     },
     // [전설 1/3] 청룡 아스트랄 드래곤 (3.0x, +20% 가격 = 288,000)
     {
@@ -1046,7 +1046,7 @@
   const EVO_CARDS = [
     { id: 'tutorial_pick', kind: 'key',  maxLv: 1, icon: 'dna_key',  name: '전술 선봉 보급 (튜토리얼 특전)', desc: '전투 출격 즉시 초기 공격 무기 특성을 1종 선택하여 시작합니다.' },
     { id: 'supply_drop',   kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '긴급 공수 투하',                 desc: '보스 격파 시 즉시 체력 15%/Lv 수리 및 고철 +45 추가 보급' },
-    { id: 'overdrive_dash',kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '부스터 과충전',                  desc: '최대 대시 충전 +1회 증가 및 대시 무적시간 +0.08초/Lv' },
+    { id: 'overdrive_dash',kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '기동 구동계 과충전',             desc: '전차 기본 주행 속도 +5%/Lv 및 피격 후 무적 시간 +0.08초/Lv' },
     { id: 'executioner',   kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '약점 정밀 타격',                 desc: '엘리트 및 보스 대상 최종 피해량 +10% / Lv' },
     { id: 'iron_bastion',  kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '반응 장갑 코팅',                 desc: '기본 피해 경감 +3%/Lv 및 피격 무적 시간 증가' },
     { id: 'lucky_synth',   kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '전술 데이터 분석',               desc: '전투 중 경험치 획득 +8%/Lv 및 시작 고철 +15/Lv' },
@@ -1054,7 +1054,7 @@
     { id: 'boss_rage',     kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '사령관 결전 각성',               desc: '보스 교전 중 모든 공격 화력 +12%/Lv 및 이동속도 +8% 가속' },
     { id: 'crisis_shield', kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '위기 대응 긴급 배리어',          desc: '체력 35% 이하 피격 시 최대체력 20%/Lv 보호막 즉시 전개 (쿨 25초)' },
     { id: 'periodic_drop', kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '정기 궤도 보급함',               desc: '45초마다 전차 근처에 체력 12%/Lv 회복 + 자력 펄스 보급 발동' },
-    { id: 'dash_crush',    kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '강철 궤도 충격파',               desc: '대시 발동 시 주변 적에게 공격력 180%/Lv 충격파 및 강제 넉백' },
+    { id: 'dash_crush',    kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '강철 궤도 충격파',               desc: '주행 기동 중 근접 적 접촉 시 공격력 180%/Lv 충격파 및 강제 넉백' },
     { id: 'reaper_exec',   kind: 'key',  maxLv: 2, icon: 'dna_key',  name: '사신의 처형 탄두',               desc: '체력이 10%/Lv 이하로 남은 일반·정예 적 타격 시 즉시 처형' },
     { id: 'evo_resonance', kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '초월 공명 코어',                 desc: 'EVO 각성 및 2칸 초월 무기의 최종 피해량 +11% / Lv' },
     { id: 'elite_bounty',  kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '현상금 사냥꾼',                  desc: '정예·보스 처치 시 획득 고철 및 경험치 +25% / Lv' },
@@ -1308,6 +1308,8 @@
     EQ_SLOTS.forEach((s, i) => { equipped[s.id] = makeItem(s.id, 0, 1, initAttrs[i % initAttrs.length], false); });
     return {
       mergeVer: 3,
+      _updatedAt: 0,
+      introCartoonSeen: false,
       accountLv: 1,
       accountXp: 0,
       tutorialDone: true,
@@ -1356,6 +1358,8 @@
       const def = defaultSave();
       const isLegacyVer = !parsed.mergeVer || parsed.mergeVer < 2;
       const merged = Object.assign(def, parsed);
+      merged._updatedAt = Math.max(0, Number(parsed._updatedAt) || 0);
+      merged.introCartoonSeen = !!parsed.introCartoonSeen;
       merged.accountLv = Math.max(1, Number(parsed.accountLv) || 1);
       merged.accountXp = Math.max(0, Number(parsed.accountXp) || 0);
       merged.crystals = Math.max(0, Number(parsed.crystals) || 0);
@@ -1421,8 +1425,26 @@
   }
 
   let SAVE = loadSave();
-  function persistSave() {
+  function buildMyCloudRankingPayload() {
+    const myCh = CHASSIS.find(c => c.id === SAVE.selChassis) || CHASSIS[0];
+    const prog = typeof computeProgressStars === 'function' ? computeProgressStars() : { stars: 0 };
+    const pwr = typeof computeCombatPower === 'function' ? computeCombatPower() : 10000;
+    return {
+      name: SAVE.commanderName || '지휘관',
+      ch: myCh.name,
+      power: pwr,
+      stars: prog.stars,
+      endlessSec: SAVE.endlessBestSec || 0,
+      endlessScore: SAVE.endlessBestScore || 0,
+      raidDamage: SAVE.raidBestDamage || 0
+    };
+  }
+  function persistSave(skipCloud = false) {
+    SAVE._updatedAt = Date.now();
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (_) {}
+    if (!skipCloud && window.SGR_CLOUD && typeof window.SGR_CLOUD.schedulePushSave === 'function') {
+      window.SGR_CLOUD.schedulePushSave(SAVE, buildMyCloudRankingPayload);
+    }
   }
 
   function syncCodexFromOwned() {
@@ -1749,7 +1771,12 @@
   // ===========================================================================
   const TOTAL_RUN_SEC = 1200; // 20:00
   const WAVE_DUR = 120;       // 10 seamless waves
-  const MAX_INGAME_LEVEL = 50; // ★ 인게임 최대 레벨 50 상한!
+  let MAX_INGAME_LEVEL = 30;  // ★ 인게임 최대 레벨 30 상한 (경험치 요구량 상향으로 성장 속도 완화)
+  let XP_CURVE_CFG = { base: 68, linear: 38, powExp: 1.62, powMult: 14.5 };
+  function calcIngameXpNeed(lv) {
+    const n = Math.max(1, lv || 1);
+    return Math.round(XP_CURVE_CFG.base + (n - 1) * XP_CURVE_CFG.linear + Math.pow(n - 1, XP_CURVE_CFG.powExp) * XP_CURVE_CFG.powMult);
+  }
   const MAX_ATK_SLOTS = 6;
   const MAX_SUP_SLOTS = 6;
   function getMaxAtkSlots(g) {
@@ -1885,7 +1912,8 @@
     const ch = g.ch || CHASSIS[0];
     const specM = ch.specMult || 1.0;
     const baseVanguardAtk = 24;
-    const lvAtkMult = 1 + (g.level - 1) * 0.055;
+    // Calibrated for Lv.30 cap: each level grants stronger per-level power (+8.5% ATK / +16 HP)
+    const lvAtkMult = 1 + (g.level - 1) * 0.085;
     const caliberMult = 1 + (sup.sup_caliber || 0) * 0.10;
     const bossAlive = g.enemies && g.enemies.some(e => e.boss && e.hp > 0);
     const rageMult = bossAlive ? (1 + (acc.bossRageDmg || 0)) : 1.0;
@@ -1893,13 +1921,16 @@
     const cdRed = Math.min(0.72, (sup.sup_cd || 0) * 0.08 + (sup.sup_uplink || 0) * 0.04 + meta.eqCd + (acc.cdPct || 0) + (ch.cdBonus || 0));
     const dr = Math.min(0.72, (sup.sup_armor || 0) * 0.07 + meta.eqDr + (acc.drBonus || 0) + (ch.drBonus || 0));
     const hasAstral = !!(g.transcends && g.transcends.astral_bladestorm);
+    // Former dash-cooldown stats convert seamlessly into permanent mobility speed & evasion!
+    const convertedMobSpd = ((meta.eqDashCdRed || 0) * 0.35) + ((acc.bonusDash || 0) * 0.08);
+    const convertedEvasion = ((acc.dashInvulnAdd || 0) * 0.35);
     return {
       atk: Math.round((baseVanguardAtk + meta.eqAtk + acc.atkFlat) * specM * skillPowMult * lvAtkMult),
       aoeMult: 1 + (sup.sup_aoe || 0) * 0.14 + (sup.sup_shrapnel || 0) * 0.07 + (meta.eqAoeMult || 0) + (ch.aoeBonus || 0) + (acc.aoeCardPct || 0),
       aoeDmgMult: 1 + (sup.sup_blast || 0) * 0.12 + (sup.sup_shrapnel || 0) * 0.09 + (meta.eqAoeDmg || 0) + (ch.aoeDmgBonus || 0),
       aoeExtra: meta.eqAoeExtra || 0,
       cdMult: 1 - cdRed,
-      dashCdSec: Math.max(1.2, 4.2 * (1 - Math.min(0.68, (sup.sup_crit || 0) * 0.10 + (meta.eqDashCdRed || 0) + (ch.dashCdBonus || 0)))),
+      dashCdSec: 999,
       regenPct: (sup.sup_regen || 0) * 0.014 + (ch.regenBonus || 0) + (acc.regenCardPct || 0),
       regenFlat: meta.eqRegen,
       magnetR: 118 * (1 + (sup.sup_magnet || 0) * 0.30 + (sup.sup_medkit || 0) * 0.18 + (meta.eqMagnet || 0) + (ch.magnetBonus || 0) + (acc.magnetCardPct || 0)),
@@ -1911,16 +1942,16 @@
       projSpdMult: 1 + (sup.sup_projspd || 0) * 0.16 + (sup.sup_bounce || 0) * 0.08 + (meta.eqProjSpd || 0),
       bounceBonus: (sup.sup_bounce || 0),
       scrapMult: (1 + (sup.sup_scrap || 0) * 0.14) * (1 + (acc.scrapPct || 0)),
-      spdMult: (1 + (sup.sup_spd || 0) * 0.10 + (sup.sup_turbo || 0) * 0.07 + meta.eqSpd + acc.spdPct + (ch.spdBonus || 0)) * (bossAlive && acc.bossRageDmg ? 1.08 : 1.0),
+      spdMult: (1 + (sup.sup_spd || 0) * 0.10 + (sup.sup_turbo || 0) * 0.07 + meta.eqSpd + acc.spdPct + (ch.spdBonus || 0) + convertedMobSpd) * (bossAlive && acc.bossRageDmg ? 1.08 : 1.0),
       terrainRes: ch.allTerrainImmune ? 1.0 : Math.min(0.95, (meta.eqTerrainRes || 0) + (sup.sup_turbo || 0) * 0.10 + (ch.terrainResBonus || 0)),
-      evasion: Math.min(0.45, (sup.sup_evasion || 0) * 0.06 + (ch.evasionBonus || 0)),
+      evasion: Math.min(0.45, (sup.sup_evasion || 0) * 0.06 + (ch.evasionBonus || 0) + convertedEvasion),
       shieldPct: (sup.sup_shieldgen || 0) * 0.08 + (ch.shieldBonus || 0),
       berserkMax: (sup.sup_berserk || 0) * 0.22,
       knockMult: 1 + (sup.sup_knock || 0) * 0.24,
       dr,
       maxHpMult: 1 + (sup.sup_maxhp || 0) * 0.16 + (meta.eqMaxHpPct || 0),
       pierceBonus: (sup.sup_pierce || 0) + (meta.eqPierce || 0) + (ch.pierceBonus || 0),
-      critChance: Math.min(0.90, 0.08 + (sup.sup_crit || 0) * 0.07 + meta.eqCrit + (acc.critChance || 0) + (ch.critBonus || 0)),
+      critChance: Math.min(0.90, 0.08 + (sup.sup_crit || 0) * 0.08 + meta.eqCrit + (acc.critChance || 0) + (ch.critBonus || 0)),
       critMult: 1.65 + (sup.sup_overpressure || 0) * 0.16 + (meta.eqCritDmg || 0) + (acc.critDmg || 0) + (ch.critDmgBonus || 0),
       bossDmgMult: 1 + (sup.sup_corrode || 0) * 0.08 + (meta.eqBossDmg || 0) + (acc.bossBonusDmg || 0) + (ch.bossDmgBonus || 0),
       meleeDmgMult: 1 + (sup.sup_melee || 0) * 0.15 + (sup.sup_knock || 0) * 0.08 + (meta.eqMeleeDmg || 0),
@@ -1939,9 +1970,9 @@
     const acc = g.meta.acc || getAccountBonuses(1);
     const specM = g.ch.specMult || 1.0;
     const baseVanguardHp = 165;
-    const baseHp = (baseVanguardHp + g.meta.eqHp + acc.hpFlat + (g.level - 1) * 10) * specM;
+    const baseHp = (baseVanguardHp + g.meta.eqHp + acc.hpFlat + (g.level - 1) * 16) * specM;
     g.maxHp = Math.round(baseHp * g.build.maxHpMult);
-    g.maxDash = 2 + (acc.bonusDash || 0);
+    g.maxDash = 0;
     if (healRatio) {
       g.hp = Math.min(g.maxHp, g.hp + Math.max(0, g.maxHp - oldMax));
     } else {
@@ -2213,9 +2244,9 @@
       camY: -H / 2,
       hp: 100,
       maxHp: 100,
-      level: isRaid ? 30 : 1,
+      level: isRaid ? MAX_INGAME_LEVEL : 1,
       xp: 0,
-      xpNeed: isRaid ? Math.round(36 + 30 * 18 + Math.pow(30, 1.38) * 5.2) : 36,
+      xpNeed: isRaid ? calcIngameXpNeed(MAX_INGAME_LEVEL) : calcIngameXpNeed(1),
       scrap: meta.acc ? meta.acc.startScrap : 0,
       rerollsLeft: meta.acc ? meta.acc.rerolls : 0,
       revivesLeft: (meta.eqRevive || 0) + (ch.extraRevive || 0),
@@ -2223,8 +2254,8 @@
       kills: 0,
       elapsed: 0,
       wave: 1,
-      dashCharges: 2,
-      maxDash: 2,
+      dashCharges: 0,
+      maxDash: 0,
       dashCd: 0,
       dashActive: 0,
       invuln: 0.6,
@@ -3357,7 +3388,7 @@
       hp, maxHp: hp,
       spd: 94 * def.spdM * timeSpdM * (elite ? 0.94 : 1.0),
       dmg: Math.round((elite ? 18 : 10) * def.dmgM * baseMultDmg),
-      xp: elite ? 32 : (def.id === 'xeno_larva' ? 4 : 11),
+      xp: elite ? 24 : (def.id === 'xeno_larva' ? 3 : 8),
       elite, ranged: isRanged, boss: false, flying: !!def.flying,
       isSplitChild: def.id === 'xeno_larva',
       enemyType: def.id,
@@ -3974,7 +4005,9 @@
     const myCh = CHASSIS.find(c => c.id === SAVE.selChassis) || CHASSIS[0];
     const myPower = computeCombatPower();
     const prog = computeProgressStars();
+    const myUid = (window.SGR_CLOUD && window.SGR_CLOUD.getOrCreateUid) ? window.SGR_CLOUD.getOrCreateUid() : 'local_me';
     const me = {
+      uid: myUid,
       isMe: true,
       name: SAVE.commanderName || '나의 지휘관',
       ch: myCh.name,
@@ -3984,7 +4017,23 @@
       endlessScore: SAVE.endlessBestScore || 0,
       raidDamage: SAVE.raidBestDamage || 0
     };
-    const rows = [...SERVER_RIVALS.map(r => ({ ...r, isMe: false })), me];
+    const liveList = (window.SGR_CLOUD && Array.isArray(window.SGR_CLOUD.state.serverRankings) && window.SGR_CLOUD.state.serverRankings.length > 0)
+      ? window.SGR_CLOUD.state.serverRankings
+      : SERVER_RIVALS;
+    const others = liveList
+      .filter(r => r && r.uid !== myUid && r.name !== me.name)
+      .map(r => ({
+        uid: r.uid || r.name,
+        isMe: false,
+        name: r.name || '지휘관',
+        ch: r.ch || 'SGR-01 뱅가드',
+        power: Number(r.power) || 10000,
+        stars: Number(r.stars) || 0,
+        endlessSec: Number(r.endlessSec) || 0,
+        endlessScore: Number(r.endlessScore) || 0,
+        raidDamage: Number(r.raidDamage) || 0
+      }));
+    const rows = [...others, me];
     if (mode === 'progress') {
       rows.sort((a, b) => (b.stars - a.stars) || (b.power - a.power));
     } else if (mode === 'endless') {
@@ -4087,8 +4136,9 @@
       sentCount++;
     }
 
-    // 3. Assault Raid Ranking Settlement (Paid when commander has a Raid record or forceSimulate)
-    if ((SAVE.raidBestDamage || 0) > 0 || forceSimulate) {
+    // 3. Assault Raid Ranking Settlement — Hold off while Raid is in Unreleased Silhouette Teaser mode
+    const RAID_COMING_SOON = true;
+    if (!RAID_COMING_SOON && ((SAVE.raidBestDamage || 0) > 0 || forceSimulate)) {
       const rSnap = getServerRankingSnapshot('raid');
       const rRew = getWeeklyRankRewardByModeAndRank('raid', rSnap.myRow.rank);
       pushMailItem({
@@ -4534,11 +4584,78 @@
     drawModal(true);
   }
 
-  // ★ Mailbox Modal (Monday 09:00 Weekly Ranking Rewards Delivery)
+  // ★ Firebase / Cloud Server Settings & Sync Diagnostic Modal
+  function openCloudServerModal() {
+    const cloud = window.SGR_CLOUD;
+    const fb = (cloud && cloud.state && cloud.state.firebaseCfg) || { databaseURL: '', apiKey: '', projectId: '' };
+    const statusLbl = cloud ? cloud.statusBadgeText() : 'OFFLINE';
+    const uid = (cloud && cloud.getOrCreateUid) ? cloud.getOrCreateUid() : '-';
+    const syncTime = (cloud && cloud.state.lastSyncAt) ? new Date(cloud.state.lastSyncAt).toLocaleTimeString('ko-KR') : '동기화 대기';
+    panel.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+        <div>
+          <div class="eyebrow">CLOUD & FIREBASE DATA SYNC</div>
+          <h1 style="margin:2px 0 0">실시간 서버 연동 설정 (${statusLbl})</h1>
+        </div>
+        <button id="closeCloudCfgBtn" class="sec">닫기</button>
+      </div>
+      <div class="stat-banner">
+        <span class="stat-chip">연동 모드: <strong style="color:#4ade80">${statusLbl}</strong></span>
+        <span class="stat-chip">지휘관 UID: <code>${uid}</code></span>
+        <span class="stat-chip">최근 동기화: <strong>${syncTime}</strong></span>
+      </div>
+      <div class="card" style="cursor:default;margin-bottom:10px">
+        <h3 style="margin-bottom:4px">1. 내장 실시간 SQLite 클라우드 서버 (/api/*)</h3>
+        <p><code>install_on_phone_now.sh</code> 또는 <code>python3 server/sgr_backend_server.py</code>로 실행 시 별도 설정 없이 세이브·상점 밸런스·실시간 서버 랭킹·우편함 데이터가 SQLite DB 서버에서 실시간으로 수신 및 저장됩니다.</p>
+      </div>
+      <div class="card" style="cursor:default">
+        <h3 style="margin-bottom:6px">2. Google Firebase Realtime Database 직접 연동 (선택)</h3>
+        <p style="margin-bottom:8px">Firebase 콘솔의 Realtime Database URL과 Web API Key를 입력하면 내장 서버 대신 Google Firebase 클라우드로 즉시 전환됩니다.</p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <input id="fbDbUrlInput" type="text" placeholder="Firebase Database URL (예: https://your-project-default-rtdb.firebaseio.com)" value="${fb.databaseURL || ''}" style="background:#090c10;border:1px solid #36465e;color:#f0f4f8;padding:8px 10px;border-radius:6px;font-size:12px" />
+          <input id="fbApiKeyInput" type="text" placeholder="Firebase Web API Key (익명 인증 사용 시 입력, 선택 사항)" value="${fb.apiKey || ''}" style="background:#090c10;border:1px solid #36465e;color:#f0f4f8;padding:8px 10px;border-radius:6px;font-size:12px" />
+          <div class="row" style="margin-top:4px">
+            <button id="saveFbCfgBtn" class="gold">Firebase 연동 저장 및 즉시 서버 동기화</button>
+            <button id="forceCloudPullBtn" class="sec">지금 서버 데이터 강제 새로고침</button>
+            <button id="clearFbCfgBtn" class="sec">기본 서버(/api)로 복원</button>
+          </div>
+        </div>
+      </div>
+    `;
+    $('closeCloudCfgBtn').addEventListener('click', () => renderHangar());
+    $('saveFbCfgBtn').addEventListener('click', async () => {
+      if (!cloud) return;
+      const dbUrl = ($('fbDbUrlInput').value || '').trim();
+      const apiKey = ($('fbApiKeyInput').value || '').trim();
+      cloud.saveFirebaseOverride({ databaseURL: dbUrl, apiKey, projectId: '' });
+      await hydrateFromCloudServer(true);
+      showToast(`클라우드 서버 재연결 완료: ${cloud.statusBadgeText()}`, 2600);
+      openCloudServerModal();
+    });
+    $('forceCloudPullBtn').addEventListener('click', async () => {
+      if (!cloud) return;
+      await cloud.pushSaveNow(SAVE, buildMyCloudRankingPayload());
+      await hydrateFromCloudServer(false);
+      showToast('서버 실시간 데이터 동기화 완료', 2200);
+      openCloudServerModal();
+    });
+    $('clearFbCfgBtn').addEventListener('click', async () => {
+      if (!cloud) return;
+      cloud.saveFirebaseOverride(null);
+      cloud.state.firebaseCfg = { apiKey: '', databaseURL: '', projectId: '' };
+      await hydrateFromCloudServer(true);
+      openCloudServerModal();
+    });
+  }
+
+  // ★ Mailbox Modal (Monday 09:00 Weekly Ranking & Server Push Rewards Delivery)
   function openMailboxModal() {
     const claimOneMail = (m) => {
       if (!m || m.claimed) return [];
       m.claimed = true;
+      if (m.fromServer && window.SGR_CLOUD && window.SGR_CLOUD.markServerMailClaimed) {
+        window.SGR_CLOUD.markServerMailClaimed([m.id]);
+      }
       const rw = m.rewards || {};
       const logs = [];
       if (rw.crystals > 0) { SAVE.crystals = (SAVE.crystals || 0) + rw.crystals; logs.push(`크리스탈 +${rw.crystals.toLocaleString()}`); }
@@ -5351,59 +5468,35 @@
     }
 
     // =========================================================================
-    // TAB 5: 강습 레이드 (Lv.30 Autonomous Loadout + Raid Boss + UR++ Weapon Exchange)
+    // TAB 5: 강습 레이드 — 추후 출시 예정 기밀 보스 실루엣 티저 (Unreleased Silhouette Teaser)
     // =========================================================================
     else if (activeTab === 'raid') {
-      const raidSnap = getServerRankingSnapshot('raid');
-      const raidRew = getWeeklyRankRewardByModeAndRank('raid', raidSnap.myRow.rank);
-      const urppOwned = SAVE.inventory.filter(i => i.grade >= 11).length + (SAVE.equipped.weapon && SAVE.equipped.weapon.grade >= 11 ? 1 : 0);
-
       bodyHtml = `
-        <div class="card" style="cursor:default;border-color:#9e2a2b;margin-bottom:10px">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div class="card" style="cursor:default;border-color:#4c1d26;background:#0a0d12;padding:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
             <div>
-              <span class="splus-pill">LV.30 AUTONOMOUS LOADOUT RAID</span>
-              <h2 style="margin:5px 0 3px">강습 레이드: 아콘 아포칼립스 타이탄</h2>
-              <p class="sub" style="margin:0">전투 시작 즉시 <strong>전차 레벨 30</strong>으로 돌입하며, 29 특성 포인트를 공격·지원·EVO·초월 특성에 자율 배분한 뒤 180초간 보스 누적 피해량을 겨룹니다.</p>
+              <span class="rbadge" style="color:#fca5a5;background:#240d11;border:1px solid #e5484d">COMING SOON · 추후 출시 예정</span>
+              <h2 style="margin:5px 0 2px;color:#f8fafc;text-transform:none;font-size:17px">강습 레이드 — PROJECT: ARCHON COLOSSUS [미공개]</h2>
+              <p class="sub" style="margin:0">초대형 결전 보스 레이드 콘텐츠는 차기 업데이트에서 정식 개방됩니다. 현재 외곽 장갑 암전 실루엣만 선행 공개된 상태입니다.</p>
             </div>
-            <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
-              <button id="openRaidBuilderBtn" class="gold" style="padding:10px 18px;font-size:13.5px">${ic('raid', 15)} LV.30 특성 자율 편성 & 레이드 출격</button>
-              <span style="font-size:11px;color:#8fa0b5">최고 기록: <strong style="color:#fbbf24">${(SAVE.raidBestDamage || 0).toLocaleString()}</strong> (현재 레이드 #${raidSnap.myRow.rank}위)</span>
-            </div>
+            <button class="sec" disabled style="padding:10px 16px;font-size:12.5px">${ic('lock', 13)} 추후 업데이트 오픈 예정</button>
           </div>
-        </div>
-
-        <div class="stat-banner" style="justify-content:space-between">
-          <span>보유 레이드 코어: <strong style="color:#fbbf24">${(SAVE.raidCores || 0).toLocaleString()}개</strong> · 보유 UR++ 무기: <strong>${urppOwned}정</strong> · 주간 예상 정산(월 09:00 우편): <strong>${raidRew.shortLabel}</strong></span>
-          ${testModeActive ? `<button id="testAddRaidCoresBtn" class="sec" style="padding:4px 10px;font-size:11px">테스트: 레이드 코어 +100</button>` : ''}
-        </div>
-
-        <div class="card" style="cursor:default;margin-top:8px">
-          <h2 style="margin:0 0 4px">레이드 무기고 교환소 (꾸준한 상위권 유지 → UR++ 결전 무기 확정 획득)</h2>
-          <p class="sub" style="margin:0 0 10px"><strong>UR++ 등급은 오직 주무기(Weapon) 슬롯만 존재</strong>하며, 개봉 시 7가지 속성(근접·범위·지속·보조·기동·소환·지원) 중 랜덤으로 부여됩니다.</p>
-          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(235px,1fr))">
-            <div class="card" style="cursor:default;border-color:#e09f3e">
-              <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
-                ${UI.equipIconHtml('weapon', 'melee', 11, true, 42)}
-                <div>
-                  <span class="splus-pill">WEAPON ONLY · 7속성 랜덤</span>
-                  <h3 style="margin:3px 0 0;font-size:14.5px;color:#fbbf24">UR++ 결전 무기 랜덤 보급함</h3>
-                </div>
-              </div>
-              <p style="font-size:11.2px;margin-bottom:9px">최종 무기 화력 +65% · 치명타 피해 +80% · 관통 +2 고유 옵션 및 전용 UR++ 3D 포신 크라운 적용</p>
-              <button id="buyUrppWeaponBtn" class="gold" style="width:100%" ${(SAVE.raidCores || 0) >= 100 ? '' : 'disabled'}>레이드 코어 100개 교환</button>
+          ${UI.raidSilhouetteHtml ? UI.raidSilhouetteHtml() : ''}
+          <div class="grid" style="margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
+            <div class="scard" style="background:#0f141c">
+              <div class="eyebrow" style="margin-bottom:4px">COMBAT RULE // 예정 사양</div>
+              <h4>LV.30 자율 특성 편성 결전</h4>
+              <p style="font-size:11.4px;color:#8fa0b5">입장 즉시 전차 레벨 30 기준으로 특성을 자율 구성해 초대형 레이드 보스와 전면전을 치르는 엔드 콘텐츠로 준비 중입니다.</p>
             </div>
-            <div class="card" style="cursor:default">
-              <span class="badge">정밀 장비 지정</span>
-              <h3 style="margin:6px 0 4px;font-size:14.5px">S+ 장비 선택권 1매</h3>
-              <p style="font-size:11.2px;margin-bottom:9px">원하는 부위와 속성의 S+ 장비를 직접 선택하여 수령합니다.</p>
-              <button id="buyRaidTicketBtn" class="tab-btn active" style="width:100%" ${(SAVE.raidCores || 0) >= 55 ? '' : 'disabled'}>레이드 코어 55개 교환</button>
+            <div class="scard" style="background:#0f141c">
+              <div class="eyebrow" style="margin-bottom:4px">REWARD TIER // 예정 보상</div>
+              <h4>상위권 전용 UR++ 결전 주무기</h4>
+              <p style="font-size:11.4px;color:#8fa0b5">정식 오픈 후 상위권 랭킹 유지 시 7속성 랜덤 UR++ 등급 전용 주무기를 획득할 수 있도록 편성될 예정입니다.</p>
             </div>
-            <div class="card" style="cursor:default">
-              <span class="badge">정비 물자 보급</span>
-              <h3 style="margin:6px 0 4px;font-size:14.5px">연구 샘플 25,000 + 설계도 150장</h3>
-              <p style="font-size:11.2px;margin-bottom:9px">장비 레벨 강화를 위한 고농축 정비 패키지입니다.</p>
-              <button id="buyRaidSupplyBtn" class="sec" style="width:100%" ${(SAVE.raidCores || 0) >= 20 ? '' : 'disabled'}>레이드 코어 20개 교환</button>
+            <div class="scard" style="background:#0f141c">
+              <div class="eyebrow" style="margin-bottom:4px">STATUS // 개발 단계</div>
+              <h4>보스 패턴 및 밸런스 최종 조율 중</h4>
+              <p style="font-size:11.4px;color:#8fa0b5">정식 출시 전까지 주간 우편함 랭킹 보상은 전투력 및 무한모드 2개 부문으로 정산됩니다.</p>
             </div>
           </div>
         </div>
@@ -5549,7 +5642,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
             <div>
               <h2 style="margin:0">통합 서버 랭킹 (현재 #${snap.myRow.rank}위 · ${SAVE.commanderName})</h2>
-              <p class="sub" style="margin:3px 0 0">매주 <strong>월요일 09:00</strong> 정산 후 <strong>우편함</strong>으로 보상 지급 (다음 정산: ${cycleInfo.nextLabel})<br>보상 지급 부문: <strong>전투력 · 무한모드 · 강습 레이드</strong> / <strong>스테이지 진행도 랭킹은 보상 없이 순위만 집계</strong>됩니다.</p>
+              <p class="sub" style="margin:3px 0 0">매주 <strong>월요일 09:00</strong> 정산 후 <strong>우편함</strong>으로 보상 지급 (다음 정산: ${cycleInfo.nextLabel})<br>보상 지급 부문: <strong>전투력 · 무한모드</strong> / <strong>스테이지 진행도는 무보상 순위 전용</strong> · <strong>강습 레이드는 추후 출시 예정</strong>입니다.</p>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
               <button id="editCmdNameBtn" class="sec" style="font-size:11.5px">콜사인 변경</button>
@@ -5557,25 +5650,27 @@
               ${testModeActive ? `<button id="simRankSettleBtn" class="sec" style="font-size:11px">월요일 09:00 정산 테스트</button>` : ''}
             </div>
           </div>
-          <div style="margin-top:7px;font-size:11.5px;color:${myExpected.noReward ? '#8fa0b5' : '#fbbf24'}">현재 부문 예상 정산: <strong>${myExpected.label}</strong></div>
+          <div style="margin-top:7px;font-size:11.5px;color:${rankSubTab === 'raid' || myExpected.noReward ? '#8fa0b5' : '#fbbf24'}">현재 부문 예상 정산: <strong>${rankSubTab === 'raid' ? '강습 레이드 정식 오픈 후 주간 UR++ 보상 시즌 개시 예정' : myExpected.label}</strong></div>
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button class="tab-btn ${rankSubTab === 'power' ? 'active' : ''}" data-rksub="power">전투력 랭킹 (보상)</button>
             <button class="tab-btn ${rankSubTab === 'endless' ? 'active' : ''}" data-rksub="endless">무한모드 랭킹 (보상)</button>
-            <button class="tab-btn ${rankSubTab === 'raid' ? 'active' : ''}" data-rksub="raid">강습 레이드 랭킹 (UR++ 보상)</button>
+            <button class="tab-btn ${rankSubTab === 'raid' ? 'active' : ''}" data-rksub="raid">강습 레이드 (추후 출시)</button>
             <button class="tab-btn ${rankSubTab === 'progress' ? 'active' : ''}" data-rksub="progress">스테이지 진행도 (순위 전용)</button>
           </div>
           <div>
             ${rankSubTab === 'raid'
-              ? `<button id="goRaidFromRankBtn" class="gold">강습 레이드 출격</button>`
+              ? `<span class="rbadge" style="color:#fca5a5;background:#240d11;border:1px solid #e5484d">실루엣 선행 공개 · 출시 예정</span>`
               : (endlessUnlocked
                 ? `<button id="startEndlessBtn" class="gold">무한 생존 모드 출격 (최고 ${fmtTime(SAVE.endlessBestSec || 0)})</button>`
                 : `<span style="font-size:11px;color:#8fa0b5">스테이지 1~20 올클리어 시 무한모드 개방</span>`)}
           </div>
         </div>
-        <div style="max-height:340px;overflow-y:auto;padding-right:4px">${rankListHtml}</div>
+        ${rankSubTab === 'raid'
+          ? `<div class="card" style="cursor:default;border-color:#4c1d26;background:#0a0d12">${UI.raidSilhouetteHtml ? UI.raidSilhouetteHtml() : ''}</div>`
+          : `<div style="max-height:340px;overflow-y:auto;padding-right:4px">${rankListHtml}</div>`}
       `;
     }
 
@@ -5598,17 +5693,20 @@
           <span class="sio-pill">${ic('sample', 13)} 샘플 ${SAVE.samples.toLocaleString()}</span>
           <span class="sio-pill">${ic('blueprint', 13)} 설계도 ${SAVE.blueprints.toLocaleString()}</span>
           <span class="sio-pill" style="border-color:#8a6220;color:#fbbf24">${ic('crystal', 13)} ${crystalReadout}</span>
+          <button id="openCloudCfgBtn" class="sec" style="padding:5px 9px;font-size:11px;border-color:${window.SGR_CLOUD && window.SGR_CLOUD.state.connected ? '#2ea043' : '#36465e'};color:${window.SGR_CLOUD && window.SGR_CLOUD.state.connected ? '#86efac' : '#9fb0c4'}">${window.SGR_CLOUD ? window.SGR_CLOUD.statusBadgeText() : 'SERVER'}</button>
+          ${testModeActive ? `<button id="openPrologueCartoonBtn" class="sec" style="padding:5px 9px;font-size:11px">프롤로그 테스트</button>` : ''}
           <button id="openTopMailBtn" class="sec" style="padding:5px 10px;font-size:11.5px;position:relative">${ic('mail', 13)} 우편함${alerts.unreadMail > 0 ? ` (${alerts.unreadMail})` : ''}</button>
           <button id="hangarTestModeBtn" class="${testModeActive ? 'gold' : 'sec'}" style="padding:5px 10px;font-size:11px">테스트 ${testModeActive ? 'ON' : 'OFF'}</button>
         </div>
       </div>
+      ${window.SGR_CLOUD && window.SGR_CLOUD.state.serverNotice ? `<div class="stat-banner" style="padding:6px 12px;margin-bottom:8px;font-size:11.3px;border-color:#233a2c;color:#bbf7d0"><span><strong>[SERVER]</strong> ${window.SGR_CLOUD.state.serverNotice}</span></div>` : ''}
 
       <div class="sio-nav">
         <button class="sio-navbtn ${activeTab === 'deploy' ? 'active' : ''}" data-tab="deploy">${ic('deploy', 14)} 작전 출격</button>
         <button class="sio-navbtn ${activeTab === 'equip' ? 'active' : ''}" data-tab="equip">${ic('equip', 14)} 정비·기체</button>
         <button class="sio-navbtn ${activeTab === 'shop' ? 'active' : ''}" data-tab="shop">${ic('shop', 14)} 보급소${(SAVE.sPlusTickets || 0) > 0 ? '<span class="nav-dot"></span>' : ''}</button>
         <button class="sio-navbtn ${activeTab === 'pass' ? 'active' : ''}" data-tab="pass">${ic('pass', 14)} 작전 패스${alerts.passReady > 0 ? '<span class="nav-dot"></span>' : ''}</button>
-        <button class="sio-navbtn ${activeTab === 'raid' ? 'active' : ''}" data-tab="raid">${ic('raid', 14)} 강습 레이드</button>
+        <button class="sio-navbtn ${activeTab === 'raid' ? 'active' : ''}" data-tab="raid">${ic('raid', 14)} 강습 레이드 <span style="font-size:9.5px;color:#fca5a5;opacity:0.85">예정</span></button>
         <button class="sio-navbtn ${activeTab === 'evo' ? 'active' : ''}" data-tab="evo">${ic('codex', 14)} 전술 도감${(alerts.codexReadyCount > 0 || ticketState.avail > 0) ? '<span class="nav-dot"></span>' : ''}</button>
         <button class="sio-navbtn ${activeTab === 'rank' ? 'active' : ''}" data-tab="rank">${ic('rank', 14)} 서버 랭킹${alerts.unreadMail > 0 ? '<span class="nav-dot"></span>' : ''}</button>
       </div>
@@ -5618,6 +5716,12 @@
     overlay.classList.remove('hidden');
 
     // Topbar & Navigation Events
+    if ($('openCloudCfgBtn')) $('openCloudCfgBtn').addEventListener('click', openCloudServerModal);
+    if ($('openPrologueCartoonBtn')) $('openPrologueCartoonBtn').addEventListener('click', () => {
+      if (window.SGR_STORY_CARTOON && window.SGR_STORY_CARTOON.showPrologueCartoon) {
+        window.SGR_STORY_CARTOON.showPrologueCartoon(() => { SAVE.introCartoonSeen = true; persistSave(); });
+      }
+    });
     if ($('openTopMailBtn')) $('openTopMailBtn').addEventListener('click', openMailboxModal);
     if ($('openRankMailBtn')) $('openRankMailBtn').addEventListener('click', openMailboxModal);
     if ($('accLvUpBtn')) $('accLvUpBtn').addEventListener('click', () => {
@@ -7006,27 +7110,8 @@
   // ===========================================================================
   // 10. Core Simulation Update (Infinite Open Field + Physics + Collision)
   // ===========================================================================
-  function triggerDash() {
-    if (!G || paused || G.over) return;
-    if (G.dashCharges > 0 && G.dashActive <= 0) {
-      G.dashCharges--;
-      G.dashActive = 0.24;
-      G.dashDirX = Math.cos(G.ang || 0);
-      G.dashDirY = Math.sin(G.ang || 0);
-      G.invuln = Math.max(G.invuln, 0.30 + ((G.meta && G.meta.acc && G.meta.acc.dashInvulnAdd) || 0));
-      const crushM = (G.meta && G.meta.acc && G.meta.acc.dashCrushMult) || 0;
-      if (crushM > 0) {
-        G.fx.push({ t: 'ring', x: G.x, y: G.y, r: 120, col: '#fde047', life: 0.28, max: 0.28 });
-        for (let i = G.enemies.length - 1; i >= 0; i--) {
-          const e = G.enemies[i];
-          if (Math.hypot(e.x - G.x, e.y - G.y) <= 120 + e.r) {
-            dealDamage(G, e, G.build.atk * crushM, '#fde047', 34, G.x, G.y, { isMelee: true });
-          }
-        }
-      }
-      playSfx('boom');
-    }
-  }
+  // Booster feature removed per user specification (replaced by right-hand 3D Camera Viewpoint Touchpad)
+  function triggerDash() {}
 
   function resolveObstacleCollision(ent, entR, envObjs) {
     if (!envObjs || !envObjs.length) return;
@@ -7055,7 +7140,7 @@
       showToast(`WAVE ${G.wave}/10 돌입 — 적 공세가 더욱 거세집니다!`, 2400);
     }
 
-    // 1. Movement (Keyboard Last-Pressed Axis Priority + Mobile Floating-Origin Joystick)
+    // 1. Camera-Relative Movement (Left Movement Pad / WASD auto-aligned with Right Camera Touchpad Yaw!)
     let mx = 0, my = 0;
     const upT = Math.max(keys['KeyW'] ? (keySeq['KeyW'] || 1) : 0, keys['ArrowUp'] ? (keySeq['ArrowUp'] || 1) : 0);
     const dnT = Math.max(keys['KeyS'] ? (keySeq['KeyS'] || 1) : 0, keys['ArrowDown'] ? (keySeq['ArrowDown'] || 1) : 0);
@@ -7069,13 +7154,13 @@
     }
     const mLen = Math.hypot(mx, my);
     if (mLen > 0.01) {
-      mx /= mLen; my /= mLen;
+      const inX = mx / mLen;
+      const inY = my / mLen;
+      const camYaw = (glRenderer && window.__SGR_CAMERA_CTRL) ? (window.__SGR_CAMERA_CTRL.yaw || 0) : 0;
+      const cosY = Math.cos(camYaw), sinY = Math.sin(camYaw);
+      mx = inX * cosY + inY * sinY;
+      my = -inX * sinY + inY * cosY;
       G.ang = Math.atan2(my, mx);
-      G.dashDirX = mx;
-      G.dashDirY = my;
-    } else if (G.dashActive > 0) {
-      mx = G.dashDirX || Math.cos(G.ang || 0);
-      my = G.dashDirY || Math.sin(G.ang || 0);
     }
 
     if (G.radarBoostT > 0) G.radarBoostT = Math.max(0, G.radarBoostT - dt);
@@ -7172,10 +7257,9 @@
             playSfx('chest');
           } else if (p.type === 'armory') {
             G.armoryBuffT = 18.0;
-            G.dashCharges = G.maxDash;
             G.scrap += Math.round(90 * G.build.scrapMult);
             G.fx.push({ t: 'ring', x: p.x, y: p.y, r: 135, col: '#f59e0b', life: 0.55, max: 0.55 });
-            showToast('⚔ 전술 화력 무기고 가동! 18초간 모든 화력 +35% · 대시 즉시 완충!', 3000);
+            showToast('⚔ 전술 화력 무기고 가동! 18초간 모든 화력 +35% · 고철 +90 보급!', 3000);
             playSfx('evo');
           } else if (p.type === 'shrine') {
             const addShield = Math.round(G.maxHp * 0.35);
@@ -7923,7 +8007,7 @@
     if (G.level < MAX_INGAME_LEVEL && G.xp >= G.xpNeed) {
       G.xp -= G.xpNeed;
       G.level = Math.min(MAX_INGAME_LEVEL, G.level + 1);
-      G.xpNeed = Math.round(36 + G.level * 18 + Math.pow(G.level, 1.38) * 5.2);
+      G.xpNeed = calcIngameXpNeed(G.level);
       if (G.level >= MAX_INGAME_LEVEL) G.xp = G.xpNeed;
       recalcStats(G, true);
       openLevelUpModal(G);
@@ -8491,19 +8575,23 @@
     ctx.restore();
     const tSeed = (G.terrain && G.terrain.seed) ? G.terrain.seed : 1337;
     const hasProj = !!(glRenderer && glRenderer.projectWorld);
-    const projX = (wx, wy, yLift = 0) => hasProj ? glRenderer.projectWorld(wx, wy, yLift, tSeed).x : (wx - camX);
-    const projY = (wx, wy, yLift = 0) => hasProj ? glRenderer.projectWorld(wx, wy, yLift, tSeed).y : (wy - camY - yLift * 0.6);
+    const projPt = (wx, wy, yLift = 0) => hasProj ? glRenderer.projectWorld(wx, wy, yLift, tSeed) : { x: wx - camX, y: wy - camY - yLift * 0.6, visible: true };
+    const projX = (wx, wy, yLift = 0) => projPt(wx, wy, yLift).x;
+    const projY = (wx, wy, yLift = 0) => projPt(wx, wy, yLift).y;
+    const maxCullR2 = 1340 * 1340;
 
-    // Open-world POI floating labels (3D beacon structure rendered by WebGL; 2D ring only on fallback)
+    // Open-world POI floating labels (360-degree camera orbit safe)
     if (G.pois && G.pois.length) {
       for (const p of G.pois) {
         if (p.type !== 'supply' && p.type !== 'radar' && p.type !== 'armory' && p.type !== 'shrine') continue;
-        if (Math.abs(p.x - G.x) > W * 0.98 || (p.y - G.y) < -H * 1.52 || (p.y - G.y) > H * 0.78) continue;
+        const pdx = p.x - G.x, pdy = p.y - G.y;
+        if (pdx * pdx + pdy * pdy > maxCullR2) continue;
+        const pr = projPt(p.x, p.y, 48);
+        if (!pr.visible || pr.x < -90 || pr.x > W + 90 || pr.y < -60 || pr.y > H + 60) continue;
         const visited = G.visitedPois && G.visitedPois.has(p.id);
         const colActive = p.type === 'supply' ? '#86efac' : (p.type === 'armory' ? '#fcd34d' : (p.type === 'shrine' ? '#e9d5ff' : '#7dd3fc'));
         const labelDone = p.type === 'supply' ? '보급 완료' : (p.type === 'armory' ? '무기고 가동됨' : (p.type === 'shrine' ? '성역 공명됨' : '회수 완료'));
         const labelReady = p.type === 'supply' ? '+ 야전 보급 기지' : (p.type === 'armory' ? '⚔ 화력 증폭 무기고' : (p.type === 'shrine' ? '⛩ 차원 수호 성역' : '◎ 자력 회수 기지'));
-        const sx = projX(p.x, p.y, 48), sy = projY(p.x, p.y, 48);
         ctx.save();
         if (!glRenderer) {
           const pulse = visited ? 0 : Math.sin(G.elapsed * 4.2) * 3;
@@ -8516,29 +8604,32 @@
         ctx.fillStyle = visited ? '#94a3b8' : colActive;
         ctx.font = 'bold 11px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(visited ? labelDone : labelReady, sx, sy);
+        ctx.fillText(visited ? labelDone : labelReady, pr.x, pr.y);
         ctx.restore();
       }
     }
 
     // Boss chest labels
     for (const ch of G.chests) {
-      const sx = projX(ch.x, ch.y, 38), sy = projY(ch.x, ch.y, 38);
+      const pr = projPt(ch.x, ch.y, 38);
+      if (!pr.visible) continue;
       ctx.fillStyle = '#fde047';
       ctx.font = 'bold 12px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(ch.label, sx, sy);
+      ctx.fillText(ch.label, pr.x, pr.y);
     }
 
-    // Enemy & Colossal Boss HP bars (3D perspective-locked above each enemy/boss)
+    // Enemy & Colossal Boss HP bars (3D perspective-locked & 360-degree camera orbit safe)
     for (const e of G.enemies) {
-      if (Math.abs(e.x - G.x) > W * 0.98 || (e.y - G.y) < -H * 1.52 || (e.y - G.y) > H * 0.78) continue;
+      const edx = e.x - G.x, edy = e.y - G.y;
+      if (edx * edx + edy * edy > maxCullR2) continue;
       if (e.hp < e.maxHp || e.boss || e.elite) {
         const bw = e.boss ? (e.isRaidBoss ? 118 : (e.bossTier === 'final' ? 104 : 88)) : (e.elite ? 38 : 26);
         const bh = e.boss ? 7 : 5;
         const lift = e.boss ? ((e.r || 54) * 1.48 + 26) : ((e.r || 16) * 1.35 + 16);
-        const sx = projX(e.x, e.y, lift), sy = projY(e.x, e.y, lift);
-        const bx = sx - bw / 2, by = sy;
+        const pr = projPt(e.x, e.y, lift);
+        if (!pr.visible || pr.x < -80 || pr.x > W + 80 || pr.y < -50 || pr.y > H + 50) continue;
+        const bx = pr.x - bw / 2, by = pr.y;
         ctx.fillStyle = 'rgba(15,23,42,0.85)';
         ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
         const enraged = e.boss && e.hp <= e.maxHp * 0.5;
@@ -8940,7 +9031,7 @@
     const needRedraw = !radarCacheState.valid ||
       radarCacheState.wide !== !!g.radarWide ||
       radarCacheState.seed !== seed ||
-      Math.hypot(g.x - radarCacheState.x, g.y - radarCacheState.y) >= 136;
+      Math.hypot(g.x - radarCacheState.x, g.y - radarCacheState.y) >= 240;
 
     if (!radarCacheCanvas && typeof document !== 'undefined' && document.createElement) {
       radarCacheCanvas = document.createElement('canvas');
@@ -8959,7 +9050,9 @@
       radarCacheCtx.fillStyle = '#0a111e';
       radarCacheCtx.fillRect(0, 0, mw, mapH);
 
-      const step = 6;
+      // Mobile Zero-Jank Fast Minimap Sampling: uses O(1) quantized height cache instead of 5-sample normal getTerrainInfo
+      const step = 8;
+      const fastH = TERRAIN.getTerrainHeight;
       for (let py = 0; py < mapH; py += step) {
         for (let px = 0; px < mw; px += step) {
           const wx = g.x + (px + step * 0.5 - mw / 2) / sx;
@@ -8968,13 +9061,11 @@
           if (rv.onBridge) radarCacheCtx.fillStyle = 'rgba(245,158,11,0.82)';
           else if (rv.inRiver) radarCacheCtx.fillStyle = 'rgba(14,165,233,0.72)';
           else {
-            const ti = TERRAIN.getTerrainInfo(wx, wy, seed, g.stageIdx);
-            if (ti.inWater) radarCacheCtx.fillStyle = 'rgba(14,165,233,0.62)';
-            else if (ti.onRoad) radarCacheCtx.fillStyle = 'rgba(148,163,184,0.48)';
-            else if (ti.h >= 62) radarCacheCtx.fillStyle = 'rgba(226,232,240,0.52)';
-            else if (ti.h >= 28) radarCacheCtx.fillStyle = 'rgba(163,230,53,0.30)';
-            else if (ti.zone === 'caldera') radarCacheCtx.fillStyle = 'rgba(249,115,22,0.22)';
-            else if (ti.zone === 'sanctuary') radarCacheCtx.fillStyle = 'rgba(192,132,252,0.28)';
+            const h = fastH ? fastH(wx, wy, seed) : 0;
+            if (h <= -4.6) radarCacheCtx.fillStyle = 'rgba(14,165,233,0.62)';
+            else if (h >= 62) radarCacheCtx.fillStyle = 'rgba(226,232,240,0.52)';
+            else if (h >= 28) radarCacheCtx.fillStyle = 'rgba(163,230,53,0.30)';
+            else if (h <= -1.2) radarCacheCtx.fillStyle = 'rgba(249,115,22,0.20)';
             else radarCacheCtx.fillStyle = 'rgba(34,197,94,0.14)';
           }
           radarCacheCtx.fillRect(px, py, step, step);
@@ -9222,7 +9313,12 @@
     if ($('hElapsed')) $('hElapsed').textContent = G.raidMode ? `남은 ${fmtTime(raidRem)}` : (G.endless ? `♾${fmtTime(G.elapsed)}` : fmtTime(G.elapsed));
     const waveLeft = G.raidMode ? raidRem : Math.max(0, WAVE_DUR - Math.floor(G.elapsed % WAVE_DUR));
     if ($('hTime')) $('hTime').textContent = `${waveLeft}s`;
-    if ($('hDash')) $('hDash').textContent = `${G.dashCharges}/${G.maxDash}`;
+    if ($('hCamView')) {
+      const cCtrl = window.__SGR_CAMERA_CTRL;
+      const yawDeg = cCtrl ? Math.round((((cCtrl.yaw || 0) * 180 / Math.PI) % 360 + 360) % 360) : 0;
+      const pitchDeg = cCtrl ? Math.round((cCtrl.pitch || 0.73) * 180 / Math.PI) : 42;
+      $('hCamView').textContent = `${yawDeg}°/${pitchDeg}°`;
+    }
     if ($('hScrap')) $('hScrap').textContent = `${G.scrap}`;
     const trCnt = Object.keys(G.transcends || {}).filter(k => G.transcends[k]).length;
     if ($('hSyn')) $('hSyn').textContent = trCnt > 0 ? `EVO ${Object.keys(G.evos).length} · 초월 ${trCnt}` : `EVO ${Object.keys(G.evos).length}`;
@@ -9516,7 +9612,6 @@
   window.addEventListener('keydown', e => {
     if (!keys[e.code]) keySeq[e.code] = ++keyTick;
     keys[e.code] = true;
-    if (e.code === 'Space' || e.code === 'ShiftLeft') { e.preventDefault(); triggerDash(); }
     if (e.code === 'Tab' || e.code === 'KeyF') { e.preventDefault(); toggleSpeed(); }
     if (e.code === 'KeyM') { toggleRadarZoom(); }
     if (e.code === 'KeyT') {
@@ -9572,7 +9667,84 @@
   window.__SGR_BRIDGE = { triggerDash, toggleSpeed, openBuildBag, toggleTestDrawer };
 
   // ===========================================================================
-  // 13. Crash-Proof Main Animation Loop
+  // 13. Live Cloud Server Bootstrap (Firebase RTDB / Live SQLite API) & First-Play Cartoon
+  // ===========================================================================
+  function applyServerConfig(cfg) {
+    if (!cfg || typeof cfg !== 'object') return;
+    if (typeof cfg.maxIngameLevel === 'number' && cfg.maxIngameLevel >= 10 && cfg.maxIngameLevel <= 99) {
+      MAX_INGAME_LEVEL = cfg.maxIngameLevel;
+    }
+    if (cfg.xpCurve && typeof cfg.xpCurve === 'object') {
+      if (typeof cfg.xpCurve.base === 'number') XP_CURVE_CFG.base = cfg.xpCurve.base;
+      if (typeof cfg.xpCurve.linear === 'number') XP_CURVE_CFG.linear = cfg.xpCurve.linear;
+      if (typeof cfg.xpCurve.powExp === 'number') XP_CURVE_CFG.powExp = cfg.xpCurve.powExp;
+      if (typeof cfg.xpCurve.powMult === 'number') XP_CURVE_CFG.powMult = cfg.xpCurve.powMult;
+    }
+    if (Array.isArray(cfg.firstBuyPacks) && cfg.firstBuyPacks.length > 0) {
+      FIRST_BUY_PACKS.splice(0, FIRST_BUY_PACKS.length, ...cfg.firstBuyPacks);
+    }
+    if (Array.isArray(cfg.regularCrystalPacks) && cfg.regularCrystalPacks.length > 0) {
+      REGULAR_CRYSTAL_PACKS.splice(0, REGULAR_CRYSTAL_PACKS.length, ...cfg.regularCrystalPacks);
+    }
+  }
+
+  function maybeLaunchFirstPlayPrologueCartoon() {
+    if (SAVE.introCartoonSeen) return;
+    if (!window.SGR_STORY_CARTOON || typeof window.SGR_STORY_CARTOON.showPrologueCartoon !== 'function') return;
+    if (window.__SGR_PROLOGUE_OPENED) return;
+    window.__SGR_PROLOGUE_OPENED = true;
+    window.SGR_STORY_CARTOON.showPrologueCartoon(() => {
+      SAVE.introCartoonSeen = true;
+      persistSave();
+    });
+  }
+
+  async function hydrateFromCloudServer(forcePull = false) {
+    if (!window.SGR_CLOUD || typeof window.SGR_CLOUD.bootstrap !== 'function') {
+      maybeLaunchFirstPlayPrologueCartoon();
+      return;
+    }
+    try {
+      const boot = await window.SGR_CLOUD.bootstrap();
+      if (boot && boot.config) {
+        applyServerConfig(boot.config);
+      }
+      if (boot && boot.save && typeof boot.save === 'object') {
+        const remoteTs = Number(boot.saveUpdatedAt || boot.save._updatedAt || 0);
+        const localTs = Number(SAVE._updatedAt || 0);
+        if (forcePull || remoteTs > localTs) {
+          Object.assign(SAVE, boot.save);
+          try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (_) {}
+        }
+      } else if (boot && window.SGR_CLOUD.state && window.SGR_CLOUD.state.online) {
+        // First connection for this account: register initial save & ranking snapshot on the server
+        window.SGR_CLOUD.pushSaveNow(SAVE, buildCloudRankingMeta()).catch(() => {});
+      }
+      if (boot && Array.isArray(boot.serverMail) && boot.serverMail.length > 0) {
+        if (!Array.isArray(SAVE.mailbox)) SAVE.mailbox = [];
+        const existingIds = new Set(SAVE.mailbox.map(m => m.id));
+        let added = 0;
+        for (const sm of boot.serverMail) {
+          if (sm && sm.id && !existingIds.has(sm.id)) {
+            SAVE.mailbox.unshift(sm);
+            existingIds.add(sm.id);
+            added++;
+          }
+        }
+        if (added > 0) {
+          try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (_) {}
+        }
+      }
+      if (!G) renderHangar();
+    } catch (err) {
+      console.warn('[SGR Cloud Hydrate]', err);
+    } finally {
+      maybeLaunchFirstPlayPrologueCartoon();
+    }
+  }
+
+  // ===========================================================================
+  // 14. Crash-Proof Main Animation Loop
   // ===========================================================================
   let lastNow = performance.now();
   let hudAccum = 0;
@@ -9603,5 +9775,6 @@
   }
 
   renderHangar();
+  hydrateFromCloudServer(false);
   requestAnimationFrame(loop);
 })();

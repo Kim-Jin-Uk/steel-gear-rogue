@@ -195,7 +195,7 @@
     salamander: frame('#2c0b0e', '#ea580c', '#fb923c', `<rect x="12" y="31" width="38" height="16" rx="5" fill="#991b1b" stroke="#090d16" stroke-width="2.4"/><circle cx="20" cy="24" r="5" fill="#fb923c" stroke="#090d16" stroke-width="1.8"/><circle cx="31" cy="24" r="5" fill="#fb923c" stroke="#090d16" stroke-width="1.8"/><path d="M40 27h14l3 7H40z" fill="#fde047" stroke="#090d16" stroke-width="1.8"/>`),
     stealth_phantom: frame('#09090b', '#7e22ce', '#c084fc', `<polygon points="8,41 26,21 56,35 28,48" fill="#18181b" stroke="#c084fc" stroke-width="2.2"/><polygon points="26,26 49,35 28,41" fill="#581c87"/><line x1="32" y1="31" x2="56" y2="27" stroke="#e879f9" stroke-width="3"/>`),
     aegis_paladin: frame('#1e2433', '#fbbf24', '#fef08a', `<rect x="13" y="31" width="38" height="15" rx="4" fill="#f8fafc" stroke="#090d16" stroke-width="2.3"/><path d="M32 13l12 6v10c0 7-5 12-12 14-7-2-12-7-12-14V19z" fill="#fbbf24" stroke="#090d16" stroke-width="2"/><path d="M32 18v16M25 25h14" stroke="#ffffff" stroke-width="2.6"/>`),
-    nemesis_prime: frame('#1c0824', '#e11d48', '#fde047', `<polygon points="10,42 22,25 44,25 54,42 32,49" fill="#18181b" stroke="#f43f5e" stroke-width="2.2"/><polygon points="14,14 22,24 12,24" fill="#e11d48"/><polygon points="50,14 52,24 42,24" fill="#e11d48"/><circle cx="32" cy="34" r="5.5" fill="#fde047"/>`),
+    nemesis_prime: frame('#140610', '#e11d48', '#fde047', `<ellipse cx="30" cy="18" rx="16" ry="4.5" transform="rotate(-10 30 18)" fill="none" stroke="#f43f5e" stroke-width="2.2"/><polygon points="7,42 19,25 43,24 57,33 43,40 55,46 35,48 16,47" fill="#0f1219" stroke="#f43f5e" stroke-width="2"/><polygon points="40,22 59,15 51,27" fill="#e2e8f0" stroke="#e11d48" stroke-width="1.5"/><polygon points="40,44 59,49 49,39" fill="#e2e8f0" stroke="#e11d48" stroke-width="1.5"/><polygon points="14,26 4,17 25,22" fill="#9f1239" stroke="#fb7185" stroke-width="1.4"/><line x1="35" y1="29" x2="58" y2="25" stroke="#fde047" stroke-width="2.4" stroke-linecap="round"/><circle cx="37" cy="34" r="4.2" fill="#f43f5e" stroke="#fef08a" stroke-width="1.4"/>`),
     astral_dragon: frame('#06283d', '#06b6d4', '#fde047', `<path d="M11 43c8-16 26-22 42-14-6 14-20 20-42 18z" fill="#0e7490" stroke="#fde047" stroke-width="2.2"/><polygon points="14,15 32,25 18,31" fill="#22d3ee"/><polygon points="36,15 53,18 44,29" fill="#fde047"/><circle cx="45" cy="28" r="3.5" fill="#fef08a"/>`),
     chronos_titan: frame('#0f172a', '#38bdf8', '#fde047', `<rect x="12" y="33" width="40" height="14" rx="4" fill="#e2e8f0" stroke="#090d16" stroke-width="2.2"/><circle cx="32" cy="24" r="12" fill="none" stroke="#fde047" stroke-width="2.6"/><circle cx="32" cy="24" r="7" fill="#0284c7"/><path d="M32 18v6l4 3" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>`),
     omega_seraphim: frame('#230712', '#f43f5e', '#fde047', `<polygon points="7,18 27,29 13,37" fill="#fde047"/><polygon points="57,18 37,29 51,37" fill="#fde047"/><polygon points="10,32 28,34 16,47" fill="#fb7185"/><polygon points="54,32 36,34 48,47" fill="#fb7185"/><circle cx="32" cy="31" r="8.5" fill="#ffffff" stroke="#f43f5e" stroke-width="2.4"/>`),
@@ -423,7 +423,7 @@
     salamander:      { bg1: '#1a0605', bg2: '#3f110a', grid: '#fb923c', pri: '#991b1b', mid: '#7f1d1d', sec: '#1c1917', acc: '#fb923c', code: 'SGR-F5', title: 'INFERNO SALAMANDER', cls: 'EPIC // SPEC 2.0x', spec: 'NAPALM FUEL TANKS · TWIN TORCH' },
     stealth_phantom: { bg1: '#090d14', bg2: '#162130', grid: '#38bdf8', pri: '#18181b', mid: '#27272a', sec: '#0f172a', acc: '#38bdf8', code: 'SGR-P6', title: 'STEALTH PHANTOM', cls: 'EPIC // SPEC 2.0x', spec: 'FACETED RAM HULL · TWIN RAILGUN' },
     aegis_paladin:   { bg1: '#101626', bg2: '#233152', grid: '#fde047', pri: '#f1f5f9', mid: '#cbd5e1', sec: '#1e3a8a', acc: '#fbbf24', code: 'SGR-A3', title: 'AEGIS PALADIN', cls: 'EPIC // SPEC 2.0x', spec: 'BULWARK SHIELDS · HALO EMITTER' },
-    nemesis_prime:   { bg1: '#16040b', bg2: '#38091a', grid: '#f43f5e', pri: '#18181b', mid: '#4c0519', sec: '#881337', acc: '#fb7185', code: 'XENO-00', title: 'NEMESIS PRIME', cls: 'EPIC (HARD CLEAR) // SPEC 2.0x', spec: 'CRIMSON SPIKE HOVER · REAPER RAILS' },
+    nemesis_prime:   { bg1: '#14040a', bg2: '#330817', grid: '#f43f5e', pri: '#11141c', mid: '#4c0519', sec: '#9f1239', acc: '#fb7185', code: 'XENO-00', title: 'NEMESIS OVERLORD', cls: 'EPIC (HARD CLEAR) // SPEC 2.0x', spec: 'SPLIT-SCYTHE CATAMARAN · ECLIPSE HALO · TWIN REAPER RAILS' },
     astral_dragon:   { bg1: '#041428', bg2: '#0b365c', grid: '#22d3ee', pri: '#0369a1', mid: '#0c4a6e', sec: '#1e1b4b', acc: '#fde047', code: 'LGND-01', title: 'ASTRAL DRAGON', cls: 'LEGEND // SPEC 3.0x', spec: 'DRAGON BREATH MAW · ASTRAL WINGS' },
     chronos_titan:   { bg1: '#0c1222', bg2: '#1e2c4a', grid: '#67e8f9', pri: '#d6d3d1', mid: '#78716c', sec: '#0c4a6e', acc: '#67e8f9', code: 'LGND-02', title: 'CHRONOS TITAN', cls: 'LEGEND // SPEC 3.0x', spec: '3-AXIS ASTROLABE · TIME FIELD' },
     omega_seraphim:  { bg1: '#1d0714', bg2: '#3f1029', grid: '#fde047', pri: '#fff1f2', mid: '#fecdd3', sec: '#9f1239', acc: '#fde047', code: 'LGND-03', title: 'OMEGA SERAPHIM', cls: 'LEGEND // SPEC 3.0x', spec: '6 SERAPH LIGHT-WINGS · HOLY LANCE' },
@@ -575,18 +575,22 @@
         ${callout(156, 26, 92, 26, 'SANCTUARY HALO', 'end')}
         ${callout(122, 96, 66, 72, 'CRUSADER BULWARK', 'end')}`;
     } else if (chassisId === 'nemesis_prime') {
-      sceneBg = `<polyline points="54,22 68,48 58,54 78,86" fill="none" stroke="#f43f5e" stroke-width="1.8" opacity="0.45"/>
-        <polyline points="288,20 274,46 286,52 268,82" fill="none" stroke="#f43f5e" stroke-width="1.8" opacity="0.45"/>`;
-      art = `${hoverBase('#18181b', '#f43f5e')}
-        <polygon points="50,102 88,74 234,74 274,100 226,112 72,110" fill="#09090b" stroke="#f43f5e" stroke-width="2.4"/>
-        <polygon points="74,78 52,48 96,74" fill="#9f1239" stroke="#fb7185" stroke-width="1.6"/>
-        <polygon points="104,76 86,44 126,74" fill="#9f1239" stroke="#fb7185" stroke-width="1.6"/>
-        <polygon points="118,74 136,46 198,46 216,74" fill="#18181b" stroke="#f43f5e" stroke-width="2.2"/>
-        <circle cx="168" cy="60" r="8" fill="#f43f5e"/><circle cx="168" cy="60" r="4" fill="#fef08a"/>
-        <rect x="208" y="52" width="104" height="6" rx="2" fill="#f43f5e" stroke="#090d16" stroke-width="1.4"/>
-        <rect x="208" y="62" width="104" height="6" rx="2" fill="#fda4af" stroke="#090d16" stroke-width="1.4"/>
-        ${callout(88, 48, 68, 30, 'OBSIDIAN SPIKES', 'end')}
-        ${callout(278, 54, 286, 32, 'TWIN REAPER RAILS')}`;
+      sceneBg = `<circle cx="164" cy="58" r="48" fill="#e11d48" opacity="0.10"/>
+        <polyline points="44,26 62,52 52,58 72,88" fill="none" stroke="#f43f5e" stroke-width="1.8" opacity="0.5"/>`;
+      art = `${hoverBase('#0f1219', '#f43f5e')}
+        <ellipse cx="150" cy="40" rx="46" ry="11" transform="rotate(-9 150 40)" fill="none" stroke="#f43f5e" stroke-width="2.8" stroke-dasharray="14 5"/>
+        <polygon points="42,100 92,74 236,72 284,86 242,96 278,108 220,112 64,110" fill="#0b0e14" stroke="#f43f5e" stroke-width="2.3"/>
+        <polygon points="228,74 304,64 274,84 236,84" fill="#e2e8f0" stroke="#e11d48" stroke-width="1.7"/>
+        <polygon points="226,102 300,112 268,96 232,96" fill="#cbd5e1" stroke="#e11d48" stroke-width="1.6"/>
+        <polygon points="106,74 44,44 128,58 148,72" fill="#881337" stroke="#fb7185" stroke-width="1.8"/>
+        <polygon points="122,74 146,46 212,48 228,72" fill="#141822" stroke="#f43f5e" stroke-width="2.2"/>
+        <polygon points="168,55 218,52 210,61 172,62" fill="#fef08a"/>
+        <circle cx="232" cy="89" r="7.5" fill="#f43f5e" stroke="#fde047" stroke-width="1.8"/><circle cx="232" cy="89" r="3.2" fill="#ffffff"/>
+        <polygon points="216,52 326,48 316,55 216,57" fill="#1e2430" stroke="#f43f5e" stroke-width="1.5"/>
+        <polygon points="216,61 326,64 316,58 216,58" fill="#1e2430" stroke="#fda4af" stroke-width="1.5"/>
+        <line x1="220" y1="57.5" x2="332" y2="56" stroke="#fde047" stroke-width="2.4" stroke-linecap="round"/>
+        ${callout(72, 50, 62, 28, 'GULLWING AERO + HALO', 'end')}
+        ${callout(288, 68, 286, 32, 'SCYTHE CATAMARAN + RAILS')}`;
     } else if (chassisId === 'astral_dragon') {
       sceneBg = `<circle cx="72" cy="36" r="2" fill="#fde047"/><circle cx="114" cy="24" r="1.8" fill="#67e8f9"/><circle cx="262" cy="28" r="2.2" fill="#fde047"/><circle cx="312" cy="44" r="1.6" fill="#67e8f9"/>`;
       art = `${hoverBase('#0c4a6e', '#22d3ee')}
@@ -652,6 +656,31 @@
         ${callout(304, 58, 286, 32, 'HOLY JUDGMENT LANCE')}`;
     }
 
+    const GRAFFITI_CONCEPT_TAGS = {
+      vanguard:        { tag: 'REBEL 01', col: '#a3e635', sub: '#facc15' },
+      rhino_bastion:   { tag: 'CRUSH!',   col: '#fbbf24', sub: '#38bdf8' },
+      shark:           { tag: 'JAWS//07', col: '#f43f5e', sub: '#22d3ee' },
+      wolfhound:       { tag: 'FENRIR',   col: '#22d3ee', sub: '#f43f5e' },
+      scorpion_king:   { tag: 'VENOM!',   col: '#a3e635', sub: '#f97316' },
+      goliath_carrier: { tag: 'SKY-09',   col: '#facc15', sub: '#38bdf8' },
+      salamander:      { tag: 'INFERNO',  col: '#fde047', sub: '#fb923c' },
+      stealth_phantom: { tag: 'GHOST404', col: '#22d3ee', sub: '#f43f5e' },
+      aegis_paladin:   { tag: 'SANCTUS',  col: '#fbbf24', sub: '#38bdf8' },
+      nemesis_prime:   { tag: 'REAPER X', col: '#fb7185', sub: '#fde047' },
+      astral_dragon:   { tag: 'DRAGON 龍', col: '#fde047', sub: '#2dd4bf' },
+      chronos_titan:   { tag: 'XII//ARC', col: '#38bdf8', sub: '#fbbf24' },
+      omega_seraphim:  { tag: 'OMEGA Ω',  col: '#fb7185', sub: '#fde047' }
+    };
+    const gt = GRAFFITI_CONCEPT_TAGS[chassisId];
+    const graffitiOverlay = gt ? `
+      <g transform="translate(148,92) rotate(-7)">
+        <polygon points="-34,-9 28,-11 36,6 -28,9" fill="${gt.sub}" fill-opacity="0.24"/>
+        <circle cx="-31" cy="-5" r="2.4" fill="${gt.col}"/><circle cx="33" cy="4" r="1.9" fill="${gt.sub}"/>
+        <line x1="-18" y1="6" x2="-18" y2="14" stroke="${gt.col}" stroke-width="1.7" stroke-linecap="round"/>
+        <line x1="9" y1="5" x2="9" y2="12" stroke="${gt.sub}" stroke-width="1.4" stroke-linecap="round"/>
+        <text x="0" y="3" fill="${gt.col}" stroke="#05070c" stroke-width="2.4" paint-order="stroke" font-size="11" font-weight="900" font-style="italic" font-family="Impact,'Arial Black',sans-serif" text-anchor="middle" letter-spacing="0.8">${gt.tag}</text>
+      </g>` : '';
+
     return `<svg viewBox="0 0 360 156" style="width:100%;height:auto;border-radius:6px;display:block;box-shadow:inset 0 0 18px rgba(0,0,0,0.65)" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1">
@@ -668,9 +697,59 @@
       <text x="350" y="16" fill="${C.acc}" font-size="7.8" font-weight="800" font-family="monospace" text-anchor="end">${C.cls}</text>
       <ellipse cx="158" cy="133" rx="104" ry="8" fill="rgba(0,0,0,0.55)"/>
       ${art}
+      ${graffitiOverlay}
       <rect x="8" y="139" width="344" height="12" rx="2" fill="rgba(2,6,23,0.72)"/>
       <text x="14" y="148" fill="#cbd5e1" font-size="7.5" font-weight="700" font-family="monospace">SPEC // ${C.spec}</text>
-      <text x="346" y="148" fill="${C.acc}" font-size="7.5" font-weight="800" font-family="monospace" text-anchor="end">REV.5.0</text>
+      <text x="346" y="148" fill="${C.acc}" font-size="7.5" font-weight="800" font-family="monospace" text-anchor="end">CUSTOM LIVERY REV.6</text>
+    </svg>`;
+  }
+
+  function raidSilhouetteHtml() {
+    return `<svg viewBox="0 0 680 236" style="width:100%;height:auto;border-radius:8px;display:block;box-shadow:inset 0 0 32px rgba(0,0,0,0.85)" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="raidSilBg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#05070b"/>
+          <stop offset="55%" stop-color="#11080d"/>
+          <stop offset="100%" stop-color="#070a10"/>
+        </linearGradient>
+        <radialGradient id="raidSilBacklight" cx="50%" cy="54%" r="46%">
+          <stop offset="0%" stop-color="#e5484d" stop-opacity="0.24"/>
+          <stop offset="58%" stop-color="#e09f3e" stop-opacity="0.07"/>
+          <stop offset="100%" stop-color="#05070b" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect x="1" y="1" width="678" height="234" rx="8" fill="url(#raidSilBg)" stroke="#3b1c22" stroke-width="1.5"/>
+      <path d="M0 44h680M0 88h680M0 132h680M0 176h680M85 0v236M170 0v236M255 0v236M340 0v236M425 0v236M510 0v236M595 0v236" stroke="#e5484d" stroke-opacity="0.07" stroke-width="1"/>
+      <ellipse cx="340" cy="126" rx="260" ry="96" fill="url(#raidSilBacklight)"/>
+      <polygon points="145,0 210,0 295,214 95,214" fill="#e5484d" opacity="0.05"/>
+      <polygon points="535,0 470,0 385,214 585,214" fill="#f3c669" opacity="0.04"/>
+      <ellipse cx="340" cy="204" rx="215" ry="13" fill="rgba(0,0,0,0.75)"/>
+      <!-- Colossal Unreleased Raid Boss Black-Ops Silhouette -->
+      <ellipse cx="340" cy="78" rx="118" ry="24" transform="rotate(-6 340 78)" fill="none" stroke="#3f1920" stroke-width="3" stroke-dasharray="16 7"/>
+      <polygon points="58,64 232,110 178,136 42,96" fill="#06080c" stroke="#2b3545" stroke-width="1.6"/>
+      <polygon points="86,32 252,92 204,114" fill="#05070a" stroke="#451a23" stroke-width="1.6"/>
+      <polygon points="622,64 448,110 502,136 638,96" fill="#06080c" stroke="#2b3545" stroke-width="1.6"/>
+      <polygon points="594,32 428,92 476,114" fill="#05070a" stroke="#451a23" stroke-width="1.6"/>
+      <polygon points="118,194 166,132 246,104 304,52 340,30 376,52 434,104 514,132 562,194 476,206 204,206" fill="#040609" stroke="#36465e" stroke-width="2"/>
+      <polygon points="220,104 186,44 258,86" fill="#05070a" stroke="#4c1d26" stroke-width="1.5"/>
+      <polygon points="460,104 494,44 422,86" fill="#05070a" stroke="#4c1d26" stroke-width="1.5"/>
+      <polygon points="144,148 74,174 152,186" fill="#05070a" stroke="#2b3545" stroke-width="1.5"/>
+      <polygon points="536,148 606,174 528,186" fill="#05070a" stroke="#2b3545" stroke-width="1.5"/>
+      <!-- Only Faint Glowing Eyes & Classified Core Visible -->
+      <polygon points="306,86 330,92 312,97" fill="#e5484d"/>
+      <polygon points="374,86 350,92 368,97" fill="#e5484d"/>
+      <circle cx="340" cy="132" r="16" fill="none" stroke="#e5484d" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.8"/>
+      <circle cx="340" cy="132" r="5" fill="#f3c669" opacity="0.85"/>
+      <rect x="14" y="12" width="118" height="18" rx="3" fill="rgba(229,72,77,0.14)" stroke="#e5484d" stroke-width="1"/>
+      <text x="73" y="24" fill="#fca5a5" font-size="9.5" font-weight="800" font-family="monospace" text-anchor="middle">RAID // CLASSIFIED</text>
+      <text x="664" y="24" fill="#8fa0b5" font-size="9.5" font-weight="700" font-family="monospace" text-anchor="end">BOSS SILHOUETTE TEASER</text>
+      <g transform="rotate(-6 340 136)">
+        <rect x="196" y="118" width="288" height="34" rx="4" fill="rgba(8,11,16,0.92)" stroke="#e5484d" stroke-width="1.6"/>
+        <text x="340" y="139" fill="#f8fafc" font-size="13" font-weight="900" font-family="monospace" letter-spacing="2.2" text-anchor="middle">COMING SOON // 추후 출시</text>
+      </g>
+      <rect x="12" y="214" width="656" height="15" rx="3" fill="rgba(5,8,13,0.82)"/>
+      <text x="20" y="224.5" fill="#9fb0c4" font-size="8.5" font-weight="700" font-family="monospace">CODE: ARCHON-COLOSSUS // SIGNAL ENCRYPTED — RAID MODE UNDER FINAL BALANCING</text>
+      <text x="660" y="224.5" fill="#f3c669" font-size="8.5" font-weight="800" font-family="monospace" text-anchor="end">UNRELEASED</text>
     </svg>`;
   }
 
@@ -751,6 +830,7 @@
     iconHtml,
     equipIconHtml,
     chassisConceptHtml,
+    raidSilhouetteHtml,
     chassisTierBadgeHtml,
     starsHtml,
     traitBadgeHtml,
