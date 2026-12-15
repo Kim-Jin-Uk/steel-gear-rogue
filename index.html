@@ -276,6 +276,52 @@ input[type="range"].sgr-slider::-webkit-slider-thumb{-webkit-appearance:none;app
   .shop-4grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pass-bento-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 }
+
+/* Equipment Card Badge Overflow Guard + Pilot Crash Result Overlay + Shop Reward Pills */
+.sgr-cur-ico svg{width:100%;height:100%;display:block}
+.eq-slot{overflow:hidden;min-width:0}
+.eq-badge-row{display:flex;flex-wrap:wrap;gap:3px;align-items:center;min-width:0;max-width:100%}
+.eq-slot .rbadge,.eq-slot .attr-pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;padding:1px 5px;flex-shrink:1}
+#xpbar,#timeline{display:none !important}
+#overlay.crash-result-mode{
+  background:
+    radial-gradient(circle at 50% 45%, rgba(12,18,28,.72) 0%, rgba(3,6,12,.92) 76%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0px, rgba(255,255,255,.022) 1px, transparent 1px, transparent 4px) !important;
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  padding:16px !important;
+}
+#overlay.crash-result-mode.hidden{display:none !important}
+.panel.crash-result-panel{
+  width:min(450px, 92vw) !important;
+  max-width:450px !important;
+  height:auto !important;
+  min-height:0 !important;
+  max-height:88vh !important;
+  margin:auto !important;
+  padding:20px 22px !important;
+  background:linear-gradient(180deg, rgba(13,19,29,.95) 0%, rgba(8,12,19,.97) 100%) !important;
+  border:1px solid rgba(224,159,62,.55) !important;
+  box-shadow:0 24px 64px rgba(0,0,0,.92), inset 0 0 28px rgba(229,72,77,.12) !important;
+  display:flex !important;
+  flex-direction:column !important;
+  justify-content:center !important;
+  gap:14px !important;
+}
+.panel.crash-result-panel.victory{
+  border-color:rgba(56,189,248,.65) !important;
+  box-shadow:0 24px 64px rgba(0,0,0,.92), inset 0 0 28px rgba(56,189,248,.14) !important;
+}
+.rw-tag-major{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:4px;background:rgba(245,158,11,.18);border:1px solid rgba(251,191,36,.55);color:#fde047;font-size:10.8px;font-weight:800}
+.rw-tag-mat{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:4px;background:rgba(30,41,59,.78);border:1px solid #334155;color:#e2e8f0;font-size:10.8px;font-weight:700}
+.rw-tag-passive{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:4px;background:rgba(16,185,129,.18);border:1px solid rgba(52,211,153,.58);color:#6ee7b7;font-size:10.8px;font-weight:800}
+.rw-tag-gem{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:4px;background:rgba(2,132,199,.18);border:1px solid rgba(56,189,248,.5);color:#bae6fd;font-size:10.8px;font-weight:800}
+#hangarTankWrap{padding:0 12px;box-sizing:border-box}
+#modalTankPreviewWrap{padding:0 18px;box-sizing:border-box}
+
 </style>
 </head>
 <body>
@@ -283,24 +329,24 @@ input[type="range"].sgr-slider::-webkit-slider-thumb{-webkit-appearance:none;app
   <div id="topHudStack">
     <div id="hud">
       <div class="hud-left">
-        <strong id="hStage">S1 · 쉬움</strong>
+        <strong id="hStage" style="color:#f8fafc">STAGE 1 · 쉬움</strong>
         <span style="color:#475569">|</span>
-        <span id="hHp" style="font-weight:700">HP 0/0</span>
+        <span id="hWave" style="color:#fbbf24;font-weight:800">WAVE 1/10</span>
         <span style="color:#475569">|</span>
-        <span id="hAtk" style="color:#fda4af;font-weight:700">ATK 0</span>
+        <span id="hHp" style="color:#86efac;font-weight:700">체력 0/0</span>
+        <span style="color:#475569">|</span>
+        <span id="hAtk" style="color:#fda4af;font-weight:700">공격력 0</span>
+        <span style="color:#475569">|</span>
+        <span id="hCp" style="color:#fde68a;font-weight:800">전투력 0</span>
         <span style="color:#475569">|</span>
         <span id="hLv" style="color:#7dd3fc;font-weight:800">LV.1</span>
-        <span id="hTerrain" style="color:#fbbf24;font-weight:700"></span>
       </div>
       <div class="hud-right">
-        <span><strong id="hElapsed">00:00</strong></span>
+        <span>시간 <strong id="hElapsed">00:00</strong></span>
         <span style="color:#475569">|</span>
         <span>고철 <strong id="hScrap">0</strong></span>
         <span style="color:#475569">|</span>
         <span id="hSyn" style="color:#f3c669;font-weight:700">EVO 0</span>
-        <button id="testBtn" class="dev-test-only" title="단축키: T">테스트</button>
-        <button id="jumpBtn" class="dev-test-only" title="다음 보스로 스킵">보스 스킵</button>
-        <button id="spdBtn" title="배속 전환">1.0x</button>
         <button id="bagHudBtn" title="음량 · 햅틱 · 현재 빌드 · 항복(긴급사출)">⚙ 설정</button>
       </div>
     </div>
@@ -337,12 +383,12 @@ input[type="range"].sgr-slider::-webkit-slider-thumb{-webkit-appearance:none;app
     <canvas id="gl3d" width="1120" height="560"></canvas>
     <canvas id="game" width="1120" height="560"></canvas>
   </div>
-  <div id="overlay"><div class="panel" id="panel"><div style="margin:auto;text-align:center;padding:24px"><div class="eyebrow" style="color:#f3c669;margin-bottom:6px">STEEL GEAR COMMAND</div><h1 style="font-size:18px;margin-bottom:8px">전술 시스템 초기화 중...</h1><p class="sub" id="sgrBootProgress">핵심 모듈 로딩 준비 중 (0 / 10)</p></div></div></div>
+  <div id="overlay"><div class="panel" id="panel"><div style="margin:auto;text-align:center;padding:24px"><div class="eyebrow" style="color:#f3c669;margin-bottom:6px">STEEL GEAR COMMAND</div><h1 style="font-size:18px;margin-bottom:8px">전술 시스템 초기화 중...</h1><p class="sub" id="sgrBootProgress">핵심 모듈 로딩 준비 중 (0 / 11)</p></div></div></div>
 </div>
 <script>
 (function loadSgrScripts() {
-  var CACHE_VER = 'steel-gear-rogue-v12';
-  var BUST = (location.protocol.indexOf('http') === 0) ? '?v=20' : '';
+  var CACHE_VER = 'steel-gear-rogue-v14';
+  var BUST = (location.protocol.indexOf('http') === 0) ? '?v=22' : '';
 
   // Safely purge older Service Worker caches (wrapped in try/catch for custom schemes & file://)
   try {
@@ -363,6 +409,7 @@ input[type="range"].sgr-slider::-webkit-slider-thumb{-webkit-appearance:none;app
     { file: 'icons.js', check: function () { return !!window.SGR_UI; } },
     { file: 'bgm_engine.js', check: function () { return !!window.SGR_BGM; } },
     { file: 'cloud_backend.js', check: function () { return !!window.SGR_CLOUD; } },
+    { file: 'compliance_and_iap.js', check: function () { return !!window.SGR_COMPLIANCE_IAP; } },
     { file: 'story_cartoon.js', check: function () { return !!window.SGR_STORY_CARTOON; } },
     { file: 'standalone.js', check: function () { return !!window.__SGR_STANDALONE_LOADED__; } },
     { file: 'mobile_controls.js', check: function () { return !!window.__SGR_MOBILE_LOADED__; } }

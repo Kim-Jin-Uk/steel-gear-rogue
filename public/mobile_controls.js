@@ -159,7 +159,14 @@
       position:absolute; right:max(20px, env(safe-area-inset-right)); bottom:calc(max(18px, env(safe-area-inset-bottom)) + 120px);
       display:flex; gap:5px; pointer-events:auto; z-index:10;
     }
-    .sgr-cam-pill { padding:6px 10px; border-radius:6px; background:rgba(13,18,26,.88); border:1px solid rgba(224,159,62,.65); color:#f3c669; font-size:11px; font-weight:800; cursor:pointer; }
+    .sgr-cam-pill { padding:6px 11px; border-radius:6px; background:rgba(13,18,26,.90); border:1px solid rgba(224,159,62,.65); color:#f3c669; font-size:11.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
+    .sgr-cam-pill.spd-locked { border-color:rgba(56,189,248,.65); color:#bae6fd; background:rgba(12,24,38,.92); }
+    .sgr-cam-pill.spd-fast { border-color:#fbbf24; color:#141008; background:linear-gradient(180deg,#fbbf24,#d97706); }
+    body:not(.is-mobile-ui) #sgrJoyZone,
+    body:not(.is-mobile-ui) #sgrJoyBase,
+    body:not(.is-mobile-ui) #sgrCamZone,
+    body:not(.is-mobile-ui) #sgrCamPadBase { display:none !important; }
+    body:not(.is-mobile-ui) #sgrCamQuickBar { bottom:max(20px, env(safe-area-inset-bottom)); right:max(20px, env(safe-area-inset-right)); }
   `;
   document.head.appendChild(style);
 
@@ -178,7 +185,7 @@
     </div>
     <div id="sgrCamQuickBar">
       <button class="sgr-cam-pill" id="sgrMobCamPreset">시점 전환</button>
-      <button class="sgr-cam-pill" id="sgrMobCamReset">정면</button>
+      <button class="sgr-cam-pill spd-locked" id="sgrSpeedCtrlBtn" title="전투 배속 전환 (유료 특전)">🔒 배속 1.0x</button>
     </div>
   `;
   appRoot.appendChild(layer);
@@ -330,12 +337,30 @@
     camState.cyclePreset();
     updateCamReadout();
   });
-  document.getElementById('sgrMobCamReset').addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    camState.reset();
-    updateCamReadout();
-  });
+  const speedCtrlBtn = document.getElementById('sgrSpeedCtrlBtn');
+  if (speedCtrlBtn) {
+    speedCtrlBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof window.__SGR_ON_SPEED_BTN === 'function') {
+        window.__SGR_ON_SPEED_BTN();
+      }
+    });
+  }
+  window.__SGR_SYNC_SPEED_BTN = function syncSpeedBtn(owned, spd) {
+    const b = document.getElementById('sgrSpeedCtrlBtn');
+    if (!b) return;
+    const s = Number(spd || 1.0);
+    if (!owned) {
+      b.textContent = '🔒 배속 1.0x';
+      b.classList.add('spd-locked');
+      b.classList.remove('spd-fast');
+    } else {
+      b.textContent = `⚡ ${s.toFixed(1)}x`;
+      b.classList.remove('spd-locked');
+      b.classList.toggle('spd-fast', s > 1.05);
+    }
+  };
 
   window.addEventListener('keydown', (e) => {
     const ovOpen = overlayEl && !overlayEl.classList.contains('hidden');
@@ -345,5 +370,8 @@
     else if (e.code === 'KeyR') { camState.reset(); updateCamReadout(); }
   });
 
+  if (window.__SGR_SPEED_STATE && typeof window.__SGR_SYNC_SPEED_BTN === 'function') {
+    window.__SGR_SYNC_SPEED_BTN(!!window.__SGR_SPEED_STATE.owned, window.__SGR_SPEED_STATE.speed || 1.0);
+  }
   updateCamReadout();
 })();

@@ -1122,30 +1122,30 @@
 
   // 24 Commander Evolution Cards (Inspired by Survivor.io / Archero / Vampire Survivors Talent Trees)
   const EVO_CARDS = [
-    { id: 'tutorial_pick', kind: 'key',  maxLv: 1, icon: 'dna_key',  name: '전술 선봉 보급 (튜토리얼 특전)', desc: '전투 출격 즉시 초기 공격 무기 특성을 1종 선택하여 시작합니다.' },
-    { id: 'supply_drop',   kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '긴급 공수 투하',                 desc: '보스 격파 시 즉시 체력 15%/Lv 수리 및 고철 +45 추가 보급' },
-    { id: 'overdrive_dash',kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '기동 구동계 과충전',             desc: '전차 기본 주행 속도 +5%/Lv 및 피격 후 무적 시간 +0.08초/Lv' },
-    { id: 'executioner',   kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '약점 정밀 타격',                 desc: '엘리트 및 보스 대상 최종 피해량 +10% / Lv' },
-    { id: 'iron_bastion',  kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '반응 장갑 코팅',                 desc: '기본 피해 경감 +3%/Lv 및 피격 무적 시간 증가' },
-    { id: 'lucky_synth',   kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '전술 데이터 분석',               desc: '전투 중 경험치 획득 +8%/Lv 및 시작 고철 +15/Lv' },
-    { id: 'kill_blast',    kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '연쇄 유폭 프로토콜',             desc: '적 처치 시 14%/Lv 확률로 탄약고가 유폭하여 주변 광역 폭발 피해' },
-    { id: 'boss_rage',     kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '사령관 결전 각성',               desc: '보스 교전 중 모든 공격 화력 +12%/Lv 및 이동속도 +8% 가속' },
-    { id: 'crisis_shield', kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '위기 대응 긴급 배리어',          desc: '체력 35% 이하 피격 시 최대체력 20%/Lv 보호막 즉시 전개 (쿨 25초)' },
-    { id: 'periodic_drop', kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '정기 궤도 보급함',               desc: '45초마다 전차 근처에 체력 12%/Lv 회복 + 자력 펄스 보급 발동' },
-    { id: 'dash_crush',    kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '강철 궤도 충격파',               desc: '주행 기동 중 근접 적 접촉 시 공격력 180%/Lv 충격파 및 강제 넉백' },
-    { id: 'reaper_exec',   kind: 'key',  maxLv: 2, icon: 'dna_key',  name: '사신의 처형 탄두',               desc: '체력이 10%/Lv 이하로 남은 일반·정예 적 타격 시 즉시 처형' },
-    { id: 'evo_resonance', kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '초월 공명 코어',                 desc: 'EVO 각성 및 초월 무기의 최종 피해량 +11% / Lv' },
-    { id: 'elite_bounty',  kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '현상금 사냥꾼',                  desc: '정예·보스 처치 시 획득 고철 및 경험치 +25% / Lv' },
-    { id: 'start_barrier', kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '출격 방호 코팅',                 desc: '출격 즉시 최대체력 18%/Lv 에너지 보호막을 두르고 전투 시작' },
-    { id: 'magnet_field',  kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '광역 자력 안테나',               desc: '에너지 코어 기본 수집 반경 +22% / Lv 영구 확장' },
-    { id: 'card_atk',      kind: 'stat', maxLv: 8, icon: 'dna_stat', name: '화력 유전자 증폭',               desc: '계정 공격력 +10 / Lv (Lv.50 이후 치명타 확률·피해 전환 가속)' },
-    { id: 'card_hp',       kind: 'stat', maxLv: 8, icon: 'dna_stat', name: '중장갑 유전자 증폭',             desc: '계정 최대 체력 +48 / Lv (Lv.50 이후 치명타 전환 가속)' },
-    { id: 'card_spd',      kind: 'stat', maxLv: 5, icon: 'dna_stat', name: '기동 유전자 증폭',               desc: '계정 이동속도 +1.8% / Lv' },
-    { id: 'card_cd',       kind: 'stat', maxLv: 5, icon: 'dna_stat', name: '냉각 유전자 증폭',               desc: '계정 쿨다운 -1.5% / Lv' },
-    { id: 'card_aoe',      kind: 'stat', maxLv: 5, icon: 'dna_stat', name: '폭발 반경 유전자',               desc: '모든 무기 공격·폭발 범위 +4% / Lv' },
-    { id: 'card_regen',    kind: 'stat', maxLv: 5, icon: 'dna_stat', name: '자가 수복 유전자',               desc: '전투 중 초당 체력 회복 +0.35% / Lv' },
-    { id: 'card_reroll',   kind: 'stat', maxLv: 3, icon: 'dna_stat', name: '전술 재보급 유전자',             desc: '전투 리롤 +1회 / Lv (5회 한도 초과분은 Lv.50부터 치명타 전환)' },
-    { id: 'card_crit',     kind: 'stat', maxLv: 999, icon: 'dna_key',name: '초정밀 치명타 각성',             desc: '치명타 확률 +1.0% · 치명타 피해 +5% / Lv (Lv.50 이후 무한 중첩!)' }
+    { id: 'tutorial_pick', kind: 'key',  maxLv: 1, icon: 'tc_tutorial_pick',  name: '전술 선봉 보급 (튜토리얼 특전)', desc: '전투 출격 즉시 초기 공격 무기 특성을 1종 선택하여 시작합니다.' },
+    { id: 'supply_drop',   kind: 'key',  maxLv: 3, icon: 'tc_supply_drop',    name: '긴급 공수 투하',                 desc: '보스 격파 시 즉시 체력 15%/Lv 수리 및 고철 +45 추가 보급' },
+    { id: 'overdrive_dash',kind: 'key',  maxLv: 3, icon: 'tc_overdrive_dash', name: '기동 구동계 과충전',             desc: '전차 기본 주행 속도 +5%/Lv 및 피격 후 무적 시간 +0.08초/Lv' },
+    { id: 'executioner',   kind: 'key',  maxLv: 3, icon: 'tc_executioner',    name: '약점 정밀 타격',                 desc: '엘리트 및 보스 대상 최종 피해량 +10% / Lv' },
+    { id: 'iron_bastion',  kind: 'key',  maxLv: 3, icon: 'tc_iron_bastion',   name: '반응 장갑 코팅',                 desc: '기본 피해 경감 +3%/Lv 및 피격 무적 시간 증가' },
+    { id: 'lucky_synth',   kind: 'key',  maxLv: 3, icon: 'tc_lucky_synth',    name: '전술 데이터 분석',               desc: '전투 중 경험치 획득 +8%/Lv 및 시작 고철 +15/Lv' },
+    { id: 'kill_blast',    kind: 'key',  maxLv: 3, icon: 'tc_kill_blast',     name: '연쇄 유폭 프로토콜',             desc: '적 처치 시 14%/Lv 확률로 탄약고가 유폭하여 주변 광역 폭발 피해' },
+    { id: 'boss_rage',     kind: 'key',  maxLv: 3, icon: 'tc_boss_rage',      name: '사령관 결전 각성',               desc: '보스 교전 중 모든 공격 화력 +12%/Lv 및 이동속도 +8% 가속' },
+    { id: 'crisis_shield', kind: 'key',  maxLv: 3, icon: 'tc_crisis_shield',  name: '위기 대응 긴급 배리어',          desc: '체력 35% 이하 피격 시 최대체력 20%/Lv 보호막 즉시 전개 (쿨 25초)' },
+    { id: 'periodic_drop', kind: 'key',  maxLv: 3, icon: 'tc_periodic_drop',  name: '정기 궤도 보급함',               desc: '45초마다 전차 근처에 체력 12%/Lv 회복 + 자력 펄스 보급 발동' },
+    { id: 'dash_crush',    kind: 'key',  maxLv: 3, icon: 'tc_dash_crush',     name: '강철 궤도 충격파',               desc: '주행 기동 중 근접 적 접촉 시 공격력 180%/Lv 충격파 및 강제 넉백' },
+    { id: 'reaper_exec',   kind: 'key',  maxLv: 2, icon: 'tc_reaper_exec',    name: '사신의 처형 탄두',               desc: '체력이 10%/Lv 이하로 남은 일반·정예 적 타격 시 즉시 처형' },
+    { id: 'evo_resonance', kind: 'key',  maxLv: 3, icon: 'tc_evo_resonance',  name: '초월 공명 코어',                 desc: 'EVO 각성 및 초월 무기의 최종 피해량 +11% / Lv' },
+    { id: 'elite_bounty',  kind: 'key',  maxLv: 3, icon: 'tc_elite_bounty',   name: '현상금 사냥꾼',                  desc: '정예·보스 처치 시 획득 고철 및 경험치 +25% / Lv' },
+    { id: 'start_barrier', kind: 'key',  maxLv: 3, icon: 'tc_start_barrier',  name: '출격 방호 코팅',                 desc: '출격 즉시 최대체력 18%/Lv 에너지 보호막을 두르고 전투 시작' },
+    { id: 'magnet_field',  kind: 'key',  maxLv: 3, icon: 'tc_magnet_field',   name: '광역 자력 안테나',               desc: '에너지 코어 기본 수집 반경 +22% / Lv 영구 확장' },
+    { id: 'card_atk',      kind: 'stat', maxLv: 8, icon: 'tc_stat_atk',       name: '화력 유전자 증폭',               desc: '계정 공격력 +10 / Lv (Lv.50 이후 치명타 확률·피해 전환 가속)' },
+    { id: 'card_hp',       kind: 'stat', maxLv: 8, icon: 'tc_stat_hp',        name: '중장갑 유전자 증폭',             desc: '계정 최대 체력 +48 / Lv (Lv.50 이후 치명타 전환 가속)' },
+    { id: 'card_spd',      kind: 'stat', maxLv: 5, icon: 'tc_stat_spd',       name: '기동 유전자 증폭',               desc: '계정 이동속도 +1.8% / Lv' },
+    { id: 'card_cd',       kind: 'stat', maxLv: 5, icon: 'tc_stat_cd',        name: '냉각 유전자 증폭',               desc: '계정 쿨다운 -1.5% / Lv' },
+    { id: 'card_aoe',      kind: 'stat', maxLv: 5, icon: 'tc_stat_aoe',       name: '폭발 반경 유전자',               desc: '모든 무기 공격·폭발 범위 +4% / Lv' },
+    { id: 'card_regen',    kind: 'stat', maxLv: 5, icon: 'tc_stat_regen',     name: '자가 수복 유전자',               desc: '전투 중 초당 체력 회복 +0.35% / Lv' },
+    { id: 'card_reroll',   kind: 'stat', maxLv: 3, icon: 'tc_stat_reroll',    name: '전술 재보급 유전자',             desc: '전투 리롤 +1회 / Lv (5회 한도 초과분은 Lv.50부터 치명타 전환)' },
+    { id: 'card_crit',     kind: 'stat', maxLv: 999, icon: 'tc_stat_crit',   name: '초정밀 치명타 각성',             desc: '치명타 확률 +1.0% · 치명타 피해 +5% / Lv (Lv.50 이후 무한 중첩!)' }
   ];
   const EVO_CARD_BY_ID = Object.fromEntries(EVO_CARDS.map(c => [c.id, c]));
 
@@ -1378,6 +1378,7 @@
     };
   }
 
+  function makeDefaultSave() { return defaultSave(); }
   function defaultSave() {
     const equipped = {};
     const initAttrs = ['aoe', 'sub', 'summon', 'support', 'debuff', 'mobility'];
@@ -1400,8 +1401,10 @@
       firstBuys: {},
       sPlusTickets: 0,
       battlePassPaid: false,
+      speedBoostOwned: false,
       battlePassFreeClaimed: {},
       battlePassPaidClaimed: {},
+      legalConsent: null,
       codexSeen: { enemy: {}, trait: {}, transcend: {}, gear: {}, chassis: { vanguard: true } },
       codexClaimed: {},
       raidBestDamage: 0,
@@ -1445,8 +1448,10 @@
       merged.firstBuys = Object.assign({}, parsed.firstBuys || {});
       merged.sPlusTickets = Math.max(0, Number(parsed.sPlusTickets) || 0);
       merged.battlePassPaid = !!parsed.battlePassPaid;
+      merged.speedBoostOwned = !!(parsed.speedBoostOwned || (parsed.firstBuys && parsed.firstBuys.perm_speed_boost));
       merged.battlePassFreeClaimed = Object.assign({}, parsed.battlePassFreeClaimed || {});
       merged.battlePassPaidClaimed = Object.assign({}, parsed.battlePassPaidClaimed || {});
+      merged.legalConsent = (parsed.legalConsent && typeof parsed.legalConsent === 'object') ? parsed.legalConsent : null;
       const cs = parsed.codexSeen || {};
       merged.codexSeen = {
         enemy: Object.assign({}, cs.enemy || {}),
@@ -2300,7 +2305,25 @@
     try { if (typeof window.__SGR_DISPOSE_HANGAR_PREVIEWS === 'function') window.__SGR_DISPOSE_HANGAR_PREVIEWS(); } catch (_) {}
     try { if (window.SGR3D_HQ && typeof window.SGR3D_HQ.disposeHangarPreviews === 'function') window.SGR3D_HQ.disposeHangarPreviews(); } catch (_) {}
     try { if (typeof ensureGlRendererReady === 'function') ensureGlRendererReady(); } catch (_) {}
+    overlay.classList.remove('crash-result-mode');
+    panel.classList.remove('crash-result-panel', 'victory');
     const isRaid = !!raidPreset;
+    if (!isRaid && !endlessMode && !openTest && typeof isStageUnlocked === 'function' && !isStageUnlocked(SAVE.selStage)) {
+      const maxUnlocked = getMaxUnlockedStageIdx();
+      const blockedSt = (SAVE.selStage || 0) + 1;
+      SAVE.selStage = maxUnlocked;
+      persistSave();
+      showToast(`STAGE ${maxUnlocked + 1} 클리어 후 STAGE ${blockedSt} 출격이 가능합니다.`, 2400);
+      renderHangar();
+      return;
+    }
+    if (!SAVE.speedBoostOwned && !(!IS_MOBILE_ENV && testModeActive)) {
+      gameSpeed = 1.0;
+    }
+    window.__SGR_SPEED_STATE = { owned: !!(SAVE.speedBoostOwned || (!IS_MOBILE_ENV && testModeActive)), speed: gameSpeed };
+    if (typeof window.__SGR_SYNC_SPEED_BTN === 'function') {
+      window.__SGR_SYNC_SPEED_BTN(window.__SGR_SPEED_STATE.owned, gameSpeed);
+    }
     const ch = CHASSIS.find(c => c.id === SAVE.selChassis) || CHASSIS[0];
     const st = (endlessMode || isRaid) ? STAGES[19] : (STAGES[SAVE.selStage] || STAGES[0]);
     const diff = isRaid ? DIFFS[1] : (endlessMode ? DIFFS[2] : (DIFFS[SAVE.selDiff] || DIFFS[0]));
@@ -4402,10 +4425,14 @@
     const hasBooster = !!(SAVE.firstBuys && (SAVE.firstBuys.boosterPass || SAVE.firstBuys.fb39000 || SAVE.firstBuys.fb99000));
     const boosterM = hasBooster ? 1.30 : 1.0;
 
+    const cIc = (k, sz = 22) => (UI.currencyIconHtml ? UI.currencyIconHtml(k, sz) : '');
+    overlay.classList.add('crash-result-mode');
+    panel.classList.add('crash-result-panel');
+    panel.classList.toggle('victory', !!victory);
+
     if (G.raidMode) {
       const dmgTotal = Math.max(0, Math.round(G.raidTotalDamage || 0));
-      const isNewRaidRec = dmgTotal > (SAVE.raidBestDamage || 0);
-      if (isNewRaidRec) SAVE.raidBestDamage = dmgTotal;
+      if (dmgTotal > (SAVE.raidBestDamage || 0)) SAVE.raidBestDamage = dmgTotal;
       SAVE.raidRuns = (SAVE.raidRuns || 0) + 1;
       const earnedCores = Math.max(12, Math.min(95, Math.round(12 + Math.pow(dmgTotal / 25000, 0.58) * 6)));
       const earnedSamples = Math.round((420 + dmgTotal * 0.0012) * boosterM);
@@ -4415,32 +4442,42 @@
       SAVE.samples += earnedSamples;
       SAVE.blueprints += earnedBp;
       SAVE.accountXp = (SAVE.accountXp || 0) + earnedAccXp;
-      let lvUps = 0;
       while (SAVE.accountXp >= accountXpNeed(SAVE.accountLv)) {
         SAVE.accountXp -= accountXpNeed(SAVE.accountLv);
         SAVE.accountLv++;
-        lvUps++;
       }
       syncCodexFromOwned();
       persistSave();
       panel.innerHTML = `
-        <h1>강습 레이드 정산 완료</h1>
-        <p class="sub">최종 도달 페이즈 <strong>PHASE ${G.raidPhase || 1}</strong> · 누적 총 피해량 <strong style="color:#fbbf24">${dmgTotal.toLocaleString()}</strong> · 교전 시간 <strong>${fmtTime(G.elapsed)}</strong></p>
-        ${isNewRaidRec ? `<div class="stat-banner" style="border-color:#e09f3e">신규 레이드 최고 피해 기록 갱신: <strong>${dmgTotal.toLocaleString()}</strong> (주간 레이드 랭킹 즉시 반영)</div>` : ''}
-        <div class="stat-banner">
-          <span class="stat-chip">레이드 코어 +${earnedCores} (보유 ${SAVE.raidCores})</span>
-          <span class="stat-chip">연구 샘플 +${earnedSamples.toLocaleString()}</span>
-          <span class="stat-chip">장비 설계도 +${earnedBp}</span>
-          <span class="stat-chip">지휘관 XP +${earnedAccXp}${lvUps > 0 ? ` (+${lvUps} LV)` : ''}</span>
+        <div style="text-align:center">
+          <div class="eyebrow" style="color:#fda4af;letter-spacing:.14em;margin-bottom:4px">PILOT LINK TERMINATED</div>
+          <h1 style="font-size:21px;margin:0;color:#f8fafc">레이드 작전 종료</h1>
         </div>
-        <div class="row">
-          <button id="retryRaidBtn" class="gold">자율 편성 후 재출격</button>
-          <button id="goRaidHangarBtn" class="sec">레이드 무기고 복귀</button>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+          <div style="background:rgba(15,23,42,.88);border:1px solid #334155;border-radius:8px;padding:11px 8px;text-align:center">
+            <div>${cIc('raid_core', 24)}</div>
+            <div style="font-size:10.5px;color:#94a3b8;margin-top:4px">레이드 코어</div>
+            <strong style="font-size:15px;color:#fda4af">+${earnedCores.toLocaleString()}</strong>
+          </div>
+          <div style="background:rgba(15,23,42,.88);border:1px solid #334155;border-radius:8px;padding:11px 8px;text-align:center">
+            <div>${cIc('sample', 24)}</div>
+            <div style="font-size:10.5px;color:#94a3b8;margin-top:4px">연구 샘플</div>
+            <strong style="font-size:15px;color:#6ee7b7">+${earnedSamples.toLocaleString()}</strong>
+          </div>
+          <div style="background:rgba(15,23,42,.88);border:1px solid #334155;border-radius:8px;padding:11px 8px;text-align:center">
+            <div>${cIc('blueprint', 24)}</div>
+            <div style="font-size:10.5px;color:#94a3b8;margin-top:4px">장비 설계도</div>
+            <strong style="font-size:15px;color:#93c5fd">+${earnedBp.toLocaleString()}</strong>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px">
+          <button id="retryRaidBtn" class="gold" style="padding:12px 14px;font-size:14px">재출격</button>
+          <button id="goRaidHangarBtn" class="sec" style="padding:12px 14px;font-size:14px">복귀</button>
         </div>
       `;
       overlay.classList.remove('hidden');
-      $('retryRaidBtn').addEventListener('click', () => { G = null; if (glRenderer) { try { glRenderer.clear(); } catch (_) { glRenderer = null; } } activeTab = 'raid'; openRaidLoadoutModal(); });
-      $('goRaidHangarBtn').addEventListener('click', () => { G = null; toggleTestDrawer(false); if (glRenderer) { try { glRenderer.clear(); } catch (_) { glRenderer = null; } } activeTab = 'raid'; renderHangar(); });
+      $('retryRaidBtn').addEventListener('click', () => { overlay.classList.remove('crash-result-mode'); panel.classList.remove('crash-result-panel', 'victory'); G = null; if (glRenderer) { try { glRenderer.clear(); } catch (_) { glRenderer = null; } } activeTab = 'raid'; openRaidLoadoutModal(); });
+      $('goRaidHangarBtn').addEventListener('click', () => { overlay.classList.remove('crash-result-mode'); panel.classList.remove('crash-result-panel', 'victory'); G = null; toggleTestDrawer(false); if (glRenderer) { try { glRenderer.clear(); } catch (_) { glRenderer = null; } } activeTab = 'raid'; renderHangar(); });
       return;
     }
 
@@ -4451,20 +4488,16 @@
     SAVE.samples += earnedSamples;
     SAVE.blueprints += earnedBp;
     SAVE.accountXp = (SAVE.accountXp || 0) + earnedAccXp;
-    let lvUps = 0;
     while (SAVE.accountXp >= accountXpNeed(SAVE.accountLv)) {
       SAVE.accountXp -= accountXpNeed(SAVE.accountLv);
       SAVE.accountLv++;
-      lvUps++;
     }
 
-    let endlessNewRec = false;
     if (G.endless) {
       const score = Math.round(G.elapsed * 240 + G.kills * 95 + G.level * 500);
       if (score > (SAVE.endlessBestScore || 0)) {
         SAVE.endlessBestScore = score;
         SAVE.endlessBestSec = Math.max(SAVE.endlessBestSec || 0, Math.floor(G.elapsed));
-        endlessNewRec = true;
       }
     }
 
@@ -4480,35 +4513,48 @@
         SAVE.cleared[`${G.stageIdx}_${d}`] = true;
       }
     }
-    const unlockedRewards = checkAndGrantDifficultyChassis();
+    checkAndGrantDifficultyChassis();
     syncCodexFromOwned();
     persistSave();
 
-    const unlockBannerHtml = unlockedRewards.map(ch =>
-      `<div class="stat-banner" style="border-color:#e09f3e">난이도 올클리어 특전 기체 해금: ${UI.chassisTierBadgeHtml(ch.grade)} <strong style="color:#fbbf24">${ch.name}</strong></div>`
-    ).join('');
-
-    const dropHtml = unlockBannerHtml + (endlessNewRec ? `<div class="stat-banner" style="border-color:#3898ec">무한모드 최고 기록 경신: <strong>${(SAVE.endlessBestScore || 0).toLocaleString()}점 (${fmtTime(SAVE.endlessBestSec)})</strong></div>` : '') + (droppedItem
-      ? `<div class="stat-banner">노획 전리품 장비: ${UI.equipIconHtml(droppedItem.slot, droppedItem.attr, droppedItem.grade, droppedItem.isSPlus, 28)} ${UI.gradeBadgeHtml(droppedItem.grade)} ${attrPillHtml(droppedItem.attr)} <strong>${droppedItem.name}</strong></div>`
-      : '');
+    const rewardCards = [
+      `<div style="background:rgba(15,23,42,.88);border:1px solid #334155;border-radius:8px;padding:11px 8px;text-align:center">
+        <div>${cIc('sample', 24)}</div>
+        <div style="font-size:10.5px;color:#94a3b8;margin-top:4px">연구 샘플</div>
+        <strong style="font-size:15px;color:#6ee7b7">+${earnedSamples.toLocaleString()}</strong>
+      </div>`,
+      `<div style="background:rgba(15,23,42,.88);border:1px solid #334155;border-radius:8px;padding:11px 8px;text-align:center">
+        <div>${cIc('blueprint', 24)}</div>
+        <div style="font-size:10.5px;color:#94a3b8;margin-top:4px">장비 설계도</div>
+        <strong style="font-size:15px;color:#93c5fd">+${earnedBp.toLocaleString()}</strong>
+      </div>`,
+      `<div style="background:rgba(15,23,42,.88);border:1px solid #334155;border-radius:8px;padding:11px 8px;text-align:center">
+        <div>${cIc('scrap', 24)}</div>
+        <div style="font-size:10.5px;color:#94a3b8;margin-top:4px">회수 고철</div>
+        <strong style="font-size:15px;color:#fde68a">+${(G.scrap || 0).toLocaleString()}</strong>
+      </div>`
+    ];
 
     panel.innerHTML = `
-      <h1>${victory ? '작전 목표 달성' : (retreated ? '작전 철수 완료' : '기체 손실 · 작전 종료')}</h1>
-      <p class="sub">${G.st.name} [${G.diff.label}] · 교전 시간 <strong>${fmtTime(G.elapsed)}</strong> · 격파 <strong>${G.kills}</strong> · 달성 레벨 <strong>LV.${G.level}</strong> · EVO <strong>${Object.keys(G.evos).length}개</strong></p>
-      <div class="stat-banner">
-        <span class="stat-chip">지휘관 XP +${earnedAccXp} (Lv.${SAVE.accountLv}${lvUps > 0 ? ` +${lvUps} UP` : ''})</span>
-        <span class="stat-chip">연구 샘플 +${earnedSamples.toLocaleString()} (보유 ${SAVE.samples.toLocaleString()})</span>
-        <span class="stat-chip">장비 설계도 +${earnedBp} (보유 ${SAVE.blueprints.toLocaleString()})</span>
+      <div style="text-align:center">
+        <div class="eyebrow" style="color:${victory ? '#7dd3fc' : '#fda4af'};letter-spacing:.14em;margin-bottom:4px">${victory ? 'MISSION ACCOMPLISHED' : 'COCKPIT IMPACT · SIGNAL LOST'}</div>
+        <h1 style="font-size:22px;margin:0;color:${victory ? '#f8fafc' : '#fecdd3'}">${victory ? '작전 목표 달성' : (retreated ? '작전 철수' : '작전 종료')}</h1>
       </div>
-      ${dropHtml}
-      <div class="row">
-        <button id="retryBtn" class="gold">동일 전선 재출격</button>
-        <button id="goHangarBtn" class="sec">사령부 격납고 복귀</button>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+        ${rewardCards.join('')}
+      </div>
+      ${droppedItem ? `<div style="display:flex;align-items:center;justify-content:center;gap:7px;background:rgba(15,23,42,.88);border:1px solid #334155;border-radius:8px;padding:8px 10px">
+        ${UI.equipIconHtml(droppedItem.slot, droppedItem.attr, droppedItem.grade, droppedItem.isSPlus, 24)}
+        <strong style="font-size:12px;color:#f8fafc">${droppedItem.name}</strong>
+      </div>` : ''}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px">
+        <button id="retryBtn" class="gold" style="padding:12px 14px;font-size:14.5px">재출격</button>
+        <button id="goHangarBtn" class="sec" style="padding:12px 14px;font-size:14.5px">복귀</button>
       </div>
     `;
     overlay.classList.remove('hidden');
     $('retryBtn').addEventListener('click', () => startRun(false, !!G.endless));
-    $('goHangarBtn').addEventListener('click', () => { G = null; toggleTestDrawer(false); if (glRenderer) { try { glRenderer.clear(); } catch (_) { glRenderer = null; } } renderHangar(); });
+    $('goHangarBtn').addEventListener('click', () => { overlay.classList.remove('crash-result-mode'); panel.classList.remove('crash-result-panel', 'victory'); G = null; toggleTestDrawer(false); if (glRenderer) { try { glRenderer.clear(); } catch (_) { glRenderer = null; } } renderHangar(); });
   }
 
   // ===========================================================================
@@ -4571,6 +4617,22 @@
 
   function isStageClearedAnyDiff(stageIdx) {
     return DIFFS.some(d => !!(SAVE.cleared && SAVE.cleared[`${stageIdx}_${d.id}`]));
+  }
+
+  function isStageUnlocked(stageIdx) {
+    const idx = Number(stageIdx) || 0;
+    if (idx <= 0) return true;
+    if (!IS_MOBILE_ENV && testModeActive) return true;
+    return isStageClearedAnyDiff(idx - 1);
+  }
+
+  function getMaxUnlockedStageIdx() {
+    let maxIdx = 0;
+    for (let i = 1; i < STAGES.length; i++) {
+      if (isStageUnlocked(i)) maxIdx = i;
+      else break;
+    }
+    return maxIdx;
   }
 
   function buildCodexEntries() {
@@ -4701,7 +4763,6 @@
         </div>
         <div id="modalTankPreviewWrap">
           <div style="position:absolute;top:10px;left:12px;display:flex;gap:6px;z-index:2">
-            <button id="m3dToggleEvo" class="tab-btn ${modalEvo ? 'active' : ''}" style="padding:4px 10px;font-size:11px">각성 외형 ${modalEvo ? 'ON' : 'OFF'}</button>
             <button id="m3dToggleRot" class="tab-btn ${modalAutoRot ? 'active' : ''}" style="padding:4px 10px;font-size:11px">자동 회전 ${modalAutoRot ? 'ON' : 'OFF'}</button>
             <button id="m3dResetCam" class="sec" style="padding:4px 10px;font-size:11px">시점 초기화</button>
           </div>
@@ -4735,7 +4796,7 @@
             studioModal: true,
             heightPx: 300,
             chassisId: ch.id,
-            evoPreview: modalEvo,
+            evoPreview: false,
             autoRotate: modalAutoRot,
             resetView: resetCam,
             weaponItem: previewWep
@@ -4748,7 +4809,6 @@
       $('m3dCloseBtn').addEventListener('click', () => renderHangar());
       $('m3dPrevCh').addEventListener('click', () => { curId = CHASSIS[(idx - 1 + CHASSIS.length) % CHASSIS.length].id; drawModal(true); });
       $('m3dNextCh').addEventListener('click', () => { curId = CHASSIS[(idx + 1) % CHASSIS.length].id; drawModal(true); });
-      $('m3dToggleEvo').addEventListener('click', () => { modalEvo = !modalEvo; drawModal(false); });
       $('m3dToggleRot').addEventListener('click', () => { modalAutoRot = !modalAutoRot; drawModal(false); });
       $('m3dResetCam').addEventListener('click', () => drawModal(true));
       panel.querySelectorAll('[data-mwep]').forEach(b => b.addEventListener('click', () => { modalWepMode = b.dataset.mwep; drawModal(false); }));
@@ -4980,6 +5040,18 @@
               </button>
             </div>
           </div>
+
+          <div class="card" style="cursor:default;margin-top:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <div>
+              <strong style="font-size:12.8px;color:#f8fafc">약관 · 결제 복원 · 계정 탈퇴 관리</strong>
+              <div style="font-size:11px;color:#94a3b8;margin-top:2px">개인정보 동의 내역 확인, 유료 구매 복원 및 계정 영구 삭제</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" id="authOpenLegalBtn" class="sec" style="padding:6px 10px;font-size:11.5px">약관 · 개인정보</button>
+              <button type="button" id="authRestoreIapBtn" class="sec" style="padding:6px 10px;font-size:11.5px">구매 복원</button>
+              <button type="button" id="authDeleteAccountBtn" class="danger" style="padding:6px 10px;font-size:11.5px">회원 탈퇴</button>
+            </div>
+          </div>
         </div>
       `;
       overlay.classList.remove('hidden');
@@ -4991,6 +5063,36 @@
       });
       $('pickGoogleBtn').addEventListener('click', () => { selectedProvider = 'google'; drawAuth(); });
       $('pickAppleBtn').addEventListener('click', () => { selectedProvider = 'apple'; drawAuth(); });
+
+      if ($('authOpenLegalBtn')) {
+        $('authOpenLegalBtn').addEventListener('click', () => {
+          if (window.SGR_COMPLIANCE_IAP) {
+            window.SGR_COMPLIANCE_IAP.openLegalPolicyViewer(SAVE, 'privacy', () => persistSave());
+          }
+        });
+      }
+      if ($('authRestoreIapBtn')) {
+        $('authRestoreIapBtn').addEventListener('click', () => runRestorePurchases());
+      }
+      if ($('authDeleteAccountBtn')) {
+        $('authDeleteAccountBtn').addEventListener('click', () => {
+          if (!window.SGR_COMPLIANCE_IAP) return;
+          window.SGR_COMPLIANCE_IAP.openAccountDeletionModal(SAVE, {
+            onDeleted: () => {
+              G = null;
+              paused = false;
+              const fresh = defaultSave();
+              Object.keys(SAVE).forEach(k => delete SAVE[k]);
+              Object.assign(SAVE, fresh);
+              window.__SGR_PROLOGUE_OPENED = false;
+              try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+              renderHangar();
+              showToast('회원 탈퇴 및 모든 계정 데이터 영구 삭제가 완료되었습니다.', 3200);
+              maybeLaunchFirstPlayPrologueCartoon();
+            }
+          });
+        });
+      }
 
       if ($('logoutGuestBtn')) {
         $('logoutGuestBtn').addEventListener('click', async () => {
@@ -5196,6 +5298,8 @@
       if (rw.blueprints > 0) { SAVE.blueprints = (SAVE.blueprints || 0) + rw.blueprints; logs.push(`설계도 +${rw.blueprints}`); }
       if (rw.tickets > 0) { SAVE.sPlusTickets = (SAVE.sPlusTickets || 0) + rw.tickets; logs.push(`S+ 선택권 +${rw.tickets}매`); }
       if (rw.raidCores > 0) { SAVE.raidCores = (SAVE.raidCores || 0) + rw.raidCores; logs.push(`레이드 코어 +${rw.raidCores}`); }
+      if (rw.speedBoost) { SAVE.speedBoostOwned = true; logs.push('영구 배속권 해금'); }
+      if (rw.battlePass) { SAVE.battlePassPaid = true; logs.push('프리미엄 작전 패스 해금'); }
       if (rw.urppWeapon > 0) {
         for (let k = 0; k < rw.urppWeapon; k++) {
           const w = rollRandomUrPlusPlusWeapon();
@@ -5213,6 +5317,8 @@
       const rowsHtml = list.length ? list.map((m, idx) => {
         const rw = m.rewards || {};
         const chips = [];
+        if (rw.speedBoost) chips.push(`<span class="rw-tag-passive">⚡ 영구 배속권</span>`);
+        if (rw.battlePass) chips.push(`<span class="rw-tag-major">🎖 프리미엄 작전 패스</span>`);
         if (rw.urppWeapon > 0) chips.push(`<span class="splus-pill">UR++ 랜덤 무기 ×${rw.urppWeapon}</span>`);
         if (rw.tickets > 0) chips.push(`<span class="splus-pill">S+ 선택권 ×${rw.tickets}</span>`);
         if (rw.raidCores > 0) chips.push(`<span class="badge">레이드 코어 +${rw.raidCores}</span>`);
@@ -5615,6 +5721,15 @@
 
   function renderHangar() {
     paused = true;
+    overlay.classList.remove('crash-result-mode');
+    panel.classList.remove('crash-result-panel', 'victory');
+    if (!isStageUnlocked(SAVE.selStage)) {
+      SAVE.selStage = getMaxUnlockedStageIdx();
+    }
+    window.__SGR_SPEED_STATE = { owned: !!(SAVE.speedBoostOwned || (!IS_MOBILE_ENV && testModeActive)), speed: gameSpeed };
+    if (typeof window.__SGR_SYNC_SPEED_BTN === 'function') {
+      window.__SGR_SYNC_SPEED_BTN(window.__SGR_SPEED_STATE.owned, gameSpeed);
+    }
     if (isCurrentAccountBanned()) {
       renderBannedAccountScreen();
       return;
@@ -5683,7 +5798,7 @@
             <span>내구도 <strong>${totalHp.toLocaleString()}</strong></span>
             <span>치명타 <strong style="color:#fbbf24">${totalCritRate}%</strong></span>
           </div>
-          <span style="font-size:11px;color:#8fa0b5">좌우 스와이프로 스테이지 전환</span>
+          <span style="font-size:11px;color:#8fa0b5">${(curSt.id < STAGES.length - 1 && !isStageUnlocked(curSt.id + 1)) ? `🔒 STAGE ${curSt.id + 1} 클리어 시 STAGE ${curSt.id + 2} 해금` : '좌우 스와이프로 해금된 스테이지 전환'}</span>
         </div>
 
         <div class="sio-stage-hero" id="stageSwipeCard">
@@ -5709,7 +5824,7 @@
                 <span class="attr-pill" style="background:rgba(12,17,25,.82)">20m <strong style="color:#fda4af">${curSb.final.name.split(': ')[1]}</strong></span>
               </div>
             </div>
-            <button class="sio-arrow" id="nextStageBtn" ${curSt.id >= STAGES.length - 1 ? 'disabled' : ''} title="다음 스테이지">▶</button>
+            <button class="sio-arrow" id="nextStageBtn" ${(curSt.id >= STAGES.length - 1 || !isStageUnlocked(curSt.id + 1)) ? 'disabled' : ''} title="${!isStageUnlocked(curSt.id + 1) && curSt.id < STAGES.length - 1 ? `STAGE ${curSt.id + 1} 클리어 시 해금` : '다음 스테이지'}">${(!isStageUnlocked(curSt.id + 1) && curSt.id < STAGES.length - 1) ? '🔒' : '▶'}</button>
           </div>
         </div>
 
@@ -5838,7 +5953,7 @@
             <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
               ${UI.equipIconHtml(it.slot, it.attr, it.grade, it.isSPlus, 28)}
               <div style="min-width:0;flex:1">
-                <div style="display:flex;gap:3px;align-items:center">${UI.gradeBadgeHtml(it.grade, `Lv.${it.lv}`, it.isSPlus)}${attrPillHtml(it.attr)}</div>
+                <div class="eq-badge-row">${UI.gradeBadgeHtml(it.grade, `Lv.${it.lv}`, it.isSPlus)}${attrPillHtml(it.attr)}</div>
               </div>
             </div>
             <div class="shop-nowrap" style="font-size:11.5px;font-weight:800;color:#eef2f7">${it.name}</div>
@@ -5869,7 +5984,7 @@
             <div style="display:flex;align-items:center;gap:7px">
               ${UI.equipIconHtml(s.id, it.attr, g, it.isSPlus, 34)}
               <div style="min-width:0;flex:1">
-                <div style="display:flex;gap:4px;align-items:center">${UI.gradeBadgeHtml(g, `Lv.${it.lv}`, it.isSPlus)}${attrPillHtml(it.attr)}</div>
+                <div class="eq-badge-row">${UI.gradeBadgeHtml(g, `Lv.${it.lv}`, it.isSPlus)}${attrPillHtml(it.attr)}</div>
                 <div class="shop-nowrap" style="font-size:12px;font-weight:800;color:#eef2f7;margin-top:2px">${it.name}</div>
               </div>
               <div style="text-align:right;flex-shrink:0">
@@ -5977,32 +6092,63 @@
         </div>
       `;
 
+      const cIc = (k, sz = 14) => (UI.currencyIconHtml ? UI.currencyIconHtml(k, sz) : '');
       if (shopSubTab === 'packs') {
+        const spdOwned = !!SAVE.speedBoostOwned;
+        const speedBoostCardHtml = `
+          <div class="stat-banner" style="justify-content:space-between;border-color:#0284c7;background:linear-gradient(90deg,rgba(12,26,44,.95),rgba(16,38,52,.92));margin-bottom:8px;padding:9px 12px">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              ${cIc('speed_boost', 24)}
+              <div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <strong style="font-size:13.5px;color:#f8fafc">전술 가속 모듈 (영구 배속권)</strong>
+                  <span class="rw-tag-passive">${cIc('speed_boost', 13)} 전투 1.5x · 2.0x 배속 영구 해금</span>
+                  <span class="rw-tag-gem">${cIc('crystal', 13)} +3,000 크리스탈</span>
+                </div>
+                <div style="font-size:11px;color:#94a3b8;margin-top:2px">인게임 시점 전환 버튼 옆 [배속 조정] 버튼을 즉시 활성화합니다.</div>
+              </div>
+            </div>
+            <button id="shopBuySpeedBoostBtn" class="${spdOwned ? 'sec' : 'gold'}" ${spdOwned ? 'disabled' : ''} style="padding:7px 14px">${spdOwned ? '영구 해금 완료' : '₩3,300'}</button>
+          </div>
+        `;
+
         const firstBuyCardsHtml = FIRST_BUY_PACKS.map(pk => {
           const bought = !!fb[pk.id];
-          const shortRewards = [
-            `💎${pk.crystals.toLocaleString()}`,
-            pk.tickets ? `선택권×${pk.tickets}` : (pk.bonusSPlusWeapon ? 'S+무기×1' : ''),
-            pk.booster ? '보상+30%' : (pk.samples ? `샘플${(pk.samples / 1000).toFixed(0)}K` : `설계도${pk.blueprints}`)
-          ].filter(Boolean).join(' · ');
-          return `<div class="shop-card featured">
+          const tags = [];
+          tags.push(`<span class="rw-tag-gem">${cIc('crystal', 13)} ${(pk.crystals || 0).toLocaleString()}</span>`);
+          if (pk.tickets) {
+            tags.push(`<span class="rw-tag-major">${cIc('ticket_splus', 13)} S+ 선택권 ×${pk.tickets}</span>`);
+          } else if (pk.bonusSPlusWeapon) {
+            tags.push(`<span class="rw-tag-major">${cIc('splus_weapon', 13)} S+ 주무기 ×1</span>`);
+          }
+          if (pk.samples > 0) {
+            tags.push(`<span class="rw-tag-mat">${cIc('sample', 13)} 샘플 ${(pk.samples || 0).toLocaleString()}</span>`);
+          }
+          if (pk.blueprints > 0) {
+            tags.push(`<span class="rw-tag-mat">${cIc('blueprint', 13)} 설계도 ${(pk.blueprints || 0).toLocaleString()}</span>`);
+          }
+          if (pk.booster) {
+            tags.push(`<span class="rw-tag-passive">${cIc('passive_boost', 13)} 영구 보상 +30%</span>`);
+          }
+          return `<div class="shop-card featured" style="display:flex;flex-direction:column;justify-content:space-between;gap:8px">
             <div>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
                 <span class="splus-pill">1회 한정</span>
                 <strong style="font-size:13px;color:#f3c669">₩${pk.priceWon.toLocaleString()}</strong>
               </div>
-              <h3 class="shop-nowrap" style="margin:6px 0 3px;font-size:13.5px">${pk.title.replace(' 패키지', '')}</h3>
-              <div class="shop-nowrap" style="font-size:11px;color:#cbd5e1;font-weight:700">${shortRewards}</div>
+              <h3 class="shop-nowrap" style="margin:6px 0 6px;font-size:13.5px">${pk.title.replace(' 패키지', '')}</h3>
+              <div style="display:flex;flex-wrap:wrap;gap:4px">${tags.join('')}</div>
             </div>
             <button class="${bought ? 'sec' : 'gold'}" data-buy-fb="${pk.id}" style="width:100%" ${bought ? 'disabled' : ''}>${bought ? '구매 완료' : `₩${pk.priceWon.toLocaleString()}`}</button>
           </div>`;
         }).join('');
 
         const regularCrystalHtml = REGULAR_CRYSTAL_PACKS.map(rc => `
-          <div class="shop-card">
+          <div class="shop-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:8px">
             <div>
-              <span class="badge">상시 보급</span>
-              <h3 class="shop-nowrap" style="margin:6px 0 2px;font-size:14.5px;color:#f8fafc">💎 ${rc.crystals.toLocaleString()}</h3>
+              <span class="badge">유료 재화 상시 보급</span>
+              <h3 class="shop-nowrap" style="margin:7px 0 4px;font-size:15px;color:#bae6fd;display:flex;align-items:center;gap:5px">${cIc('crystal', 18)} ${rc.crystals.toLocaleString()}</h3>
+              ${rc.bonusText ? `<span class="rw-tag-passive">${cIc('passive_boost', 12)} ${rc.bonusText}</span>` : ''}
             </div>
             <button class="tab-btn active" data-buy-reg="${rc.id}" style="width:100%">₩${rc.priceWon.toLocaleString()}</button>
           </div>
@@ -6010,57 +6156,88 @@
 
         bodyHtml = `
           ${shopTabsHtml}
-          <h2 style="margin:2px 0 6px">초회 한정 패키지</h2>
+          ${speedBoostCardHtml}
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 6px;flex-wrap:wrap">
+            <h2 style="margin:0">초회 한정 패키지 <span style="font-size:10.5px;color:#94a3b8;font-weight:600">(VAT 포함)</span></h2>
+            <div style="display:flex;gap:6px">
+              <button type="button" id="shopRestoreIapBtn" class="sec" style="padding:4px 9px;font-size:11px">구매 내역 복원</button>
+              <button type="button" id="shopBillingPolicyBtn" class="sec" style="padding:4px 9px;font-size:11px">청약철회·약관</button>
+            </div>
+          </div>
           <div class="shop-4grid" style="margin-bottom:10px">${firstBuyCardsHtml}</div>
-          <h2 style="margin:2px 0 6px">상시 크리스탈</h2>
+          <h2 style="margin:2px 0 6px">상시 크리스탈 <span style="font-size:10.5px;color:#94a3b8;font-weight:600">(VAT 포함)</span></h2>
           <div class="shop-4grid">${regularCrystalHtml}</div>
         `;
       } else if (shopSubTab === 'exchange') {
         const freePkgHtml = FREE_RESOURCE_BUNDLES.map(pkg => `
-          <div class="shop-card featured">
+          <div class="shop-card featured" style="display:flex;flex-direction:column;justify-content:space-between;gap:8px">
             <div>
-              <span class="splus-pill">합본 패키지</span>
-              <h3 class="shop-nowrap" style="margin:5px 0 2px;font-size:13.5px">${pkg.title}</h3>
-              <div class="shop-nowrap" style="font-size:11px;color:#9fb0c4">${pkg.desc}</div>
+              <span class="splus-pill">합본 물자 보급</span>
+              <h3 class="shop-nowrap" style="margin:5px 0 6px;font-size:13.5px">${pkg.title}</h3>
+              <div style="display:flex;flex-wrap:wrap;gap:4px">
+                <span class="rw-tag-mat">${cIc('sample', 13)} 연구 샘플 ${(pkg.samples || 0).toLocaleString()}</span>
+                <span class="rw-tag-mat">${cIc('blueprint', 13)} 설계도 ${(pkg.blueprints || 0).toLocaleString()}장</span>
+              </div>
             </div>
-            <button class="gold" data-buy-frpkg="${pkg.id}" style="width:100%" ${(SAVE.crystals || 0) >= pkg.costCrystals ? '' : 'disabled'}>💎 ${pkg.costCrystals.toLocaleString()}</button>
+            <button class="gold" data-buy-frpkg="${pkg.id}" style="width:100%" ${(SAVE.crystals || 0) >= pkg.costCrystals ? '' : 'disabled'}>${cIc('crystal', 14)} ${pkg.costCrystals.toLocaleString()}</button>
           </div>
         `).join('');
 
-        const freeExHtml = FREE_CURRENCY_EXCHANGES.map(ex => `
-          <div class="shop-card">
+        const freeExHtml = FREE_CURRENCY_EXCHANGES.map(ex => {
+          const isSample = (ex.samples || 0) > 0;
+          return `
+          <div class="shop-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:8px">
             <div>
-              <span class="badge">물자 교환</span>
-              <h3 class="shop-nowrap" style="margin:5px 0 2px;font-size:13px">${ex.title}</h3>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+                <span class="badge">물자 교환</span>
+                ${ex.sub && ex.sub.includes('+') ? `<span class="rw-tag-passive" style="font-size:9.8px;padding:1px 5px">${ex.sub}</span>` : ''}
+              </div>
+              <div style="margin:7px 0 2px;display:flex;align-items:center;gap:6px">
+                ${cIc(isSample ? 'sample' : 'blueprint', 20)}
+                <strong style="font-size:13px;color:#f8fafc">${isSample ? `연구 샘플 ${ex.samples.toLocaleString()}` : `장비 설계도 ${ex.blueprints.toLocaleString()}장`}</strong>
+              </div>
             </div>
-            <button class="sec" data-buy-ex="${ex.id}" style="width:100%" ${(SAVE.crystals || 0) >= ex.costCrystals ? '' : 'disabled'}>💎 ${ex.costCrystals.toLocaleString()}</button>
-          </div>
-        `).join('');
+            <button class="sec" data-buy-ex="${ex.id}" style="width:100%" ${(SAVE.crystals || 0) >= ex.costCrystals ? '' : 'disabled'}>${cIc('crystal', 14)} ${ex.costCrystals.toLocaleString()}</button>
+          </div>`;
+        }).join('');
+
+        const renderAttCell = (d, idx) => {
+          const done = idx < attState.claimed;
+          const isToday = idx === attState.claimed && attState.canClaim;
+          const borderCol = done ? '#2ea043' : (isToday ? '#e09f3e' : '#243244');
+          const bgCol = isToday ? 'rgba(224,159,62,0.12)' : '#0e141d';
+          const items = [`<span class="rw-tag-gem">${cIc('crystal', 13)} ${d.crystals.toLocaleString()}</span>`];
+          if (d.samples > 0) items.push(`<span class="rw-tag-mat">${cIc('sample', 13)} 샘플 ${d.samples.toLocaleString()}</span>`);
+          if (d.blueprints > 0) items.push(`<span class="rw-tag-mat">${cIc('blueprint', 13)} 설계도 ${d.blueprints}</span>`);
+          if (d.bonusKind === 'gearA') items.push(`<span class="rw-tag-mat">${cIc('gear_a', 13)} A등급 장비</span>`);
+          if (d.bonusKind === 'gearS') items.push(`<span class="rw-tag-major">${cIc('gear_s', 13)} S등급 장비</span>`);
+          if (d.bonusKind === 'sPlus') items.push(`<span class="rw-tag-major">${cIc('ticket_splus', 13)} S+ 장비 선택권</span>`);
+          return `<div style="padding:8px 8px;border-radius:6px;border:1px solid ${borderCol};background:${bgCol};display:flex;flex-direction:column;justify-content:space-between;gap:5px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong style="font-size:11px;color:${isToday ? '#fde68a' : '#9fb0c4'}">${idx + 1}일차</strong>
+              <span style="font-size:10px;font-weight:800;color:${done ? '#4ade80' : (isToday ? '#fbbf24' : '#64748b')}">${done ? '수령 완료' : (isToday ? '오늘 수령' : '대기')}</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px">${items.join('')}</div>
+          </div>`;
+        };
+
+        const attRowTop = WELCOME_ATTENDANCE_DAYS.slice(0, 4).map((d, i) => renderAttCell(d, i)).join('');
+        const attRowBottom = WELCOME_ATTENDANCE_DAYS.slice(4, 7).map((d, i) => renderAttCell(d, i + 4)).join('');
 
         bodyHtml = `
           ${shopTabsHtml}
           <div class="shop-3grid" style="margin-bottom:8px">${freePkgHtml}</div>
           <div class="shop-4grid" style="margin-bottom:10px">${freeExHtml}</div>
           <div class="card" style="cursor:default">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
-              <strong style="font-size:13px">7일 출석 보급 (${attState.claimed}/7)</strong>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+              <strong style="font-size:13.5px">7일 출석 보급 (${attState.claimed}/7)</strong>
               <div style="display:flex;gap:6px">
                 <button class="gold" data-claim-att="1" ${attState.canClaim ? '' : 'disabled'}>${attState.allDone ? '완료' : (attState.canClaim ? `${attState.claimed + 1}일차 수령` : '수령 완료')}</button>
                 ${showDevTest && !attState.allDone && !attState.canClaim ? `<button id="testNextAttDayBtn" class="sec dev-test-only" style="font-size:11px">다음 날</button>` : ''}
               </div>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px">
-              ${WELCOME_ATTENDANCE_DAYS.map((d, idx) => {
-                const done = idx < attState.claimed;
-                const isToday = idx === attState.claimed && attState.canClaim;
-                const borderCol = done ? '#2ea043' : (isToday ? '#e09f3e' : '#1f2a38');
-                return `<div style="padding:6px 4px;border-radius:5px;border:1px solid ${borderCol};background:#0e141d;text-align:center">
-                  <div style="font-size:10px;color:#8fa0b5">${idx + 1}일</div>
-                  <div class="shop-nowrap" style="font-size:10.5px;font-weight:800;color:#eef2f7;margin:3px 0">${d.badge}</div>
-                  <div style="font-size:9.5px;color:${done ? '#4ade80' : (isToday ? '#fbbf24' : '#5c6d82')}">${done ? '완료' : (isToday ? '수령' : '-')}</div>
-                </div>`;
-              }).join('')}
-            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:6px">${attRowTop}</div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${attRowBottom}</div>
           </div>
         `;
       } else {
@@ -6072,10 +6249,21 @@
 
         bodyHtml = `
           ${shopTabsHtml}
+          <div class="stat-banner" style="justify-content:space-between;margin-bottom:8px;padding:6px 12px">
+            <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:11.8px">
+              <span style="display:inline-flex;align-items:center;gap:5px"><span class="rw-tag-gem">유료 재화</span> ${cIc('crystal', 15)} <strong>크리스탈 ${(SAVE.crystals || 0).toLocaleString()}</strong></span>
+              <span style="display:inline-flex;align-items:center;gap:5px"><span class="rw-tag-mat" style="border-color:#10b981;color:#6ee7b7">무료 재화</span> ${cIc('sample', 15)} <strong>연구 샘플 ${(SAVE.samples || 0).toLocaleString()}</strong></span>
+            </div>
+            <span style="font-size:11px;color:#94a3b8">각 보급 상자 버튼의 아이콘으로 소모 재화를 확인하세요</span>
+          </div>
           <div class="shop-3grid" style="flex:1;align-items:stretch">
             <div class="shop-card featured">
               <div>
-                <div class="card-head">${UI.equipIconHtml('weapon', 'melee', 6, true, 40)}<div class="card-head-text"><span class="splus-pill">전 속성 통합</span><h3 class="shop-nowrap" style="font-size:15px;margin-top:2px">고급 군수 보급</h3></div></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                  <span class="splus-pill">전 속성 통합</span>
+                  <span class="rw-tag-gem" style="font-size:10px">${cIc('crystal', 12)} 유료 재화(크리스탈)</span>
+                </div>
+                <div class="card-head">${UI.equipIconHtml('weapon', 'melee', 6, true, 40)}<div class="card-head-text"><h3 class="shop-nowrap" style="font-size:15px;margin-top:2px">고급 군수 보급</h3></div></div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0;font-size:11px;background:#0d131c;padding:7px 8px;border-radius:5px;border:1px solid #1f2a38">
                   <div class="shop-nowrap">S+ 선택권 <strong style="color:#fbbf24">0.5%</strong></div>
                   <div class="shop-nowrap">S+ 장비 <strong style="color:#fbbf24">2.0%</strong></div>
@@ -6084,29 +6272,37 @@
                 </div>
               </div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-                <button id="premDraw1Btn" class="sec" ${SAVE.crystals >= 300 ? '' : 'disabled'}>1회 · 300</button>
-                <button id="premDraw10Btn" class="gold" ${SAVE.crystals >= 2680 ? '' : 'disabled'}>10회 · 2,680</button>
+                <button id="premDraw1Btn" class="sec" ${SAVE.crystals >= 300 ? '' : 'disabled'}>1회 · ${cIc('crystal', 14)} 300</button>
+                <button id="premDraw10Btn" class="gold" ${SAVE.crystals >= 2680 ? '' : 'disabled'}>10회 · ${cIc('crystal', 14)} 2,680</button>
               </div>
             </div>
 
             <div class="shop-card" style="border-color:#2a5a8c;border-top:2px solid #3898ec">
               <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                  <span class="badge" style="color:#7dd3fc;border-color:#2a5a8c">${todayPick.dayLabel} 픽업</span>
+                  <span class="rw-tag-gem" style="font-size:10px">${cIc('crystal', 12)} 유료 재화(크리스탈)</span>
+                </div>
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:4px">
-                  <div class="card-head">${UI.equipIconHtml('weapon', todayPick.attrId, 6, true, 40)}<div class="card-head-text"><span class="badge" style="color:#7dd3fc;border-color:#2a5a8c">${todayPick.dayLabel} 픽업</span><h3 class="shop-nowrap" style="font-size:15px;margin-top:2px">[${todayPick.attrMeta.label}] 전용 보급</h3></div></div>
+                  <div class="card-head">${UI.equipIconHtml('weapon', todayPick.attrId, 6, true, 40)}<div class="card-head-text"><h3 class="shop-nowrap" style="font-size:15px;margin-top:2px">[${todayPick.attrMeta.label}] 전용 보급</h3></div></div>
                   ${showDevTest ? `<button id="cycleWeekdayBtn" class="sec dev-test-only" style="padding:3px 6px;font-size:10px">요일</button>` : ''}
                 </div>
                 <div class="shop-nowrap" style="font-size:11px;color:#93c5fd;margin:4px 0 6px;font-weight:700">[${todayPick.attrMeta.label}] 속성 100% 출현</div>
                 <div style="display:flex;gap:3px;flex-wrap:wrap;margin-bottom:6px">${weekdayBarHtml}</div>
               </div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-                <button id="attrDraw1Btn" class="sec" ${SAVE.crystals >= 300 ? '' : 'disabled'}>1회 · 300</button>
-                <button id="attrDraw10Btn" class="gold" ${SAVE.crystals >= 2680 ? '' : 'disabled'}>10회 · 2,680</button>
+                <button id="attrDraw1Btn" class="sec" ${SAVE.crystals >= 300 ? '' : 'disabled'}>1회 · ${cIc('crystal', 14)} 300</button>
+                <button id="attrDraw10Btn" class="gold" ${SAVE.crystals >= 2680 ? '' : 'disabled'}>10회 · ${cIc('crystal', 14)} 2,680</button>
               </div>
             </div>
 
-            <div class="shop-card">
+            <div class="shop-card" style="border-top:2px solid #10b981">
               <div>
-                <div class="card-head">${UI.equipIconHtml('armor', 'support', 2, false, 40)}<div class="card-head-text"><span class="badge">샘플 보급</span><h3 class="shop-nowrap" style="font-size:15px;margin-top:2px">일반 전술 보급</h3></div></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                  <span class="badge" style="color:#6ee7b7;border-color:#065f46">일반 물자</span>
+                  <span class="rw-tag-mat" style="font-size:10px;border-color:#10b981;color:#6ee7b7">${cIc('sample', 12)} 무료 재화(연구 샘플)</span>
+                </div>
+                <div class="card-head">${UI.equipIconHtml('armor', 'support', 2, false, 40)}<div class="card-head-text"><h3 class="shop-nowrap" style="font-size:15px;margin-top:2px">일반 전술 보급</h3></div></div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0;font-size:11px;background:#0d131c;padding:7px 8px;border-radius:5px;border:1px solid #1f2a38">
                   <div class="shop-nowrap">S 장비 <strong style="color:#7dd3fc">2.5%</strong></div>
                   <div class="shop-nowrap">A 장비 <strong>8.5%</strong></div>
@@ -6114,10 +6310,10 @@
                   <div class="shop-nowrap">C 장비 <span style="color:#8fa0b5">66.0%</span></div>
                 </div>
               </div>
-              <div style="display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:5px">
-                <button id="draw1Btn" class="sec" ${SAVE.samples >= 60 ? '' : 'disabled'}>1회·60</button>
-                <button id="draw5Btn" class="sec" ${SAVE.samples >= 270 ? '' : 'disabled'}>5회·270</button>
-                <button id="drawBulkFreeBtn" class="tab-btn active" ${bulkCnt >= 1 ? '' : 'disabled'}>일괄(${bulkCnt})</button>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:5px">
+                <button id="draw1Btn" class="sec" ${SAVE.samples >= 60 ? '' : 'disabled'}>1회 · ${cIc('sample', 13)} 60</button>
+                <button id="draw5Btn" class="sec" ${SAVE.samples >= 270 ? '' : 'disabled'}>5회 · ${cIc('sample', 13)} 270</button>
+                <button id="drawBulkFreeBtn" class="tab-btn active" ${bulkCnt >= 1 ? '' : 'disabled'}>${cIc('sample', 13)} 일괄(${bulkCnt})</button>
               </div>
             </div>
           </div>
@@ -6156,8 +6352,9 @@
           <div>
             <strong style="font-size:14px;color:#f8fafc">STAGE 1~10 작전 패스 (${clearedCount}/10)</strong>
           </div>
-          <div style="display:flex;gap:6px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button id="buyBattlePassBtn" class="${SAVE.battlePassPaid ? 'sec' : 'gold'}" ${SAVE.battlePassPaid ? 'disabled' : ''}>${SAVE.battlePassPaid ? '패스 활성됨' : '프리미엄 개방 (₩19,000)'}</button>
+            ${!SAVE.battlePassPaid ? `<button id="passRestoreIapBtn" class="sec">구매 복원</button>` : ''}
             <button id="claimAllPassBtn" class="tab-btn active" ${alerts.passReady > 0 ? '' : 'disabled'}>일괄 수령 (${alerts.passReady})</button>
           </div>
         </div>
@@ -6210,12 +6407,15 @@
         const evoCardsHtml = EVO_CARDS.map(c => {
           const lv = (SAVE.evoCards && SAVE.evoCards[c.id]) || 0;
           const isMax = lv >= c.maxLv && c.maxLv < 900;
-          return `<div class="evo-perk ${c.kind === 'key' ? 'key' : ''} ${lv > 0 ? 'unlocked' : ''}">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
-              <strong style="font-size:12px;color:#eef2f7">${c.name}</strong>
-              <strong style="font-size:11px;color:${isMax ? '#4ade80' : '#fbbf24'}">${c.maxLv >= 900 ? `Lv.${lv}` : `Lv.${lv}/${c.maxLv}`}</strong>
+          return `<div class="evo-perk ${c.kind === 'key' ? 'key' : ''} ${lv > 0 ? 'unlocked' : ''}" style="display:flex;gap:9px;align-items:flex-start">
+            ${UI.iconHtml(c.icon, 36)}
+            <div style="min-width:0;flex:1">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px">
+                <strong style="font-size:12px;color:#eef2f7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.name}</strong>
+                <strong style="font-size:11px;color:${isMax ? '#4ade80' : '#fbbf24'};flex-shrink:0">${c.maxLv >= 900 ? `Lv.${lv}` : `Lv.${lv}/${c.maxLv}`}</strong>
+              </div>
+              <p style="font-size:10.8px;color:#9fb0c4;line-height:1.35;margin:0">${c.desc}</p>
             </div>
-            <p style="font-size:10.8px;color:#9fb0c4;line-height:1.35">${c.desc}</p>
           </div>`;
         }).join('');
 
@@ -6386,13 +6586,17 @@
 
     // Deploy Tab Events & Horizontal Swipe Stage Switcher
     const goStageDelta = (delta) => {
-      const next = Math.max(0, Math.min(STAGES.length - 1, (SAVE.selStage || 0) + delta));
-      if (next !== SAVE.selStage) {
-        SAVE.selStage = next;
-        triggerHaptic('light');
-        persistSave();
-        renderHangar();
+      const cur = SAVE.selStage || 0;
+      const next = Math.max(0, Math.min(STAGES.length - 1, cur + delta));
+      if (next === cur) return;
+      if (delta > 0 && !isStageUnlocked(next)) {
+        showToast(`STAGE ${cur + 1} 클리어 후 STAGE ${next + 1} 전선이 해금됩니다.`, 2200);
+        return;
       }
+      SAVE.selStage = next;
+      triggerHaptic('light');
+      persistSave();
+      renderHangar();
     };
     if ($('prevStageBtn')) $('prevStageBtn').addEventListener('click', () => goStageDelta(-1));
     if ($('nextStageBtn')) $('nextStageBtn').addEventListener('click', () => goStageDelta(1));
@@ -6421,8 +6625,13 @@
     }
 
     panel.querySelectorAll('[data-st]').forEach(el => el.addEventListener('click', () => {
+      const targetSt = Number(el.dataset.st);
+      if (!isStageUnlocked(targetSt)) {
+        showToast(`STAGE ${targetSt} 클리어 후 해금됩니다.`, 2200);
+        return;
+      }
       triggerHaptic('light');
-      SAVE.selStage = Number(el.dataset.st); SAVE.selDiff = Number(el.dataset.df); persistSave(); renderHangar();
+      SAVE.selStage = targetSt; SAVE.selDiff = Number(el.dataset.df); persistSave(); renderHangar();
     }));
     if ($('startRunBtn')) $('startRunBtn').addEventListener('click', () => startRun(false));
     if ($('startTestBtn')) $('startTestBtn').addEventListener('click', () => startRun(true));
@@ -6434,7 +6643,7 @@
         const previewId = (hangarPreviewChassisId && CHASSIS.some(c => c.id === hangarPreviewChassisId)) ? hangarPreviewChassisId : selCh.id;
         M3D.mountHangarTankPreview($('hangarTankWrap'), {
           chassisId: previewId,
-          evoPreview: hangarEvoPreview,
+          evoPreview: false,
           weaponItem: SAVE.equipped && SAVE.equipped.weapon
         });
       } catch (previewErr) {
@@ -6611,34 +6820,70 @@
       runPremiumDraw(10, 2680, tp.attrId, `[${tp.attrMeta.label}] 픽업 보급`);
     });
 
+    if ($('shopRestoreIapBtn')) $('shopRestoreIapBtn').addEventListener('click', () => runRestorePurchases());
+    if ($('shopBillingPolicyBtn')) $('shopBillingPolicyBtn').addEventListener('click', () => {
+      if (window.SGR_COMPLIANCE_IAP) window.SGR_COMPLIANCE_IAP.openLegalPolicyViewer(SAVE, 'billing', () => persistSave());
+    });
+    if ($('shopBuySpeedBoostBtn')) $('shopBuySpeedBoostBtn').addEventListener('click', () => {
+      purchaseSpeedBoostFlow(() => renderHangar());
+    });
     panel.querySelectorAll('[data-buy-fb]').forEach(btn => btn.addEventListener('click', () => {
       const pk = FIRST_BUY_PACKS.find(p => p.id === btn.dataset.buyFb);
       if (!pk) return;
       if (!SAVE.firstBuys || typeof SAVE.firstBuys !== 'object') SAVE.firstBuys = {};
       if (SAVE.firstBuys[pk.id]) return;
-      SAVE.firstBuys[pk.id] = true;
-      if (pk.booster) SAVE.firstBuys.boosterPass = true;
-      SAVE.crystals = (SAVE.crystals || 0) + pk.crystals;
-      if (testModeActive) SAVE.normalCrystals = (SAVE.normalCrystals || 0) + pk.crystals;
-      SAVE.samples = (SAVE.samples || 0) + (pk.samples || 0);
-      SAVE.blueprints = (SAVE.blueprints || 0) + (pk.blueprints || 0);
-      SAVE.sPlusTickets = (SAVE.sPlusTickets || 0) + (pk.tickets || 0);
-      if (pk.bonusSPlusWeapon) {
-        const attr = EQ_ATTRS[Math.floor(Math.random() * EQ_ATTRS.length)].id;
-        SAVE.inventory.push(makeItem('weapon', 3, 1, attr, true));
+      const grantFirstBuyPack = (rec) => {
+        if (SAVE.firstBuys[pk.id]) return;
+        SAVE.firstBuys[pk.id] = true;
+        if (pk.booster) SAVE.firstBuys.boosterPass = true;
+        SAVE.crystals = (SAVE.crystals || 0) + pk.crystals;
+        if (testModeActive) SAVE.normalCrystals = (SAVE.normalCrystals || 0) + pk.crystals;
+        SAVE.samples = (SAVE.samples || 0) + (pk.samples || 0);
+        SAVE.blueprints = (SAVE.blueprints || 0) + (pk.blueprints || 0);
+        SAVE.sPlusTickets = (SAVE.sPlusTickets || 0) + (pk.tickets || 0);
+        if (pk.bonusSPlusWeapon) {
+          const attr = EQ_ATTRS[Math.floor(Math.random() * EQ_ATTRS.length)].id;
+          SAVE.inventory.push(makeItem('weapon', 3, 1, attr, true));
+        }
+        syncCodexFromOwned(); persistSave(); playSfx('evo');
+        showToast(`${pk.title} 결제 승인 및 지급 완료 (${rec && rec.txId ? rec.txId : '검증됨'})`, 2800);
+        renderHangar();
+      };
+      if (window.SGR_COMPLIANCE_IAP && typeof window.SGR_COMPLIANCE_IAP.openPurchaseSheet === 'function') {
+        window.SGR_COMPLIANCE_IAP.openPurchaseSheet({
+          productId: pk.id,
+          badge: '1회 한정 초회 패키지',
+          title: pk.title,
+          priceWon: pk.priceWon,
+          rewardSummary: pk.desc,
+          nonConsumable: true
+        }, { onVerified: grantFirstBuyPack });
+      } else {
+        grantFirstBuyPack(null);
       }
-      syncCodexFromOwned(); persistSave(); playSfx('evo');
-      showToast(`${pk.title} 지급 완료`, 2400);
-      renderHangar();
     }));
     panel.querySelectorAll('[data-buy-reg]').forEach(btn => btn.addEventListener('click', () => {
       const rc = REGULAR_CRYSTAL_PACKS.find(r => r.id === btn.dataset.buyReg);
       if (!rc) return;
-      SAVE.crystals = (SAVE.crystals || 0) + rc.crystals;
-      if (testModeActive) SAVE.normalCrystals = (SAVE.normalCrystals || 0) + rc.crystals;
-      persistSave(); playSfx('chest');
-      showToast(`+${rc.crystals.toLocaleString()} 크리스탈 지급`, 2000);
-      renderHangar();
+      const grantCrystalPack = (rec) => {
+        SAVE.crystals = (SAVE.crystals || 0) + rc.crystals;
+        if (testModeActive) SAVE.normalCrystals = (SAVE.normalCrystals || 0) + rc.crystals;
+        persistSave(); playSfx('chest');
+        showToast(`+${rc.crystals.toLocaleString()} 크리스탈 결제 및 지급 완료 (${rec && rec.txId ? rec.txId : '검증됨'})`, 2600);
+        renderHangar();
+      };
+      if (window.SGR_COMPLIANCE_IAP && typeof window.SGR_COMPLIANCE_IAP.openPurchaseSheet === 'function') {
+        window.SGR_COMPLIANCE_IAP.openPurchaseSheet({
+          productId: rc.id,
+          badge: '상시 크리스탈 보급',
+          title: rc.title,
+          priceWon: rc.priceWon,
+          rewardSummary: `즉시 지급: 크리스탈 ${rc.crystals.toLocaleString()}개`,
+          nonConsumable: false
+        }, { onVerified: grantCrystalPack });
+      } else {
+        grantCrystalPack(null);
+      }
     }));
     panel.querySelectorAll('[data-buy-ex]').forEach(btn => btn.addEventListener('click', () => {
       const ex = FREE_CURRENCY_EXCHANGES.find(x => x.id === btn.dataset.buyEx);
@@ -6669,12 +6914,28 @@
     });
 
     // Battle Pass Events
+    if ($('passRestoreIapBtn')) $('passRestoreIapBtn').addEventListener('click', () => runRestorePurchases());
     if ($('buyBattlePassBtn')) $('buyBattlePassBtn').addEventListener('click', () => {
       if (SAVE.battlePassPaid) return;
-      SAVE.battlePassPaid = true;
-      persistSave(); playSfx('evo');
-      showToast('프리미엄 패스 개방 완료', 2400);
-      renderHangar();
+      const grantBattlePass = (rec) => {
+        if (SAVE.battlePassPaid) return;
+        SAVE.battlePassPaid = true;
+        persistSave(); playSfx('evo');
+        showToast(`프리미엄 작전 패스 결제 및 개방 완료 (${rec && rec.txId ? rec.txId : '검증됨'})`, 2800);
+        renderHangar();
+      };
+      if (window.SGR_COMPLIANCE_IAP && typeof window.SGR_COMPLIANCE_IAP.openPurchaseSheet === 'function') {
+        window.SGR_COMPLIANCE_IAP.openPurchaseSheet({
+          productId: 'battlepass_s1',
+          badge: '시즌 프리미엄 패스',
+          title: 'STAGE 1~10 프리미엄 작전 패스',
+          priceWon: 19000,
+          rewardSummary: '스테이지 1~10 클리어 단계별 프리미엄 크리스탈 · S+ 장비 선택권 · 대량 연구 샘플 즉시 해금',
+          nonConsumable: true
+        }, { onVerified: grantBattlePass });
+      } else {
+        grantBattlePass(null);
+      }
     });
     const claimPassTier = (step, track) => {
       const tier = BATTLE_PASS_TIERS.find(t => t.step === step);
@@ -8324,14 +8585,24 @@
       ctx.stroke();
       ctx.restore();
     }
-    ctx.fillStyle = 'rgba(15,23,42,0.84)';
-    ctx.fillRect(pScreenX - 24, pScreenY + 28, 48, 6);
-    ctx.fillStyle = G.hp / G.maxHp > 0.35 ? '#22c55e' : '#ef4444';
-    ctx.fillRect(pScreenX - 24, pScreenY + 28, 48 * Math.max(0, G.hp / G.maxHp), 6);
-    ctx.fillStyle = 'rgba(15,23,42,0.84)';
-    ctx.fillRect(pScreenX - 24, pScreenY + 35, 48, 4);
-    ctx.fillStyle = xpRatio >= 0.8 ? '#facc15' : '#38bdf8';
-    ctx.fillRect(pScreenX - 24, pScreenY + 35, 48 * xpRatio, 4);
+    const barW = 56;
+    const barX = pScreenX - barW / 2;
+    ctx.fillStyle = 'rgba(8,13,22,0.92)';
+    ctx.fillRect(barX - 1, pScreenY + 26, barW + 2, 14);
+    ctx.fillStyle = 'rgba(30,41,59,0.95)';
+    ctx.fillRect(barX, pScreenY + 27, barW, 6);
+    const hpRatio = Math.max(0, Math.min(1, G.hp / Math.max(1, G.maxHp)));
+    ctx.fillStyle = hpRatio > 0.35 ? '#22c55e' : '#ef4444';
+    ctx.fillRect(barX, pScreenY + 27, barW * hpRatio, 6);
+    if (G.shieldHp > 0) {
+      const shRatio = Math.max(0, Math.min(1, G.shieldHp / Math.max(1, G.maxHp)));
+      ctx.fillStyle = 'rgba(56,189,248,0.85)';
+      ctx.fillRect(barX, pScreenY + 27, barW * shRatio, 2.5);
+    }
+    ctx.fillStyle = 'rgba(15,23,42,0.96)';
+    ctx.fillRect(barX, pScreenY + 34, barW, 5);
+    ctx.fillStyle = (G.level >= MAX_INGAME_LEVEL) ? '#a78bfa' : (xpRatio >= 0.8 ? '#facc15' : '#38bdf8');
+    ctx.fillRect(barX, pScreenY + 34, barW * ((G.level >= MAX_INGAME_LEVEL) ? 1 : xpRatio), 5);
 
     // Floating damage text (single 3D projection per label!)
     ctx.font = 'bold 12px sans-serif';
@@ -8977,13 +9248,17 @@
     const tInfo = TERRAIN.getTerrainInfo(G.x, G.y, G.terrain.seed, G.stageIdx);
     const td = getTimeDifficulty(G.elapsed);
     if ($('hStage')) $('hStage').textContent = G.raidMode
-      ? `강습 레이드 [PHASE ${G.raidPhase || 1}] · 누적 피해 ${(G.raidTotalDamage || 0).toLocaleString()}`
-      : `${G.st.name.split(' ')[0]} [${G.diff.label}] W${G.wave}/10`;
-    if ($('hChassis')) $('hChassis').textContent = G.ch.name;
-    if ($('hHp')) $('hHp').textContent = `HP ${Math.ceil(G.hp)}/${G.maxHp}${G.shieldHp > 0 ? `+${Math.ceil(G.shieldHp)}` : ''}`;
-    if ($('hAtk')) $('hAtk').textContent = `ATK ${G.build.atk}`;
+      ? '강습 레이드'
+      : `STAGE ${G.stageIdx + 1} · ${G.diff.label}`;
+    if ($('hWave')) $('hWave').textContent = G.raidMode
+      ? `PHASE ${G.raidPhase || 1}`
+      : (G.endless ? `WAVE ${G.wave} · 무한` : `WAVE ${G.wave}/10`);
+    if ($('hHp')) $('hHp').textContent = `체력 ${Math.max(0, Math.ceil(G.hp))}/${G.maxHp}${G.shieldHp > 0 ? `+${Math.ceil(G.shieldHp)}` : ''}`;
+    if ($('hAtk')) $('hAtk').textContent = `공격력 ${(G.build ? G.build.atk : 0).toLocaleString()}`;
+    const liveCp = Math.round((G.maxHp || 100) * 0.45 + ((G.build && G.build.atk) || 25) * 9.5 + (G.level || 1) * 45 + Object.keys(G.evos || {}).length * 320);
+    if ($('hCp')) $('hCp').textContent = `전투력 ${liveCp.toLocaleString()}`;
     const isMaxLv = G.level >= MAX_INGAME_LEVEL;
-    if ($('hLv')) $('hLv').textContent = G.raidMode ? `LV.${G.level}(레이드)` : (isMaxLv ? `LV.${G.level}(MAX)` : `LV.${G.level}`);
+    if ($('hLv')) $('hLv').textContent = isMaxLv ? `LV.${G.level} MAX` : `LV.${G.level}`;
     if ($('hSlots')) $('hSlots').textContent = `공격 ${getUsedAtkSlots(G)}/${getMaxAtkSlots(G)} · 지원 ${Object.keys(G.supTraits).length}/${MAX_SUP_SLOTS}`;
     if ($('hTerrain')) $('hTerrain').textContent = `[${TERRAIN.getSectorLabel ? TERRAIN.getSectorLabel(G.x, G.y, G.terrain.seed) : '중앙 기점'}] ${tInfo.label}`;
     const raidRem = Math.max(0, Math.ceil((G.raidTimeLimit || 180) - G.elapsed));
@@ -9266,18 +9541,70 @@
     }));
   }
 
-  const SPEED_STEPS = [1.0, 1.5, 2.0, 2.5, 3.0];
+  const SPEED_STEPS = [1.0, 1.5, 2.0];
+  function purchaseSpeedBoostFlow(onAfterGrant) {
+    if (SAVE.speedBoostOwned) {
+      if (typeof onAfterGrant === 'function') onAfterGrant();
+      return;
+    }
+    const wasInBattle = !!(G && !G.over && !paused);
+    if (wasInBattle) paused = true;
+    const resumeIfNeeded = () => {
+      if (wasInBattle && G && !G.over && overlay.classList.contains('hidden')) {
+        paused = false;
+      }
+    };
+    const grantSpeedBoost = (rec) => {
+      if (!SAVE.speedBoostOwned) {
+        SAVE.speedBoostOwned = true;
+        if (!SAVE.firstBuys || typeof SAVE.firstBuys !== 'object') SAVE.firstBuys = {};
+        SAVE.firstBuys.perm_speed_boost = true;
+        SAVE.crystals = (SAVE.crystals || 0) + 3000;
+        if (testModeActive) SAVE.normalCrystals = (SAVE.normalCrystals || 0) + 3000;
+      }
+      gameSpeed = 1.5;
+      if (typeof window.__SGR_SYNC_SPEED_BTN === 'function') {
+        window.__SGR_SYNC_SPEED_BTN(true, gameSpeed);
+      }
+      persistSave();
+      playSfx('evo');
+      showToast(`전술 가속 모듈 영구 해금 완료! (1.5x 배속 적용 + 3,000 크리스탈 · ${rec && rec.txId ? rec.txId : '검증됨'})`, 3000);
+      resumeIfNeeded();
+      if (typeof onAfterGrant === 'function') onAfterGrant();
+    };
+    if (window.SGR_COMPLIANCE_IAP && typeof window.SGR_COMPLIANCE_IAP.openPurchaseSheet === 'function') {
+      window.SGR_COMPLIANCE_IAP.openPurchaseSheet({
+        productId: 'perm_speed_boost',
+        badge: '영구 전술 특전',
+        title: '전술 가속 모듈 (영구 배속권)',
+        priceWon: 3300,
+        rewardSummary: '인게임 전투 1.5x · 2.0x 배속 조정 기능 영구 해금 + 보너스 3,000 크리스탈 즉시 지급',
+        nonConsumable: true
+      }, {
+        onVerified: grantSpeedBoost,
+        onCancel: resumeIfNeeded
+      });
+    } else {
+      grantSpeedBoost(null);
+    }
+  }
+
   function toggleSpeed() {
+    const canUseSpeed = !!(SAVE.speedBoostOwned || (!IS_MOBILE_ENV && testModeActive));
+    if (!canUseSpeed) {
+      gameSpeed = 1.0;
+      if (typeof window.__SGR_SYNC_SPEED_BTN === 'function') window.__SGR_SYNC_SPEED_BTN(false, 1.0);
+      purchaseSpeedBoostFlow();
+      return;
+    }
     const idx = SPEED_STEPS.findIndex(v => Math.abs(v - gameSpeed) < 0.05);
     gameSpeed = SPEED_STEPS[(idx + 1) % SPEED_STEPS.length];
-    const btn = $('spdBtn');
-    if (btn) {
-      btn.textContent = `⏩ ${gameSpeed.toFixed(1)}x`;
-      btn.classList.toggle('fast', gameSpeed > 1.0);
+    if (typeof window.__SGR_SYNC_SPEED_BTN === 'function') {
+      window.__SGR_SYNC_SPEED_BTN(true, gameSpeed);
     }
-    const mobLbl = $('sgrMobSpdLbl');
-    if (mobLbl) mobLbl.textContent = `${gameSpeed.toFixed(1)}x`;
+    showToast(`전투 배속 ${gameSpeed.toFixed(1)}x`, 1100);
   }
+  window.__SGR_ON_SPEED_BTN = toggleSpeed;
 
   function toggleRadarZoom() {
     if (!G || G.over) return;
@@ -9373,7 +9700,47 @@
     }
   }
 
-  function maybeLaunchFirstPlayPrologueCartoon() {
+  async function runRestorePurchases() {
+    if (!window.SGR_COMPLIANCE_IAP || typeof window.SGR_COMPLIANCE_IAP.restorePurchasesFlow !== 'function') {
+      showToast('결제 복원 모듈을 불러올 수 없습니다.', 2200);
+      return;
+    }
+    showToast('스토어 및 서버 구매 내역을 조회하고 있습니다...', 1800);
+    try {
+      const ids = await window.SGR_COMPLIANCE_IAP.restorePurchasesFlow();
+      let restoredCount = 0;
+      if (!SAVE.firstBuys || typeof SAVE.firstBuys !== 'object') SAVE.firstBuys = {};
+      for (const pid of ids) {
+        if (pid === 'battlepass_s1' && !SAVE.battlePassPaid) {
+          SAVE.battlePassPaid = true;
+          restoredCount++;
+        }
+        if ((pid === 'perm_speed_boost' || pid === 'com.steelgear.rogue.perm_speed_boost') && !SAVE.speedBoostOwned) {
+          SAVE.speedBoostOwned = true;
+          if ( typeof window.__SGR_SYNC_SPEED_BTN === 'function') window.__SGR_SYNC_SPEED_BTN(true, gameSpeed);
+          restoredCount++;
+        }
+        const fbPack = FIRST_BUY_PACKS.find(p => p.id === pid);
+        if (fbPack && !SAVE.firstBuys[fbPack.id]) {
+          SAVE.firstBuys[fbPack.id] = true;
+          if (fbPack.booster) SAVE.firstBuys.boosterPass = true;
+          restoredCount++;
+        }
+      }
+      if (restoredCount > 0) {
+        persistSave();
+        playSfx('evo');
+        renderHangar();
+        showToast(`구매 내역 ${restoredCount}건이 성공적으로 복원되었습니다.`, 2800);
+      } else {
+        showToast(ids.length > 0 ? '이미 모든 비소모성 구매 내역이 적용되어 있습니다.' : '복원할 이전 구매 내역이 없습니다.', 2500);
+      }
+    } catch (err) {
+      showToast((err && err.message) || '구매 복원 중 오류가 발생했습니다.', 2600);
+    }
+  }
+
+  function launchPrologueAfterConsent() {
     if (G) return;
     if (isCurrentAccountBanned()) return;
     if (SAVE.introCartoonSeen) return;
@@ -9384,6 +9751,19 @@
       SAVE.introCartoonSeen = true;
       persistSave();
     });
+  }
+
+  function maybeLaunchFirstPlayPrologueCartoon() {
+    if (G) return;
+    if (isCurrentAccountBanned()) return;
+    if (window.SGR_COMPLIANCE_IAP && typeof window.SGR_COMPLIANCE_IAP.ensureConsentGate === 'function') {
+      window.SGR_COMPLIANCE_IAP.ensureConsentGate(SAVE, () => {
+        persistSave();
+        launchPrologueAfterConsent();
+      });
+      return;
+    }
+    launchPrologueAfterConsent();
   }
 
   async function hydrateFromCloudServer(forcePull = false) {

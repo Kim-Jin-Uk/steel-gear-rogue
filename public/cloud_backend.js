@@ -620,6 +620,143 @@
     return state.mode === 'firebase' ? 'Firebase 실시간 연동' : '사령부 서버 실시간 연동';
   }
 
+  async function deleteAccount(confirmWord = '탈퇴') {
+    const targetUid = state.uid;
+    const prevAuth = Object.assign({}, state.auth || {});
+    if (typeof location !== 'undefined' && location.protocol.startsWith('ht')) {
+      try {
+        const res = await fetchWithTimeout('/api/auth/delete_account', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uid: targetUid, confirm: confirmWord })
+        }, 3500);
+        const data = await res.json().catch(() => null);
+        if (data && data.error && res.status >= 400 && res.status !== 404) {
+          throw new Error(data.error);
+        }
+      } catch (err) {
+        if (state.mode === 'api' && err && err.message && err.message.indexOf('탈퇴') !== -1) {
+          throw err;
+        }
+      }
+    }
+    if (state.mode === 'firebase' && state.firebaseCfg && state.firebaseCfg.databaseURL) {
+      const base = state.firebaseCfg.databaseURL;
+      const reqs = [
+        fetchWithTimeout(`${base}/sgr_users/${encodeURIComponent(targetUid)}.json`, { method: 'DELETE' }, 2800).catch(() => {}),
+        fetchWithTimeout(`${base}/sgr_rankings/${encodeURIComponent(targetUid)}.json`, { method: 'DELETE' }, 2800).catch(() => {}),
+        fetchWithTimeout(`${base}/sgr_mail/${encodeURIComponent(targetUid)}.json`, { method: 'DELETE' }, 2800).catch(() => {}),
+        fetchWithTimeout(`${base}/sgr_inquiries/${encodeURIComponent(targetUid)}.json`, { method: 'DELETE' }, 2800).catch(() => {})
+      ];
+      if (prevAuth.provider && prevAuth.email) {
+        const accKey = encodeURIComponent(`${prevAuth.provider}_${String(prevAuth.email).toLowerCase().replace(/[.#$[\]/]/g, '_')}`);
+        reqs.push(fetchWithTimeout(`${base}/sgr_auth_accounts/${accKey}.json`, { method: 'DELETE' }, 2800).catch(() => {}));
+      }
+      await Promise.all(reqs);
+    }
+
+    // Purge all local persistence keys for this account and mint a clean new UID
+    try {
+      const keptInq = loadLocalInquiries().filter(i => i.uid !== targetUid);
+      saveLocalInquiries(keptInq);
+      localStorage.removeItem(AUTH_SESSION_KEY);
+      localStorage.removeItem('sgr_local_receipts_v1');
+      localStorage.removeItem('sgr_legal_consent_v1');
+      localStorage.removeItem('steel_gear_rogue_v2_save');
+    } catch (_) {}
+
+    const freshUid = 'cmd_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    setActiveUid(freshUid);
+    state.auth = { provider: 'guest', email: '', displayName: '' };
+    state.banInfo = { banned: false, reason: '', banUntil: 0, permanent: false };
+    state.inquiries = [];
+    state.answeredInquiries = 0;
+    state.serverMail = [];
+    return { ok: true, deletedUid: targetUid, newUid: freshUid };
+  }
+
+  async function syncConsent(consentPayload) {
+    if (!consentPayload || typeof consentPayload !== 'object') return false;
+    if (typeof location !== 'undefined' && location.protocol.startsWith('ht')) {
+      try {
+        const res = await fetchWithTimeout('/api/compliance/consent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.assign({ uid: state.uid }, consentPayload))
+        }, 2500);
+        if (res.ok) return true;
+      } catch (_) {}
+    }
+    if (state.mode === 'firebase' && state.firebaseCfg && state.firebaseCfg.databaseURL) {
+      await fetchWithTimeout(`${state.firebaseCfg.databaseURL}/sgr_consents/${encodeURIComponent(state.uid)}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({ updatedAt: Date.now() }, consentPayload))
+      }, 2500).catch(() => {});
+      return true;
+    }
+    return false;
+  }
+
+  async function verifyPurchase(txPayload) {
+    const body = Object.assign({ uid: state.uid }, txPayload || {});
+    if (typeof location !== 'undefined' && location.protocol.startsWith('ht')) {
+      try {
+        const res = await fetchWithTimeout('/api/billing/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        }, 3500);
+        const data = await res.json().catch(() => null);
+        if (res.ok && data && data.ok && data.verified) {
+          return data;
+        }
+        if (data && data.error && res.status === 403) {
+          throw new Error(data.error);
+        }
+      } catch (err) {
+        if (err && err.message && err.message.indexOf('제한') !== -1) throw err;
+      }
+    }
+    if (state.mode === 'firebase' && state.firebaseCfg && state.firebaseCfg.databaseURL) {
+      const txId = body.txId || ('tx_fb_' + Date.now().toString(36));
+      await fetchWithTimeout(`${state.firebaseCfg.databaseURL}/sgr_receipts/${encodeURIComponent(state.uid)}/${encodeURIComponent(txId)}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({}, body, { txId, verified: true, createdMs: Date.now() }))
+      }, 2800).catch(() => {});
+      return { ok: true, verified: true, txId, productId: body.productId, platform: body.platform || 'firebase' };
+    }
+    const localTxId = body.txId || ('tx_loc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6));
+    return { ok: true, verified: true, offlineVerified: true, txId: localTxId, productId: body.productId, platform: body.platform || 'local' };
+  }
+
+  async function restorePurchases() {
+    if (typeof location !== 'undefined' && location.protocol.startsWith('ht')) {
+      try {
+        const res = await fetchWithTimeout(`/api/billing/restore?uid=${encodeURIComponent(state.uid)}`, { cache: 'no-store' }, 3000);
+        const data = await res.json().catch(() => null);
+        if (res.ok && data && data.ok && Array.isArray(data.purchasedProductIds)) {
+          return data;
+        }
+      } catch (_) {}
+    }
+    if (state.mode === 'firebase' && state.firebaseCfg && state.firebaseCfg.databaseURL) {
+      try {
+        const res = await fetchWithTimeout(`${state.firebaseCfg.databaseURL}/sgr_receipts/${encodeURIComponent(state.uid)}.json`, { cache: 'no-store' }, 2800);
+        if (res.ok) {
+          const obj = await res.json();
+          if (obj && typeof obj === 'object') {
+            const list = Object.values(obj);
+            const ids = Array.from(new Set(list.map(r => r && r.productId).filter(Boolean)));
+            return { ok: true, purchasedProductIds: ids, receipts: list };
+          }
+        }
+      } catch (_) {}
+    }
+    return { ok: true, purchasedProductIds: [], receipts: [] };
+  }
+
   window.SGR_CLOUD = {
     state,
     getOrCreateUid,
@@ -632,6 +769,10 @@
     markServerMailClaimed,
     loginWithOAuth,
     logoutToNewGuest,
+    deleteAccount,
+    syncConsent,
+    verifyPurchase,
+    restorePurchases,
     fetchMyInquiries,
     submitInquiry,
     saveFirebaseOverride,

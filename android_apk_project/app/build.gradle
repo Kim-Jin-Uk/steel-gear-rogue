@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.steelgear.rogue'
+    compileSdk 34
+    defaultConfig {
+        applicationId "com.steelgear.rogue"
+        minSdk 24
+        targetSdk 34
+        versionCode 21
+        versionName "1.8.0"
+    }
+    buildTypes {
+        debug { debuggable true }
+        release { minifyEnabled false }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+dependencies {}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'steel-gear-rogue-v12';
+const CACHE_NAME = 'steel-gear-rogue-v14';
 const CORE_ASSETS = [
   './manifest.webmanifest',
   './app-icon.svg',
@@ -9,6 +9,8 @@ const CORE_ASSETS = [
   './icons.js',
   './bgm_engine.js',
   './cloud_backend.js',
+  './compliance_and_iap.js',
+  './privacy.html',
   './story_cartoon.js',
   './standalone.js',
   './mobile_controls.js'

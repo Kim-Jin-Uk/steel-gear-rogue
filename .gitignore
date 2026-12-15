@@ -16,3 +16,10 @@ dist/
 *.sln
 xcuserdata/
 *.xcuserstate
+
+# Android APK build outputs & synced bundle cache
+android_apk_project/.gradle/
+android_apk_project/build/
+android_apk_project/app/build/
+android_apk_project/local.properties
+android_apk_project/app/src/main/assets/web_bundle/

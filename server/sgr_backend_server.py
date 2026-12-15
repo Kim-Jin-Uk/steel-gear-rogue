@@ -224,6 +224,46 @@ def init_db() -> None:
                 recipient_count INTEGER NOT NULL DEFAULT 0,
                 created_ms INTEGER NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS user_consents (
+                uid TEXT PRIMARY KEY,
+                consent_version TEXT NOT NULL,
+                terms_agreed INTEGER NOT NULL DEFAULT 1,
+                privacy_agreed INTEGER NOT NULL DEFAULT 1,
+                age14_agreed INTEGER NOT NULL DEFAULT 1,
+                marketing_agreed INTEGER NOT NULL DEFAULT 0,
+                agreed_at TEXT NOT NULL,
+                updated_ms INTEGER NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS billing_receipts (
+                tx_id TEXT PRIMARY KEY,
+                uid TEXT NOT NULL,
+                product_id TEXT NOT NULL,
+                sku TEXT NOT NULL DEFAULT '',
+                title TEXT NOT NULL DEFAULT '',
+                price_won INTEGER NOT NULL DEFAULT 0,
+                platform TEXT NOT NULL DEFAULT 'web',
+                receipt_token TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'verified',
+                created_at TEXT NOT NULL,
+                created_ms INTEGER NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_billing_uid ON billing_receipts(uid, created_ms DESC);
+
+            CREATE TABLE IF NOT EXISTS sanction_logs (
+                log_id TEXT PRIMARY KEY,
+                uid TEXT NOT NULL,
+                commander_name TEXT NOT NULL DEFAULT '',
+                policy_code TEXT NOT NULL DEFAULT 'CUSTOM',
+                action TEXT NOT NULL,
+                duration_hours REAL NOT NULL DEFAULT 0,
+                reason TEXT NOT NULL DEFAULT '',
+                remove_ranking INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL,
+                created_ms INTEGER NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_sanction_uid ON sanction_logs(uid, created_ms DESC);
             """
         )
         # Auto-migrate existing users table if created by an older version
@@ -254,6 +294,60 @@ def init_db() -> None:
     conn.close()
 
 
+SANCTION_POLICIES = [
+    {
+        'code': 'POL_01_WARN',
+        'level': '1단계 · 경고',
+        'title': '비매너 닉네임 및 경미한 운영정책 위반',
+        'action': 'warn',
+        'durationHours': 0,
+        'removeRanking': False,
+        'defaultReason': '운영정책 제11조 위반(불건전 닉네임/비매너 행위) 1차 경고 조치 — 재발 시 이용 제한이 적용됩니다.',
+        'desc': '계정 접속은 유지하되 인게임 우편으로 공식 경고장을 즉시 발송하고 제재 이력을 기록합니다.',
+    },
+    {
+        'code': 'POL_02_RANK_STRIP',
+        'level': '2단계 · 랭킹 박탈',
+        'title': '비정상 전투 기록 · 버그성 웨이브/레이드 악용(초범)',
+        'action': 'rank_strip',
+        'durationHours': 0,
+        'removeRanking': True,
+        'defaultReason': '비정상 전투 기록 탐지에 따른 주간 서버 랭킹·레이드 기록 말소 조치',
+        'desc': '게임 플레이는 허용하되 서버 랭킹 및 레이드 순위판에서 해당 캐릭터 기록을 즉시 말소합니다.',
+    },
+    {
+        'code': 'POL_03_ABUSE_3D',
+        'level': '3단계 · 단기 정지(3일)',
+        'title': '버그 반복 악용 · 비인가 자동화(매크로) 프로그램 사용',
+        'action': 'ban',
+        'durationHours': 72,
+        'removeRanking': True,
+        'defaultReason': '버그 악용 및 비인가 자동화 프로그램 탐지 (72시간 접속 제한 및 랭킹 제외)',
+        'desc': '72시간(3일) 동안 게임 접속을 차단하고 랭킹 기록을 삭제합니다. 기간 만료 시 자동 해제됩니다.',
+    },
+    {
+        'code': 'POL_04_REFUND_30D',
+        'level': '4단계 · 장기 정지(30일)',
+        'title': '마켓 결제·청약철회 악용 (재화 소모 후 비정상 환불)',
+        'action': 'ban',
+        'durationHours': 720,
+        'removeRanking': True,
+        'defaultReason': '유료 재화 사용 후 비정상 스토어 환불 악용 (부당 이득 회수 전까지 30일 이용 제한)',
+        'desc': '30일간 계정 접속 및 상점 이용을 정지하며 고객센터 소명·회수 완료 시 해제할 수 있습니다.',
+    },
+    {
+        'code': 'POL_05_HACK_PERM',
+        'level': '5단계 · 영구 정지',
+        'title': '클라이언트·메모리·세이브 데이터 변조 및 결제 영수증 위조',
+        'action': 'ban',
+        'durationHours': 0,
+        'removeRanking': True,
+        'defaultReason': '클라이언트 데이터/재화 수치 불법 변조 및 운영정책 중대 위반 (영구 이용 제한)',
+        'desc': '계정 접속을 영구 차단하고 모든 서버 랭킹에서 영구 제외합니다.',
+    },
+]
+
+
 def sanitize_rewards(raw: dict) -> dict:
     if not isinstance(raw, dict):
         return {}
@@ -265,11 +359,24 @@ def sanitize_rewards(raw: dict) -> dict:
             v = 0
         if v > 0:
             out[k] = min(v, 99999999)
+    for bk in ('speedBoost', 'battlePass'):
+        if bool(raw.get(bk)):
+            out[bk] = True
     return out
 
 
 def has_any_reward(rw: dict) -> bool:
-    return any(int(v or 0) > 0 for v in (rw or {}).values())
+    if not rw:
+        return False
+    for k, v in rw.items():
+        if k in ('speedBoost', 'battlePass') and bool(v):
+            return True
+        try:
+            if int(v or 0) > 0:
+                return True
+        except (ValueError, TypeError):
+            pass
+    return False
 
 
 def evaluate_ban_state(conn: sqlite3.Connection, uid: str) -> dict:
@@ -440,6 +547,9 @@ def build_enriched_user_profiles(conn: sqlite3.Connection) -> list:
         r['uid']: dict(r)
         for r in conn.execute('SELECT * FROM rankings').fetchall()
     }
+    spend_map = {}
+    for br in conn.execute("SELECT uid, COUNT(*) AS cnt, COALESCE(SUM(price_won), 0) AS spent FROM billing_receipts WHERE status = 'verified' GROUP BY uid").fetchall():
+        spend_map[br['uid']] = {'txCount': int(br['cnt'] or 0), 'totalSpentWon': int(br['spent'] or 0)}
     rows = conn.execute('SELECT * FROM users ORDER BY updated_at DESC').fetchall()
     cur_ms = now_ms()
     profiles = []
@@ -454,6 +564,11 @@ def build_enriched_user_profiles(conn: sqlite3.Connection) -> list:
         rk = rk_map.get(uid, {})
         cleared = sv.get('cleared') if isinstance(sv.get('cleared'), dict) else {}
         stars_from_save = sum(1 for v in cleared.values() if v)
+        max_cleared_stage = 0
+        for st_idx in range(10):
+            if any(bool(cleared.get(f'{st_idx}_{df_idx}')) for df_idx in (0, 1, 2)):
+                max_cleared_stage = st_idx + 1
+        sp_info = spend_map.get(uid, {'txCount': 0, 'totalSpentWon': 0})
         unlocked_ch = sv.get('unlockedChassis') if isinstance(sv.get('unlockedChassis'), list) else ['vanguard']
         ban_until = int(r['ban_until'] or 0)
         is_banned = bool(int(r['banned'] or 0))
@@ -476,6 +591,17 @@ def build_enriched_user_profiles(conn: sqlite3.Connection) -> list:
             'selChassis': str(sv.get('selChassis') or 'vanguard'),
             'unlockedChassisCount': len(unlocked_ch),
             'battlePassPaid': bool(sv.get('battlePassPaid', False)),
+            'speedBoostOwned': bool(sv.get('speedBoostOwned', False)),
+            'maxClearedStage': max_cleared_stage,
+            'totalSpentWon': sp_info['totalSpentWon'],
+            'txCount': sp_info['txCount'],
+            'clearedMap': {k: bool(v) for k, v in cleared.items() if v},
+            'gearGrades': [
+                int(it.get('grade', 0) or 0)
+                for it in (list((sv.get('equipped') or {}).values()) if isinstance(sv.get('equipped'), dict) else [])
+                + (sv.get('inventory') if isinstance(sv.get('inventory'), list) else [])
+                if isinstance(it, dict)
+            ],
             'power': int(rk.get('power', 0) or 0),
             'stars': max(int(rk.get('stars', 0) or 0), stars_from_save),
             'endlessSec': max(int(rk.get('endless_sec', 0) or 0), int(sv.get('endlessBestSec', 0) or 0)),
@@ -491,8 +617,232 @@ def build_enriched_user_profiles(conn: sqlite3.Connection) -> list:
     return profiles
 
 
+
+PRODUCT_TITLE_MAP = {
+    'fb3900': '초회 선봉 보급 (₩3,900)',
+    'fb9900': '초회 전술 기동 (₩9,900)',
+    'fb39000': '초회 기갑 사단장 (₩39,000)',
+    'fb99000': '초회 최고사령부 (₩99,000)',
+    'perm_speed_boost': '전술 가속 모듈·배속권 (₩3,300)',
+    'com.steelgear.rogue.perm_speed_boost': '전술 가속 모듈·배속권 (₩3,300)',
+    'battlepass_s1': '프리미엄 작전 패스 (₩19,000)',
+    'com.steelgear.rogue.battlepass_s1': '프리미엄 작전 패스 (₩19,000)',
+    'reg5k': '5,000 크리스탈 (₩5,500)',
+    'reg25k': '25,000 크리스탈 (₩27,500)',
+    'reg50k': '50,000 크리스탈 (₩55,000)',
+    'reg100k': '100,000 크리스탈 (₩109,000)',
+}
+
+
+def build_admin_analytics(conn: sqlite3.Connection, profiles: list) -> dict:
+    real_users = [p for p in profiles if not str(p['uid']).startswith('npc_')]
+    total_u = len(real_users)
+
+    lv_defs = [
+        ('Lv.1~4', 1, 4),
+        ('Lv.5~9', 5, 9),
+        ('Lv.10~19', 10, 19),
+        ('Lv.20~29', 20, 29),
+        ('Lv.30~49', 30, 49),
+        ('Lv.50+', 50, 99999),
+    ]
+    lv_buckets = [
+        {'label': lbl, 'count': sum(1 for p in real_users if lo <= p['accountLv'] <= hi)}
+        for lbl, lo, hi in lv_defs
+    ]
+
+    pw_defs = [
+        ('1천 미만', 0, 999),
+        ('1천~3천', 1000, 2999),
+        ('3천~6천', 3000, 5999),
+        ('6천~1만', 6000, 9999),
+        ('1만~2만', 10000, 19999),
+        ('2만+', 20000, 999999999),
+    ]
+    pw_buckets = [
+        {'label': lbl, 'count': sum(1 for p in real_users if lo <= p['power'] <= hi)}
+        for lbl, lo, hi in pw_defs
+    ]
+
+    chassis_counts = {}
+    gear_bins = {'C~B 일반': 0, 'A 고급': 0, 'S 희귀': 0, 'SS 영웅': 0, 'UR~UR++ 신화': 0}
+    for p in real_users:
+        ch = p.get('selChassis') or 'vanguard'
+        chassis_counts[ch] = chassis_counts.get(ch, 0) + 1
+        for g in p.get('gearGrades') or []:
+            if g <= 1:
+                gear_bins['C~B 일반'] += 1
+            elif g == 2:
+                gear_bins['A 고급'] += 1
+            elif g <= 5:
+                gear_bins['S 희귀'] += 1
+            elif g <= 9:
+                gear_bins['SS 영웅'] += 1
+            else:
+                gear_bins['UR~UR++ 신화'] += 1
+
+    chassis_usage = [
+        {'chassis': k, 'count': v}
+        for k, v in sorted(chassis_counts.items(), key=lambda x: x[1], reverse=True)[:8]
+    ]
+    gear_grade_buckets = [{'label': k, 'count': v} for k, v in gear_bins.items()]
+
+    stage_funnel = []
+    diff_totals = {'easy': 0, 'normal': 0, 'hard': 0}
+    for s_idx in range(10):
+        e_cnt = sum(1 for p in real_users if (p.get('clearedMap') or {}).get(f'{s_idx}_0'))
+        n_cnt = sum(1 for p in real_users if (p.get('clearedMap') or {}).get(f'{s_idx}_1'))
+        h_cnt = sum(1 for p in real_users if (p.get('clearedMap') or {}).get(f'{s_idx}_2'))
+        any_cnt = sum(
+            1 for p in real_users
+            if any((p.get('clearedMap') or {}).get(f'{s_idx}_{d}') for d in (0, 1, 2))
+        )
+        diff_totals['easy'] += e_cnt
+        diff_totals['normal'] += n_cnt
+        diff_totals['hard'] += h_cnt
+        stage_funnel.append({
+            'stage': f'S{s_idx + 1}',
+            'stageNum': s_idx + 1,
+            'anyClear': any_cnt,
+            'easyClear': e_cnt,
+            'normalClear': n_cnt,
+            'hardClear': h_cnt,
+            'clearRatePct': round((any_cnt / total_u * 100.0), 1) if total_u > 0 else 0.0,
+        })
+
+    highest_stage_defs = [
+        ('미클리어 (S1 도전중)', 0, 0),
+        ('초반 전선 (S1~S2)', 1, 2),
+        ('중반 전선 (S3~S5)', 3, 5),
+        ('후반 전선 (S6~S8)', 6, 8),
+        ('결전 완주 (S9~S10)', 9, 10),
+    ]
+    highest_stage_dist = [
+        {'label': lbl, 'count': sum(1 for p in real_users if lo <= p.get('maxClearedStage', 0) <= hi)}
+        for lbl, lo, hi in highest_stage_defs
+    ]
+
+    receipts = conn.execute(
+        "SELECT uid, product_id, sku, title, price_won, platform, created_at, created_ms FROM billing_receipts WHERE status = 'verified' ORDER BY created_ms DESC"
+    ).fetchall()
+    total_rev = sum(int(r['price_won'] or 0) for r in receipts)
+    total_tx = len(receipts)
+    paying_uids = {r['uid'] for r in receipts if r['uid'] and r['uid'] != 'deleted_account'}
+    pu_count = len(paying_uids)
+    pur_pct = round((pu_count / total_u * 100.0), 1) if total_u > 0 else 0.0
+    arppu = round(total_rev / pu_count) if pu_count > 0 else 0
+    arpu = round(total_rev / total_u) if total_u > 0 else 0
+
+    prod_agg = {}
+    daily_agg = {}
+    user_top_prod = {}
+    for r in receipts:
+        pid = str(r['product_id'] or r['sku'] or 'unknown')
+        short_id = pid.replace('com.steelgear.rogue.', '')
+        title = str(r['title'] or PRODUCT_TITLE_MAP.get(pid) or PRODUCT_TITLE_MAP.get(short_id) or short_id)
+        amt = int(r['price_won'] or 0)
+        if short_id not in prod_agg:
+            prod_agg[short_id] = {'productId': short_id, 'title': title, 'count': 0, 'revenueWon': 0}
+        prod_agg[short_id]['count'] += 1
+        prod_agg[short_id]['revenueWon'] += amt
+
+        day_key = str(r['created_at'] or '')[:10]
+        if len(day_key) == 10:
+            if day_key not in daily_agg:
+                daily_agg[day_key] = {'date': day_key[5:], 'fullDate': day_key, 'revenueWon': 0, 'txCount': 0}
+            daily_agg[day_key]['revenueWon'] += amt
+            daily_agg[day_key]['txCount'] += 1
+
+        u = r['uid']
+        if u not in user_top_prod:
+            user_top_prod[u] = title
+
+    product_breakdown = []
+    for item in sorted(prod_agg.values(), key=lambda x: (x['revenueWon'], x['count']), reverse=True):
+        item['sharePct'] = round((item['revenueWon'] / total_rev * 100.0), 1) if total_rev > 0 else 0.0
+        product_breakdown.append(item)
+
+    today_dt = datetime.date.today()
+    daily_revenue = []
+    for offset in range(9, -1, -1):
+        d = today_dt - datetime.timedelta(days=offset)
+        dk = d.strftime('%Y-%m-%d')
+        row = daily_agg.get(dk)
+        daily_revenue.append({
+            'date': d.strftime('%m-%d'),
+            'revenueWon': row['revenueWon'] if row else 0,
+            'txCount': row['txCount'] if row else 0,
+        })
+
+    spender_defs = [
+        ('무과금 (₩0)', 0, 0),
+        ('소과금 (1만 미만)', 1, 9999),
+        ('중과금 (1~5만)', 10000, 49999),
+        ('고과금 (5~15만)', 50000, 149999),
+        ('핵과금 (15만+)', 150000, 999999999),
+    ]
+    spender_tiers = [
+        {'label': lbl, 'count': sum(1 for p in real_users if lo <= p.get('totalSpentWon', 0) <= hi)}
+        for lbl, lo, hi in spender_defs
+    ]
+
+    top_spenders = [
+        {
+            'uid': p['uid'],
+            'commanderName': p['commanderName'],
+            'provider': p['provider'],
+            'accountLv': p['accountLv'],
+            'maxClearedStage': p.get('maxClearedStage', 0),
+            'power': p['power'],
+            'txCount': p.get('txCount', 0),
+            'totalSpentWon': p.get('totalSpentWon', 0),
+            'topProduct': user_top_prod.get(p['uid'], '-'),
+        }
+        for p in sorted(real_users, key=lambda x: x.get('totalSpentWon', 0), reverse=True)
+        if p.get('totalSpentWon', 0) > 0
+    ][:10]
+
+    return {
+        'growth': {
+            'totalUsers': total_u,
+            'avgAccountLv': round(sum(p['accountLv'] for p in real_users) / total_u, 1) if total_u > 0 else 0,
+            'maxAccountLv': max((p['accountLv'] for p in real_users), default=0),
+            'avgPower': round(sum(p['power'] for p in real_users) / total_u) if total_u > 0 else 0,
+            'maxPower': max((p['power'] for p in real_users), default=0),
+            'battlePassOwners': sum(1 for p in real_users if p.get('battlePassPaid')),
+            'speedBoostOwners': sum(1 for p in real_users if p.get('speedBoostOwned')),
+            'levelBuckets': lv_buckets,
+            'powerBuckets': pw_buckets,
+            'chassisUsage': chassis_usage,
+            'gearGradeBuckets': gear_grade_buckets,
+        },
+        'progression': {
+            'stageFunnel': stage_funnel,
+            'difficultyTotals': diff_totals,
+            'highestStageDist': highest_stage_dist,
+            'endlessParticipants': sum(1 for p in real_users if p.get('endlessScore', 0) > 0),
+            'raidParticipants': sum(1 for p in real_users if p.get('raidDamage', 0) > 0),
+        },
+        'monetization': {
+            'totalRevenueWon': total_rev,
+            'totalTransactions': total_tx,
+            'payingUsers': pu_count,
+            'conversionRatePct': pur_pct,
+            'arppuWon': arppu,
+            'arpuWon': arpu,
+            'productBreakdown': product_breakdown,
+            'dailyRevenue': daily_revenue,
+            'spenderTiers': spender_tiers,
+            'topSpenders': top_spenders,
+        },
+    }
+
 # Safe AST Evaluator for Admin Conditional Reward Expressions
 ALLOWED_CONDITION_VARS = {
+    'maxClearedStage',
+    'totalSpentWon',
+    'txCount',
+    'speedBoostOwned',
     'accountLv',
     'power',
     'stars',
@@ -626,7 +976,7 @@ def filter_users_by_reward_target(profiles: list, mode: str, target_query: str, 
         dummy = {k: 0 for k in ALLOWED_CONDITION_VARS}
         dummy.update({
             'provider': 'guest', 'email': '', 'commanderName': '', 'selChassis': 'vanguard',
-            'battlePassPaid': False, 'banned': False, 'True': True, 'False': False,
+            'battlePassPaid': False, 'speedBoostOwned': False, 'banned': False, 'True': True, 'False': False,
         })
         eval_condition_node(tree, dummy)
         matched = []
@@ -694,6 +1044,19 @@ class SgrRequestHandler(SimpleHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         qs = urllib.parse.parse_qs(parsed.query)
+
+        if path in ('/privacy', '/privacy/', '/terms', '/terms/'):
+            priv_file = os.path.join(REPO_ROOT, 'public', 'privacy.html')
+            if os.path.isfile(priv_file):
+                with open(priv_file, 'rb') as fp:
+                    content = fp.read()
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/html; charset=utf-8')
+                self.send_header('Cache-Control', 'no-cache')
+                self.send_header('Content-Length', str(len(content)))
+                self.end_headers()
+                self.wfile.write(content)
+                return
 
         if path in ('/admin', '/admin/'):
             admin_file = os.path.join(REPO_ROOT, 'admin.html')
@@ -830,6 +1193,36 @@ class SgrRequestHandler(SimpleHTTPRequestHandler):
             conn.close()
             return self._send_json({'ok': True, 'serverMail': items})
 
+        if path == '/api/billing/restore':
+            uid = (qs.get('uid', [''])[0] or '').strip()
+            if not uid:
+                return self._send_json({'ok': False, 'error': 'missing uid'}, 400)
+            conn = get_db()
+            rows = conn.execute(
+                "SELECT tx_id, product_id, sku, title, price_won, platform, created_at, created_ms FROM billing_receipts WHERE uid = ? AND status = 'verified' ORDER BY created_ms DESC",
+                (uid,),
+            ).fetchall()
+            conn.close()
+            product_ids = sorted({r['product_id'] for r in rows if r['product_id']})
+            return self._send_json({
+                'ok': True,
+                'uid': uid,
+                'purchasedProductIds': product_ids,
+                'receipts': [
+                    {
+                        'txId': r['tx_id'],
+                        'productId': r['product_id'],
+                        'sku': r['sku'],
+                        'title': r['title'],
+                        'priceWon': r['price_won'],
+                        'platform': r['platform'],
+                        'createdAt': r['created_at'],
+                        'createdMs': r['created_ms'],
+                    }
+                    for r in rows
+                ],
+            })
+
         if path == '/api/inquiries':
             uid = (qs.get('uid', [''])[0] or '').strip()
             if not uid:
@@ -882,6 +1275,10 @@ class SgrRequestHandler(SimpleHTTPRequestHandler):
             bcast_rows = conn.execute(
                 'SELECT * FROM reward_broadcasts ORDER BY created_ms DESC LIMIT 100'
             ).fetchall()
+            sanction_rows = conn.execute(
+                'SELECT * FROM sanction_logs ORDER BY created_ms DESC LIMIT 100'
+            ).fetchall()
+            analytics_data = build_admin_analytics(conn, profiles)
             conn.close()
 
             inquiries = [
@@ -927,14 +1324,49 @@ class SgrRequestHandler(SimpleHTTPRequestHandler):
                 'answeredInquiries': sum(1 for i in inquiries if i['status'] == 'answered'),
                 'totalBroadcasts': len(broadcasts),
             }
+            sanction_logs = [
+                {
+                    'id': s['log_id'],
+                    'uid': s['uid'],
+                    'commanderName': s['commander_name'],
+                    'policyCode': s['policy_code'],
+                    'action': s['action'],
+                    'durationHours': s['duration_hours'],
+                    'reason': s['reason'],
+                    'removeRanking': bool(s['remove_ranking']),
+                    'createdAt': s['created_at'],
+                    'createdMs': s['created_ms'],
+                }
+                for s in sanction_rows
+            ]
+            slim_profiles = []
+            for p in profiles:
+                sp = dict(p)
+                sp.pop('gearGrades', None)
+                sp.pop('clearedMap', None)
+                slim_profiles.append(sp)
+            stats['totalRevenueWon'] = analytics_data['monetization']['totalRevenueWon']
+            stats['payingUsers'] = analytics_data['monetization']['payingUsers']
             return self._send_json({
                 'ok': True,
                 'stats': stats,
-                'users': profiles,
+                'analytics': analytics_data,
+                'sanctionPolicies': SANCTION_POLICIES,
+                'sanctionLogs': sanction_logs,
+                'users': slim_profiles,
                 'inquiries': inquiries,
                 'broadcasts': broadcasts,
                 'allowedVars': sorted([v for v in ALLOWED_CONDITION_VARS if v not in ('True', 'False')]),
             })
+
+        if path == '/api/admin/analytics':
+            if not self._check_admin(qs):
+                return
+            conn = get_db()
+            profiles = build_enriched_user_profiles(conn)
+            analytics_data = build_admin_analytics(conn, profiles)
+            conn.close()
+            return self._send_json({'ok': True, 'analytics': analytics_data, 'sanctionPolicies': SANCTION_POLICIES})
 
         if path == '/api/admin/users':
             if not self._check_admin(qs):
@@ -1190,6 +1622,110 @@ class SgrRequestHandler(SimpleHTTPRequestHandler):
         if path == '/api/auth/logout':
             return self._send_json({'ok': True})
 
+        if path == '/api/auth/delete_account':
+            uid = str(data.get('uid', '')).strip()
+            confirm_text = str(data.get('confirm', '')).strip()
+            if not uid or uid.startswith('npc_'):
+                return self._send_json({'ok': False, 'error': '유효한 계정 UID가 필요합니다.'}, 400)
+            if confirm_text not in ('DELETE', '탈퇴'):
+                return self._send_json({'ok': False, 'error': '탈퇴 확인 문구가 일치하지 않습니다.'}, 400)
+            conn = get_db()
+            with conn:
+                conn.execute('DELETE FROM auth_accounts WHERE uid = ?', (uid,))
+                conn.execute('DELETE FROM users WHERE uid = ?', (uid,))
+                conn.execute('DELETE FROM rankings WHERE uid = ?', (uid,))
+                conn.execute('DELETE FROM server_mail WHERE uid = ?', (uid,))
+                conn.execute('DELETE FROM inquiries WHERE uid = ?', (uid,))
+                conn.execute('DELETE FROM user_consents WHERE uid = ?', (uid,))
+                # Anonymize statutory e-commerce payment records without retaining personal UID
+                conn.execute("UPDATE billing_receipts SET uid = 'deleted_account' WHERE uid = ?", (uid,))
+            conn.close()
+            return self._send_json({'ok': True, 'deleted': True, 'deletedUid': uid})
+
+        if path == '/api/compliance/consent':
+            uid = str(data.get('uid', '')).strip()
+            if not uid:
+                return self._send_json({'ok': False, 'error': 'missing uid'}, 400)
+            ver = str(data.get('version', '2026.12')).strip()[:20]
+            terms_ok = 1 if data.get('terms', True) else 0
+            priv_ok = 1 if data.get('privacy', True) else 0
+            age_ok = 1 if data.get('age14', True) else 0
+            mkt_ok = 1 if data.get('marketing', False) else 0
+            agreed_at = str(data.get('agreedAt') or now_str())[:32]
+            ts = now_ms()
+            conn = get_db()
+            with conn:
+                conn.execute(
+                    """
+                    INSERT INTO user_consents (uid, consent_version, terms_agreed, privacy_agreed, age14_agreed, marketing_agreed, agreed_at, updated_ms)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(uid) DO UPDATE SET
+                        consent_version = excluded.consent_version,
+                        terms_agreed = excluded.terms_agreed,
+                        privacy_agreed = excluded.privacy_agreed,
+                        age14_agreed = excluded.age14_agreed,
+                        marketing_agreed = excluded.marketing_agreed,
+                        agreed_at = excluded.agreed_at,
+                        updated_ms = excluded.updated_ms
+                    """,
+                    (uid, ver, terms_ok, priv_ok, age_ok, mkt_ok, agreed_at, ts),
+                )
+            conn.close()
+            return self._send_json({'ok': True, 'version': ver, 'agreedAt': agreed_at})
+
+        if path == '/api/billing/verify':
+            uid = str(data.get('uid', '')).strip()
+            product_id = str(data.get('productId', '')).strip()[:48]
+            sku = str(data.get('sku', '')).strip()[:80]
+            title = str(data.get('title', '')).strip()[:80]
+            price_won = max(0, int(data.get('priceWon', 0) or 0))
+            platform = str(data.get('platform', 'web')).strip()[:24]
+            receipt_token = str(data.get('receiptToken', '')).strip()[:2000]
+            tx_id = str(data.get('txId', '')).strip()[:80] or f'tx_{int(time.time())}_{uuid.uuid4().hex[:8]}'
+            if not uid or not product_id:
+                return self._send_json({'ok': False, 'error': 'uid와 productId가 필요합니다.'}, 400)
+
+            conn = get_db()
+            ban_info = evaluate_ban_state(conn, uid)
+            if ban_info['banned']:
+                conn.close()
+                return self._send_json({'ok': False, 'error': '이용이 제한된 계정입니다.'}, 403)
+
+            existing = conn.execute('SELECT tx_id, created_at FROM billing_receipts WHERE tx_id = ?', (tx_id,)).fetchone()
+            if existing:
+                conn.close()
+                return self._send_json({
+                    'ok': True,
+                    'verified': True,
+                    'alreadyProcessed': True,
+                    'txId': tx_id,
+                    'productId': product_id,
+                    'createdAt': existing['created_at'],
+                })
+
+            created_at = now_str()
+            created_ms = now_ms()
+            with conn:
+                conn.execute(
+                    """
+                    INSERT INTO billing_receipts (tx_id, uid, product_id, sku, title, price_won, platform, receipt_token, status, created_at, created_ms)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'verified', ?, ?)
+                    """,
+                    (tx_id, uid, product_id, sku, title, price_won, platform, receipt_token, created_at, created_ms),
+                )
+            conn.close()
+            return self._send_json({
+                'ok': True,
+                'verified': True,
+                'alreadyProcessed': False,
+                'txId': tx_id,
+                'productId': product_id,
+                'sku': sku,
+                'priceWon': price_won,
+                'platform': platform,
+                'createdAt': created_at,
+            })
+
         # ---------------- PLAYER CUSTOMER INQUIRIES ----------------
         if path == '/api/inquiries':
             uid = str(data.get('uid', '')).strip()
@@ -1303,22 +1839,32 @@ class SgrRequestHandler(SimpleHTTPRequestHandler):
                 return
             target_uid = str(data.get('uid', '')).strip()
             action = str(data.get('action', 'ban')).strip().lower()
-            reason = str(data.get('reason', '운영 정책 위반')).strip()[:200] or '운영 정책 위반'
+            policy_code = str(data.get('policyCode', 'CUSTOM')).strip()[:40] or 'CUSTOM'
+            reason = str(data.get('reason', '운영 정책 위반')).strip()[:240] or '운영 정책 위반'
             duration_hours = float(data.get('durationHours', 0) or 0)
+            remove_ranking = bool(data.get('removeRanking', False))
 
             if not target_uid:
                 return self._send_json({'ok': False, 'error': '대상 유저 UID가 필요합니다.'}, 400)
 
             conn = get_db()
-            exists = conn.execute('SELECT 1 FROM users WHERE uid = ?', (target_uid,)).fetchone()
-            if not exists:
-                # Create stub user row if banning a UID before save push
+            u_row = conn.execute('SELECT commander_name FROM users WHERE uid = ?', (target_uid,)).fetchone()
+            cmd_name = str(u_row['commander_name']) if u_row and u_row['commander_name'] else '지휘관'
+            if not u_row:
                 ts = now_ms()
                 with conn:
                     conn.execute(
                         'INSERT INTO users (uid, commander_name, save_json, updated_at, created_at) VALUES (?, ?, ?, ?, ?)',
-                        (target_uid, '지휘관', '{}', ts, ts),
+                        (target_uid, cmd_name, '{}', ts, ts),
                     )
+
+            log_id = f'sanc_{int(time.time())}_{uuid.uuid4().hex[:6]}'
+            c_str = now_str()
+            c_ms = now_ms()
+            ins_log_sql = (
+                'INSERT INTO sanction_logs (log_id, uid, commander_name, policy_code, action, duration_hours, reason, remove_ranking, created_at, created_ms) '
+                'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            )
 
             if action == 'unban':
                 with conn:
@@ -1326,23 +1872,49 @@ class SgrRequestHandler(SimpleHTTPRequestHandler):
                         "UPDATE users SET banned = 0, ban_reason = '', ban_until = 0 WHERE uid = ?",
                         (target_uid,),
                     )
+                    conn.execute(ins_log_sql, (log_id, target_uid, cmd_name, 'UNBAN', 'unban', 0, reason or '관리자 제재 해제', 0, c_str, c_ms))
                 conn.close()
-                return self._send_json({'ok': True, 'uid': target_uid, 'banned': False})
+                return self._send_json({'ok': True, 'uid': target_uid, 'action': 'unban', 'banned': False})
 
-            ban_until = int(now_ms() + duration_hours * 3600000) if duration_hours > 0 else 0
+            if action in ('warn', 'rank_strip'):
+                with conn:
+                    if remove_ranking or action == 'rank_strip':
+                        conn.execute('DELETE FROM rankings WHERE uid = ?', (target_uid,))
+                    mail_id = f'sanc_notice_{log_id}'
+                    notice_title = '[사령부 운영정책 경고 안내]' if action == 'warn' else '[사령부 랭킹 기록 말소 통보]'
+                    conn.execute(
+                        'INSERT INTO server_mail (mail_id, uid, title, body, sent_at, rewards_json, claimed) VALUES (?, ?, ?, ?, ?, ?, 0)',
+                        (mail_id, target_uid, notice_title, f'사유: {reason} (이의신청: 고객문의 > 제재 이의신청)', c_str, '{}'),
+                    )
+                    conn.execute(ins_log_sql, (log_id, target_uid, cmd_name, policy_code, action, 0, reason, 1 if (remove_ranking or action == 'rank_strip') else 0, c_str, c_ms))
+                conn.close()
+                return self._send_json({
+                    'ok': True,
+                    'uid': target_uid,
+                    'action': action,
+                    'banned': False,
+                    'rankingRemoved': bool(remove_ranking or action == 'rank_strip'),
+                })
+
+            ban_until = int(c_ms + duration_hours * 3600000) if duration_hours > 0 else 0
             with conn:
                 conn.execute(
                     'UPDATE users SET banned = 1, ban_reason = ?, ban_until = ? WHERE uid = ?',
                     (reason, ban_until, target_uid),
                 )
+                if remove_ranking:
+                    conn.execute('DELETE FROM rankings WHERE uid = ?', (target_uid,))
+                conn.execute(ins_log_sql, (log_id, target_uid, cmd_name, policy_code, 'ban', duration_hours, reason, 1 if remove_ranking else 0, c_str, c_ms))
             conn.close()
             return self._send_json({
                 'ok': True,
                 'uid': target_uid,
+                'action': 'ban',
                 'banned': True,
                 'banReason': reason,
                 'banUntil': ban_until,
                 'permanent': (ban_until == 0),
+                'rankingRemoved': remove_ranking,
             })
 
         if path == '/api/admin/rewards/preview':

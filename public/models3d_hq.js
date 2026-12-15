@@ -6775,7 +6775,10 @@
             st.lastH = ch;
             st.renderer.setSize(cw, ch, false);
             st.camera.aspect = cw / Math.max(1, ch);
-            st.camera.updateProjectionMatrix();
+            const aspectSafe = Math.min(1.38, Math.max(0.74, st.camera.aspect || 1.2));
+        const fitSpan = Math.max((st.tankHorizDiag || 6.4) / aspectSafe, st.tankVertSpan || 4.8);
+        st.baseDist = Math.max(10.2, fitSpan * (isModal ? 1.38 : 1.48));
+        st.camera.updateProjectionMatrix();
           }
           const dt = 0.016;
           const t = now * 0.001;
@@ -6866,13 +6869,13 @@
         st.camera.aspect = w / Math.max(1, h);
 
         const chId = opts.chassisId || 'vanguard';
-        const evo = opts.evoPreview ? 1 : 0;
+        const evo = 0; // Awakened appearance preview removed (does not exist)
         const wp = opts.weaponItem || null;
         const wSig = wp ? `${wp.attr}_${wp.grade}_${wp.isSPlus ? 1 : 0}` : 'none';
         const nextSig = `${chId}_${evo}_${wSig}`;
         if (st.sig !== nextSig) {
           if (st.tank) st.scene.remove(st.tank);
-          const tank = createChassisById(chId, 'cannon', evo ? 1 : 0, evo);
+          const tank = createChassisById(chId, 'cannon', 0, 0);
           if (wp) applyEquippedWeaponBarrel(tank, wp);
           tank.rotation.y = 0;
           const box = new THREE.Box3().setFromObject(tank);
@@ -6880,9 +6883,9 @@
           const ctr = new THREE.Vector3();
           box.getSize(sz);
           box.getCenter(ctr);
-          const maxSpan = Math.max(4.6, sz.x, sz.z, sz.y * 1.45);
-          st.baseDist = Math.max(7.2, maxSpan * (isModal ? 1.34 : 1.44));
-          st.lookY = Math.max(0.75, ctr.y * 0.86);
+          st.tankHorizDiag = Math.max(5.0, Math.hypot(sz.x, sz.z) * 1.22);
+          st.tankVertSpan = Math.max(3.6, sz.y * 1.78);
+          st.lookY = Math.max(0.75, ctr.y * 0.88);
           updateCameraOrbit(st);
           tank.rotation.y = st.rotY;
           st.scene.add(tank);

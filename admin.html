@@ -94,6 +94,21 @@ tr.sel td{background:#172334}
   .split-2{grid-template-columns:1fr}
   .rw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+.chart-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.chart-grid-3{display:grid;grid-template-columns:1.25fr 1fr .9fr;gap:12px;margin-bottom:12px}
+.bar-row{display:grid;grid-template-columns:115px 1fr 78px;gap:8px;align-items:center;margin-bottom:6px;font-size:11.5px}
+.bar-track{height:12px;background:#0b1017;border:1px solid #1f2a38;border-radius:4px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:3px;transition:width .25s ease}
+.policy-card{background:var(--bg-surface);border:1px solid var(--line-subtle);border-radius:var(--r-md);padding:8px 10px;cursor:pointer;transition:border-color .12s,background-color .12s}
+.policy-card:hover,.policy-card.sel{border-color:var(--acc-amber);background:var(--bg-elevated)}
+.adm-modal-backdrop{position:fixed;inset:0;background:rgba(4,7,13,.82);backdrop-filter:blur(3px);z-index:90;display:none;align-items:center;justify-content:center;padding:16px}
+.adm-modal-backdrop.open{display:flex}
+.adm-modal{width:min(540px,95vw);background:var(--bg-panel);border:1px solid var(--acc-amber);border-radius:var(--r-lg);padding:16px 18px;box-shadow:0 24px 60px rgba(0,0,0,.85)}
+@media (max-width:980px){
+  .chart-grid-2,.chart-grid-3{grid-template-columns:1fr}
+}
+
 </style>
 </head>
 <body>
@@ -103,7 +118,7 @@ tr.sel td{background:#172334}
       <div class="brand-mark">SGR</div>
       <div>
         <h1>STEEL GEAR ROGUE — 사령부 운영 어드민</h1>
-        <p>고객 문의 답변 · 특정 유저 제재(밴/해제) · 개인 / 전체 / 조건식 우편 보상 지급</p>
+        <p>성장·스테이지·과금 지표 도식화 · 5단계 캐릭터 제재 정책 · 특정 유저 직통 보상 · 고객 문의</p>
       </div>
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -115,21 +130,97 @@ tr.sel td{background:#172334}
 
   <div class="kpi-grid">
     <div class="kpi"><div class="kpi-lbl">전체 등록 유저</div><div class="kpi-val" id="kpiTotalUsers">0</div></div>
-    <div class="kpi"><div class="kpi-lbl">Google / Apple 연동</div><div class="kpi-val" id="kpiOauthUsers" style="color:#7dd3fc">0</div></div>
-    <div class="kpi"><div class="kpi-lbl">미답변 문의</div><div class="kpi-val" id="kpiPendingInq" style="color:#f3c669">0</div></div>
-    <div class="kpi"><div class="kpi-lbl">답변 완료 문의</div><div class="kpi-val" id="kpiAnsweredInq" style="color:#86efac">0</div></div>
+    <div class="kpi"><div class="kpi-lbl">누적 검증 매출</div><div class="kpi-val" id="kpiTotalRev" style="color:#f3c669">₩0</div></div>
+    <div class="kpi"><div class="kpi-lbl">과금 유저 (전환율)</div><div class="kpi-val" id="kpiPayingUsers" style="color:#7dd3fc">0명 (0%)</div></div>
+    <div class="kpi"><div class="kpi-lbl">미답변 / 완료 문의</div><div class="kpi-val"><span id="kpiPendingInq" style="color:#f3c669">0</span> <span style="font-size:12px;color:#64748b">/</span> <span id="kpiAnsweredInq" style="color:#86efac;font-size:15px">0</span></div></div>
     <div class="kpi"><div class="kpi-lbl">현재 제재(밴) 유저</div><div class="kpi-val" id="kpiBannedUsers" style="color:#fca5a5">0</div></div>
-    <div class="kpi"><div class="kpi-lbl">누적 보상 발송</div><div class="kpi-val" id="kpiBroadcasts">0</div></div>
+    <div class="kpi"><div class="kpi-lbl">Google/Apple · 보상발송</div><div class="kpi-val" style="font-size:15px"><span id="kpiOauthUsers" style="color:#7dd3fc">0</span>명 · <span id="kpiBroadcasts">0</span>건</div></div>
   </div>
 
   <div class="nav-tabs">
-    <button class="tab active" data-tab="inquiries">고객 문의 답변</button>
-    <button class="tab" data-tab="users">유저 관리 · 특정 유저 밴</button>
-    <button class="tab" data-tab="rewards">보상 제공 (개인 · 전체 · 조건식)</button>
+    <button class="tab active" data-tab="analytics">📊 게임·과금 지표 도식화</button>
+    <button class="tab" data-tab="users">⚖ 유저 관리 · 캐릭터 제재 · 직통 보상</button>
+    <button class="tab" data-tab="rewards">🎁 우편 보상 발송 (개인 · 전체 · 조건식)</button>
+    <button class="tab" data-tab="inquiries">💬 고객 문의 답변</button>
   </div>
 
+  <!-- TAB 0: VISUAL TELEMETRY & MONETIZATION ANALYTICS -->
+  <section id="tab-analytics">
+    <div class="panel-box" style="margin-bottom:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="badge answered" id="analyticsSourceBadge">실시간 DB 집계</span>
+        <span style="font-size:12px;color:var(--ink-secondary)">유저 성장도(레벨·전투력·장비), 스테이지 1~10 난이도별 클리어 퍼널, 과금 매출 및 주요 인기 상품을 실시간 도식화합니다.</span>
+      </div>
+      <button type="button" id="toggleDemoAnalyticsBtn" class="sec" style="font-size:11.5px;padding:5px 10px">시뮬레이션 샘플 지표 보기</button>
+    </div>
+
+    <div class="chart-grid-2">
+      <div class="panel-box">
+        <div class="panel-head">
+          <h2>스테이지 1~10 & 난이도별 클리어 퍼널</h2>
+          <div style="display:flex;gap:8px;font-size:11px">
+            <span style="color:#4ade80">■ 쉬움</span>
+            <span style="color:#38bdf8">■ 보통</span>
+            <span style="color:#f87171">■ 어려움</span>
+          </div>
+        </div>
+        <div id="chartStageFunnelSvg" style="width:100%;overflow-x:auto"></div>
+        <div id="chartHighestStageBars" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line-subtle)"></div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-head">
+          <h2>주요 과금 상품 매출 비중 & 일별 추이</h2>
+          <span class="badge" id="monetSummaryBadge">ARPPU ₩0 · ARPU ₩0</span>
+        </div>
+        <div style="display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:center;margin-bottom:12px">
+          <div id="chartRevenueDonutSvg" style="display:flex;justify-content:center"></div>
+          <div id="chartProductBreakdownBars"></div>
+        </div>
+        <div style="border-top:1px solid var(--line-subtle);padding-top:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <strong style="font-size:12px;color:var(--ink-secondary)">최근 10일 일별 결제 추이</strong>
+            <span id="dailyRevTotalLbl" style="font-size:11px;color:#f3c669;font-weight:700"></span>
+          </div>
+          <div id="chartDailyRevSvg"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-grid-3">
+      <div class="panel-box">
+        <div class="panel-head">
+          <h2>유저 성장 분포 (계정 레벨 & 전투력)</h2>
+          <span class="badge" id="growthAvgBadge">평균 Lv.1 · 전투력 0</span>
+        </div>
+        <div style="font-size:11.5px;font-weight:800;color:#7dd3fc;margin-bottom:6px">계정 레벨 구간</div>
+        <div id="chartLevelBuckets"></div>
+        <div style="font-size:11.5px;font-weight:800;color:#f3c669;margin:10px 0 6px;padding-top:8px;border-top:1px solid var(--line-subtle)">전투력(CP) 구간</div>
+        <div id="chartPowerBuckets"></div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-head">
+          <h2>보유 장비 등급 & 과금 티어 분포</h2>
+          <span class="badge" id="passSpeedOwnerBadge">패스 0 · 배속권 0</span>
+        </div>
+        <div style="font-size:11.5px;font-weight:800;color:#a78bfa;margin-bottom:6px">전체 보유·장착 장비 등급 비중</div>
+        <div id="chartGearGrades"></div>
+        <div style="font-size:11.5px;font-weight:800;color:#34d399;margin:10px 0 6px;padding-top:8px;border-top:1px solid var(--line-subtle)">유저 과금 규모 티어</div>
+        <div id="chartSpenderTiers"></div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-head">
+          <h2>상위 과금 지휘관 TOP 10</h2>
+        </div>
+        <div id="topSpendersWrap" style="max-height:310px;overflow-y:auto"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- TAB 1: INQUIRIES -->
-  <section id="tab-inquiries">
+  <section id="tab-inquiries" style="display:none">
     <div class="split-2">
       <div class="panel-box">
         <div class="panel-head">
@@ -182,10 +273,10 @@ tr.sel td{background:#172334}
                 <th>상태</th>
                 <th>닉네임 / UID</th>
                 <th>로그인</th>
-                <th>Lv</th>
+                <th>성장 / 전선</th>
                 <th>전투력</th>
-                <th>크리스탈</th>
-                <th>관리</th>
+                <th>누적 과금</th>
+                <th>보상 · 제재</th>
               </tr>
             </thead>
             <tbody id="userTableBody"></tbody>
@@ -193,34 +284,61 @@ tr.sel td{background:#172334}
         </div>
       </div>
 
-      <div class="panel-box" id="userDetailBox">
-        <div class="panel-head"><h2>특정 유저 제재 (밴 / 해제)</h2></div>
-        <div style="display:flex;flex-direction:column;gap:10px">
-          <div>
-            <label class="fld">대상 유저 UID</label>
-            <input id="banUidInput" placeholder="좌측에서 유저 선택 또는 UID 직접 입력" />
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="panel-box" id="userDetailBox">
+          <div class="panel-head">
+            <h2>특정 캐릭터·유저 제재 정책 및 집행</h2>
+            <button type="button" id="openDirectRewardFromBanBtn" class="gold" style="padding:4px 10px;font-size:11px">🎁 선택 유저 즉시 보상</button>
           </div>
-          <div id="banTargetSummary" style="font-size:11.5px;color:var(--ink-secondary);background:var(--bg-surface);padding:8px 10px;border-radius:var(--r-md);border:1px solid var(--line-subtle)">유저를 선택하면 상세 스펙과 제재 이력이 표시됩니다.</div>
-          <div>
-            <label class="fld">제재 기간</label>
-            <select id="banDurationSelect">
-              <option value="0">영구 이용 제한 (영구 밴)</option>
-              <option value="1">1시간 정지</option>
-              <option value="24">24시간 (1일) 정지</option>
-              <option value="72">72시간 (3일) 정지</option>
-              <option value="168">7일 정지</option>
-              <option value="720">30일 정지</option>
-            </select>
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <div>
+              <label class="fld">1. 사령부 표준 5단계 제재 정책 선택 (클릭 시 사유·기간·랭킹조치 자동 설정)</label>
+              <div id="sanctionPolicyCards" style="display:grid;grid-template-columns:1fr;gap:5px"></div>
+            </div>
+            <div>
+              <label class="fld">2. 대상 유저 UID</label>
+              <input id="banUidInput" placeholder="좌측에서 유저 선택 또는 UID 직접 입력" />
+            </div>
+            <div id="banTargetSummary" style="font-size:11.5px;color:var(--ink-secondary);background:var(--bg-surface);padding:8px 10px;border-radius:var(--r-md);border:1px solid var(--line-subtle)">유저를 선택하면 성장도·과금액·현재 제재 상태가 표시됩니다.</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div>
+                <label class="fld">조치 유형</label>
+                <select id="banActionSelect">
+                  <option value="warn">1단계: 공식 경고 우편 통보</option>
+                  <option value="rank_strip">2단계: 서버 랭킹·레이드 기록 박탈</option>
+                  <option value="ban" selected>3~5단계: 계정 접속 제한 (밴)</option>
+                </select>
+              </div>
+              <div>
+                <label class="fld">접속 제한 기간 (밴 선택 시)</label>
+                <select id="banDurationSelect">
+                  <option value="0">영구 이용 제한 (5단계)</option>
+                  <option value="24">24시간 (1일) 정지</option>
+                  <option value="72">72시간 (3일 · 3단계 표준)</option>
+                  <option value="168">7일 정지</option>
+                  <option value="720">30일 정지 (4단계 환불악용)</option>
+                </select>
+              </div>
+            </div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:11.8px;color:#fca5a5;cursor:pointer">
+              <input type="checkbox" id="banRemoveRankChk" checked style="width:auto" />
+              제재 집행 시 주간 서버 랭킹 및 레이드 기록 즉시 말소
+            </label>
+            <div>
+              <label class="fld">제재 사유 (인게임 차단 화면 / 경고 우편에 즉시 노출)</label>
+              <input id="banReasonInput" value="클라이언트 데이터/재화 수치 불법 변조 및 운영정책 중대 위반 (영구 이용 제한)" placeholder="제재 사유 입력" />
+            </div>
+            <div style="display:flex;gap:8px;margin-top:2px">
+              <button id="execBanBtn" class="danger" style="flex:1.2">제재 정책 집행</button>
+              <button id="execUnbanBtn" class="sec" style="flex:.8">제재 해제 (Unban)</button>
+            </div>
+            <button id="jumpUserRewardBtn" class="sec" style="width:100%;font-size:11.5px">대량·조건식 보상 탭으로 UID 보내기 →</button>
           </div>
-          <div>
-            <label class="fld">제재 사유 (유저 차단 화면에 즉시 표시됨)</label>
-            <input id="banReasonInput" value="비정상 데이터 변조 및 운영 정책 위반" placeholder="제재 사유 입력" />
-          </div>
-          <div style="display:flex;gap:8px;margin-top:4px">
-            <button id="execBanBtn" class="danger" style="flex:1">계정 이용 제한(밴) 적용</button>
-            <button id="execUnbanBtn" class="sec" style="flex:1">제재 해제 (Unban)</button>
-          </div>
-          <button id="jumpUserRewardBtn" class="gold" style="width:100%">선택 유저에게 개인 보상 보내기 →</button>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-head"><h2>최근 캐릭터·계정 제재 집행 이력</h2></div>
+          <div id="sanctionLogsWrap" style="max-height:200px;overflow-y:auto;font-size:11.5px"></div>
         </div>
       </div>
     </div>
@@ -290,6 +408,10 @@ tr.sel td{background:#172334}
           <div><label class="fld">레이드 코어</label><input id="rwRaidCores" type="number" min="0" value="0" /></div>
           <div><label class="fld">UR++ 랜덤 주무기</label><input id="rwUrpp" type="number" min="0" value="0" /></div>
         </div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;padding:8px 10px;background:var(--bg-surface);border:1px solid var(--line-subtle);border-radius:var(--r-md);font-size:12px">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:#6ee7b7;font-weight:700"><input type="checkbox" id="rwSpeedBoost" style="width:auto" /> ⚡ 영구 배속권 해금 포함</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:#fde047;font-weight:700"><input type="checkbox" id="rwBattlePass" style="width:auto" /> 🎖 프리미엄 작전 패스 해금 포함</label>
+        </div>
 
         <div style="display:flex;gap:8px">
           <button type="button" id="previewRewardBtn" class="sec" style="flex:1">대상 유저 미리보기</button>
@@ -317,6 +439,37 @@ tr.sel td{background:#172334}
   </section>
 </div>
 
+
+<div id="directRewardModal" class="adm-modal-backdrop">
+  <div class="adm-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h2 style="font-size:15px;color:#f3c669">🎁 특정 유저 즉시 보상 지급</h2>
+      <button type="button" id="closeDirectRwModalBtn" class="sec" style="padding:4px 9px;font-size:11px">닫기</button>
+    </div>
+    <div id="directRwUserBanner" style="padding:8px 10px;background:var(--bg-surface);border:1px solid var(--line-subtle);border-radius:var(--r-md);font-size:12px;margin-bottom:10px"></div>
+    <input type="hidden" id="directRwUid" />
+    <div style="display:grid;grid-template-columns:1fr;gap:7px;margin-bottom:10px">
+      <div><label class="fld">우편 제목</label><input id="directRwTitle" value="[사령부 개별 보급] 지휘관 특별 지원 보상" /></div>
+      <div><label class="fld">우편 메시지</label><input id="directRwBody" value="사령부 운영팀에서 지휘관님께 개별 지원 보급품을 지급해 드렸습니다." /></div>
+    </div>
+    <div class="rw-grid" style="margin-bottom:10px">
+      <div><label class="fld">💎 크리스탈</label><input id="directRwCrystals" type="number" min="0" value="5000" /></div>
+      <div><label class="fld">🧪 연구 샘플</label><input id="directRwSamples" type="number" min="0" value="10000" /></div>
+      <div><label class="fld">📘 설계도</label><input id="directRwBp" type="number" min="0" value="50" /></div>
+      <div><label class="fld">🎫 S+ 선택권</label><input id="directRwTickets" type="number" min="0" value="1" /></div>
+      <div><label class="fld">♦ 레이드 코어</label><input id="directRwCores" type="number" min="0" value="0" /></div>
+      <div><label class="fld">⚔ UR++ 주무기</label><input id="directRwUrpp" type="number" min="0" value="0" /></div>
+    </div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;font-size:12px">
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:#6ee7b7;font-weight:700"><input type="checkbox" id="directRwSpeed" style="width:auto" /> ⚡ 영구 배속권 지급</label>
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:#fde047;font-weight:700"><input type="checkbox" id="directRwPass" style="width:auto" /> 🎖 프리미엄 작전 패스 지급</label>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button type="button" id="cancelDirectRwBtn" class="sec">취소</button>
+      <button type="button" id="confirmDirectRwBtn" class="gold">즉시 우편 발송</button>
+    </div>
+  </div>
+</div>
 <div id="toast"></div>
 
 <script>
@@ -333,8 +486,13 @@ tr.sel td{background:#172334}
   };
 
   let state = {
-    tab: 'inquiries',
+    tab: 'analytics',
     rewardMode: 'individual',
+    demoAnalytics: false,
+    analytics: null,
+    sanctionPolicies: [],
+    sanctionLogs: [],
+    selectedPolicyCode: 'POL_05_HACK_PERM',
     users: [],
     inquiries: [],
     broadcasts: [],
@@ -384,6 +542,8 @@ tr.sel td{background:#172334}
     if (rw.tickets > 0) parts.push(`S+선택권 +${rw.tickets}`);
     if (rw.raidCores > 0) parts.push(`레이드코어 +${rw.raidCores}`);
     if (rw.urppWeapon > 0) parts.push(`UR++무기 +${rw.urppWeapon}`);
+    if (rw.speedBoost) parts.push('영구배속권');
+    if (rw.battlePass) parts.push('작전패스');
     return parts.length ? parts.join(' · ') : '없음';
   }
 
@@ -393,14 +553,295 @@ tr.sel td{background:#172334}
     return `<span class="badge">Guest</span>`;
   }
 
+  const DEMO_ANALYTICS = {
+    growth: {
+      totalUsers: 428, avgAccountLv: 18.4, maxAccountLv: 57, avgPower: 5840, maxPower: 26400,
+      battlePassOwners: 74, speedBoostOwners: 118,
+      levelBuckets: [
+        { label: 'Lv.1~4', count: 84 }, { label: 'Lv.5~9', count: 112 }, { label: 'Lv.10~19', count: 109 },
+        { label: 'Lv.20~29', count: 68 }, { label: 'Lv.30~49', count: 41 }, { label: 'Lv.50+', count: 14 }
+      ],
+      powerBuckets: [
+        { label: '1천 미만', count: 72 }, { label: '1천~3천', count: 126 }, { label: '3천~6천', count: 114 },
+        { label: '6천~1만', count: 64 }, { label: '1만~2만', count: 38 }, { label: '2만+', count: 14 }
+      ],
+      gearGradeBuckets: [
+        { label: 'C~B 일반', count: 1120 }, { label: 'A 고급', count: 860 }, { label: 'S 희귀', count: 540 },
+        { label: 'SS 영웅', count: 215 }, { label: 'UR~UR++ 신화', count: 68 }
+      ]
+    },
+    progression: {
+      stageFunnel: [
+        { stage: 'S1', easyClear: 342, normalClear: 218, hardClear: 114, anyClear: 342, clearRatePct: 79.9 },
+        { stage: 'S2', easyClear: 286, normalClear: 175, hardClear: 88, anyClear: 286, clearRatePct: 66.8 },
+        { stage: 'S3', easyClear: 234, normalClear: 140, hardClear: 67, anyClear: 234, clearRatePct: 54.7 },
+        { stage: 'S4', easyClear: 192, normalClear: 112, hardClear: 51, anyClear: 192, clearRatePct: 44.9 },
+        { stage: 'S5', easyClear: 151, normalClear: 86, hardClear: 38, anyClear: 151, clearRatePct: 35.3 },
+        { stage: 'S6', easyClear: 118, normalClear: 64, hardClear: 27, anyClear: 118, clearRatePct: 27.6 },
+        { stage: 'S7', easyClear: 89, normalClear: 47, hardClear: 19, anyClear: 89, clearRatePct: 20.8 },
+        { stage: 'S8', easyClear: 64, normalClear: 33, hardClear: 14, anyClear: 64, clearRatePct: 15.0 },
+        { stage: 'S9', easyClear: 43, normalClear: 21, hardClear: 9, anyClear: 43, clearRatePct: 10.0 },
+        { stage: 'S10', easyClear: 29, normalClear: 15, hardClear: 6, anyClear: 29, clearRatePct: 6.8 }
+      ],
+      highestStageDist: [
+        { label: '미클리어 (S1 도전중)', count: 86 },
+        { label: '초반 전선 (S1~S2)', count: 108 },
+        { label: '중반 전선 (S3~S5)', count: 116 },
+        { label: '후반 전선 (S6~S8)', count: 75 },
+        { label: '결전 완주 (S9~S10)', count: 43 }
+      ]
+    },
+    monetization: {
+      totalRevenueWon: 4862500, totalTransactions: 264, payingUsers: 132, conversionRatePct: 30.8,
+      arppuWon: 36837, arpuWon: 11361,
+      productBreakdown: [
+        { productId: 'battlepass_s1', title: '프리미엄 작전 패스 (₩19,000)', count: 74, revenueWon: 1406000, sharePct: 28.9 },
+        { productId: 'fb39000', title: '초회 기갑 사단장 (₩39,000)', count: 29, revenueWon: 1131000, sharePct: 23.3 },
+        { productId: 'fb99000', title: '초회 최고사령부 (₩99,000)', count: 9, revenueWon: 891000, sharePct: 18.3 },
+        { productId: 'fb9900', title: '초회 전술 기동 (₩9,900)', count: 58, revenueWon: 574200, sharePct: 11.8 },
+        { productId: 'perm_speed_boost', title: '전술 가속 모듈·배속권 (₩3,300)', count: 118, revenueWon: 389400, sharePct: 8.0 },
+        { productId: 'reg25k', title: '상시 크리스탈 보급 외', count: 38, revenueWon: 470900, sharePct: 9.7 }
+      ],
+      dailyRevenue: [
+        { date: 'D-9', revenueWon: 312000, txCount: 18 }, { date: 'D-8', revenueWon: 398000, txCount: 22 },
+        { date: 'D-7', revenueWon: 455000, txCount: 26 }, { date: 'D-6', revenueWon: 362000, txCount: 19 },
+        { date: 'D-5', revenueWon: 529000, txCount: 31 }, { date: 'D-4', revenueWon: 618000, txCount: 34 },
+        { date: 'D-3', revenueWon: 482000, txCount: 25 }, { date: 'D-2', revenueWon: 541000, txCount: 29 },
+        { date: 'D-1', revenueWon: 574500, txCount: 30 }, { date: '오늘', revenueWon: 591000, txCount: 30 }
+      ],
+      spenderTiers: [
+        { label: '무과금 (₩0)', count: 296 }, { label: '소과금 (1만 미만)', count: 48 },
+        { label: '중과금 (1~5만)', count: 54 }, { label: '고과금 (5~15만)', count: 22 },
+        { label: '핵과금 (15만+)', count: 8 }
+      ],
+      topSpenders: [
+        { uid: 'demo_cmd_01', commanderName: '아크엔젤01', provider: 'apple', accountLv: 54, maxClearedStage: 10, power: 25400, txCount: 9, totalSpentWon: 312000, topProduct: '초회 최고사령부 (₩99,000)' },
+        { uid: 'demo_cmd_02', commanderName: '강철기갑단장', provider: 'google', accountLv: 48, maxClearedStage: 10, power: 22180, txCount: 7, totalSpentWon: 245000, topProduct: '프리미엄 작전 패스 (₩19,000)' },
+        { uid: 'demo_cmd_03', commanderName: '네메시스제로', provider: 'google', accountLv: 42, maxClearedStage: 9, power: 18750, txCount: 6, totalSpentWon: 184200, topProduct: '초회 기갑 사단장 (₩39,000)' }
+      ]
+    }
+  };
+
+  function renderHorizBars(containerId, rows, colorHex, unitSuffix = '명') {
+    const el = $(containerId);
+    if (!el) return;
+    const maxVal = Math.max(1, ...rows.map(r => r.count || 0));
+    const totalVal = Math.max(1, rows.reduce((acc, r) => acc + (r.count || 0), 0));
+    el.innerHTML = rows.map(r => {
+      const pctW = Math.round(((r.count || 0) / maxVal) * 100);
+      const share = Math.round(((r.count || 0) / totalVal) * 100);
+      return `<div class="bar-row">
+        <span style="color:var(--ink-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.label)}">${esc(r.label)}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${pctW}%;background:${colorHex}"></div></div>
+        <strong style="text-align:right;font-size:11px;color:var(--ink-primary)">${(r.count || 0).toLocaleString()}${unitSuffix} <span style="color:var(--ink-muted);font-weight:600">(${share}%)</span></strong>
+      </div>`;
+    }).join('');
+  }
+
+  function renderAnalyticsDashboard() {
+    const src = state.demoAnalytics ? DEMO_ANALYTICS : (state.analytics || DEMO_ANALYTICS);
+    const g = src.growth || {};
+    const pr = src.progression || {};
+    const m = src.monetization || {};
+
+    if ($('analyticsSourceBadge')) {
+      $('analyticsSourceBadge').textContent = state.demoAnalytics ? '시뮬레이션 샘플 지표' : `실시간 DB 집계 (실유저 ${(g.totalUsers || 0).toLocaleString()}명)`;
+      $('analyticsSourceBadge').className = state.demoAnalytics ? 'badge pending' : 'badge answered';
+    }
+    if ($('toggleDemoAnalyticsBtn')) {
+      $('toggleDemoAnalyticsBtn').textContent = state.demoAnalytics ? '실시간 DB 데이터로 복귀' : '시뮬레이션 샘플 지표 보기';
+    }
+    if ($('growthAvgBadge')) {
+      $('growthAvgBadge').textContent = `평균 Lv.${g.avgAccountLv || 1} (최고 ${g.maxAccountLv || 1}) · 평균 전투력 ${(g.avgPower || 0).toLocaleString()}`;
+    }
+    if ($('passSpeedOwnerBadge')) {
+      $('passSpeedOwnerBadge').textContent = `패스 ${(g.battlePassOwners || 0)}명 · 배속권 ${(g.speedBoostOwners || 0)}명`;
+    }
+    if ($('monetSummaryBadge')) {
+      $('monetSummaryBadge').textContent = `ARPPU ₩${(m.arppuWon || 0).toLocaleString()} · ARPU ₩${(m.arpuWon || 0).toLocaleString()} · ${m.totalTransactions || 0}건`;
+    }
+
+    // 1) Stage 1~10 Grouped Difficulty Clear Funnel SVG
+    const funnel = pr.stageFunnel || [];
+    const maxStageCnt = Math.max(1, ...funnel.map(s => Math.max(s.easyClear || 0, s.normalClear || 0, s.hardClear || 0, 1)));
+    const svgW = 540, svgH = 195, padL = 34, padB = 34, padT = 22;
+    const plotW = svgW - padL - 12, plotH = svgH - padB - padT;
+    const colW = plotW / Math.max(1, funnel.length);
+    const barsSvg = funnel.map((s, idx) => {
+      const gx = padL + idx * colW;
+      const bw = Math.max(6, (colW - 12) / 3);
+      const eh = Math.round(((s.easyClear || 0) / maxStageCnt) * plotH);
+      const nh = Math.round(((s.normalClear || 0) / maxStageCnt) * plotH);
+      const hh = Math.round(((s.hardClear || 0) / maxStageCnt) * plotH);
+      const baseY = padT + plotH;
+      return `
+        <g>
+          <rect x="${(gx + 3).toFixed(1)}" y="${baseY - eh}" width="${bw.toFixed(1)}" height="${eh}" rx="2" fill="#4ade80" />
+          <rect x="${(gx + 4 + bw).toFixed(1)}" y="${baseY - nh}" width="${bw.toFixed(1)}" height="${nh}" rx="2" fill="#38bdf8" />
+          <rect x="${(gx + 5 + bw * 2).toFixed(1)}" y="${baseY - hh}" width="${bw.toFixed(1)}" height="${hh}" rx="2" fill="#f87171" />
+          <text x="${(gx + colW / 2).toFixed(1)}" y="${baseY - Math.max(eh, nh, hh) - 5}" text-anchor="middle" fill="#fde68a" font-size="9.5" font-weight="800">${s.clearRatePct}%</text>
+          <text x="${(gx + colW / 2).toFixed(1)}" y="${baseY + 14}" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-weight="800">${s.stage}</text>
+          <text x="${(gx + colW / 2).toFixed(1)}" y="${baseY + 26}" text-anchor="middle" fill="#64748b" font-size="9">${s.anyClear}명</text>
+        </g>`;
+    }).join('');
+    $('chartStageFunnelSvg').innerHTML = `
+      <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%;height:auto;display:block">
+        <line x1="${padL}" y1="${padT + plotH}" x2="${svgW - 10}" y2="${padT + plotH}" stroke="#2b394d" stroke-width="1" />
+        <line x1="${padL}" y1="${padT + plotH / 2}" x2="${svgW - 10}" y2="${padT + plotH / 2}" stroke="#1d2736" stroke-dasharray="3 3" />
+        <text x="${padL - 5}" y="${padT + 8}" text-anchor="end" fill="#64748b" font-size="9.5">${maxStageCnt}</text>
+        <text x="${padL - 5}" y="${padT + plotH}" text-anchor="end" fill="#64748b" font-size="9.5">0</text>
+        ${barsSvg}
+      </svg>`;
+
+    renderHorizBars('chartHighestStageBars', pr.highestStageDist || [], 'linear-gradient(90deg,#2563eb,#38bdf8)', '명');
+
+    // 2) Revenue Donut Chart + Top Products Breakdown
+    const palette = ['#f59e0b', '#38bdf8', '#34d399', '#a78bfa', '#fb7185', '#facc15'];
+    const prods = m.productBreakdown || [];
+    const rCircle = 54, circ = 2 * Math.PI * rCircle;
+    let accPct = 0;
+    const arcs = prods.length ? prods.slice(0, 6).map((p, i) => {
+      const pct = Math.max(0, Number(p.sharePct || 0)) / 100;
+      const dash = (pct * circ).toFixed(2);
+      const offset = (-accPct * circ).toFixed(2);
+      accPct += pct;
+      return `<circle cx="75" cy="75" r="${rCircle}" fill="none" stroke="${palette[i % palette.length]}" stroke-width="18" stroke-dasharray="${dash} ${circ.toFixed(2)}" stroke-dashoffset="${offset}" transform="rotate(-90 75 75)" />`;
+    }).join('') : `<circle cx="75" cy="75" r="${rCircle}" fill="none" stroke="#1e293b" stroke-width="18" />`;
+
+    $('chartRevenueDonutSvg').innerHTML = `
+      <svg viewBox="0 0 150 150" style="width:146px;height:146px">
+        <circle cx="75" cy="75" r="${rCircle}" fill="none" stroke="#16202e" stroke-width="18" />
+        ${arcs}
+        <text x="75" y="70" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="700">총 누적 매출</text>
+        <text x="75" y="86" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="900">₩${(m.totalRevenueWon || 0).toLocaleString()}</text>
+      </svg>`;
+
+    $('chartProductBreakdownBars').innerHTML = prods.length ? prods.slice(0, 6).map((p, i) => `
+      <div style="margin-bottom:7px;font-size:11.3px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:2px">
+          <span style="display:inline-flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:2px;background:${palette[i % palette.length]};display:inline-block"></span><strong>${esc(p.title)}</strong></span>
+          <span style="color:#fde68a;font-weight:800">₩${(p.revenueWon || 0).toLocaleString()} (${p.sharePct}%) · ${p.count}건</span>
+        </div>
+        <div class="bar-track" style="height:8px"><div class="bar-fill" style="width:${Math.max(3, p.sharePct)}%;background:${palette[i % palette.length]}"></div></div>
+      </div>
+    `).join('') : `<div style="font-size:12px;color:var(--ink-muted);padding:16px 0">아직 집계된 유료 결제 영수증이 없습니다. 우측 상단 [시뮬레이션 샘플 지표 보기]로 차트 레이아웃을 미리 확인할 수 있습니다.</div>`;
+
+    // 3) Daily Revenue Trend SVG
+    const daily = m.dailyRevenue || [];
+    const maxDayRev = Math.max(1000, ...daily.map(d => d.revenueWon || 0));
+    const dw = 500, dh = 108, dPadL = 12, dPadB = 22, dPadT = 16;
+    const dStep = (dw - dPadL * 2) / Math.max(1, daily.length);
+    $('dailyRevTotalLbl').textContent = `최근 10일 합계: ₩${daily.reduce((a, b) => a + (b.revenueWon || 0), 0).toLocaleString()}`;
+    $('chartDailyRevSvg').innerHTML = `
+      <svg viewBox="0 0 ${dw} ${dh}" style="width:100%;height:auto;display:block">
+        <line x1="${dPadL}" y1="${dh - dPadB}" x2="${dw - dPadL}" y2="${dh - dPadB}" stroke="#263346" />
+        ${daily.map((d, idx) => {
+          const bh = Math.round(((d.revenueWon || 0) / maxDayRev) * (dh - dPadB - dPadT));
+          const bx = dPadL + idx * dStep + dStep * 0.2;
+          const bw2 = dStep * 0.6;
+          const by = dh - dPadB - bh;
+          return `<g>
+            <rect x="${bx.toFixed(1)}" y="${by}" width="${bw2.toFixed(1)}" height="${Math.max(2, bh)}" rx="2" fill="${d.revenueWon > 0 ? '#e09f3e' : '#1e293b'}" />
+            ${d.revenueWon > 0 ? `<text x="${(bx + bw2 / 2).toFixed(1)}" y="${by - 3}" text-anchor="middle" fill="#fde68a" font-size="8.5">${Math.round(d.revenueWon / 1000)}K</text>` : ''}
+            <text x="${(bx + bw2 / 2).toFixed(1)}" y="${dh - 7}" text-anchor="middle" fill="#8fa0b5" font-size="9">${esc(d.date)}</text>
+          </g>`;
+        }).join('')}
+      </svg>`;
+
+    // 4) Growth & Gear & Spender Tiers
+    renderHorizBars('chartLevelBuckets', g.levelBuckets || [], 'linear-gradient(90deg,#0284c7,#38bdf8)', '명');
+    renderHorizBars('chartPowerBuckets', g.powerBuckets || [], 'linear-gradient(90deg,#d97706,#fbbf24)', '명');
+    renderHorizBars('chartGearGrades', g.gearGradeBuckets || [], 'linear-gradient(90deg,#7c3aed,#c084fc)', '개');
+    renderHorizBars('chartSpenderTiers', m.spenderTiers || [], 'linear-gradient(90deg,#059669,#34d399)', '명');
+
+    // 5) Top Spenders Table
+    const ts = m.topSpenders || [];
+    $('topSpendersWrap').innerHTML = ts.length ? `
+      <table>
+        <thead><tr><th>지휘관</th><th>성장</th><th>과금액</th><th>보상</th></tr></thead>
+        <tbody>
+          ${ts.map(u => `<tr>
+            <td><strong>${esc(u.commanderName)}</strong><div style="font-size:10px;color:var(--ink-muted)">${esc(u.topProduct)}</div></td>
+            <td style="font-size:11px">Lv.${u.accountLv} · S${u.maxClearedStage || 0}</td>
+            <td><strong style="color:#fde68a">₩${(u.totalSpentWon || 0).toLocaleString()}</strong><div style="font-size:10px;color:var(--ink-muted)">${u.txCount}건</div></td>
+            <td>${state.demoAnalytics ? '<span class="badge">샘플</span>' : `<button type="button" class="gold" data-directrw="${esc(u.uid)}" style="padding:3px 7px;font-size:10.5px">🎁 보상</button>`}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>` : `<div style="padding:18px;text-align:center;color:var(--ink-muted);font-size:12px">과금 완료 유저가 집계되면 상위 지휘관 목록이 표시됩니다.</div>`;
+
+    $('topSpendersWrap').querySelectorAll('[data-directrw]').forEach(btn => {
+      btn.addEventListener('click', () => openDirectRewardModal(btn.dataset.directrw));
+    });
+  }
+
+  function renderSanctionPoliciesAndLogs() {
+    const wrap = $('sanctionPolicyCards');
+    if (wrap && state.sanctionPolicies.length) {
+      wrap.innerHTML = state.sanctionPolicies.map(p => `
+        <div class="policy-card ${state.selectedPolicyCode === p.code ? 'sel' : ''}" data-pol="${esc(p.code)}">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+            <strong style="font-size:11.8px;color:#fde68a">${esc(p.level)} — ${esc(p.title)}</strong>
+            <span class="badge">${p.action === 'warn' ? '경고 우편' : (p.action === 'rank_strip' ? '랭킹 박탈' : (p.durationHours > 0 ? `${p.durationHours / 24}일 정지` : '영구 정지'))}</span>
+          </div>
+          <div style="font-size:10.8px;color:var(--ink-secondary)">${esc(p.desc)}</div>
+        </div>
+      `).join('');
+      wrap.querySelectorAll('[data-pol]').forEach(card => {
+        card.addEventListener('click', () => {
+          const p = state.sanctionPolicies.find(x => x.code === card.dataset.pol);
+          if (!p) return;
+          state.selectedPolicyCode = p.code;
+          $('banActionSelect').value = p.action;
+          $('banDurationSelect').value = String(p.durationHours || 0);
+          $('banRemoveRankChk').checked = !!p.removeRanking;
+          $('banReasonInput').value = p.defaultReason;
+          renderSanctionPoliciesAndLogs();
+        });
+      });
+    }
+
+    const lWrap = $('sanctionLogsWrap');
+    if (lWrap) {
+      if (!state.sanctionLogs.length) {
+        lWrap.innerHTML = `<div style="padding:14px;text-align:center;color:var(--ink-muted)">기록된 제재 집행 이력이 없습니다.</div>`;
+      } else {
+        const actBadge = { warn: '1단계 경고', rank_strip: '2단계 랭킹박탈', ban: '접속제한(밴)', unban: '제재해제' };
+        lWrap.innerHTML = state.sanctionLogs.map(l => `
+          <div style="padding:7px 8px;border-bottom:1px solid var(--line-subtle)">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span><span class="badge ${l.action === 'unban' ? 'answered' : 'banned'}">${esc(actBadge[l.action] || l.action)}</span> <strong>${esc(l.commanderName)}</strong> <code style="color:var(--ink-muted)">${esc(l.uid)}</code></span>
+              <span style="color:var(--ink-muted);font-size:10.5px">${esc(l.createdAt)}</span>
+            </div>
+            <div style="color:var(--ink-secondary);margin-top:3px">${esc(l.reason)}</div>
+          </div>
+        `).join('');
+      }
+    }
+  }
+
+  function openDirectRewardModal(uid) {
+    const u = state.users.find(x => x.uid === uid);
+    $('directRwUid').value = uid || '';
+    $('directRwUserBanner').innerHTML = u
+      ? `지급 대상: <strong style="color:#fde68a">${esc(u.commanderName)}</strong> (<code>${esc(u.uid)}</code>) · Lv.${u.accountLv} · 최고 S${u.maxClearedStage || 0} · 누적 과금 ₩${(u.totalSpentWon || 0).toLocaleString()}`
+      : `지급 대상 UID: <code>${esc(uid)}</code>`;
+    $('directRewardModal').classList.add('open');
+  }
+
   async function loadOverview() {
     try {
       const data = await apiCall('/api/admin/overview');
       state.users = data.users || [];
       state.inquiries = data.inquiries || [];
       state.broadcasts = data.broadcasts || [];
+      state.analytics = data.analytics || null;
+      state.sanctionPolicies = data.sanctionPolicies || [];
+      state.sanctionLogs = data.sanctionLogs || [];
       const st = data.stats || {};
+      const m = (data.analytics && data.analytics.monetization) || {};
       $('kpiTotalUsers').textContent = (st.totalUsers || 0).toLocaleString();
+      $('kpiTotalRev').textContent = `₩${(m.totalRevenueWon || 0).toLocaleString()}`;
+      $('kpiPayingUsers').textContent = `${(m.payingUsers || 0).toLocaleString()}명 (${m.conversionRatePct || 0}%)`;
       $('kpiOauthUsers').textContent = (st.oauthUsers || 0).toLocaleString();
       $('kpiPendingInq').textContent = (st.pendingInquiries || 0).toLocaleString();
       $('kpiAnsweredInq').textContent = (st.answeredInquiries || 0).toLocaleString();
@@ -410,6 +851,8 @@ tr.sel td{background:#172334}
       if (!state.selectedInqId && state.inquiries.length) {
         state.selectedInqId = state.inquiries[0].id;
       }
+      renderAnalyticsDashboard();
+      renderSanctionPoliciesAndLogs();
       renderInquiries();
       renderUsers();
       renderBroadcastHistory();
@@ -536,7 +979,7 @@ tr.sel td{background:#172334}
         : '정상 이용 중';
       $('banTargetSummary').innerHTML = `
         <div><strong style="color:var(--ink-primary)">${esc(u.commanderName)}</strong> (${providerBadge(u.provider, u.email)})</div>
-        <div style="margin-top:4px">Lv.${u.accountLv} · 전투력 ${u.power.toLocaleString()} · 별 ${u.stars} · 크리스탈 ${u.crystals.toLocaleString()}</div>
+        <div style="margin-top:4px">Lv.${u.accountLv} · 최고 클리어 <strong>STAGE ${u.maxClearedStage || 0}</strong> (왕관 ${u.stars}) · 전투력 ${u.power.toLocaleString()} · 과금 <strong style="color:#fde68a">₩${(u.totalSpentWon || 0).toLocaleString()}</strong></div>
         <div style="margin-top:4px;color:${u.banned ? '#fca5a5' : '#86efac'};font-weight:700">${esc(banTxt)}</div>
       `;
       if (u.banReason) $('banReasonInput').value = u.banReason;
@@ -566,17 +1009,20 @@ tr.sel td{background:#172334}
     }
     tbody.innerHTML = list.map(u => `
       <tr class="${state.selectedUid === u.uid ? 'sel' : ''}" data-uid="${esc(u.uid)}" style="cursor:pointer">
-        <td>${u.banned ? '<span class="badge banned">밴 정지</span>' : '<span class="badge answered">정상</span>'}</td>
+        <td>${u.banned ? '<span class="badge banned">제재중</span>' : '<span class="badge answered">정상</span>'}</td>
         <td>
           <strong style="display:block">${esc(u.commanderName)}</strong>
           <code style="font-size:10.5px;color:var(--ink-muted)">${esc(u.uid)}</code>
         </td>
         <td>${providerBadge(u.provider, u.email)}</td>
-        <td>Lv.${u.accountLv}</td>
+        <td>Lv.${u.accountLv} · <span style="color:#7dd3fc;font-weight:700">${u.maxClearedStage ? 'S' + u.maxClearedStage : '미클리어'}</span></td>
         <td>${u.power.toLocaleString()}</td>
-        <td>${u.crystals.toLocaleString()}</td>
+        <td style="color:${(u.totalSpentWon || 0) > 0 ? '#fde68a' : 'var(--ink-muted)'};font-weight:700">₩${(u.totalSpentWon || 0).toLocaleString()}</td>
         <td>
-          <button type="button" class="${u.banned ? 'sec' : 'danger'}" data-quickban="${esc(u.uid)}" style="padding:4px 9px;font-size:11px">${u.banned ? '관리/해제' : '선택/밴'}</button>
+          <div style="display:flex;gap:4px">
+            <button type="button" class="gold" data-quickrw="${esc(u.uid)}" style="padding:4px 8px;font-size:11px">🎁 보상</button>
+            <button type="button" class="${u.banned ? 'sec' : 'danger'}" data-quickban="${esc(u.uid)}" style="padding:4px 8px;font-size:11px">${u.banned ? '해제/관리' : '제재'}</button>
+          </div>
         </td>
       </tr>
     `).join('');
@@ -584,19 +1030,30 @@ tr.sel td{background:#172334}
     tbody.querySelectorAll('tr[data-uid]').forEach(tr => {
       tr.addEventListener('click', () => selectUserForBan(tr.dataset.uid));
     });
+    tbody.querySelectorAll('[data-quickrw]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectUserForBan(btn.dataset.quickrw);
+        openDirectRewardModal(btn.dataset.quickrw);
+      });
+    });
   }
 
   $('execBanBtn').addEventListener('click', async () => {
     const uid = ($('banUidInput').value || '').trim();
     if (!uid) { showToast('대상 유저 UID를 선택하거나 입력해 주세요.', true); return; }
+    const act = $('banActionSelect').value || 'ban';
     try {
       await apiCall('/api/admin/users/ban', 'POST', {
         uid,
-        action: 'ban',
+        action: act,
+        policyCode: state.selectedPolicyCode || 'CUSTOM',
         durationHours: Number($('banDurationSelect').value || 0),
+        removeRanking: !!$('banRemoveRankChk').checked,
         reason: ($('banReasonInput').value || '').trim()
       });
-      showToast(`유저(${uid}) 계정 이용 제한이 적용되었습니다.`);
+      const msgMap = { warn: '1단계 공식 경고 우편 발송 완료', rank_strip: '2단계 서버 랭킹·레이드 기록 박탈 완료', ban: '계정 접속 제한(밴) 정책 집행 완료' };
+      showToast(`유저(${uid}) — ${msgMap[act] || '제재 적용 완료'}`);
       await loadOverview();
       selectUserForBan(uid);
     } catch (err) {
@@ -633,6 +1090,9 @@ tr.sel td{background:#172334}
     { id: 'crystals', label: '보유 크리스탈 (crystals)', type: 'num', def: '5000' },
     { id: 'samples', label: '보유 샘플 (samples)', type: 'num', def: '1000' },
     { id: 'provider', label: '로그인 방식 (provider)', type: 'str', def: 'google' },
+    { id: 'maxClearedStage', label: '최고 클리어 스테이지 (maxClearedStage)', type: 'num', def: '5' },
+    { id: 'totalSpentWon', label: '누적 과금액 KRW (totalSpentWon)', type: 'num', def: '10000' },
+    { id: 'speedBoostOwned', label: '영구 배속권 보유 (speedBoostOwned)', type: 'bool', def: 'True' },
     { id: 'battlePassPaid', label: '패스 구매 (battlePassPaid)', type: 'bool', def: 'True' },
     { id: 'endlessScore', label: '무한모드 점수 (endlessScore)', type: 'num', def: '10000' },
     { id: 'banned', label: '밴 여부 (banned)', type: 'bool', def: 'False' }
@@ -738,7 +1198,9 @@ tr.sel td{background:#172334}
         blueprints: Number($('rwBlueprints').value || 0),
         tickets: Number($('rwTickets').value || 0),
         raidCores: Number($('rwRaidCores').value || 0),
-        urppWeapon: Number($('rwUrpp').value || 0)
+        urppWeapon: Number($('rwUrpp').value || 0),
+        speedBoost: !!($('rwSpeedBoost') && $('rwSpeedBoost').checked),
+        battlePass: !!($('rwBattlePass') && $('rwBattlePass').checked)
       }
     };
   }
@@ -810,14 +1272,57 @@ tr.sel td{background:#172334}
   function switchTab(tab) {
     state.tab = tab;
     document.querySelectorAll('.nav-tabs .tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-    ['inquiries', 'users', 'rewards'].forEach(t => {
-      $(`tab-${t}`).style.display = t === tab ? 'block' : 'none';
+    ['analytics', 'inquiries', 'users', 'rewards'].forEach(t => {
+      const sec = $(`tab-${t}`);
+      if (sec) sec.style.display = t === tab ? 'block' : 'none';
     });
   }
 
   document.querySelectorAll('.nav-tabs .tab').forEach(b => {
     b.addEventListener('click', () => switchTab(b.dataset.tab));
   });
+  $('toggleDemoAnalyticsBtn').addEventListener('click', () => {
+    state.demoAnalytics = !state.demoAnalytics;
+    renderAnalyticsDashboard();
+  });
+  $('openDirectRewardFromBanBtn').addEventListener('click', () => {
+    const uid = ($('banUidInput').value || '').trim();
+    if (!uid) { showToast('먼저 좌측 목록에서 보상할 유저를 선택해 주세요.', true); return; }
+    openDirectRewardModal(uid);
+  });
+  const closeDirectModal = () => $('directRewardModal').classList.remove('open');
+  $('closeDirectRwModalBtn').addEventListener('click', closeDirectModal);
+  $('cancelDirectRwBtn').addEventListener('click', closeDirectModal);
+  $('confirmDirectRwBtn').addEventListener('click', async () => {
+    const uid = ($('directRwUid').value || '').trim();
+    if (!uid) { showToast('대상 UID가 비어 있습니다.', true); return; }
+    const payload = {
+      mode: 'individual',
+      targetQuery: uid,
+      conditionExpr: '',
+      title: ($('directRwTitle').value || '').trim() || '[사령부 개별 보급]',
+      body: ($('directRwBody').value || '').trim() || '사령부 운영팀 특별 지원 보상입니다.',
+      rewards: {
+        crystals: Number($('directRwCrystals').value || 0),
+        samples: Number($('directRwSamples').value || 0),
+        blueprints: Number($('directRwBp').value || 0),
+        tickets: Number($('directRwTickets').value || 0),
+        raidCores: Number($('directRwCores').value || 0),
+        urppWeapon: Number($('directRwUrpp').value || 0),
+        speedBoost: !!$('directRwSpeed').checked,
+        battlePass: !!$('directRwPass').checked
+      }
+    };
+    try {
+      const res = await apiCall('/api/admin/rewards/send', 'POST', payload);
+      closeDirectModal();
+      showToast(`특정 유저(${uid})에게 보상이 즉시 지급되었습니다! (${res.recipientCount}명)`);
+      await loadOverview();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
   $('inqStatusFilter').addEventListener('change', renderInquiries);
   $('inqCatFilter').addEventListener('change', renderInquiries);
   $('userSearchInput').addEventListener('input', renderUsers);
@@ -825,6 +1330,7 @@ tr.sel td{background:#172334}
   $('refreshAllBtn').addEventListener('click', loadOverview);
 
   renderCondBuilder();
+  renderAnalyticsDashboard();
   loadOverview();
 })();
 </script>

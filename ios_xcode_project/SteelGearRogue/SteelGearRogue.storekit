@@ -1,0 +1,286 @@
+{
+  "identifier": "D4A91E10",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "3900",
+      "familyShareable": false,
+      "internalID": "SGR_SKU_01",
+      "localizations": [
+        {
+          "description": "초회 선봉 보급 패키지",
+          "displayName": "초회 선봉 보급 패키지",
+          "locale": "ko"
+        }
+      ],
+      "productID": "com.steelgear.rogue.fb3900",
+      "referenceName": "초회 선봉 보급 패키지",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "9900",
+      "familyShareable": false,
+      "internalID": "SGR_SKU_02",
+      "localizations": [
+        {
+          "description": "초회 전술 기동 패키지",
+          "displayName": "초회 전술 기동 패키지",
+          "locale": "ko"
+        }
+      ],
+      "productID": "com.steelgear.rogue.fb9900",
+      "referenceName": "초회 전술 기동 패키지",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "39000",
+      "familyShareable": false,
+      "internalID": "SGR_SKU_03",
+      "localizations": [
+        {
+          "description": "초회 기갑 사단장 패키지",
+          "displayName": "초회 기갑 사단장 패키지",
+          "locale": "ko"
+        }
+      ],
+      "productID": "com.steelgear.rogue.fb39000",
+      "referenceName": "초회 기갑 사단장 패키지",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "99000",
+      "familyShareable": false,
+      "internalID": "SGR_SKU_04",
+      "localizations": [
+        {
+          "description": "초회 최고사령부 결전 패키지",
+          "displayName": "초회 최고사령부 결전 패키지",
+          "locale": "ko"
+        }
+      ],
+      "productID": "com.steelgear.rogue.fb99000",
+      "referenceName": "초회 최고사령부 결전 패키지",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "1500",
+      "familyShareable": false,
+      "internalID": "SGR_SKU_05",
+      "localizations": [
+        {
+          "description": "신임 지휘관 출격 패키지",
+          "displayName": "신임 지휘관 출격 패키지",
+          "locale": "ko"
+        }
+      ],
+      "productID": "com.steelgear.rogue.fb_starter",
+      "referenceName": "신임 지휘관 출격 패키지",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "5900",
+      "familyShareable": false,
+      "internalID": "SGR_SKU_06",
+      "localizations": [
+        {
+          "description": "전술 보급 돌파 패키지",
+          "displayName": "전술 보급 돌파 패키지",
+          "locale": "ko"
+        }
+      ],
+      "productID": "com.steelgear.rogue.fb_supply",
+      "referenceName": "전술 보급 돌파 패키지",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "9900",
+      "familyShareable": false,
+      "internalID": "SGR_SKU_07",
+      "localizations": [
+        {
+          "description": "영구 사령부 증폭 패키지",
+          "displayName": "영구 사령부 증폭 패키지",
+          "locale": "ko"
+        }
+      ],
+      "productID": "com.steelgear.rogue.fb_booster",
+      "referenceName": "영구 사령부 증폭 패키지",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "29000",
+      "familyShareable": false,
+      "internalID": "SGR_SKU_08",
+      "localizations": [
+        {
+          "description": "결전 병기창 마스터 팩",
+          "displayName": "결전 병기창 마스터 팩",
+          "locale": "ko"
+        }
+      ],
+      "productID": "com.steelgear.rogue.fb_arsenal",
+      "referenceName": "결전 병기창 마스터 팩",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "19000",
+      "familyShareable": false,
+      "internalID": "SGR_SKU_09",
+      "localizations": [
+        {
+          "description": "STAGE 1-10 프리미엄 작전 패스",
+          "displayName": "STAGE 1-10 프리미엄 작전 패스",
+          "locale": "ko"
+        }
+      ],
+      "productID": "com.steelgear.rogue.battlepass_s1",
+      "referenceName": "STAGE 1-10 프리미엄 작전 패스",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "5500",
+      "familyShareable": false,
+      "internalID": "SGR_SKU_10",
+      "localizations": [
+        {
+          "description": "5,000 크리스탈 보급",
+          "displayName": "5,000 크리스탈 보급",
+          "locale": "ko"
+        }
+      ],
+      "productID": "com.steelgear.rogue.reg5k",
+      "referenceName": "5,000 크리스탈 보급",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "27500",
+      "familyShareable": false,
+      "internalID": "SGR_SKU_11",
+      "localizations": [
+        {
+          "description": "25,000 크리스탈 보급",
+          "displayName": "25,000 크리스탈 보급",
+          "locale": "ko"
+        }
+      ],
+      "productID": "com.steelgear.rogue.reg25k",
+      "referenceName": "25,000 크리스탈 보급",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "55000",
+      "familyShareable": false,
+      "internalID": "SGR_SKU_12",
+      "localizations": [
+        {
+          "description": "50,000 크리스탈 보급",
+          "displayName": "50,000 크리스탈 보급",
+          "locale": "ko"
+        }
+      ],
+      "productID": "com.steelgear.rogue.reg50k",
+      "referenceName": "50,000 크리스탈 보급",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "109000",
+      "familyShareable": false,
+      "internalID": "SGR_SKU_13",
+      "localizations": [
+        {
+          "description": "100,000 크리스탈 보급",
+          "displayName": "100,000 크리스탈 보급",
+          "locale": "ko"
+        }
+      ],
+      "productID": "com.steelgear.rogue.reg100k",
+      "referenceName": "100,000 크리스탈 보급",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "3300",
+      "familyShareable": false,
+      "internalID": "SGR_SKU_14",
+      "localizations": [
+        {
+          "description": "소형 크리스탈 보급함",
+          "displayName": "소형 크리스탈 보급함",
+          "locale": "ko"
+        }
+      ],
+      "productID": "com.steelgear.rogue.gem_3300",
+      "referenceName": "소형 크리스탈 보급함",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "11000",
+      "familyShareable": false,
+      "internalID": "SGR_SKU_15",
+      "localizations": [
+        {
+          "description": "전술 크리스탈 컨테이너",
+          "displayName": "전술 크리스탈 컨테이너",
+          "locale": "ko"
+        }
+      ],
+      "productID": "com.steelgear.rogue.gem_11000",
+      "referenceName": "전술 크리스탈 컨테이너",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "33000",
+      "familyShareable": false,
+      "internalID": "SGR_SKU_16",
+      "localizations": [
+        {
+          "description": "군단 크리스탈 금고",
+          "displayName": "군단 크리스탈 금고",
+          "locale": "ko"
+        }
+      ],
+      "productID": "com.steelgear.rogue.gem_33000",
+      "referenceName": "군단 크리스탈 금고",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "99000",
+      "familyShareable": false,
+      "internalID": "SGR_SKU_17",
+      "localizations": [
+        {
+          "description": "사령부 전략 크리스탈 트럭",
+          "displayName": "사령부 전략 크리스탈 트럭",
+          "locale": "ko"
+        }
+      ],
+      "productID": "com.steelgear.rogue.gem_99000",
+      "referenceName": "사령부 전략 크리스탈 트럭",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "3300",
+      "familyShareable": false,
+      "internalID": "SGR_PERM_SPEED_BOOST",
+      "localizations": [
+        {
+          "description": "인게임 1.5x · 2.0x 전투 배속 조정 기능을 영구 해금하고 보너스 3,000 크리스탈을 지급합니다.",
+          "displayName": "전술 가속 모듈 (영구 배속권)",
+          "locale": "ko"
+        }
+      ],
+      "productID": "com.steelgear.rogue.perm_speed_boost",
+      "referenceName": "Permanent Speed Boost Module",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_applicationInternalID": "SGR2026IOS",
+    "_developerTeamID": "",
+    "_lastSynchronizedDate": 755956800
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

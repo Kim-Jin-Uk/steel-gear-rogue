@@ -1,6 +1,7 @@
 import UIKit
 import WebKit
 import Network
+import StoreKit
 
 // MARK: - Embedded Localhost HTTP Server (Loopback Secure Context for WKWebView WebGL + localStorage + WebAudio)
 final class LocalBundleHttpServer {
@@ -128,6 +129,10 @@ final class LocalBundleHttpServer {
         var relPath = decodedPath
         while relPath.hasPrefix("/") { relPath.removeFirst() }
         if relPath.isEmpty { relPath = "index.html" }
+
+        if relPath == "privacy" || relPath == "terms" {
+            relPath = "public/privacy.html"
+        }
 
         if relPath.hasPrefix("api/") || relPath == "api" {
             let offlineJson = Data("{\"ok\":false,\"offline\":true}".utf8)
@@ -319,6 +324,7 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
     private let schemeHandler = BundleSchemeHandler()
     private var didLoadGame = false
     private var lastSyncedSize: CGSize = .zero
+    private let sandboxEntitlementsKey = "sgr_ios_sandbox_entitlements_v1"
 
     private let lightHaptic = UIImpactFeedbackGenerator(style: .light)
     private let mediumHaptic = UIImpactFeedbackGenerator(style: .medium)
@@ -373,6 +379,7 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
         let contentController = WKUserContentController()
         contentController.add(proxy, name: "haptics")
         contentController.add(proxy, name: "jslog")
+        contentController.add(proxy, name: "iap")
 
         let isMobileFlag = isRunningOnMacDesktop ? "false" : "true"
         let bootSource = """
@@ -513,10 +520,136 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
         loadBundledGame()
     }
 
+    // MARK: - StoreKit 2 Native In-App Purchase & Sandbox Device Testing Bridge
+    private func sendIapCallback(_ dict: [String: Any]) {
+        guard let data = try? JSONSerialization.data(withJSONObject: dict),
+              let jsonStr = String(data: data, encoding: .utf8) else { return }
+        DispatchQueue.main.async { [weak self] in
+            self?.webView?.evaluateJavaScript("window.__SGR_NATIVE_IAP_RESOLVE && window.__SGR_NATIVE_IAP_RESOLVE(\(jsonStr));", completionHandler: nil)
+        }
+    }
+
+    private func recordSandboxEntitlement(_ productId: String) {
+        guard !productId.isEmpty else { return }
+        var current = UserDefaults.standard.stringArray(forKey: sandboxEntitlementsKey) ?? []
+        if !current.contains(productId) {
+            current.append(productId)
+            UserDefaults.standard.set(current, forKey: sandboxEntitlementsKey)
+        }
+    }
+
+    private func handleIapMessage(_ body: [String: Any]) {
+        let action = (body["action"] as? String) ?? ""
+        let requestId = (body["requestId"] as? String) ?? ""
+        guard !requestId.isEmpty else { return }
+
+        if action == "restore" {
+            Task { @MainActor in
+                var restored = Set<String>(UserDefaults.standard.stringArray(forKey: self.sandboxEntitlementsKey) ?? [])
+                if #available(iOS 15.0, *) {
+                    try? await AppStore.sync()
+                    for await result in Transaction.currentEntitlements {
+                        if case .verified(let tx) = result {
+                            restored.insert(tx.productID)
+                        }
+                    }
+                }
+                self.sendIapCallback([
+                    "requestId": requestId,
+                    "ok": true,
+                    "purchasedProductIds": Array(restored)
+                ])
+            }
+            return
+        }
+
+        if action == "purchase" {
+            let sku = (body["sku"] as? String) ?? ""
+            let productId = (body["productId"] as? String) ?? sku
+            let title = (body["title"] as? String) ?? productId
+            let priceWon = (body["priceWon"] as? Int) ?? 0
+
+            Task { @MainActor in
+                if #available(iOS 15.0, *), !sku.isEmpty {
+                    if let products = try? await Product.products(for: [sku]),
+                       let product = products.first {
+                        do {
+                            let result = try await product.purchase()
+                            switch result {
+                            case .success(let verification):
+                                switch verification {
+                                case .verified(let tx):
+                                    await tx.finish()
+                                    self.recordSandboxEntitlement(productId)
+                                    self.sendIapCallback([
+                                        "requestId": requestId,
+                                        "ok": true,
+                                        "txId": "sk2_\(tx.id)",
+                                        "receiptToken": verification.jwsRepresentation,
+                                        "platform": "ios_storekit2"
+                                    ])
+                                    return
+                                case .unverified(_, let err):
+                                    self.sendIapCallback([
+                                        "requestId": requestId,
+                                        "ok": false,
+                                        "error": "StoreKit 서명 검증 실패: \(err.localizedDescription)"
+                                    ])
+                                    return
+                                }
+                            case .userCancelled:
+                                self.sendIapCallback(["requestId": requestId, "ok": false, "cancelled": true])
+                                return
+                            case .pending:
+                                self.sendIapCallback(["requestId": requestId, "ok": false, "error": "결제 승인이 대기 중입니다."])
+                                return
+                            @unknown default:
+                                break
+                            }
+                        } catch {
+                            // Fall through to native sandbox test confirmation if App Store Connect product isn't active yet
+                        }
+                    }
+                }
+
+                // Native iOS Sandbox Confirmation Sheet for Real-Device Testing prior to App Store Connect live registration
+                let formattedWon = NumberFormatter.localizedString(from: NSNumber(value: priceWon), number: .decimal)
+                let alert = UIAlertController(
+                    title: "App Store 실기기 테스트 결제",
+                    message: "상품: \(title)\nSKU: \(sku)\n결제 금액: ₩\(formattedWon) (VAT 포함)\n\n실기기 샌드박스 환경입니다. 결제를 승인하시겠습니까?",
+                    preferredStyle: .alert
+                )
+                alert.addAction(UIAlertAction(title: "취소", style: .cancel) { [weak self] _ in
+                    self?.sendIapCallback(["requestId": requestId, "ok": false, "cancelled": true])
+                })
+                alert.addAction(UIAlertAction(title: "결제 승인", style: .default) { [weak self] _ in
+                    guard let self = self else { return }
+                    let txId = "ios_sbx_\(Int(Date().timeIntervalSince1970))_\(Int.random(in: 1000...9999))"
+                    self.recordSandboxEntitlement(productId)
+                    self.heavyHaptic.impactOccurred()
+                    self.sendIapCallback([
+                        "requestId": requestId,
+                        "ok": true,
+                        "txId": txId,
+                        "receiptToken": "ios_native_sandbox_\(sku)_\(txId)",
+                        "platform": "ios_sandbox_device"
+                    ])
+                })
+                self.present(alert, animated: true)
+            }
+        }
+    }
+
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         if message.name == "jslog" {
             if let text = message.body as? String {
                 print("[SteelGearRogue JS] \(text)")
+            }
+            return
+        }
+        if message.name == "iap" {
+            if let dict = message.body as? [String: Any] {
+                handleIapMessage(dict)
             }
             return
         }

@@ -5,6 +5,7 @@ import '../public/models3d.js';
 import '../public/icons.js';
 import '../public/bgm_engine.js';
 import '../public/cloud_backend.js';
+import '../public/compliance_and_iap.js';
 import '../public/story_cartoon.js';
 import '../public/standalone.js';
 import '../public/mobile_controls.js';
