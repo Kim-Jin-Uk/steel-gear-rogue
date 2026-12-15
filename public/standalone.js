@@ -307,49 +307,49 @@
       reqs: ['blade', 'orbital_saw'],
       name: '아스트랄 성검 폭풍',
       recipeLabel: '엑스칼리버 검기 EVO + 무한 수호자 톱날 EVO',
-      desc: '초대형 아스트랄 성검 포신 참격으로 5연발 황금 검기를 날리고, 이중 궤도 성검 톱날 10기가 적진을 분쇄하며 체력을 흡수합니다. (공격 특성칸 2칸 차지)'
+      desc: '초대형 아스트랄 성검 포신 참격으로 5연발 황금 검기를 날리고, 이중 궤도 성검 톱날 10기가 적진을 분쇄하며 체력을 흡수합니다.'
     },
     {
       id: 'armageddon_siege', attr: 'aoe', slots: 2,
       reqs: ['he_cannon', 'molotov'],
       name: '아마겟돈 열핵 공성포',
       recipeLabel: '시즈 저거너트포 EVO + 연료통 지옥불 EVO',
-      desc: '열핵 공성 포탄을 일제 사격해 착탄 지점마다 연쇄 대폭발과 청염 플라즈마 크레이터를 동시에 생성합니다. (공격 특성칸 2칸 차지)'
+      desc: '열핵 공성 포탄을 일제 사격해 착탄 지점마다 연쇄 대폭발과 청염 플라즈마 크레이터를 동시에 생성합니다.'
     },
     {
       id: 'zeus_judgement', attr: 'debuff', slots: 2,
       reqs: ['lightning', 'laser'],
       name: '천벌의 제우스 궤도포',
       recipeLabel: '슈퍼셀 썬더스톰 EVO + 아르콘 소멸 광선 EVO',
-      desc: '하늘에서 심판의 궤도 소멸 광선과 8연쇄 뇌전 폭풍을 동시 낙하시켜 적의 방어를 붕괴시킵니다. (공격 특성칸 2칸 차지)'
+      desc: '하늘에서 심판의 궤도 소멸 광선과 8연쇄 뇌전 폭풍을 동시 낙하시켜 적의 방어를 붕괴시킵니다.'
     },
     {
       id: 'valkyrie_armada', attr: 'summon', slots: 2,
       reqs: ['drone', 'missile'],
       name: '발키리 강습 모함단',
       recipeLabel: '디스트로이어 편대 EVO + 샤크마우스 포격 EVO',
-      desc: '6기의 발키리 강습 드론 편대와 전방위 유도 집속 미사일 폭격이 전장을 초토화하고 장갑을 수리합니다. (공격 특성칸 2칸 차지)'
+      desc: '6기의 발키리 강습 드론 편대와 전방위 유도 집속 미사일 폭격이 전장을 초토화하고 장갑을 수리합니다.'
     },
     {
       id: 'hyper_railstorm', attr: 'sub', slots: 2,
       reqs: ['gatling', 'drill'],
       name: '하이퍼 레일 벌컨',
       recipeLabel: '쿼드 벌컨 폭풍 EVO + 휘파람 화살 EVO',
-      desc: '6연장 초고속 전자기 탄막과 자동 유도 관통 레일 화살이 모든 적 대열을 끝없이 꿰뚫습니다. (공격 특성칸 2칸 차지)'
+      desc: '6연장 초고속 전자기 탄막과 자동 유도 관통 레일 화살이 모든 적 대열을 끝없이 꿰뚫습니다.'
     },
     {
       id: 'tempest_chakram', attr: 'mobility', slots: 2,
       reqs: ['boomerang', 'shock_dash'],
       name: '시공 폭풍 차크람',
       recipeLabel: '자기장 다트 폭풍 EVO + 하이퍼 소닉 버스트 EVO',
-      desc: '전방위 초음속 충격파와 6개의 거대 시공 차크람이 전장을 왕복하며 적을 갈아냅니다. (공격 특성칸 2칸 차지)'
+      desc: '전방위 초음속 충격파와 6개의 거대 시공 차크람이 전장을 왕복하며 적을 갈아냅니다.'
     },
     {
       id: 'aegis_sanctuary', attr: 'support', slots: 2,
       reqs: ['forcefield', 'turret_pod'],
       name: '이지스 절대 성역',
       recipeLabel: '압력 중력 역장 EVO + 이지스 화력 거점 EVO',
-      desc: '초대형 절대 성역 역장이 적을 결박·분쇄하고 성역 포탑 탄막과 보호막 회복을 동시에 제공합니다. (공격 특성칸 2칸 차지)'
+      desc: '초대형 절대 성역 역장이 적을 결박·분쇄하고 성역 포탑 탄막과 보호막 회복을 동시에 제공합니다.'
     }
   ];
 
@@ -369,7 +369,7 @@
       id: 'vanguard', name: 'SGR-01 뱅가드', grade: '일반', tierRank: 0, mode: 'cannon', icon: 'cannon',
       startAtk: 'he_cannon', hp: 165, atk: 24, spd: 182, specMult: 1.0, priceCrystals: 0, codexGems: 300,
       desc: '균형 잡힌 기동성과 화력을 갖춘 표준 주력 기갑전차.',
-      perks: ['일반 기준 스펙 (1.0×)', '제식 올리브 그린 & 매트 블랙 도색']
+      perks: ['표준 주력 기갑 설계', '제식 올리브 그린 & 커스텀 그래피티 도색']
     },
     // [레어] 스테이지 1~20 쉬움 난이도 전체 클리어 보상 (1.5x)
     {
@@ -377,7 +377,7 @@
       startAtk: 'seismic_hammer', hp: 248, atk: 36, spd: 192, specMult: 1.5, priceCrystals: 0, unlockRule: 'easy_all', codexGems: 800,
       drBonus: 0.15, terrainResBonus: 0.60,
       desc: '전면 V-유압 공성 도저 블레이드와 중앙 돌파 뿔, 이중 ERA 반응장갑을 장착한 중장갑 돌파 전차.',
-      perks: ['레어 1.5× 강화 스펙', '기본 피해 경감 +15% · 산악/험지 감속 상쇄 +60%', '획득 조건: 스테이지 1~20 [쉬움] 이상 전체 클리어']
+      perks: ['기본 피해 경감 +15% · 산악/험지 감속 상쇄 +60%', '획득 조건: 전체 스테이지 [쉬움] 이상 클리어']
     },
     // [에픽 1/8] 샤크탱크 (2.0x, +20% 가격 = 54,000)
     {
@@ -385,7 +385,7 @@
       startAtk: 'he_cannon', hp: 330, atk: 48, spd: 218, specMult: 2.0, priceCrystals: 54000, codexGems: 1800,
       riverSpdBonus: 0.50, aoeBonus: 0.30, magnetBonus: 0.30,
       desc: '미드나잇 네이비·매트 블랙 스텔스 장갑과 전면 상어 이빨 헤드, 수륙양용 V-클로우 궤도를 탑재한 에픽 강습 전차.',
-      perks: ['에픽 2.0× 강화 스펙', '강물 도하 감속 상쇄 +50%', '모든 폭발 범위 +30% · 수집 범위 +30%']
+      perks: ['강물 도하 감속 상쇄 +50%', '모든 폭발 범위 +30% · 수집 범위 +30%']
     },
     // [에픽 2/8] 펜리르 울프하운드 (2.0x, +20% 가격 = 66,000)
     {
@@ -393,7 +393,7 @@
       startAtk: 'shock_dash', hp: 320, atk: 49, spd: 238, specMult: 2.0, priceCrystals: 66000, codexGems: 1800,
       spdBonus: 0.26, evasionBonus: 0.10, critBonus: 0.12,
       desc: '사이버 울프 하악·6연장 티타늄 송곳니 스나우트, 포탑 센서 이어, 4기의 측면 슈라우드 VTOL 터보팬을 갖춘 고속 추격 전차.',
-      perks: ['에픽 2.0× 강화 스펙', '이동속도 +26% · 피격 회피율 +10%', '치명타 확률 +12%']
+      perks: ['이동속도 +26% · 피격 회피율 +10%', '치명타 확률 +12%']
     },
     // [에픽 3/8] 데저트 스콜피온 (2.0x, +20% 가격 = 69,600)
     {
@@ -401,7 +401,7 @@
       startAtk: 'acid_sprayer', hp: 336, atk: 48, spd: 206, specMult: 2.0, priceCrystals: 69600, codexGems: 1800,
       vulnBonus: 0.32, corrodeBonus: 0.25, quicksandImmune: true,
       desc: '전면 다관절 유압 집게 클로 암과 후방 7절 아치형 플라즈마 스팅어 테일을 탑재한 사막 화학전 중전차.',
-      perks: ['에픽 2.0× 강화 스펙', '디버프·취약 피해 +32% · 적 방패 관통 +25%', '모래지옥 감속 및 견인 완전 면역']
+      perks: ['디버프·취약 피해 +32% · 적 방패 관통 +25%', '모래지옥 감속 및 견인 완전 면역']
     },
     // [에픽 4/8] 골리앗 드론모함 (2.0x, +20% 가격 = 76,800)
     {
@@ -409,7 +409,7 @@
       startAtk: 'drone', hp: 348, atk: 47, spd: 198, specMult: 2.0, priceCrystals: 76800, codexGems: 1800,
       summonBonus: 0.35, extraDrone: 1, cdBonus: 0.10,
       desc: '좌우 전자기 캐터펄트 비행갑판과 대기 쿼드드론 4기, 우현 다층 함교 아일랜드 및 회전 위상배열 레이더를 갖춘 육상 강습모함.',
-      perks: ['에픽 2.0× 강화 스펙', '소환·드론·포탑 화력 +35% · 기본 드론 +1기 추가 출격', '전체 무기 쿨다운 -10%']
+      perks: ['소환·드론·포탑 화력 +35% · 기본 드론 +1기 추가 출격', '전체 무기 쿨다운 -10%']
     },
     // [에픽 5/8] 이그니스 살라만더 (2.0x, +20% 가격 = 69,600)
     {
@@ -417,7 +417,7 @@
       startAtk: 'molotov', hp: 342, atk: 49, spd: 204, specMult: 2.0, priceCrystals: 69600, codexGems: 1800,
       aoeDmgBonus: 0.30, durBonus: 0.25, lavaImmune: true,
       desc: '전면 용광로 슬릿 램과 배면 4연장 가압 네이팜 실린더, 수직 화염 배기 연통을 탑재한 열핵 공성 전차.',
-      perks: ['에픽 2.0× 강화 스펙', '광역·폭발·화염 피해 +30% · 장판 지속시간 +25%', '용암 하천·용암 지대 화상 완전 면역']
+      perks: ['광역·폭발·화염 피해 +30% · 장판 지속시간 +25%', '용암 하천·용암 지대 화상 완전 면역']
     },
     // [에픽 6/8] 레이스 팬텀 (2.0x, +20% 가격 = 81,600)
     {
@@ -425,7 +425,7 @@
       startAtk: 'ricochet_disc', hp: 315, atk: 51, spd: 228, specMult: 2.0, priceCrystals: 81600, codexGems: 1800,
       evasionBonus: 0.18, critDmgBonus: 0.45, pierceBonus: 1,
       desc: '다각면 매트 옵시디언 스텔스 델타 윙과 포탑 상부 부유 위상 프리즘 코어를 결합한 스텔스 호버 전차.',
-      perks: ['에픽 2.0× 강화 스펙', '기본 피격 회피율 +18% · 투사체 관통 +1', '치명타 피해 +45%']
+      perks: ['기본 피격 회피율 +18% · 투사체 관통 +1', '치명타 피해 +45%']
     },
     // [에픽 7/8] 이지스 팔라딘 (2.0x, +20% 가격 = 81,600)
     {
@@ -433,7 +433,7 @@
       startAtk: 'forcefield', hp: 360, atk: 46, spd: 200, specMult: 2.0, priceCrystals: 81600, codexGems: 1800,
       regenBonus: 0.015, shieldBonus: 0.15, aoeBonus: 0.22,
       desc: '아이보리·로열 네이비·골드 3톤 성역 장갑과 좌우 대형 십자 이지스 윙 실드, 회전 워드 헤일로를 갖춘 수호 전차.',
-      perks: ['에픽 2.0× 강화 스펙', '주기적 최대체력 15% 성역 보호막 + 초당 체력 1.5% 수리', '역장 및 모든 범위 +22%']
+      perks: ['주기적 최대체력 15% 성역 보호막 + 초당 체력 1.5% 수리', '역장 및 모든 범위 +22%']
     },
     // [에픽 8/8 — 난이도 해금] 스테이지 1~20 어려움 전체 클리어 보상 (2.0x)
     {
@@ -441,7 +441,7 @@
       startAtk: 'laser', hp: 350, atk: 52, spd: 224, specMult: 2.0, priceCrystals: 0, unlockRule: 'hard_all', codexGems: 1800,
       bossDmgBonus: 0.35, skillPowBonus: 0.20, voidChainKill: true,
       desc: '전면 트윈 리퍼 사이드 블레이드 카타마란 차체와 후퇴익 걸윙 에어로 카울, 틸트 이클립스 헤일로 및 REAPER X 커스텀 그래피티 리버리를 적용한 에픽 결전 기체.',
-      perks: ['에픽 2.0× 강화 스펙 · REAPER X 커스텀 그래피티 도색', '보스 피해 +35% · 모든 무기 화력 +20% · 처치 시 연쇄 유폭', '획득 조건: 스테이지 1~20 [어려움] 전체 클리어']
+      perks: ['보스 피해 +35% · 모든 무기 화력 +20% · 처치 시 연쇄 유폭', 'REAPER X 커스텀 그래피티 도색 · [어려움] 전체 클리어 해금']
     },
     // [전설 1/3] 청룡 아스트랄 드래곤 (3.0x, +20% 가격 = 288,000)
     {
@@ -449,7 +449,7 @@
       startAtk: 'lightning', hp: 495, atk: 72, spd: 238, specMult: 3.0, priceCrystals: 288000, codexGems: 3000,
       critBonus: 0.20, allTerrainImmune: true, dragonBreath: true,
       desc: '비취 청옥·심해 남색·황실 금장·백옥 용각 4톤 도색, 전면 포효 용두와 여의주, 6연장 등지느러미 용린과 3기 뇌전 보주 위성을 거느린 전설 기체.',
-      perks: ['전설 3.0× 초월 스펙', '4초마다 전방 나선 승천 청룡 숨결 & 천뢰 폭격 · 치명타 확률 +20%', '강물·용암·모래지옥·산악 모든 지형 페널티 완전 면역']
+      perks: ['4초마다 전방 나선 승천 청룡 숨결 & 천뢰 폭격 · 치명타 확률 +20%', '강물·용암·모래지옥·산악 모든 지형 페널티 완전 면역']
     },
     // [전설 2/3] 크로노스 아크 타이탄 (3.0x, +20% 가격 = 324,000)
     {
@@ -457,7 +457,7 @@
       startAtk: 'twin_autocannon', hp: 515, atk: 70, spd: 230, specMult: 3.0, priceCrystals: 324000, codexGems: 3000,
       cdBonus: 0.22, chronoAura: true, extraRevive: 1,
       desc: '플래티넘 마블·아스트랄 네이비·앤티크 골드 4톤 도색, 측면 맞물림 태엽 코그, 12시각 대형 아스트롤라베 시계반과 4기 모래시계 위성을 탑재한 전설 기체.',
-      perks: ['전설 3.0× 초월 스펙', '전체 무기 쿨다운 -22% · 반경 240 내 모든 적 시공 둔화', '사망 시 시공 역행 부활 +1회 기본 내장 (체력 60% 복원)']
+      perks: ['전체 무기 쿨다운 -22% · 반경 240 내 모든 적 시공 둔화', '사망 시 시공 역행 부활 +1회 기본 내장 (체력 60% 복원)']
     },
     // [전설 3/3] 오메가 세라핌 (3.0x, +20% 가격 = 360,000)
     {
@@ -465,7 +465,7 @@
       startAtk: 'blade', hp: 505, atk: 75, spd: 240, specMult: 3.0, priceCrystals: 360000, codexGems: 3000,
       bonusAtkSlot: 1, evoDmgBonus: 0.30, omniVamp: 2,
       desc: '알라바스터 펄·로열 크림슨·소버린 골드 4톤 도색, 6익 다중 깃털 세라핌 에너지 윙과 이중 태양 헤일로, 4기 세라프 랜스 위성을 갖춘 전설 결전 기체.',
-      perks: ['전설 3.0× 초월 스펙', '최대 공격 특성 슬롯 +1칸 확장 (기본 6칸 → 7칸)', '모든 무기 타격 시 체력 흡혈 +2 · EVO/초월 무기 화력 +30%']
+      perks: ['최대 공격 특성 슬롯 +1칸 확장', '모든 무기 타격 시 체력 흡혈 +2 · EVO/초월 무기 화력 +30%']
     }
   ];
 
@@ -1102,7 +1102,7 @@
     { id: 'periodic_drop', kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '정기 궤도 보급함',               desc: '45초마다 전차 근처에 체력 12%/Lv 회복 + 자력 펄스 보급 발동' },
     { id: 'dash_crush',    kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '강철 궤도 충격파',               desc: '주행 기동 중 근접 적 접촉 시 공격력 180%/Lv 충격파 및 강제 넉백' },
     { id: 'reaper_exec',   kind: 'key',  maxLv: 2, icon: 'dna_key',  name: '사신의 처형 탄두',               desc: '체력이 10%/Lv 이하로 남은 일반·정예 적 타격 시 즉시 처형' },
-    { id: 'evo_resonance', kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '초월 공명 코어',                 desc: 'EVO 각성 및 2칸 초월 무기의 최종 피해량 +11% / Lv' },
+    { id: 'evo_resonance', kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '초월 공명 코어',                 desc: 'EVO 각성 및 초월 무기의 최종 피해량 +11% / Lv' },
     { id: 'elite_bounty',  kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '현상금 사냥꾼',                  desc: '정예·보스 처치 시 획득 고철 및 경험치 +25% / Lv' },
     { id: 'start_barrier', kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '출격 방호 코팅',                 desc: '출격 즉시 최대체력 18%/Lv 에너지 보호막을 두르고 전투 시작' },
     { id: 'magnet_field',  kind: 'key',  maxLv: 3, icon: 'dna_key',  name: '광역 자력 안테나',               desc: '에너지 코어 기본 수집 반경 +22% / Lv 영구 확장' },
@@ -1184,14 +1184,12 @@
     const regenCardPct = (cards.card_regen || 0) * 0.0035;
 
     const parts = [];
-    if (startWeaponPick) parts.push('🃏초기 무기');
-    parts.push(`ATK +${atkFlat}${n >= 50 ? '(Lv50한도)' : ''}`);
-    parts.push(`HP +${hpFlat}${n >= 50 ? '(Lv50한도)' : ''}`);
-    if (rerolls) parts.push(`리롤 +${rerolls}/${ACCOUNT_CAPS.rerolls}`);
+    if (startWeaponPick) parts.push('초기 무기 선택');
+    parts.push(`공격력 +${atkFlat}`);
+    parts.push(`체력 +${hpFlat}`);
+    if (rerolls) parts.push(`리롤 +${rerolls}`);
     if (n >= ACCOUNT_CRIT_UNLOCK_LV) {
-      parts.push(`🔥Lv.50+ 치명타전환 +${(critChance * 100).toFixed(1)}% / +${Math.round(critDmg * 100)}%`);
-    } else {
-      parts.push(`Lv.50 달성 시 치명타 전환 개방`);
+      parts.push(`치명타 +${(critChance * 100).toFixed(1)}%`);
     }
 
     return {
@@ -2435,7 +2433,7 @@
 
   function dealDamage(g, e, rawDmg, color = '#fde047', knock = 0, srcX = g.x, srcY = g.y, opts = null) {
     if (!e || e.hp <= 0) return;
-    const tInfo = TERRAIN.getTerrainInfo(g.x, g.y, g.terrain.seed, g.stageIdx);
+    const tInfo = g._cachedPlayerTerrain || TERRAIN.getTerrainInfo(g.x, g.y, g.terrain.seed, g.stageIdx);
     const crit = Math.random() < g.build.critChance;
     const baseArmorM = e.gimmick === 'shield' ? 0.55 : (e.gimmick === 'laser_cross' ? 0.70 : 1.0);
     const aegisM = (e.shieldT && e.shieldT > 0) ? 0.60 : 1.0;
@@ -2475,8 +2473,10 @@
       e.x += Math.cos(a) * knock * km;
       e.y += Math.sin(a) * knock * km;
     }
-    if (g.fx.length < 180) {
-      g.fx.push({ t: 'txt', x: e.x + (Math.random() - 0.5) * 18, y: e.y - 12, txt: crit ? `${dmg}!` : `${dmg}`, col: crit ? '#fb923c' : color, life: 0.42, max: 0.42 });
+    const fxCap = IS_MOBILE_ENV ? 20 : 90;
+    if (g.fx.length < fxCap && (crit || e.boss || !IS_MOBILE_ENV || ((g.elapsed - (e._lastTxtAt || 0)) >= 0.18))) {
+      e._lastTxtAt = g.elapsed;
+      g.fx.push({ t: 'txt', x: e.x + (Math.random() - 0.5) * 16, y: e.y - 12, txt: crit ? `${dmg}!` : `${dmg}`, col: crit ? '#fb923c' : color, life: 0.36, max: 0.36 });
     }
     if (e.hp <= 0) {
       onEnemyKilled(g, e);
@@ -2533,17 +2533,29 @@
         }
       }
     }
-    // Drop XP orbs
-    const orbCount = e.boss ? 8 : (e.elite ? 3 : 1);
+    // Drop XP orbs (Coalesce excess orbs so 0 XP is lost with zero mobile mesh bloat!)
+    const orbCap = IS_MOBILE_ENV ? 44 : 110;
+    const orbCount = e.boss ? (IS_MOBILE_ENV ? 4 : 8) : (e.elite ? 2 : 1);
+    const perXp = Math.max(1, Math.round((e.xp || 10) / orbCount));
     for (let i = 0; i < orbCount; i++) {
+      if (g.orbs.length >= orbCap) {
+        const mergeTarget = g.orbs[g.orbs.length - 1 - (i % Math.min(6, g.orbs.length))];
+        if (mergeTarget) {
+          mergeTarget.xp += perXp;
+          if (mergeTarget.xp >= 20) mergeTarget.big = true;
+          continue;
+        }
+      }
       g.orbs.push({
         x: e.x + (Math.random() - 0.5) * 32,
         y: e.y + (Math.random() - 0.5) * 32,
-        xp: Math.round((e.xp || 10) / orbCount),
+        xp: perXp,
         big: e.boss || e.elite
       });
     }
-    g.fx.push({ t: 'ring', x: e.x, y: e.y, r: e.boss ? 115 : 42, col: e.boss ? '#f43f5e' : '#fb923c', life: 0.36, max: 0.36 });
+    if (e.boss || e.elite || g.fx.length < (IS_MOBILE_ENV ? 24 : 90)) {
+      g.fx.push({ t: 'ring', x: e.x, y: e.y, r: e.boss ? 115 : 42, col: e.boss ? '#f43f5e' : '#fb923c', life: 0.32, max: 0.32 });
+    }
 
     // Prism Splitter / Brood Spitter / Hive Carrier death gimmicks
     if (e.gimmick === 'split' && !e.isSplitChild && g.enemies.length < 260) {
@@ -3375,9 +3387,10 @@
     const dmgM = 1 + mins * 0.24 + Math.pow(mins, 1.36) * 0.055;
     const spdM = 1 + Math.min(0.88, mins * 0.046);
     const cdScale = Math.max(0.50, 1 - mins * 0.025);
-    const maxEnemies = Math.min(315, Math.round(64 + mins * 15.2));
-    const spawnInterval = Math.max(0.08, (1.02 - mins * 0.052) * 0.45);
-    const pack = mins >= 14 ? 5 : (mins >= 9 ? 4 : (mins >= 5 ? 3 : (mins >= 2 ? 2 : 1)));
+    const enemyCap = IS_MOBILE_ENV ? 84 : 230;
+    const maxEnemies = Math.min(enemyCap, Math.round((IS_MOBILE_ENV ? 44 : 64) + mins * (IS_MOBILE_ENV ? 7.5 : 14.0)));
+    const spawnInterval = Math.max(IS_MOBILE_ENV ? 0.14 : 0.09, (1.02 - mins * 0.052) * (IS_MOBILE_ENV ? 0.54 : 0.45));
+    const pack = mins >= 14 ? (IS_MOBILE_ENV ? 3 : 5) : (mins >= 9 ? (IS_MOBILE_ENV ? 3 : 4) : (mins >= 5 ? (IS_MOBILE_ENV ? 2 : 3) : (mins >= 2 ? 2 : 1)));
     const eliteChance = mins < 1.2 ? 0 : Math.min(0.38, 0.05 + mins * 0.017);
     return { mins, waveIdx, hpM, dmgM, spdM, cdScale, maxEnemies, spawnInterval, pack, eliteChance };
   }
@@ -3558,7 +3571,7 @@
     recordCodexDiscovery('transcend', tf.id);
     playSfx('evo');
     recalcStats(g, true);
-    showToast(`초월 융합 완성: [${tf.name}] (공격 특성칸 2칸 차지)`, 3400);
+    showToast(`초월 융합 완성: [${tf.name}]`, 3200);
   }
 
   function openTranscendPromptModal(g, tf) {
@@ -3569,8 +3582,8 @@
     const req0 = ATK_BY_ID[tf.reqs[0]];
     const req1 = ATK_BY_ID[tf.reqs[1]];
     panel.innerHTML = `
-      <h1>🌟 초월 이중 EVO 융합 개방!</h1>
-      <p class="sub">두 각성 무기가 공명하여 <strong>공격 특성칸 2칸을 차지하는 초월 무기</strong>로 즉시 융합할 수 있습니다!</p>
+      <h1>🌟 초월 융합 개방</h1>
+      <p class="sub">두 각성 무기가 공명하여 <strong>초월 무기</strong>로 즉시 융합할 수 있습니다.</p>
       <div class="grid" style="grid-template-columns:1fr">
         <div class="card t-transcend" id="confirmTranscendCard">
           <div class="card-head">
@@ -3582,12 +3595,12 @@
             </div>
           </div>
           <p style="margin-top:6px">${tf.desc}</p>
-          <div class="partner-pill ready"><span>소모 각성 무기 (1칸 + 1칸 → 2칸)</span><strong>🔥 ${req0.evoName} + 🔥 ${req1.evoName}</strong></div>
+          <div class="partner-pill ready"><span>융합 조합</span><strong>🔥 ${req0.evoName} + 🔥 ${req1.evoName}</strong></div>
         </div>
       </div>
       <div class="row">
-        <button id="doTranscendBtn" class="gold">🌟 즉시 초월 융합 발동 (2칸 차지)</button>
-        <button id="deferTranscendBtn" class="sec">나중에 융합 (🎒 빌드 창에서 언제든 가능)</button>
+        <button id="doTranscendBtn" class="gold">🌟 즉시 초월 융합</button>
+        <button id="deferTranscendBtn" class="sec">나중에 융합 (⚙ 설정에서 가능)</button>
       </div>
     `;
     overlay.classList.remove('hidden');
@@ -3726,7 +3739,7 @@
             </div>
           </div>
           <p>${c.trait.desc}</p>
-          <div class="partner-pill ready"><span>초월 2칸 융합</span><strong>${c.trait.recipeLabel}</strong></div>
+          <div class="partner-pill ready"><span>초월 융합</span><strong>${c.trait.recipeLabel}</strong></div>
         </div>`;
       }
       if (c.kind === 'evo') {
@@ -3844,7 +3857,7 @@
       if (readyTrans.length > 0) {
         const tf = readyTrans[0];
         applyTranscendFusion(g, tf);
-        results.push({ kind: 'transcend', icon: tf.id, title: tf.name, sub: `🌟 초월 융합 완성! (${tf.recipeLabel} · 공격칸 2칸)` });
+        results.push({ kind: 'transcend', icon: tf.id, title: tf.name, sub: `🌟 초월 융합 완성 (${tf.recipeLabel})` });
         continue;
       }
       // 1) Ready 1:1 EVO fusion
@@ -3942,7 +3955,7 @@
     const transCards = Object.keys(G.transcends || {}).filter(id => G.transcends[id]).map(id => {
       const tf = TRANSCEND_BY_ID[id];
       return `<div class="card t-transcend" style="cursor:default;padding:8px 10px">
-        <div style="display:flex;align-items:center;gap:8px">${UI.iconHtml(id, 30)}<div style="min-width:0;flex:1"><div style="font-size:12px;font-weight:800;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${tf.name}</div><div style="font-size:10px;color:#f3c669">초월 2칸 · ${tf.recipeLabel}</div></div></div>
+        <div style="display:flex;align-items:center;gap:8px">${UI.iconHtml(id, 30)}<div style="min-width:0;flex:1"><div style="font-size:12px;font-weight:800;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${tf.name}</div><div style="font-size:10px;color:#f3c669">초월 · ${tf.recipeLabel}</div></div></div>
       </div>`;
     }).join('');
 
@@ -3965,9 +3978,11 @@
 
     const transCount = Object.keys(G.transcends || {}).filter(k => G.transcends[k]).length;
     panel.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap">
         <h1 style="margin:0;font-size:17px">⚙ 전투 설정 · 빌드 확인 (LV.${G.level}/${MAX_INGAME_LEVEL})</h1>
-        <div style="display:flex;gap:8px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button id="bagOpenInquiryBtn" class="sec">문의하기</button>
+          <button id="bagOpenAccountBtn" class="sec">계정 연동</button>
           <button id="surrenderEjectBtn" class="danger">항복 (긴급 사출)</button>
           <button id="resumeBagBtn" class="gold" style="padding:7px 16px">전투 계속하기 ▶</button>
         </div>
@@ -4051,6 +4066,8 @@
       const tf = TRANSCEND_BY_ID[btn.dataset.fuseNow];
       if (tf) { applyTranscendFusion(G, tf); openBuildBag(); updateHud(); }
     }));
+    if ($('bagOpenInquiryBtn')) $('bagOpenInquiryBtn').addEventListener('click', () => openInquiryModal('write', true));
+    if ($('bagOpenAccountBtn')) $('bagOpenAccountBtn').addEventListener('click', () => openAccountAuthModal(true));
     $('resumeBagBtn').addEventListener('click', () => { overlay.classList.add('hidden'); paused = false; });
     $('surrenderEjectBtn').addEventListener('click', () => {
       overlay.classList.add('hidden');
@@ -4431,7 +4448,7 @@
     persistSave();
 
     const unlockBannerHtml = unlockedRewards.map(ch =>
-      `<div class="stat-banner" style="border-color:#e09f3e">난이도 올클리어 특전 기체 해금: ${UI.chassisTierBadgeHtml(ch.grade)} <strong style="color:#fbbf24">${ch.name} (${ch.specMult.toFixed(1)}× 스펙)</strong></div>`
+      `<div class="stat-banner" style="border-color:#e09f3e">난이도 올클리어 특전 기체 해금: ${UI.chassisTierBadgeHtml(ch.grade)} <strong style="color:#fbbf24">${ch.name}</strong></div>`
     ).join('');
 
     const dropHtml = unlockBannerHtml + (endlessNewRec ? `<div class="stat-banner" style="border-color:#3898ec">무한모드 최고 기록 경신: <strong>${(SAVE.endlessBestScore || 0).toLocaleString()}점 (${fmtTime(SAVE.endlessBestSec)})</strong></div>` : '') + (droppedItem
@@ -4637,8 +4654,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
           <div style="display:flex;align-items:center;gap:8px">
             ${UI.chassisTierBadgeHtml(ch.grade)}
-            <h2 style="margin:0;font-size:18px">${ch.name} — 3D 정밀 모델링 뷰어</h2>
-            <span class="badge">스펙 ×${ch.specMult.toFixed(1)}</span>
+            <h2 style="margin:0;font-size:18px">${ch.name} — 3D 뷰어</h2>
           </div>
           <div style="display:flex;gap:6px">
             <button id="m3dPrevCh" class="sec" style="padding:5px 10px;font-size:11.5px">◀ 이전 기체</button>
@@ -4775,6 +4791,353 @@
       await hydrateFromCloudServer(true);
       openCloudServerModal();
     });
+  }
+
+  function escHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function isCurrentAccountBanned() {
+    const ban = window.SGR_CLOUD && window.SGR_CLOUD.state && window.SGR_CLOUD.state.banInfo;
+    if (!ban || !ban.banned) return false;
+    if (ban.banUntil > 0 && Date.now() >= ban.banUntil) {
+      ban.banned = false;
+      return false;
+    }
+    return true;
+  }
+
+  function renderBannedAccountScreen() {
+    const cloud = window.SGR_CLOUD;
+    const ban = (cloud && cloud.state && cloud.state.banInfo) || { reason: '운영 정책 위반', banUntil: 0, permanent: true };
+    const uid = (cloud && cloud.state && cloud.state.uid) || '';
+    const auth = (cloud && cloud.state && cloud.state.auth) || { provider: 'guest', email: '' };
+    if (G) { G = null; }
+    paused = true;
+    const untilLabel = (ban.banUntil && ban.banUntil > 0)
+      ? `${new Date(ban.banUntil).toLocaleString()} 까지`
+      : '영구 이용 제한';
+
+    panel.innerHTML = `
+      <div style="max-width:620px;margin:auto;width:100%;background:var(--bg-surface);border:1px solid #991b1b;border-top:3px solid #e5484d;border-radius:var(--r-lg);padding:22px 24px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <span class="rbadge" style="background:#2c1215;border-color:#e5484d;color:#fca5a5">이용 제한 계정</span>
+          <strong style="font-size:18px;color:#f8fafc">계정 이용이 제한되었습니다</strong>
+        </div>
+        <p class="sub" style="margin-bottom:14px">운영 정책에 따라 현재 계정의 게임 접속이 제한된 상태입니다. 이의 신청이 필요한 경우 아래 문의하기를 이용해 주세요.</p>
+        <div style="background:var(--bg-canvas);border:1px solid var(--line-subtle);border-radius:var(--r-md);padding:12px 14px;font-size:12.5px;display:flex;flex-direction:column;gap:6px;margin-bottom:16px">
+          <div><span style="color:#8fa0b5">제한 사유:</span> <strong style="color:#fca5a5">${escHtml(ban.reason || '운영 정책 위반')}</strong></div>
+          <div><span style="color:#8fa0b5">제한 기간:</span> <strong style="color:#f3c669">${escHtml(untilLabel)}</strong></div>
+          <div><span style="color:#8fa0b5">계정 정보:</span> <strong>${escHtml(SAVE.commanderName || '지휘관')}</strong> (${auth.provider === 'guest' ? '게스트' : escHtml(auth.provider.toUpperCase() + ' · ' + auth.email)})</div>
+          <div><span style="color:#8fa0b5">계정 식별자:</span> <code style="color:#9fb0c4">${escHtml(uid)}</code></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="banAppealInqBtn" class="gold" style="flex:1">이의 신청 · 문의하기</button>
+          <button id="banRecheckBtn" class="sec">상태 다시 확인</button>
+          <button id="banSwitchAccBtn" class="sec">다른 계정 로그인</button>
+        </div>
+      </div>
+    `;
+    overlay.classList.remove('hidden');
+    $('banAppealInqBtn').addEventListener('click', () => openInquiryModal('write', false, 'ban_appeal'));
+    $('banRecheckBtn').addEventListener('click', async () => {
+      await hydrateFromCloudServer(true);
+      if (!isCurrentAccountBanned()) {
+        showToast('계정 이용 제한이 해제되었습니다.', 2400);
+        renderHangar();
+      } else {
+        showToast('현재 계정 이용 제한이 유지 중입니다.', 2200);
+        renderBannedAccountScreen();
+      }
+    });
+    $('banSwitchAccBtn').addEventListener('click', () => openAccountAuthModal(false));
+  }
+
+  window.__SGR_ON_BAN_DETECTED = function () {
+    renderBannedAccountScreen();
+  };
+
+  window.__SGR_ON_SERVER_MAIL = function (newMailList) {
+    if (!Array.isArray(newMailList) || !newMailList.length) return;
+    if (!Array.isArray(SAVE.mailbox)) SAVE.mailbox = [];
+    const existing = new Set(SAVE.mailbox.map(m => m.id));
+    let added = 0;
+    for (const sm of newMailList) {
+      if (sm && sm.id && !existing.has(sm.id)) {
+        SAVE.mailbox.unshift(sm);
+        existing.add(sm.id);
+        added++;
+      }
+    }
+    if (added > 0) {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (_) {}
+    }
+  };
+
+  // ★ Google Email & Apple Account Login / Guest Linking Modal
+  function openAccountAuthModal(returnToInGameSettings = false) {
+    const cloud = window.SGR_CLOUD;
+    const st = cloud ? cloud.state : { uid: 'local', auth: { provider: 'guest', email: '' } };
+    let selectedProvider = (st.auth && (st.auth.provider === 'google' || st.auth.provider === 'apple')) ? st.auth.provider : 'google';
+
+    const googleSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21.8 12.23c0-.72-.06-1.4-.19-2.05H12v3.88h5.5a4.7 4.7 0 0 1-2.04 3.08v2.56h3.3c1.93-1.78 3.04-4.4 3.04-7.47Z" fill="#4285F4"/><path d="M12 22c2.76 0 5.07-.91 6.76-2.47l-3.3-2.56c-.91.61-2.08.98-3.46.98-2.66 0-4.92-1.8-5.73-4.22H2.86v2.64A10 10 0 0 0 12 22Z" fill="#34A853"/><path d="M6.27 13.73A6.02 6.02 0 0 1 5.95 12c0-.6.11-1.18.32-1.73V7.63H2.86A10 10 0 0 0 2 12c0 1.61.39 3.14 1.07 4.37l3.2-2.64Z" fill="#FBBC05"/><path d="M12 5.98c1.5 0 2.85.52 3.91 1.53l2.93-2.93C17.06 2.93 14.75 2 12 2A10 10 0 0 0 2.86 7.63l3.41 2.64C7.08 7.78 9.34 5.98 12 5.98Z" fill="#EA4335"/></svg>`;
+    const appleSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16.37 12.66c.02 2.22 1.95 2.96 1.97 2.97-.02.05-.31 1.06-1.02 2.1-.61.9-1.25 1.8-2.25 1.82-.98.02-1.3-.58-2.43-.58-1.12 0-1.48.56-2.41.6-.96.04-1.7-.97-2.32-1.86-1.26-1.83-2.23-5.16-.93-7.41.64-1.12 1.79-1.83 3.04-1.85.95-.02 1.85.64 2.43.64.58 0 1.67-.79 2.81-.67.48.02 1.82.19 2.68 1.45-.07.04-1.6.93-1.57 2.79ZM14.52 7.2c.52-.63.87-1.5.77-2.37-.75.03-1.66.5-2.2 1.13-.48.55-.9 1.44-.79 2.29.84.06 1.7-.42 2.22-1.05Z"/></svg>`;
+
+    const drawAuth = () => {
+      const curAuth = (cloud && cloud.state && cloud.state.auth) || { provider: 'guest', email: '' };
+      const isLinked = curAuth.provider === 'google' || curAuth.provider === 'apple';
+      const providerLabel = curAuth.provider === 'google' ? 'Google 이메일 연동됨' : (curAuth.provider === 'apple' ? 'Apple 계정 연동됨' : '게스트 계정 (미연동)');
+
+      panel.innerHTML = `
+        <div style="max-width:640px;margin:auto;width:100%">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+            <div>
+              <h1 style="margin:0;font-size:18px">계정 로그인 · 데이터 연동</h1>
+              <p class="sub" style="margin:2px 0 0">Google 이메일 또는 Apple 로그인으로 기기 변경 시에도 데이터를 안전하게 보호하세요.</p>
+            </div>
+            <button id="closeAuthModalBtn" class="sec">닫기</button>
+          </div>
+
+          <div class="card" style="cursor:default;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-color:${isLinked ? '#2ea043' : 'var(--line-strong)'}">
+            <div>
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+                <span class="badge" style="color:${isLinked ? '#86efac' : '#f3c669'};border-color:${isLinked ? '#2ea043' : '#8a6220'}">${providerLabel}</span>
+                <strong style="font-size:13.5px;color:#f8fafc">${escHtml(SAVE.commanderName || '지휘관')} (Lv.${SAVE.accountLv || 1})</strong>
+              </div>
+              <div style="font-size:11.5px;color:#9fb0c4">${isLinked ? `연동 계정: <strong style="color:#eef2f7">${escHtml(curAuth.email)}</strong>` : '현재 기기에만 저장된 게스트 상태입니다. 아래에서 계정을 연동하세요.'}</div>
+            </div>
+            ${isLinked ? `<button id="logoutGuestBtn" class="danger" style="padding:6px 11px;font-size:11.5px">로그아웃</button>` : ''}
+          </div>
+
+          <div class="card" style="cursor:default;padding:14px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+              <button type="button" id="pickGoogleBtn" class="${selectedProvider === 'google' ? 'tab-btn active' : 'sec'}" style="padding:10px 12px;font-size:13px;background:${selectedProvider === 'google' ? '#162336' : '#fff'};color:${selectedProvider === 'google' ? '#f8fafc' : '#111827'};border-color:${selectedProvider === 'google' ? '#3898ec' : '#cbd5e1'}">
+                ${googleSvg} <span>Google 이메일 로그인</span>
+              </button>
+              <button type="button" id="pickAppleBtn" class="${selectedProvider === 'apple' ? 'tab-btn active' : 'sec'}" style="padding:10px 12px;font-size:13px;background:${selectedProvider === 'apple' ? '#1c2430' : '#0b0d12'};color:#f8fafc;border-color:${selectedProvider === 'apple' ? '#f3c669' : '#36465e'}">
+                ${appleSvg} <span>Apple로 로그인</span>
+              </button>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:9px">
+              <div>
+                <div style="font-size:11.5px;font-weight:700;color:#9fb0c4;margin-bottom:4px">${selectedProvider === 'google' ? 'Google 이메일 주소' : 'Apple ID 이메일 주소'}</div>
+                <input id="oauthEmailInput" type="email" autocomplete="email" placeholder="${selectedProvider === 'google' ? 'example@gmail.com' : 'example@icloud.com'}" value="${escHtml(curAuth.provider === selectedProvider ? curAuth.email : '')}" style="width:100%;background:#090c10;border:1px solid #36465e;color:#f0f4f8;padding:9px 11px;border-radius:6px;font-size:13px" />
+              </div>
+              <div>
+                <div style="font-size:11.5px;font-weight:700;color:#9fb0c4;margin-bottom:4px">지휘관 닉네임 (선택)</div>
+                <input id="oauthNameInput" type="text" maxlength="12" placeholder="닉네임 (2~12자)" value="${escHtml(SAVE.commanderName || '')}" style="width:100%;background:#090c10;border:1px solid #36465e;color:#f0f4f8;padding:9px 11px;border-radius:6px;font-size:13px" />
+              </div>
+              ${!isLinked ? `<label style="display:flex;align-items:center;gap:7px;font-size:12px;color:#cbd5e1;cursor:pointer;margin-top:2px">
+                <input id="oauthLinkGuestChk" type="checkbox" checked style="width:15px;height:15px;accent-color:#e09f3e" />
+                <span>현재 게스트 플레이 데이터를 이 ${selectedProvider === 'google' ? 'Google' : 'Apple'} 계정에 그대로 연동하기</span>
+              </label>` : ''}
+              <button type="button" id="submitOAuthLoginBtn" class="gold" style="width:100%;padding:10px 14px;font-size:13.5px;margin-top:4px">
+                ${selectedProvider === 'google' ? 'Google 계정으로 계속하기' : 'Apple 계정으로 계속하기'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      overlay.classList.remove('hidden');
+
+      $('closeAuthModalBtn').addEventListener('click', () => {
+        if (isCurrentAccountBanned()) { renderBannedAccountScreen(); return; }
+        if (returnToInGameSettings && G && !G.over) openBuildBag();
+        else renderHangar();
+      });
+      $('pickGoogleBtn').addEventListener('click', () => { selectedProvider = 'google'; drawAuth(); });
+      $('pickAppleBtn').addEventListener('click', () => { selectedProvider = 'apple'; drawAuth(); });
+
+      if ($('logoutGuestBtn')) {
+        $('logoutGuestBtn').addEventListener('click', async () => {
+          if (!cloud || !cloud.logoutToNewGuest) return;
+          await cloud.logoutToNewGuest();
+          const fresh = makeDefaultSave();
+          fresh.introCartoonSeen = true;
+          Object.keys(SAVE).forEach(k => delete SAVE[k]);
+          Object.assign(SAVE, fresh);
+          try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (_) {}
+          await hydrateFromCloudServer(true);
+          showToast('로그아웃되어 새 게스트 계정으로 전환되었습니다.', 2600);
+          renderHangar();
+        });
+      }
+
+      $('submitOAuthLoginBtn').addEventListener('click', async () => {
+        if (!cloud || !cloud.loginWithOAuth) return;
+        const email = ($('oauthEmailInput').value || '').trim();
+        const dispName = ($('oauthNameInput').value || '').trim();
+        const linkGuest = $('oauthLinkGuestChk') ? !!$('oauthLinkGuestChk').checked : false;
+        if (!email || email.indexOf('@') < 1 || email.lastIndexOf('.') < email.indexOf('@') + 2) {
+          showToast('올바른 이메일 주소를 입력해 주세요.', 2400);
+          return;
+        }
+        try {
+          if (dispName.length >= 2) SAVE.commanderName = dispName.slice(0, 12);
+          const res = await cloud.loginWithOAuth({
+            provider: selectedProvider,
+            email,
+            displayName: SAVE.commanderName,
+            linkGuest,
+            saveData: SAVE,
+            rankingSnapshot: typeof buildMyCloudRankingPayload === 'function' ? buildMyCloudRankingPayload() : null
+          });
+          if (res && res.banInfo && res.banInfo.banned) {
+            renderBannedAccountScreen();
+            return;
+          }
+          if (res && res.switchedAccount && res.save && typeof res.save === 'object') {
+            const fresh = Object.assign(makeDefaultSave(), res.save);
+            Object.keys(SAVE).forEach(k => delete SAVE[k]);
+            Object.assign(SAVE, fresh);
+            try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (_) {}
+          }
+          if (res && Array.isArray(res.serverMail)) {
+            window.__SGR_ON_SERVER_MAIL(res.serverMail);
+          }
+          persistSave();
+          playSfx('evo');
+          const pTitle = selectedProvider === 'google' ? 'Google' : 'Apple';
+          showToast(res.switchedAccount ? `${pTitle} 계정(${email}) 데이터를 불러왔습니다.` : `${pTitle} 계정(${email}) 연동이 완료되었습니다.`, 3000);
+          if (returnToInGameSettings && G && !G.over) openBuildBag();
+          else renderHangar();
+        } catch (err) {
+          showToast(err.message || '로그인 처리 중 오류가 발생했습니다.', 2800);
+        }
+      });
+    };
+    drawAuth();
+  }
+
+  // ★ Customer Inquiry Modal (버그 제보 / 건의·개선 / 계정·결제 / 내 문의 및 운영팀 답변 확인)
+  function openInquiryModal(initialTab = 'write', returnToInGameSettings = false, presetCategory = 'bug') {
+    const cloud = window.SGR_CLOUD;
+    let curTab = initialTab;
+    let selCat = presetCategory || 'bug';
+    const CATS = [
+      { id: 'bug', label: '버그 제보' },
+      { id: 'suggest', label: '건의 · 개선' },
+      { id: 'account', label: '계정 · 로그인' },
+      { id: 'payment', label: '결제 · 보상' },
+      { id: 'ban_appeal', label: '제재 이의신청' },
+      { id: 'other', label: '기타' }
+    ];
+    const catLabelMap = Object.fromEntries(CATS.map(c => [c.id, c.label]));
+
+    const drawInquiry = async () => {
+      let list = (cloud && cloud.state && Array.isArray(cloud.state.inquiries)) ? cloud.state.inquiries : [];
+      if (curTab === 'history' && cloud && cloud.fetchMyInquiries) {
+        list = await cloud.fetchMyInquiries();
+      }
+      const answeredCnt = list.filter(i => i.status === 'answered').length;
+
+      let contentHtml = '';
+      if (curTab === 'write') {
+        const catBtns = CATS.map(c =>
+          `<button type="button" class="tab-btn ${selCat === c.id ? 'active' : ''}" data-iqcat="${c.id}">${c.label}</button>`
+        ).join('');
+        contentHtml = `
+          <div class="card" style="cursor:default;padding:14px">
+            <div style="font-size:11.5px;font-weight:700;color:#9fb0c4;margin-bottom:6px">문의 유형 선택</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${catBtns}</div>
+            <div style="margin-bottom:10px">
+              <div style="font-size:11.5px;font-weight:700;color:#9fb0c4;margin-bottom:4px">제목</div>
+              <input id="inqTitleInput" type="text" maxlength="80" placeholder="발생한 버그 현상이나 건의 제목을 입력해 주세요" style="width:100%;background:#090c10;border:1px solid #36465e;color:#f0f4f8;padding:9px 11px;border-radius:6px;font-size:12.8px" />
+            </div>
+            <div style="margin-bottom:12px">
+              <div style="font-size:11.5px;font-weight:700;color:#9fb0c4;margin-bottom:4px">상세 내용</div>
+              <textarea id="inqBodyInput" rows="5" maxlength="2000" placeholder="발생 상황, 스테이지/기체 정보 또는 건의하실 내용을 자세히 적어 주시면 확인 후 답변드리겠습니다." style="width:100%;background:#090c10;border:1px solid #36465e;color:#f0f4f8;padding:10px 11px;border-radius:6px;font-size:12.8px;resize:vertical;line-height:1.45"></textarea>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <span style="font-size:11px;color:#6e8096">지휘관: ${escHtml(SAVE.commanderName)} · Lv.${SAVE.accountLv} · 답변은 [내 문의 내역]에서 확인 가능</span>
+              <button type="button" id="submitInquiryNowBtn" class="gold" style="padding:9px 18px;font-size:13px">문의 접수하기</button>
+            </div>
+          </div>
+        `;
+      } else {
+        contentHtml = list.length ? `<div style="display:flex;flex-direction:column;gap:8px">` + list.map(item => {
+          const isAns = item.status === 'answered';
+          return `<div class="card" style="cursor:default;border-color:${isAns ? '#2ea043' : 'var(--line-subtle)'}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px">
+              <div style="display:flex;gap:6px;align-items:center">
+                <span class="badge" style="background:${isAns ? '#0f2618' : '#291d0e'};border-color:${isAns ? '#2ea043' : '#8a6220'};color:${isAns ? '#86efac' : '#f3c669'}">${isAns ? '답변 완료' : '답변 대기'}</span>
+                <span class="badge">${escHtml(catLabelMap[item.category] || item.category)}</span>
+                <strong style="font-size:13.2px;color:#f8fafc">${escHtml(item.title)}</strong>
+              </div>
+              <span style="font-size:11px;color:#6e8096">${escHtml(item.createdAt || '')}</span>
+            </div>
+            <div style="font-size:12px;color:#cbd5e1;white-space:pre-wrap;line-height:1.45;padding:6px 0">${escHtml(item.content)}</div>
+            ${isAns ? `<div style="margin-top:6px;padding:9px 11px;background:#0c1713;border:1px solid #1f5133;border-left:3px solid #2ea043;border-radius:5px">
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:#86efac;font-weight:800;margin-bottom:3px"><span>사령부 운영팀 답변</span><span>${escHtml(item.repliedAt || '')}</span></div>
+              <div style="font-size:12px;color:#eef2f7;white-space:pre-wrap;line-height:1.45">${escHtml(item.adminReply)}</div>
+            </div>` : ''}
+          </div>`;
+        }).join('') + `</div>` : `<div class="card" style="cursor:default;text-align:center;padding:28px;color:#8fa0b5">접수된 문의 내역이 없습니다. 버그 제보나 건의 사항을 남겨 주세요.</div>`;
+      }
+
+      panel.innerHTML = `
+        <div style="max-width:760px;margin:0 auto;width:100%">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <div>
+              <h1 style="margin:0;font-size:18px">고객센터 · 문의하기</h1>
+              <p class="sub" style="margin:2px 0 0">버그 제보, 건의 사항, 계정 및 결제 관련 문의를 접수하고 운영팀 답변을 확인합니다.</p>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="tab-btn ${curTab === 'write' ? 'active' : ''}" id="inqTabWriteBtn">문의 작성</button>
+              <button type="button" class="tab-btn ${curTab === 'history' ? 'active' : ''}" id="inqTabHistBtn">내 문의 내역${answeredCnt > 0 ? ` (${answeredCnt})` : ''}</button>
+              <button type="button" id="closeInqModalBtn" class="sec">닫기</button>
+            </div>
+          </div>
+          ${contentHtml}
+        </div>
+      `;
+      overlay.classList.remove('hidden');
+
+      $('inqTabWriteBtn').addEventListener('click', () => { curTab = 'write'; drawInquiry(); });
+      $('inqTabHistBtn').addEventListener('click', () => { curTab = 'history'; drawInquiry(); });
+      $('closeInqModalBtn').addEventListener('click', () => {
+        if (isCurrentAccountBanned()) { renderBannedAccountScreen(); return; }
+        if (returnToInGameSettings && G && !G.over) openBuildBag();
+        else renderHangar();
+      });
+
+      panel.querySelectorAll('[data-iqcat]').forEach(b => {
+        b.addEventListener('click', () => { selCat = b.dataset.iqcat; drawInquiry(); });
+      });
+
+      if ($('submitInquiryNowBtn')) {
+        $('submitInquiryNowBtn').addEventListener('click', async () => {
+          const title = ($('inqTitleInput').value || '').trim();
+          const content = ($('inqBodyInput').value || '').trim();
+          if (!title || !content) {
+            showToast('문의 제목과 상세 내용을 모두 입력해 주세요.', 2400);
+            return;
+          }
+          try {
+            const metaStr = `Lv.${SAVE.accountLv} | Ch:${SAVE.selChassis} | Stage:${(SAVE.selStage || 0) + 1} | ${IS_MOBILE_ENV ? 'Mobile' : 'Desktop'}`;
+            if (cloud && cloud.submitInquiry) {
+              await cloud.submitInquiry({
+                category: selCat,
+                title,
+                content,
+                commanderName: SAVE.commanderName || '지휘관',
+                clientMeta: metaStr
+              });
+            }
+            playSfx('level');
+            showToast('문의가 접수되었습니다. 운영팀 확인 후 답변드리겠습니다.', 2800);
+            curTab = 'history';
+            drawInquiry();
+          } catch (err) {
+            showToast(err.message || '문의 접수에 실패했습니다.', 2600);
+          }
+        });
+      }
+    };
+    drawInquiry();
   }
 
   // ★ Mailbox Modal (Monday 09:00 Weekly Ranking & Server Push Rewards Delivery)
@@ -4973,7 +5336,7 @@
       const transRows = TRANSCEND_FUSIONS.map(tf => {
         const ready = tf.reqs.every(rid => !!preset.evos[rid]);
         const active = !!preset.transcends[tf.id];
-        return `<button class="tab-btn ${active ? 'active' : ''}" data-rtrans="${tf.id}" style="padding:5px 9px;font-size:11px" ${ready ? '' : 'disabled'}>${active ? '★ 초월 활성: ' : '초월 융합(2칸): '}${tf.name} (${tf.recipeLabel})</button>`;
+        return `<button class="tab-btn ${active ? 'active' : ''}" data-rtrans="${tf.id}" style="padding:5px 9px;font-size:11px" ${ready ? '' : 'disabled'}>${active ? '★ 초월 활성: ' : '초월 융합: '}${tf.name} (${tf.recipeLabel})</button>`;
       }).join('');
 
       panel.innerHTML = `
@@ -4991,7 +5354,7 @@
         </div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px">${attrFilterBtns}</div>
         <div style="margin-bottom:8px;padding:7px 9px;background:#101620;border:1px solid #1f2a38;border-radius:6px">
-          <div style="font-size:11px;color:#8fa0b5;margin-bottom:4px">2칸 초월 융합 (두 파트너 무기가 모두 EVO 활성 상태일 때 무료 전환 가능)</div>
+          <div style="font-size:11px;color:#8fa0b5;margin-bottom:4px">초월 융합 (두 파트너 무기가 모두 EVO 활성 상태일 때 전환 가능)</div>
           <div style="display:flex;gap:5px;flex-wrap:wrap">${transRows}</div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:360px;overflow-y:auto;padding-right:4px">
@@ -5211,6 +5574,10 @@
 
   function renderHangar() {
     paused = true;
+    if (isCurrentAccountBanned()) {
+      renderBannedAccountScreen();
+      return;
+    }
     toggleTestDrawer(false);
     enforceTestInfiniteGems();
     checkAndGrantDifficultyChassis();
@@ -5262,7 +5629,6 @@
               <span>${d.label}</span>
               ${isClr ? crownIconSvg(diffCrownColors[d.id], diffCrownStrokes[d.id], `${d.label} 클리어`, 16) : ''}
             </div>
-            <div style="font-size:11px;color:#9fb0c4;margin-top:2px">적 ×${d.hpM.toFixed(1)} · 보상 ×${d.rewM.toFixed(2)}</div>
           </div>
           <span style="font-size:11px;font-weight:800;color:${isClr ? col : '#6e8096'}">${isClr ? '클리어' : '도전'}</span>
         </div>`;
@@ -5271,7 +5637,7 @@
       bodyHtml = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
           <div style="display:flex;gap:10px;align-items:center;font-size:12px">
-            <span class="badge" style="color:#f3c669;border-color:#8a6220">${selCh.name} (×${specM.toFixed(1)})</span>
+            <span class="badge" style="color:#f3c669;border-color:#8a6220">${selCh.name}</span>
             <span>공격력 <strong>${totalAtk.toLocaleString()}</strong></span>
             <span>내구도 <strong>${totalHp.toLocaleString()}</strong></span>
             <span>치명타 <strong style="color:#fbbf24">${totalCritRate}%</strong></span>
@@ -5372,10 +5738,7 @@
 
         bodyHtml = `
           ${subNavHtml}
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-            <span style="font-size:11.5px;color:#9fb0c4">스펙 배율: 일반 1.0× · 레어 1.5× · 에픽 2.0× · 전설 3.0×</span>
-            ${showDevTest ? `<button id="simAllClearBtn" class="sec dev-test-only" style="font-size:11px">올클리어 해금 테스트</button>` : ''}
-          </div>
+          ${showDevTest ? `<div style="display:flex;justify-content:flex-end;align-items:center;margin-bottom:6px"><button id="simAllClearBtn" class="sec dev-test-only" style="font-size:11px">올클리어 해금 테스트</button></div>` : ''}
           <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(235px,1fr))">
             ${CHASSIS.map(c => {
               const owned = unlockedList.includes(c.id);
@@ -5395,7 +5758,6 @@
                   ${UI.chassisConceptHtml ? UI.chassisConceptHtml(c.id) : ''}
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
                     ${UI.chassisTierBadgeHtml(c.grade)}
-                    <strong style="font-size:11.5px;color:#fbbf24">×${c.specMult.toFixed(1)}</strong>
                   </div>
                   <h3 style="margin:4px 0 3px;font-size:14px">${c.name}</h3>
                   <div style="font-size:10.8px;color:#9fb0c4;margin-bottom:8px;line-height:1.4">${(c.perks || []).slice(0, 2).join(' · ')}</div>
@@ -5496,7 +5858,7 @@
             <div class="sio-hero-box">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
                 ${UI.chassisTierBadgeHtml(dispCh.grade)}
-                <strong style="font-size:12.5px;color:#eef2f7">${dispCh.name} (×${dispCh.specMult.toFixed(1)})</strong>
+                <strong style="font-size:12.5px;color:#eef2f7">${dispCh.name}</strong>
               </div>
               <div id="hangarTankWrap" title="드래그하여 3D 회전">
                 <canvas id="hangarTankCanvas" width="280" height="154"></canvas>
@@ -5543,8 +5905,8 @@
                 <div class="wstat-val shop-nowrap" style="font-size:12px;color:${attrMeta.color}">${attrMeta.label} · ${getSlotSubStatSummary(curSlot.id, curItem.grade)}</div>
               </div>
               <div class="wstat-box">
-                <div class="wstat-lbl">등급 위력 배율</div>
-                <div class="wstat-val" style="color:#7dd3fc">×${(1 + curItem.grade * 0.28 + (curItem.isSPlus ? 0.35 : 0)).toFixed(2)}</div>
+                <div class="wstat-lbl">특수 옵션 개방</div>
+                <div class="wstat-val" style="color:#7dd3fc">${getItemOptions(curItem).filter(o => o.unlocked).length} / 4 개방</div>
               </div>
             </div>
             <div class="opt-list">${optListHtml}</div>
@@ -5752,7 +6114,6 @@
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg-surface);border:1px solid #8a6220;border-radius:var(--r-lg);padding:8px 12px;margin-bottom:8px">
           <div>
             <strong style="font-size:14px;color:#f8fafc">STAGE 1~10 작전 패스 (${clearedCount}/10)</strong>
-            <span style="font-size:11.5px;color:#9fb0c4;margin-left:8px">무료 총 30,000 · 프리미엄 300,000 가치</span>
           </div>
           <div style="display:flex;gap:6px">
             <button id="buyBattlePassBtn" class="${SAVE.battlePassPaid ? 'sec' : 'gold'}" ${SAVE.battlePassPaid ? 'disabled' : ''}>${SAVE.battlePassPaid ? '패스 활성됨' : '프리미엄 개방 (₩19,000)'}</button>
@@ -5935,9 +6296,11 @@
           <span class="sio-pill">${ic('sample', 12)} ${SAVE.samples.toLocaleString()}</span>
           <span class="sio-pill">${ic('blueprint', 12)} ${SAVE.blueprints.toLocaleString()}</span>
           <span class="sio-pill" style="border-color:#8a6220;color:#fbbf24">${ic('crystal', 12)} ${crystalReadout}</span>
-          <button id="openCloudCfgBtn" class="sec" style="padding:5px 8px;font-size:10.8px;border-color:${window.SGR_CLOUD && window.SGR_CLOUD.state.connected ? '#2ea043' : '#36465e'};color:${window.SGR_CLOUD && window.SGR_CLOUD.state.connected ? '#86efac' : '#9fb0c4'}">${window.SGR_CLOUD && window.SGR_CLOUD.state.connected ? 'ONLINE' : 'SERVER'}</button>
-          ${showDevTest ? `<button id="openPrologueCartoonBtn" class="sec dev-test-only" style="padding:5px 8px;font-size:10.8px">카툰</button>` : ''}
+          <button id="openTopAccountBtn" class="sec" style="padding:5px 9px;font-size:10.8px;border-color:${window.SGR_CLOUD && window.SGR_CLOUD.state.auth && window.SGR_CLOUD.state.auth.provider !== 'guest' ? '#2ea043' : '#36465e'};color:${window.SGR_CLOUD && window.SGR_CLOUD.state.auth && window.SGR_CLOUD.state.auth.provider !== 'guest' ? '#86efac' : '#f0f4f8'}">${window.SGR_CLOUD && window.SGR_CLOUD.state.auth && window.SGR_CLOUD.state.auth.provider === 'google' ? 'G 계정' : (window.SGR_CLOUD && window.SGR_CLOUD.state.auth && window.SGR_CLOUD.state.auth.provider === 'apple' ? 'Apple 계정' : '로그인')}</button>
+          <button id="openTopInquiryBtn" class="sec" style="padding:5px 9px;font-size:10.8px">문의${window.SGR_CLOUD && window.SGR_CLOUD.state.answeredInquiries > 0 ? ` (${window.SGR_CLOUD.state.answeredInquiries})` : ''}</button>
           <button id="openTopMailBtn" class="sec" style="padding:5px 9px;font-size:11px">${ic('mail', 12)} 우편${alerts.unreadMail > 0 ? ` (${alerts.unreadMail})` : ''}</button>
+          ${!IS_MOBILE_ENV ? `<button id="openCloudCfgBtn" class="sec dev-test-only" style="padding:5px 8px;font-size:10.8px">${window.SGR_CLOUD && window.SGR_CLOUD.state.connected ? 'ONLINE' : 'SERVER'}</button>` : ''}
+          ${showDevTest ? `<button id="openPrologueCartoonBtn" class="sec dev-test-only" style="padding:5px 8px;font-size:10.8px">카툰</button>` : ''}
           ${!IS_MOBILE_ENV ? `<button id="hangarTestModeBtn" class="${testModeActive ? 'gold' : 'sec'} dev-test-only" style="padding:5px 9px;font-size:10.8px">테스트 ${testModeActive ? 'ON' : 'OFF'}</button>` : ''}
         </div>
       </div>
@@ -5957,6 +6320,8 @@
     overlay.classList.remove('hidden');
 
     // Topbar & Navigation Events
+    if ($('openTopAccountBtn')) $('openTopAccountBtn').addEventListener('click', () => openAccountAuthModal(false));
+    if ($('openTopInquiryBtn')) $('openTopInquiryBtn').addEventListener('click', () => openInquiryModal('write', false));
     if ($('openCloudCfgBtn')) $('openCloudCfgBtn').addEventListener('click', openCloudServerModal);
     if ($('openPrologueCartoonBtn')) $('openPrologueCartoonBtn').addEventListener('click', () => {
       if (window.SGR_STORY_CARTOON && window.SGR_STORY_CARTOON.showPrologueCartoon) {
@@ -6361,10 +6726,11 @@
     if (!envObjs || !envObjs.length) return;
     for (let i = 0; i < envObjs.length; i++) {
       const eo = envObjs[i];
-      const obsR = (eo.r || 24) * 0.80;
-      const minD = entR + obsR;
+      const minD = entR + (eo.r || 24) * 0.80;
       const dx = ent.x - eo.x;
+      if (dx > minD || dx < -minD) continue;
       const dy = ent.y - eo.y;
+      if (dy > minD || dy < -minD) continue;
       const d2 = dx * dx + dy * dy;
       if (d2 < minD * minD) {
         const d = Math.sqrt(d2) || 0.001;
@@ -6409,6 +6775,7 @@
 
     if (G.radarBoostT > 0) G.radarBoostT = Math.max(0, G.radarBoostT - dt);
     const tInfo = TERRAIN.getTerrainInfo(G.x, G.y, G.terrain.seed, G.stageIdx);
+    G._cachedPlayerTerrain = tInfo;
     const tRes = G.build.terrainRes || 0;
     // Smooth, consistent water/puddle/riverbank slowdown & mitigation (no boundary cliff when stopping & turning!)
     let effectiveTerrainSpd = tInfo.spdMult;
@@ -6757,8 +7124,13 @@
       let removed = false;
       for (let j = G.enemies.length - 1; j >= 0; j--) {
         const e = G.enemies[j];
+        const hitR = b.r + e.r;
+        const bdx = e.x - b.x;
+        if (bdx > hitR || bdx < -hitR) continue;
+        const bdy = e.y - b.y;
+        if (bdy > hitR || bdy < -hitR) continue;
         if (b._hitSet && b._hitSet.has(e)) continue;
-        if (Math.hypot(e.x - b.x, e.y - b.y) <= b.r + e.r) {
+        if (bdx * bdx + bdy * bdy <= hitR * hitR) {
           if (!b._hitSet) b._hitSet = new Set();
           b._hitSet.add(e);
           if (b.chill) e.slowT = Math.max(e.slowT || 0, b.chill);
@@ -6864,7 +7236,7 @@
       const moveD = (e.ranged && d < 260) ? 0.14 : (e.gimmick === 'healer' && d < 220 ? 0.25 : 1.0);
       e.x += Math.cos(moveAng) * e.spd * slowM * chargeM * moveD * dt;
       e.y += Math.sin(moveAng) * e.spd * slowM * chargeM * moveD * dt;
-      if (!e.boss && !e.flying && e.model !== 'bomber_drone' && e.model !== 'prism' && e.model !== 'cryo_weaver' && e.model !== 'gravity_orb' && e.model !== 'archon_healer' && e.model !== 'void_reaper') {
+      if (!e.boss && (!IS_MOBILE_ENV || d < 580) && !e.flying && e.model !== 'bomber_drone' && e.model !== 'prism' && e.model !== 'cryo_weaver' && e.model !== 'gravity_orb' && e.model !== 'archon_healer' && e.model !== 'void_reaper') {
         resolveObstacleCollision(e, e.r || 14, G.envObjs);
       }
 
@@ -7882,9 +8254,10 @@
       }
     }
 
-    // Player HP bar + On-tank mini XP gauge (locked to 3D tank screen projection)
-    const pScreenX = projX(G.x, G.y, 0);
-    const pScreenY = projY(G.x, G.y, 0);
+    // Player HP bar + On-tank mini XP gauge (single 3D projection call!)
+    const pProj = projPt(G.x, G.y, 0);
+    const pScreenX = pProj.x;
+    const pScreenY = pProj.y;
     const xpRatio = Math.max(0, Math.min(1, G.xp / Math.max(1, G.xpNeed)));
     if (xpRatio >= 0.82) {
       const pulse = 0.55 + Math.sin(G.elapsed * 9) * 0.35;
@@ -7905,16 +8278,17 @@
     ctx.fillStyle = xpRatio >= 0.8 ? '#facc15' : '#38bdf8';
     ctx.fillRect(pScreenX - 24, pScreenY + 35, 48 * xpRatio, 4);
 
-    // Floating damage text (3D perspective-projected)
+    // Floating damage text (single 3D projection per label!)
     ctx.font = 'bold 12px sans-serif';
     ctx.textAlign = 'center';
     for (const f of G.fx) {
       if (f.t !== 'txt') continue;
       const rise = (1 - Math.max(0, f.life / (f.max || 0.5))) * 18;
-      const sx = projX(f.x, f.y, 26 + rise), sy = projY(f.x, f.y, 26 + rise);
+      const pr = projPt(f.x, f.y, 26 + rise);
+      if (!pr.visible) continue;
       ctx.globalAlpha = Math.max(0, f.life / f.max);
       ctx.fillStyle = f.col;
-      ctx.fillText(f.txt, sx, sy);
+      ctx.fillText(f.txt, pr.x, pr.y);
     }
     ctx.globalAlpha = 1;
 
@@ -7968,7 +8342,7 @@
     const wType = g && g.st && g.st.weather;
     if (!wType) return;
     if (!g.weatherParts) g.weatherParts = [];
-    const want = (wType === 'sandstorm' || wType === 'blizzard' || wType === 'spore_storm') ? 68 : 42;
+    const want = IS_MOBILE_ENV ? 14 : ((wType === 'sandstorm' || wType === 'blizzard' || wType === 'spore_storm') ? 54 : 34);
     while (g.weatherParts.length < want) {
       g.weatherParts.push({
         x: Math.random() * W,
@@ -7980,8 +8354,10 @@
     ctx.save();
     if (wType === 'sandstorm' || wType === 'spore_storm') {
       const isSpore = wType === 'spore_storm';
-      ctx.fillStyle = isSpore ? 'rgba(120,24,38,0.14)' : 'rgba(194,142,70,0.15)';
-      ctx.fillRect(0, 0, W, H);
+      if (!IS_MOBILE_ENV) {
+        ctx.fillStyle = isSpore ? 'rgba(120,24,38,0.14)' : 'rgba(194,142,70,0.15)';
+        ctx.fillRect(0, 0, W, H);
+      }
       ctx.strokeStyle = isSpore ? 'rgba(251,113,133,0.42)' : 'rgba(253,224,138,0.42)';
       ctx.lineWidth = 1.6;
       for (const p of g.weatherParts) {
@@ -7993,8 +8369,10 @@
         ctx.stroke();
       }
     } else if (wType === 'blizzard') {
-      ctx.fillStyle = 'rgba(186,230,253,0.08)';
-      ctx.fillRect(0, 0, W, H);
+      if (!IS_MOBILE_ENV) {
+        ctx.fillStyle = 'rgba(186,230,253,0.08)';
+        ctx.fillRect(0, 0, W, H);
+      }
       ctx.fillStyle = 'rgba(240,249,255,0.72)';
       for (const p of g.weatherParts) {
         p.x = (p.x - 260 * p.s * dt + W) % W;
@@ -8545,7 +8923,7 @@
     const td = getTimeDifficulty(G.elapsed);
     if ($('hStage')) $('hStage').textContent = G.raidMode
       ? `강습 레이드 [PHASE ${G.raidPhase || 1}] · 누적 피해 ${(G.raidTotalDamage || 0).toLocaleString()}`
-      : `${G.st.name.split(' ')[0]} [${G.diff.label}] W${G.wave}/10 · 위협×${td.hpM.toFixed(1)}`;
+      : `${G.st.name.split(' ')[0]} [${G.diff.label}] W${G.wave}/10`;
     if ($('hChassis')) $('hChassis').textContent = G.ch.name;
     if ($('hHp')) $('hHp').textContent = `HP ${Math.ceil(G.hp)}/${G.maxHp}${G.shieldHp > 0 ? `+${Math.ceil(G.shieldHp)}` : ''}`;
     if ($('hAtk')) $('hAtk').textContent = `ATK ${G.build.atk}`;
@@ -8682,11 +9060,11 @@
         <select id="tdEnemySel" style="flex:1;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:4px 6px;font-size:10.5px">${allEnemyOpts}</select>
         <button class="td-btn on" id="tdSpawnAny">×3 소환</button>
       </div>
-      <h4>🌟 초월 이중 EVO 융합 무기 7종 (공격칸 2칸 차지)</h4>
+      <h4>🌟 초월 이중 EVO 융합 무기 7종</h4>
       ${TRANSCEND_FUSIONS.map(tf => {
         const on = !!(G.transcends && G.transcends[tf.id]);
         return `<div class="td-trait">
-          <span class="td-trait-name" style="color:${on ? '#fde047' : '#cbd5e1'}">${on ? '🌟 ' : ''}${tf.name} (2칸)</span>
+          <span class="td-trait-name" style="color:${on ? '#fde047' : '#cbd5e1'}">${on ? '🌟 ' : ''}${tf.name}</span>
           <div class="td-ctrl">
             <button class="td-btn ${on ? 'gold' : ''}" data-td-trans="${tf.id}">${on ? '활성 (해제)' : '초월 융합'}</button>
           </div>
@@ -8703,7 +9081,7 @@
     if ($('tdSwitchSkin')) $('tdSwitchSkin').addEventListener('click', () => {
       const curIdx = CHASSIS.findIndex(c => c.id === G.ch.id);
       G.ch = CHASSIS[(curIdx + 1) % CHASSIS.length] || CHASSIS[0];
-      showToast(`🔄 기체 전환 → [${(G.ch.tierName || '일반')}] ${G.ch.name} (×${(G.ch.specMult || 1).toFixed(2)} 스펙 · 전용 파츠 색상 적용!)`, 2200);
+      showToast(`🔄 기체 전환 → [${(G.ch.tierName || '일반')}] ${G.ch.name}`, 2000);
       refresh();
     });
     if ($('tdStageSel')) $('tdStageSel').addEventListener('change', e => {
@@ -8941,6 +9319,7 @@
   }
 
   function maybeLaunchFirstPlayPrologueCartoon() {
+    if (isCurrentAccountBanned()) return;
     if (SAVE.introCartoonSeen) return;
     if (!window.SGR_STORY_CARTOON || typeof window.SGR_STORY_CARTOON.showPrologueCartoon !== 'function') return;
     if (window.__SGR_PROLOGUE_OPENED) return;
@@ -8987,6 +9366,10 @@
           try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (_) {}
         }
       }
+      if (isCurrentAccountBanned()) {
+        renderBannedAccountScreen();
+        return;
+      }
       if (!G) renderHangar();
     } catch (err) {
       console.warn('[SGR Cloud Hydrate]', err);
@@ -9011,7 +9394,8 @@
       if (G && G.ejectAnim && G.ejectAnim.active) {
         updateEjectionSequence(G, rawDt);
       } else {
-        const subSteps = Math.min(4, Math.max(1, Math.ceil(dt / 0.036)));
+        const maxSub = IS_MOBILE_ENV ? (gameSpeed > 1.2 ? 2 : 1) : 4;
+        const subSteps = Math.min(maxSub, Math.max(1, Math.ceil(dt / 0.036)));
         const stepDt = dt / subSteps;
         for (let si = 0; si < subSteps; si++) update(stepDt);
       }

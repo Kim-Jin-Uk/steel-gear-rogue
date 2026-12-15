@@ -4301,7 +4301,15 @@
     return new THREE.Line(geo, mat || new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 }));
   }
 
+  const IS_MOBILE_HQ = Boolean(
+    (typeof window !== 'undefined' && window.__SGR_IS_MOBILE) ||
+    /Android|iPhone|iPad|iPod|Mobile/i.test((typeof navigator !== 'undefined' && navigator.userAgent) || '') ||
+    (typeof window !== 'undefined' && ('ontouchstart' in window) && Math.min(window.innerWidth, window.innerHeight) < 1024) ||
+    (typeof location !== 'undefined' && /[?&]mobile=1/.test(location.search || ''))
+  );
+
   function conformOrganicGroupToTerrain(group, wx, wy, rX, rY, seed) {
+    if (IS_MOBILE_HQ) return;
     if (!group || !group.userData || !group.userData.conformalMeshes) return;
     const key = `${Math.round(wx * 0.25)}_${Math.round(wy * 0.25)}_${Math.round(rX)}`;
     if (group.userData._confKey === key) return;
@@ -5214,8 +5222,9 @@
     constructor(canvas, width, height) {
       this.W = width;
       this.H = height;
-      this.isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test((typeof navigator !== 'undefined' && navigator.userAgent) || '') ||
-        (('ontouchstart' in window) && Math.min(window.innerWidth, window.innerHeight) < 1024);
+      this.isMobile = IS_MOBILE_HQ;
+      this._frameTick = 0;
+      this._chunkHasWater = true;
       // Orbitable & Tiltable Tactical 3/4 Perspective Camera (Zoomed closer on mobile so tank is crisp & large!)
       this.yaw = 0;
       this.pitch = this.isMobile ? 0.69 : 0.73;
@@ -5230,10 +5239,16 @@
       this._projVec = new THREE.Vector3();
       this._projOut = { x: 0, y: 0, visible: true };
 
-      this.renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: !this.isMobile, powerPreference: 'high-performance' });
+      this.renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: false,
+        antialias: !this.isMobile,
+        stencil: false,
+        powerPreference: 'high-performance'
+      });
       this.renderer.setSize(width, height, false);
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.isMobile ? 1.2 : 2));
-      this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.isMobile ? 1.0 : 1.5));
+      this.renderer.toneMapping = this.isMobile ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
       this.renderer.toneMappingExposure = 1.24;
       this.renderer.outputEncoding = THREE.sRGBEncoding;
       this.renderer.shadowMap.enabled = !this.isMobile;
@@ -5241,7 +5256,9 @@
 
       this.scene = new THREE.Scene();
       this.scene.background = new THREE.Color(0x16202c);
-      this.scene.fog = new THREE.FogExp2(0x16202c, 0.00023);
+      this.scene.fog = this.isMobile
+        ? new THREE.Fog(0x16202c, 1300, 2500)
+        : new THREE.FogExp2(0x16202c, 0.00023);
       if (!this.isMobile && window.SGR_BLENDER_AAA && window.SGR_BLENDER_AAA.ensureStudioEnvironment) {
         window.SGR_BLENDER_AAA.ensureStudioEnvironment(this.renderer, this.scene);
       }
@@ -5258,15 +5275,15 @@
       const halfFovRad = (this.fov * 0.5) * (Math.PI / 180);
       this.camDist = (height * this.distFactor) / Math.tan(halfFovRad);
       const sinP = Math.sin(this.pitch), cosP = Math.cos(this.pitch);
-      this.camera = new THREE.PerspectiveCamera(this.fov, width / Math.max(1, height), 14, 4200);
+      this.camera = new THREE.PerspectiveCamera(this.fov, width / Math.max(1, height), 14, 3400);
       this.camera.position.set(0, this.camDist * sinP, this.camLookZOffset + this.camDist * cosP);
       this.camera.lookAt(0, 0, this.camLookZOffset);
 
       // Grazing sunlight (Real-time PCF shadows on desktop, zero-overhead analytic contact shadows on mobile)
-      this.hemi = new THREE.HemisphereLight(0xdbeafe, 0x2d3228, this.isMobile ? 1.12 : 0.94);
+      this.hemi = new THREE.HemisphereLight(0xdbeafe, 0x2d3228, this.isMobile ? 1.24 : 0.94);
       this.scene.add(this.hemi);
 
-      this.keyLight = new THREE.DirectionalLight(0xfff1d6, 1.92);
+      this.keyLight = new THREE.DirectionalLight(0xfff1d6, this.isMobile ? 1.55 : 1.92);
       this.keyLight.position.set(440, 560, 320);
       this.keyLight.castShadow = !this.isMobile;
       if (!this.isMobile) {
@@ -5283,20 +5300,20 @@
       }
       this.scene.add(this.keyLight);
 
-      this.rimLight = new THREE.DirectionalLight(0x38bdf8, 0.82);
+      this.rimLight = new THREE.DirectionalLight(0x38bdf8, this.isMobile ? 0.65 : 0.82);
       this.rimLight.position.set(-360, 240, -280);
       this.scene.add(this.rimLight);
 
       this.playerGlow = new THREE.PointLight(0x22d3ee, 1.35, 230);
-      this.scene.add(this.playerGlow);
+      if (!this.isMobile) this.scene.add(this.playerGlow);
 
-      // Isotropic 360-deg Rolling 3D Terrain (Mobile uses 44x44 grid & 64px snapStep for 6x faster movement updates!)
-      this.terrainW = 2496;
-      this.terrainH = 2496;
+      // Isotropic 360-deg Rolling 3D Terrain (Mobile uses 32x32 Lambert grid & 84px snapStep for ultra-fast streaming!)
+      this.terrainW = this.isMobile ? 2352 : 2496;
+      this.terrainH = this.isMobile ? 2352 : 2496;
       this.terrainForwardShiftZ = -240;
-      this.segX = this.isMobile ? 44 : 72;
-      this.segZ = this.isMobile ? 44 : 72;
-      this.snapStep = this.isMobile ? 64 : 36;
+      this.segX = this.isMobile ? 32 : 68;
+      this.segZ = this.isMobile ? 32 : 68;
+      this.snapStep = this.isMobile ? 84 : 38;
       this._lastSnapX = 1e9;
       this._lastSnapZ = 1e9;
       this._lastTerrainKey = '';
@@ -5307,14 +5324,11 @@
       tGeo.rotateX(-Math.PI / 2);
       const vCount = tGeo.attributes.position.count;
       tGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(vCount * 3), 3));
-      this.terrainMat = new THREE.MeshStandardMaterial({
-        map: this.groundTex,
-        vertexColors: true,
-        roughness: 0.88,
-        metalness: 0.06
-      });
+      this.terrainMat = this.isMobile
+        ? new THREE.MeshLambertMaterial({ map: this.groundTex, vertexColors: true })
+        : new THREE.MeshStandardMaterial({ map: this.groundTex, vertexColors: true, roughness: 0.88, metalness: 0.06 });
       this.terrainMesh = new THREE.Mesh(tGeo, this.terrainMat);
-      this.terrainMesh.receiveShadow = true;
+      this.terrainMesh.receiveShadow = !this.isMobile;
       this.scene.add(this.terrainMesh);
 
       this.waterBump = createWaterBumpTexture();
@@ -5322,17 +5336,26 @@
       this.waterSparkle = createWaterSparkleTexture();
       const wGeo = new THREE.PlaneGeometry(this.terrainW + 240, this.terrainH + 240, 1, 1);
       wGeo.rotateX(-Math.PI / 2);
-      this.waterBaseMat = new THREE.MeshStandardMaterial({
-        color: 0x0b5d8a,
-        emissive: 0x062942,
-        emissiveIntensity: 0.38,
-        roughness: 0.14,
-        metalness: 0.46,
-        bumpMap: this.waterBump,
-        bumpScale: 2.2,
-        transparent: true,
-        opacity: 0.86
-      });
+      this.waterBaseMat = this.isMobile
+        ? new THREE.MeshLambertMaterial({
+            map: this.waterCurrent,
+            color: 0x0d6b9c,
+            emissive: 0x062942,
+            emissiveIntensity: 0.35,
+            transparent: true,
+            opacity: 0.84
+          })
+        : new THREE.MeshStandardMaterial({
+            color: 0x0b5d8a,
+            emissive: 0x062942,
+            emissiveIntensity: 0.38,
+            roughness: 0.14,
+            metalness: 0.46,
+            bumpMap: this.waterBump,
+            bumpScale: 2.2,
+            transparent: true,
+            opacity: 0.86
+          });
       this.waterBaseMesh = new THREE.Mesh(wGeo, this.waterBaseMat);
       this.waterBaseMesh.position.y = -6.5;
       this.scene.add(this.waterBaseMesh);
@@ -5347,7 +5370,7 @@
       });
       this.waterFlowMesh = new THREE.Mesh(wGeo, this.waterFlowMat);
       this.waterFlowMesh.position.y = -5.8;
-      this.scene.add(this.waterFlowMesh);
+      if (!this.isMobile) this.scene.add(this.waterFlowMesh);
 
       this.waterSparkleMat = new THREE.MeshBasicMaterial({
         map: this.waterSparkle,
@@ -5359,7 +5382,7 @@
       });
       this.waterSparkleMesh = new THREE.Mesh(wGeo, this.waterSparkleMat);
       this.waterSparkleMesh.position.y = -5.3;
-      this.scene.add(this.waterSparkleMesh);
+      if (!this.isMobile) this.scene.add(this.waterSparkleMesh);
 
       this.bridgeMap = new Map();
       this.poiMap = new Map();
@@ -5403,8 +5426,12 @@
     }
 
     _inView(lx, lz, pad = 0) {
-      const maxR = 1180 + pad;
+      const maxR = (this.isMobile ? 940 : 1180) + pad;
       return (lx * lx + lz * lz) <= (maxR * maxR);
+    }
+
+    _mountPooled(obj) {
+      if (obj.parent !== this.scene) this.scene.add(obj);
     }
 
     resize(width, height) {
@@ -5444,12 +5471,19 @@
 
     _releasePooled(obj) {
       if (!obj) return;
-      this.scene.remove(obj);
+      obj.visible = false;
       const pk = obj.__poolKey;
-      if (!pk || !this._objPools) return;
+      if (!pk || !this._objPools) {
+        this.scene.remove(obj);
+        return;
+      }
       let stack = this._objPools.get(pk);
       if (!stack) { stack = []; this._objPools.set(pk, stack); }
-      if (stack.length < 128) stack.push(obj);
+      if (stack.length < 160) {
+        stack.push(obj);
+      } else {
+        this.scene.remove(obj);
+      }
     }
 
     _clearMap(m) {
@@ -5515,22 +5549,8 @@
       const tKey = `${seed}_${stageIdx}_${alienStage ? 1 : 0}`;
 
       // Keep terrain mesh grid-snapped & water planes shifted along current 360-deg camera gaze
-      const waveBob = Math.sin(time * 2.0) * 0.55;
       this.terrainMesh.position.set(snapX - centerX, 0, snapZ - centerZ);
-      this.waterBaseMesh.position.set(fShiftX, -6.5 + waveBob, fShiftZ);
-      this.waterFlowMesh.position.set(fShiftX, -5.8 + waveBob, fShiftZ);
-      this.waterSparkleMesh.position.set(fShiftX, -5.3 + waveBob * 1.1, fShiftZ);
-
-      // Animate 3-layer organic flowing water UVs (world-locked to exact plane repeat ratios)
-      const uvScaleX = 1 / (this.terrainW + 240);
-      const uvScaleZ = 1 / (this.terrainH + 240);
-      this.waterBump.offset.set(centerX * 12 * uvScaleX - time * 0.14, -centerZ * 9 * uvScaleZ + Math.sin(time * 0.65) * 0.025);
-      this.waterCurrent.offset.set(centerX * 8 * uvScaleX - time * 0.28, -centerZ * 6 * uvScaleZ + Math.cos(time * 0.85) * 0.02);
-      this.waterSparkle.offset.set(centerX * 10 * uvScaleX - time * 0.44, -centerZ * 7.5 * uvScaleZ + Math.sin(time * 1.35) * 0.025);
       const pal = STAGE_BIOME_PALETTES[Math.max(0, Math.min(STAGE_BIOME_PALETTES.length - 1, stageIdx || 0))];
-      this.waterBaseMat.color.setHex(pal.waterBase);
-      this.waterFlowMat.color.setHex(pal.waterFlow);
-      this.waterSparkleMat.color.setHex(pal.waterSparkle);
       this.scene.background.setHex(pal.skyBg);
       if (this.scene.fog) this.scene.fog.color.setHex(pal.skyBg);
       this.rimLight.color.setHex(pal.rimHex || (alienStage ? 0xc084fc : 0x38bdf8));
@@ -5554,6 +5574,7 @@
         const dArr = this._tCacheData;
         const mask = this._tCacheSize - 1;
         const eps = 12;
+        let minChunkH = 9999;
         for (let i = 0; i < n; i++) {
           const wx = Math.round(snapX + pos.getX(i));
           const wz = Math.round(snapZ + pos.getZ(i));
@@ -5580,10 +5601,12 @@
             dArr[base + 1] = r; dArr[base + 2] = gC; dArr[base + 3] = bC;
             dArr[base + 4] = nx; dArr[base + 5] = ny; dArr[base + 6] = nz;
           }
+          if (h < minChunkH) minChunkH = h;
           pos.setY(i, h);
           col.setXYZ(i, r, gC, bC);
           if (nrm) nrm.setXYZ(i, nx, ny, nz);
         }
+        this._chunkHasWater = (minChunkH <= -4.8);
         pos.needsUpdate = true;
         col.needsUpdate = true;
         if (nrm) nrm.needsUpdate = true;
@@ -5592,6 +5615,28 @@
         const uOff = ((snapX / tileW) % 1 + 1) % 1;
         const vOff = ((-snapZ / tileH) % 1 + 1) % 1;
         this.groundTex.offset.set(uOff, vOff);
+      }
+
+      this.waterBaseMesh.visible = this._chunkHasWater;
+      if (!this.isMobile) {
+        this.waterFlowMesh.visible = this._chunkHasWater;
+        this.waterSparkleMesh.visible = this._chunkHasWater;
+      }
+      if (this._chunkHasWater) {
+        const waveBob = Math.sin(time * 2.0) * 0.55;
+        this.waterBaseMesh.position.set(fShiftX, -6.5 + waveBob, fShiftZ);
+        const uvScaleX = 1 / (this.terrainW + 240);
+        const uvScaleZ = 1 / (this.terrainH + 240);
+        this.waterBaseMat.color.setHex(pal.waterBase);
+        this.waterCurrent.offset.set(centerX * 8 * uvScaleX - time * 0.28, -centerZ * 6 * uvScaleZ + Math.cos(time * 0.85) * 0.02);
+        if (!this.isMobile) {
+          this.waterFlowMesh.position.set(fShiftX, -5.8 + waveBob, fShiftZ);
+          this.waterSparkleMesh.position.set(fShiftX, -5.3 + waveBob * 1.1, fShiftZ);
+          this.waterBump.offset.set(centerX * 12 * uvScaleX - time * 0.14, -centerZ * 9 * uvScaleZ + Math.sin(time * 0.65) * 0.025);
+          this.waterSparkle.offset.set(centerX * 10 * uvScaleX - time * 0.44, -centerZ * 7.5 * uvScaleZ + Math.sin(time * 1.35) * 0.025);
+          this.waterFlowMat.color.setHex(pal.waterFlow);
+          this.waterSparkleMat.color.setHex(pal.waterSparkle);
+        }
       }
 
       // Sync infinite 3D bridges over visible river bands (expanded for forward-angled perspective horizon)
@@ -5610,7 +5655,7 @@
           let br = this.bridgeMap.get(bKey);
           if (!br) {
             br = this._acquirePooled('bridge_truss', () => createBridge3D());
-            this.scene.add(br);
+            this._mountPooled(br);
             this.bridgeMap.set(bKey, br);
           }
           br.position.set(bx - centerX, 0, by - centerZ);
@@ -5624,6 +5669,7 @@
 
     syncAndRender(G, dt, time, masterFlags, alienStage, camX = 0, camY = 0) {
       if (!G) { this.clear(); return; }
+      this._frameTick = (this._frameTick + 1) & 0x3fffffff;
       const seed = (G.terrain && G.terrain.seed) ? G.terrain.seed : 1337;
       const shakeX = G.shakeX || 0;
       const shakeY = G.shakeY || 0;
@@ -5635,10 +5681,10 @@
       this.rimLight.color.setHex(alienStage ? 0xc084fc : 0x38bdf8);
       const halfW = this.W / 2, halfH = this.H / 2;
 
-      // -1. Update infinite rolling 3D terrain, 2-layer flowing river & bridges
+      // -1. Update infinite rolling 3D terrain, auto-culled river & bridges
       this._updateRollingTerrain(cX, cY, seed, G.stageIdx || 0, !!alienStage, time);
 
-      // 0. Sync 3D Stage Environment Objects (Rocks, Ruins, Bunkers, Silos, Monoliths)
+      // 0. Sync 3D Stage Environment Objects (Rocks, Ruins, Bunkers, Silos, Monoliths — cached _th height)
       const stageKey = `${G.stageIdx || 0}_${seed}`;
       if (this.envStageKey !== stageKey) {
         this._clearMap(this.envMap);
@@ -5649,20 +5695,20 @@
         for (let i = 0; i < G.envObjs.length; i++) {
           const eo = G.envObjs[i];
           const ex = (eo.x - cX) - halfW, ez = (eo.y - cY) - halfH;
-          if (!this._inView(ex, ez, 180)) continue;
+          if (!this._inView(ex, ez, 160)) continue;
           seenEnv.add(eo.id);
           let mesh = this.envMap.get(eo.id);
           if (!mesh) {
             mesh = this._acquirePooled(`env_${eo.type}`, () => createEnvObject(eo.type));
             mesh.scale.setScalar(eo.scale || 12);
             mesh.rotation.y = eo.rot || 0;
-            this.scene.add(mesh);
+            this._mountPooled(mesh);
             this.envMap.set(eo.id, mesh);
           }
-          const eh = getEntityHeight(eo.x, eo.y, seed);
+          if (eo._th === undefined) eo._th = getEntityHeight(eo.x, eo.y, seed);
           mesh.visible = true;
-          mesh.position.set(ex, eh, ez);
-          if (mesh.userData && (mesh.userData.bob || mesh.userData.spinCore)) {
+          mesh.position.set(ex, eo._th, ez);
+          if (!this.isMobile && mesh.userData && (mesh.userData.bob || mesh.userData.spinCore)) {
             animateModel(mesh, dt, time, undefined, undefined, { seed: i * 1.7 });
           }
         }
@@ -5769,16 +5815,21 @@
           const pKey = `ent_${mKey}_${e.tint || 0}`;
           obj = this._acquirePooled(pKey, () => createEnemyOrBossModel(mKey, e.tint));
           obj.scale.setScalar((e.scale || 7) * 1.12);
-          this.scene.add(obj);
+          this._mountPooled(obj);
           this.entityMap.set(e._gid, obj);
         }
         const ex = (e.x - cX) - halfW, ez = (e.y - cY) - halfH;
-        const onScreen = this._inView(ex, ez, 160);
+        const onScreen = this._inView(ex, ez, 150);
         obj.visible = onScreen;
         if (onScreen) {
-          const eh = getEntityHeight(e.x, e.y, seed);
-          obj.position.set(ex, eh, ez);
-          animateModel(obj, dt, time, e.ang || 0, e.turAng || 0, { seed: e._gid });
+          if (e._th === undefined || Math.abs(e.x - e._thx) > 7 || Math.abs(e.y - e._thy) > 7) {
+            e._th = getEntityHeight(e.x, e.y, seed);
+            e._thx = e.x; e._thy = e.y;
+          }
+          obj.position.set(ex, e._th, ez);
+          if (!this.isMobile || e.boss || ((i + this._frameTick) % 3 === 0)) {
+            animateModel(obj, dt, time, e.ang || 0, e.turAng || 0, { seed: e._gid });
+          }
           if (!obj.userData?.bob) {
             this._alignGroundUnit(obj, e.x, e.y, seed, Math.PI / 2 - (e.ang || 0), 0.65, true);
             if (obj.userData && obj.userData.turret) {
@@ -5804,7 +5855,7 @@
           if (!obj) {
             obj = this._acquirePooled(`ally_${droneVar}`, () => createAllyDrone(droneVar));
             obj.scale.setScalar(droneVar === 'heavy' ? 8.4 : 7.5);
-            this.scene.add(obj);
+            this._mountPooled(obj);
             this.allyMap.set(key, obj);
           }
           const ah = getEntityHeight(al.x, al.y, seed);
@@ -5822,7 +5873,7 @@
         const bl = G.bullets[i];
         if (!bl._gid) bl._gid = this._nextId++;
         const bx = (bl.x - cX) - halfW, bz = (bl.y - cY) - halfH;
-        if (!this._inView(bx, bz, 95)) continue;
+        if (!this._inView(bx, bz, 80)) continue;
         seenBullets.add(bl._gid);
         let obj = this.bulletMap.get(bl._gid);
         if (!obj) {
@@ -5854,14 +5905,14 @@
           if (obj.userData && obj.userData.shadow) {
             obj.userData.shadow.position.y = -15.5 / sc;
           }
-          this.scene.add(obj);
+          this._mountPooled(obj);
           this.bulletMap.set(bl._gid, obj);
         }
-        const bh = getEntityHeight(bl.x, bl.y, seed);
+        const bh = this.isMobile ? ph : getEntityHeight(bl.x, bl.y, seed);
         const ang = Math.atan2(bl.vy, bl.vx);
         obj.position.set(bx, bh + 16, bz);
         obj.rotation.y = bl.kind === 'boomerang' ? 0 : (Math.PI / 2 - ang);
-        animateModel(obj, dt, time, undefined, undefined, {});
+        if (!this.isMobile || bl.kind === 'boomerang') animateModel(obj, dt, time, undefined, undefined, {});
       }
       for (const [id, obj] of this.bulletMap.entries()) {
         if (!seenBullets.has(id)) { this._releasePooled(obj); this.bulletMap.delete(id); }
@@ -5873,12 +5924,12 @@
         const eb = G.eBullets[i];
         if (!eb._gid) eb._gid = this._nextId++;
         const bx = (eb.x - cX) - halfW, bz = (eb.y - cY) - halfH;
-        if (!this._inView(bx, bz, 65)) continue;
+        if (!this._inView(bx, bz, 60)) continue;
         seenEB.add(eb._gid);
         let obj = this.eBulletMap.get(eb._gid);
         if (!obj) {
           obj = this._acquirePooled(`ebul_${eb.kind === 'flame' ? 'flame' : (eb.slow ? 'slow' : 'orb')}`, () => eb.kind === 'flame' ? createEnemyFlameProjectile3D() : createEnemyOrbProjectile(!!eb.slow));
-          this.scene.add(obj);
+          this._mountPooled(obj);
           this.eBulletMap.set(eb._gid, obj);
         }
         const isFlame = eb.kind === 'flame';
@@ -5886,14 +5937,14 @@
         const baseScale = isFlame ? (13.5 * ageGrow) : (eb.fromBoss ? 19.5 : ((eb.r && eb.r >= 8) ? 14.5 : 12.0));
         const pulse = 1 + Math.sin(time * 22 + eb._gid) * (isFlame ? 0.16 : 0.12);
         obj.scale.setScalar(baseScale * pulse);
-        const bh = getEntityHeight(eb.x, eb.y, seed);
+        const bh = this.isMobile ? ph : getEntityHeight(eb.x, eb.y, seed);
         const ang = Math.atan2(eb.vy, eb.vx);
         obj.position.set(bx, bh + (isFlame ? 16 : 18), bz);
         obj.rotation.y = Math.PI / 2 - ang;
         if (isFlame && obj.userData && obj.userData.plume) {
           obj.userData.plume.rotation.z = time * 11 + eb._gid;
         }
-        animateModel(obj, dt, time, undefined, undefined, {});
+        if (!this.isMobile) animateModel(obj, dt, time, undefined, undefined, {});
       }
       for (const [id, obj] of this.eBulletMap.entries()) {
         if (!seenEB.has(id)) { this._releasePooled(obj); this.eBulletMap.delete(id); }
@@ -5913,34 +5964,40 @@
           if (!obj) {
             obj = this._acquirePooled('mine_std', () => createTacticalMine());
             obj.scale.setScalar(8.5);
-            this.scene.add(obj);
+            this._mountPooled(obj);
             this.mineMap.set(m._gid, obj);
           }
-          obj.position.set(mx, getEntityHeight(m.x, m.y, seed), mz);
-          animateModel(obj, dt, time, undefined, undefined, {});
+          if (m._th === undefined) m._th = getEntityHeight(m.x, m.y, seed);
+          obj.position.set(mx, m._th, mz);
+          if (!this.isMobile) animateModel(obj, dt, time, undefined, undefined, {});
         }
       }
       for (const [id, obj] of this.mineMap.entries()) {
         if (!seenMines.has(id)) { this._releasePooled(obj); this.mineMap.delete(id); }
       }
 
-      // 7. Sync 3D Faceted Energy XP Cores
+      // 7. Sync 3D Faceted Energy XP Cores (Cached terrain height + zero per-orb hierarchy walk on mobile)
       const seenOrbs = this._getSeenSet('orbs');
       for (let i = 0; i < G.orbs.length; i++) {
         const o = G.orbs[i];
         if (!o._gid) o._gid = this._nextId++;
         const ox = (o.x - cX) - halfW, oz = (o.y - cY) - halfH;
-        if (!this._inView(ox, oz, 55)) continue;
+        if (!this._inView(ox, oz, 48)) continue;
         seenOrbs.add(o._gid);
         let obj = this.orbMap.get(o._gid);
         if (!obj) {
           obj = this._acquirePooled(`orb_${o.big ? 1 : 0}`, () => createXpCore(!!o.big));
           obj.scale.setScalar(o.big ? 11.5 : 7.5);
-          this.scene.add(obj);
+          this._mountPooled(obj);
           this.orbMap.set(o._gid, obj);
         }
-        obj.position.set(ox, getEntityHeight(o.x, o.y, seed), oz);
-        animateModel(obj, dt, time, undefined, undefined, { seed: o._gid });
+        if (o._th === undefined || Math.abs(o.x - o._thx) > 12 || Math.abs(o.y - o._thy) > 12) {
+          o._th = getEntityHeight(o.x, o.y, seed);
+          o._thx = o.x; o._thy = o.y;
+        }
+        obj.position.set(ox, o._th, oz);
+        if (this.isMobile) obj.rotation.y = time * 1.8;
+        else animateModel(obj, dt, time, undefined, undefined, { seed: o._gid });
       }
       for (const [id, obj] of this.orbMap.entries()) {
         if (!seenOrbs.has(id)) { this._releasePooled(obj); this.orbMap.delete(id); }
@@ -5960,10 +6017,11 @@
             const isJackpot = ch.rolls >= 5;
             obj = this._acquirePooled(`chest_${isJackpot ? 1 : 0}`, () => createChest3D(isJackpot));
             obj.scale.setScalar(10.5);
-            this.scene.add(obj);
+            this._mountPooled(obj);
             this.chestMap.set(ch._gid, obj);
           }
-          obj.position.set(cx, getEntityHeight(ch.x, ch.y, seed), cz);
+          if (ch._th === undefined) ch._th = getEntityHeight(ch.x, ch.y, seed);
+          obj.position.set(cx, ch._th, cz);
           obj.rotation.y = time * 1.4;
           if (obj.userData && obj.userData.ring) {
             const s = 0.95 + Math.sin(time * 5) * 0.14;
@@ -5988,10 +6046,11 @@
           if (!obj) {
             obj = this._acquirePooled(`poi_${p.type}`, () => createPoi3D(p.type));
             obj.scale.setScalar(12.2);
-            this.scene.add(obj);
+            this._mountPooled(obj);
             this.poiMap.set(p.id, obj);
           }
-          obj.position.set(px2, getEntityHeight(p.x, p.y, seed), pz2);
+          if (p._th === undefined) p._th = getEntityHeight(p.x, p.y, seed);
+          obj.position.set(px2, p._th, pz2);
           const visited = G.visitedPois && G.visitedPois.has(p.id);
           obj.scale.setScalar(visited ? 9.5 : 12.6);
           animateModel(obj, dt * (visited ? 0.25 : 1.0), time, undefined, undefined, {});
@@ -6007,7 +6066,7 @@
         if (!seenPois.has(id)) { this._releasePooled(obj); this.poiMap.delete(id); }
       }
 
-      // 8. Sync 3D Volumetric Explosions & Orbital Laser Pillars (Pooled + Pre-Filtered O(K) Overlap)
+      // 8. Sync 3D Volumetric Explosions & Orbital Laser Pillars (Pooled + Mobile Capped)
       const seenFx = this._getSeenSet('fx');
       const activeFx = this._activeFxBuf;
       activeFx.length = 0;
@@ -6015,12 +6074,13 @@
         const f = G.fx[i];
         if (f.t === 'ring' || f.t === 'beam') activeFx.push(f);
       }
+      const expCap = this.isMobile ? 10 : 24;
       let expCount = 0;
       for (let i = 0; i < activeFx.length; i++) {
         const f = activeFx[i];
         const fx = (f.x - cX) - halfW, fz = (f.y - cY) - halfH;
-        if (!this._inView(fx, fz, 190)) continue;
-        if (f.t === 'ring' && expCount >= 28) continue;
+        if (!this._inView(fx, fz, 170)) continue;
+        if (f.t === 'ring' && expCount >= expCap) continue;
         if (!f._gid) f._gid = this._nextId++;
         seenFx.add(f._gid);
         let obj = this.fxMap.get(f._gid);
@@ -6038,7 +6098,7 @@
             else if (f.col === '#c084fc' || f.col === '#e879f9') style = 'violet';
             obj = this._acquirePooled(`fx_exp_${style}`, () => createExplosion3D(style));
           }
-          this.scene.add(obj);
+          this._mountPooled(obj);
           this.fxMap.set(f._gid, obj);
         }
         if (f.t === 'ring') obj.scale.setScalar(Math.max(14, (f.r || 48) * 0.56));
@@ -6080,7 +6140,7 @@
             const sc = st.astral ? 18.2 : (st.evo ? 16.5 : 13.2);
             obj.scale.setScalar(sc);
             if (obj.userData && obj.userData.shadow) obj.userData.shadow.position.y = -15 / sc;
-            this.scene.add(obj);
+            this._mountPooled(obj);
             this.sawMap.set(key, obj);
           }
           const ringR = isOuter ? st.r * 1.42 : st.r;
@@ -6088,7 +6148,7 @@
           const sa = dirAng + (s * Math.PI * 2) / st.count;
           const sx = G.x + Math.cos(sa) * ringR;
           const sy = G.y + Math.sin(sa) * ringR;
-          const sh = getEntityHeight(sx, sy, seed);
+          const sh = this.isMobile ? ph : getEntityHeight(sx, sy, seed);
           obj.position.set((sx - cX) - halfW, sh + 15, (sy - cY) - halfH);
           animateModel(obj, dt, time, undefined, undefined, {});
         }
@@ -6111,13 +6171,13 @@
               return fg;
             });
             obj.scale.setScalar(fs.evo ? 15.5 : 12.2);
-            this.scene.add(obj);
+            this._mountPooled(obj);
             this.sawMap.set(key, obj);
           }
           const fa = fs.ang + (k * Math.PI * 2) / fs.count;
           const fx2 = G.x + Math.cos(fa) * fs.r;
           const fy2 = G.y + Math.sin(fa) * fs.r;
-          obj.position.set((fx2 - cX) - halfW, getEntityHeight(fx2, fy2, seed) + 16, (fy2 - cY) - halfH);
+          obj.position.set((fx2 - cX) - halfW, (this.isMobile ? ph : getEntityHeight(fx2, fy2, seed)) + 16, (fy2 - cY) - halfH);
           obj.rotation.y = time * 6;
           obj.rotation.x = time * 4;
         }
@@ -6137,10 +6197,11 @@
           let obj = this.molotovMap.get(z._gid);
           if (!obj) {
             obj = this._acquirePooled(`molotov_${z.evo ? 1 : 0}`, () => createMolotovZone3D(!!z.evo));
-            this.scene.add(obj);
+            this._mountPooled(obj);
             this.molotovMap.set(z._gid, obj);
           }
-          const zh = getEntityHeight(z.x, z.y, seed);
+          if (z._th === undefined) z._th = getEntityHeight(z.x, z.y, seed);
+          const zh = z._th;
           const mScaleY = Math.max(32, z.r * 0.62);
           obj.position.set(zx, zh + 1.4, zz);
           obj.rotation.set(0, 0, 0);
@@ -6203,11 +6264,11 @@
           if (!obj) {
             obj = this._acquirePooled(`lob_${lp.evo ? 1 : 0}`, () => createNapalmCanister3D(!!lp.evo));
             obj.scale.setScalar(lp.evo ? 13.5 : 11.5);
-            this.scene.add(obj);
+            this._mountPooled(obj);
             this.lobMap.set(lp._gid, obj);
           }
           const lx = (lp.x - cX) - halfW, lz = (lp.y - cY) - halfH;
-          const lh = getEntityHeight(lp.x, lp.y, seed);
+          const lh = this.isMobile ? ph : getEntityHeight(lp.x, lp.y, seed);
           obj.position.set(lx, lh + 15 + (lp.arcZ || 0), lz);
           obj.rotation.y = Math.PI / 2 - (lp.ang || 0);
           if (obj.userData && obj.userData.drumGroup) {
@@ -6233,10 +6294,11 @@
           if (!obj) {
             const bucket = hz._gid % 4;
             obj = this._acquirePooled(`haz_${hz.kind}_${bucket}`, () => createFieldHazard3D(hz.kind, bucket * 1.37));
-            this.scene.add(obj);
+            this._mountPooled(obj);
             this.hazardMap.set(hz._gid, obj);
           }
-          const hh = getEntityHeight(hz.x, hz.y, seed);
+          if (hz._th === undefined) hz._th = getEntityHeight(hz.x, hz.y, seed);
+          const hh = hz._th;
           const hScaleY = Math.max(18, hz.r * 0.35);
           obj.position.set(hx, hh + 1.1, hzz);
           obj.rotation.set(0, 0, 0);
@@ -6299,11 +6361,11 @@
           if (!obj) {
             obj = this._acquirePooled(`bolt_${lb.evo ? 1 : 0}`, () => createLightningBolt3D(!!lb.evo));
             obj.scale.setScalar(16);
-            this.scene.add(obj);
+            this._mountPooled(obj);
             this.boltMap.set(lb._gid, obj);
           }
-          const lh = getEntityHeight(lb.x, lb.y, seed);
-          obj.position.set((lb.x - cX) - halfW, lh, (lb.y - cY) - halfH);
+          if (lb._th === undefined) lb._th = getEntityHeight(lb.x, lb.y, seed);
+          obj.position.set((lb.x - cX) - halfW, lb._th, (lb.y - cY) - halfH);
           const boltCrowd = Math.max(0.28, 1 / (1 + Math.max(0, G.lightningBolts.length - 1) * 0.32));
           const alpha = Math.max(0, lb.life / (lb.max || 0.24)) * boltCrowd;
           if (obj.userData) {
@@ -6341,10 +6403,10 @@
           let obj = this.treadMap.get(tr._gid);
           if (!obj) {
             obj = this._acquirePooled(`tread_${tr.skin || chassisId}`, () => createTreadMark3D(tr.skin || chassisId));
-            obj.quaternion.set(tr._qx, tr._qy, tr._qz, tr._qw);
-            this.scene.add(obj);
+            this._mountPooled(obj);
             this.treadMap.set(tr._gid, obj);
           }
+          obj.quaternion.set(tr._qx, tr._qy, tr._qz, tr._qw);
           obj.position.set(tx + tr._tnx, tr._th, tz + tr._tnz);
           if (obj.userData && obj.userData.mats) {
             const maxL = tr.maxLife || 2.8;
@@ -6369,7 +6431,7 @@
           if (!obj) {
             const arcKey = Math.round((ba.arc || 1.05) * 20);
             obj = this._acquirePooled(`barc_${ba.evo ? 1 : 0}_${arcKey}`, () => createBladeArc3D(!!ba.evo, ba.arc || 1.05));
-            this.scene.add(obj);
+            this._mountPooled(obj);
             this.bladeArcMap.set(ba._gid, obj);
           }
           const bh = getEntityHeight(ba.x, ba.y, seed);
@@ -6473,10 +6535,11 @@
             const ezBucket = ez._gid % 4;
             const kindKey = ez.kind || 'mortar';
             obj = this._acquirePooled(`ez_${kindKey}_${ezBucket}`, () => createEnemyZone3D(0xff1e42, kindKey, ezBucket * 1.13));
-            this.scene.add(obj);
+            this._mountPooled(obj);
             this.enemyZoneMap.set(ez._gid, obj);
           }
-          const zh = getEntityHeight(ez.x, ez.y, seed);
+          if (ez._th === undefined) ez._th = getEntityHeight(ez.x, ez.y, seed);
+          const zh = ez._th;
           const r = ez.r || 55;
           const ezScaleY = Math.min(48, r * 0.45);
           obj.position.set(zx, zh + 1.0, zz);

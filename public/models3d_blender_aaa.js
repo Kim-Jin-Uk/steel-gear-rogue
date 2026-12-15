@@ -249,10 +249,18 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 2. Global Zero-Recompile PBR Material Cache
+  // 2. Global Zero-Recompile Material Cache (Desktop Full PBR / Mobile Fast Lambert)
   // ---------------------------------------------------------------------------
+  const IS_MOBILE_3D = Boolean(
+    (typeof window !== 'undefined' && window.__SGR_IS_MOBILE) ||
+    /Android|iPhone|iPad|iPod|Mobile/i.test((typeof navigator !== 'undefined' && navigator.userAgent) || '') ||
+    (typeof window !== 'undefined' && ('ontouchstart' in window) && Math.min(window.innerWidth, window.innerHeight) < 1024) ||
+    (typeof location !== 'undefined' && /[?&]mobile=1/.test(location.search || ''))
+  );
   const MAT_CACHE = new Map();
-  const MatClass = THREE.MeshPhysicalMaterial || THREE.MeshStandardMaterial;
+  const MatClass = IS_MOBILE_3D
+    ? THREE.MeshLambertMaterial
+    : (THREE.MeshPhysicalMaterial || THREE.MeshStandardMaterial);
 
   function getPbrMat(hex, opts = {}) {
     const metal = opts.metal !== undefined ? opts.metal : 0.68;
@@ -262,9 +270,24 @@
     const emHex = opts.emHex || 0x000000;
     const emInt = opts.emInt || 0;
     const alpha = opts.opacity !== undefined ? opts.opacity : 1.0;
-    const key = `${hex}_${metal.toFixed(2)}_${rough.toFixed(2)}_${coat.toFixed(2)}_${bump}_${emHex}_${emInt.toFixed(1)}_${alpha.toFixed(2)}`;
+    const key = `${IS_MOBILE_3D ? 'm' : 'd'}_${hex}_${metal.toFixed(2)}_${rough.toFixed(2)}_${coat.toFixed(2)}_${bump}_${emHex}_${emInt.toFixed(1)}_${alpha.toFixed(2)}`;
     let m = MAT_CACHE.get(key);
     if (m) return m;
+
+    if (IS_MOBILE_3D) {
+      const mParams = { color: hex };
+      if (emInt > 0) {
+        mParams.emissive = emHex || hex;
+        mParams.emissiveIntensity = Math.min(1.6, emInt * 0.65);
+      }
+      if (alpha < 1.0) {
+        mParams.transparent = true;
+        mParams.opacity = alpha;
+      }
+      m = new THREE.MeshLambertMaterial(mParams);
+      MAT_CACHE.set(key, m);
+      return m;
+    }
 
     const params = {
       color: hex,
@@ -349,7 +372,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 3. Cached Hard-Surface & Organic Geometry Kitbash Builders
+  // 3. Cached Hard-Surface & Organic Geometry Kitbash Builders (Mobile LOD Tuned)
   // ---------------------------------------------------------------------------
   const GEO_CACHE = new Map();
 
@@ -364,7 +387,8 @@
 
   function chamferBox(w, h, d, bev = 0.045) {
     const b = Math.min(bev, w * 0.22, h * 0.22, d * 0.22);
-    const key = `cbox_${w.toFixed(2)}_${h.toFixed(2)}_${d.toFixed(2)}_${b.toFixed(3)}`;
+    const bevSegs = IS_MOBILE_3D ? 1 : 2;
+    const key = `cbox_${w.toFixed(2)}_${h.toFixed(2)}_${d.toFixed(2)}_${b.toFixed(3)}_${bevSegs}`;
     return cachedGeo(key, () => {
       const iw = Math.max(0.02, w - b * 2);
       const ih = Math.max(0.02, h - b * 2);
@@ -378,7 +402,7 @@
       const geo = new THREE.ExtrudeGeometry(shape, {
         depth: Math.max(0.02, d - b * 2),
         bevelEnabled: true,
-        bevelSegments: 2,
+        bevelSegments: bevSegs,
         steps: 1,
         bevelSize: b,
         bevelThickness: b
@@ -391,7 +415,8 @@
 
   // Sloped Trapezoidal Armor Hull (extruded side profile along X, beveled in 3D!)
   function slopedArmorGeo(width, height, length, frontSlope = 0.55, rearSlope = 0.30, bev = 0.05) {
-    const key = `shull_${width.toFixed(2)}_${height.toFixed(2)}_${length.toFixed(2)}_${frontSlope.toFixed(2)}_${rearSlope.toFixed(2)}`;
+    const bevSegs = IS_MOBILE_3D ? 1 : 2;
+    const key = `shull_${width.toFixed(2)}_${height.toFixed(2)}_${length.toFixed(2)}_${frontSlope.toFixed(2)}_${rearSlope.toFixed(2)}_${bevSegs}`;
     return cachedGeo(key, () => {
       const b = Math.min(bev, width * 0.16, height * 0.22);
       const hl = Math.max(0.2, (length - b * 2) * 0.5);
@@ -410,7 +435,7 @@
       const geo = new THREE.ExtrudeGeometry(s, {
         depth: Math.max(0.08, width - b * 2),
         bevelEnabled: true,
-        bevelSegments: 2,
+        bevelSegments: bevSegs,
         steps: 1,
         bevelSize: b,
         bevelThickness: b
@@ -424,23 +449,29 @@
   }
 
   function cylGeo(rt, rb, h, segs = 20) {
-    const key = `cyl_${rt.toFixed(3)}_${rb.toFixed(3)}_${h.toFixed(2)}_${segs}`;
-    return cachedGeo(key, () => new THREE.CylinderGeometry(rt, rb, h, segs));
+    const s = IS_MOBILE_3D ? Math.max(7, Math.round(segs * 0.55)) : segs;
+    const key = `cyl_${rt.toFixed(3)}_${rb.toFixed(3)}_${h.toFixed(2)}_${s}`;
+    return cachedGeo(key, () => new THREE.CylinderGeometry(rt, rb, h, s));
   }
 
   function sphereGeo(r, ws = 18, hs = 14) {
-    const key = `sph_${r.toFixed(3)}_${ws}_${hs}`;
-    return cachedGeo(key, () => new THREE.SphereGeometry(r, ws, hs));
+    const wSeg = IS_MOBILE_3D ? Math.max(8, Math.round(ws * 0.55)) : ws;
+    const hSeg = IS_MOBILE_3D ? Math.max(6, Math.round(hs * 0.55)) : hs;
+    const key = `sph_${r.toFixed(3)}_${wSeg}_${hSeg}`;
+    return cachedGeo(key, () => new THREE.SphereGeometry(r, wSeg, hSeg));
   }
 
   function torusGeo(R, r, rs = 10, ts = 28) {
-    const key = `tor_${R.toFixed(3)}_${r.toFixed(3)}_${rs}_${ts}`;
-    return cachedGeo(key, () => new THREE.TorusGeometry(R, r, rs, ts));
+    const rSeg = IS_MOBILE_3D ? Math.max(6, Math.round(rs * 0.6)) : rs;
+    const tSeg = IS_MOBILE_3D ? Math.max(12, Math.round(ts * 0.55)) : ts;
+    const key = `tor_${R.toFixed(3)}_${r.toFixed(3)}_${rSeg}_${tSeg}`;
+    return cachedGeo(key, () => new THREE.TorusGeometry(R, r, rSeg, tSeg));
   }
 
-  // 28-Segment Turned Ordnance Barrel (aligned along +Z forward!)
+  // Turned Ordnance Barrel (aligned along +Z forward!)
   function lathedOrdnanceGeo(style = 'mbt', len = 2.45, cal = 0.16) {
-    const key = `lathe_${style}_${len.toFixed(2)}_${cal.toFixed(3)}`;
+    const latheSegs = IS_MOBILE_3D ? 12 : 24;
+    const key = `lathe_${style}_${len.toFixed(2)}_${cal.toFixed(3)}_${latheSegs}`;
     return cachedGeo(key, () => {
       let profile;
       if (style === 'howitzer') {
@@ -465,7 +496,7 @@
         ];
       }
       const pts = profile.map(([r, y]) => new THREE.Vector2(Math.max(0.005, r), y));
-      const geo = new THREE.LatheGeometry(pts, 24);
+      const geo = new THREE.LatheGeometry(pts, latheSegs);
       geo.rotateX(Math.PI / 2); // Orient along +Z forward
       geo.computeVertexNormals();
       return geo;
@@ -474,16 +505,18 @@
 
   // Tapered 3D Spline Limb / Horn / Stinger / Hose Geometry
   function taperedSplineGeo(sig, pts3, rStart = 0.14, rEnd = 0.03, tubSegs = 18, radSegs = 10) {
-    const key = `spline_${sig}_${rStart.toFixed(3)}_${rEnd.toFixed(3)}`;
+    const tSeg = IS_MOBILE_3D ? Math.max(8, Math.round(tubSegs * 0.55)) : tubSegs;
+    const rSeg = IS_MOBILE_3D ? Math.max(5, Math.round(radSegs * 0.6)) : radSegs;
+    const key = `spline_${sig}_${rStart.toFixed(3)}_${rEnd.toFixed(3)}_${tSeg}_${rSeg}`;
     return cachedGeo(key, () => {
       const curve = new THREE.CatmullRomCurve3(pts3.map(p => new THREE.Vector3(p[0], p[1], p[2])));
-      const geo = new THREE.TubeGeometry(curve, tubSegs, 1.0, radSegs, false);
+      const geo = new THREE.TubeGeometry(curve, tSeg, 1.0, rSeg, false);
       const pos = geo.attributes.position;
       const center = new THREE.Vector3();
       const vtx = new THREE.Vector3();
-      const ringSize = radSegs + 1;
-      for (let i = 0; i <= tubSegs; i++) {
-        const u = i / tubSegs;
+      const ringSize = rSeg + 1;
+      for (let i = 0; i <= tSeg; i++) {
+        const u = i / tSeg;
         const r = rStart * (1 - u) + rEnd * u;
         curve.getPointAt(u, center);
         for (let j = 0; j < ringSize; j++) {

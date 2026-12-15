@@ -1,4 +1,4 @@
-const CACHE_NAME = 'steel-gear-rogue-v8';
+const CACHE_NAME = 'steel-gear-rogue-v9';
 const CORE_ASSETS = [
   '../index.html',
   './manifest.webmanifest',
@@ -32,8 +32,12 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  if (event.request.url.indexOf('/api/') !== -1 || event.request.url.indexOf('firebaseio.com') !== -1) {
-    return; // Never cache live backend API or Firebase requests
+  if (
+    event.request.url.indexOf('/api/') !== -1 ||
+    event.request.url.indexOf('/admin') !== -1 ||
+    event.request.url.indexOf('firebaseio.com') !== -1
+  ) {
+    return; // Never cache live backend API, admin console, or Firebase requests
   }
   event.respondWith(
     fetch(event.request)

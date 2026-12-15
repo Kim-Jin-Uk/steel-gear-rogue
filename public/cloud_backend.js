@@ -1,52 +1,89 @@
-(() => {
+/**
+ * Steel Gear Rogue — Cloud Backend, Google/Apple Auth, Customer Inquiry & Ban Sync Client
+ * ---------------------------------------------------------------------------------------
+ * Supports:
+ *  1. Live Steel Gear Rogue Backend Server (`/api/bootstrap`, `/api/save`, `/api/rankings`,
+ *     `/api/mailbox/claim`, `/api/auth/login`, `/api/inquiries`)
+ *  2. Firebase Realtime Database REST Sync (`firebase_config.json` or user-configured URL)
+ *  3. Offline Local Queue Fallback (never blocks gameplay; syncs inquiries & saves smoothly)
+ */
+(function initSteelGearCloudBackend() {
   'use strict';
-  // ===========================================================================
-  // Steel Gear Rogue — Firebase Realtime Database & REST Cloud Sync Client
-  // - Supports direct Google Firebase Realtime Database + Anonymous Auth REST
-  //   whenever firebase.databaseURL is configured (via public/firebase_config.json
-  //   or in-game Server Settings modal).
-  // - Automatically connects to the built-in SQLite REST Backend (/api/*) when
-  //   running via server/sgr_backend_server.py (PC & mobile Wi-Fi).
-  // ===========================================================================
 
-  const UID_STORAGE_KEY = 'sgr_cloud_uid_v1';
-  const FB_OVERRIDE_KEY = 'sgr_firebase_override_v1';
+  const UID_KEY = 'sgr_cloud_uid_v1';
+  const FB_CFG_STORAGE_KEY = 'sgr_firebase_cfg_v1';
+  const AUTH_SESSION_KEY = 'sgr_auth_session_v1';
+  const LOCAL_INQUIRIES_KEY = 'sgr_local_inquiries_v1';
 
-  const state = {
-    uid: '',
-    idToken: '',
-    mode: 'connecting', // 'firebase' | 'rest' | 'offline' | 'connecting'
-    connected: false,
-    lastSyncAt: 0,
-    serverConfig: null,
-    serverRankings: null,
-    serverNotice: '',
-    firebaseCfg: { apiKey: '', databaseURL: '', projectId: '' },
-    restApiBase: '/api',
-    _saveTimer: null
-  };
+  function loadStoredAuthSession() {
+    try {
+      const raw = localStorage.getItem(AUTH_SESSION_KEY);
+      if (raw) {
+        const obj = JSON.parse(raw);
+        if (obj && typeof obj === 'object' && obj.provider) return obj;
+      }
+    } catch (_) {}
+    return { provider: 'guest', email: '', displayName: '' };
+  }
+
+  function saveStoredAuthSession(sess) {
+    try {
+      if (!sess || sess.provider === 'guest') localStorage.removeItem(AUTH_SESSION_KEY);
+      else localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sess));
+    } catch (_) {}
+  }
 
   function getOrCreateUid() {
-    if (state.uid) return state.uid;
     try {
-      let saved = localStorage.getItem(UID_STORAGE_KEY);
-      if (!saved) {
-        saved = 'cmd_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
-        localStorage.setItem(UID_STORAGE_KEY, saved);
+      let uid = localStorage.getItem(UID_KEY);
+      if (!uid || uid.length < 6) {
+        uid = 'cmd_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+        localStorage.setItem(UID_KEY, uid);
       }
-      state.uid = saved;
+      return uid;
     } catch (_) {
-      state.uid = 'cmd_guest_' + Math.floor(100000 + Math.random() * 900000);
+      return 'cmd_guest_local';
     }
-    return state.uid;
+  }
+
+  function setActiveUid(newUid) {
+    if (!newUid) return;
+    state.uid = newUid;
+    try { localStorage.setItem(UID_KEY, newUid); } catch (_) {}
+  }
+
+  const state = {
+    uid: getOrCreateUid(),
+    mode: 'offline', // 'api' | 'firebase' | 'offline'
+    online: false,
+    connected: false,
+    lastSyncAt: 0,
+    firebaseCfg: null,
+    serverConfig: null,
+    remoteRankings: [],
+    serverMail: [],
+    auth: loadStoredAuthSession(),
+    banInfo: { banned: false, reason: '', banUntil: 0, permanent: false },
+    answeredInquiries: 0,
+    inquiries: [],
+    syncInFlight: false,
+    pendingTimer: null
+  };
+
+  function fetchWithTimeout(url, opts = {}, timeoutMs = 3600) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const id = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    const merged = ctrl ? Object.assign({}, opts, { signal: ctrl.signal }) : opts;
+    return fetch(url, merged).finally(() => { if (id) clearTimeout(id); });
   }
 
   function loadStoredFirebaseOverride() {
     try {
-      const raw = localStorage.getItem(FB_OVERRIDE_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') return parsed;
+      const raw = localStorage.getItem(FB_CFG_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.databaseURL) return parsed;
+      }
     } catch (_) {}
     return null;
   }
@@ -54,291 +91,548 @@
   function saveFirebaseOverride(cfg) {
     try {
       if (!cfg || !cfg.databaseURL) {
-        localStorage.removeItem(FB_OVERRIDE_KEY);
+        localStorage.removeItem(FB_CFG_STORAGE_KEY);
+        state.firebaseCfg = null;
       } else {
-        localStorage.setItem(FB_OVERRIDE_KEY, JSON.stringify({
-          apiKey: (cfg.apiKey || '').trim(),
-          databaseURL: (cfg.databaseURL || '').trim().replace(/\/+$/, ''),
-          projectId: (cfg.projectId || '').trim()
-        }));
+        const clean = {
+          apiKey: String(cfg.apiKey || '').trim(),
+          databaseURL: String(cfg.databaseURL || '').trim().replace(/\/+$/, ''),
+          projectId: String(cfg.projectId || '').trim()
+        };
+        localStorage.setItem(FB_CFG_STORAGE_KEY, JSON.stringify(clean));
+        state.firebaseCfg = clean;
       }
     } catch (_) {}
   }
 
-  async function fetchJsonWithTimeout(url, opts = {}, timeoutMs = 3500) {
-    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const t = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
-    try {
-      const res = await fetch(url, Object.assign({}, opts, ctrl ? { signal: ctrl.signal } : {}));
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
-    } finally {
-      if (t) clearTimeout(t);
+  async function loadFirebaseConfigFile() {
+    const override = loadStoredFirebaseOverride();
+    if (override) {
+      state.firebaseCfg = override;
+      return override;
+    }
+    const candidates = ['./public/firebase_config.json', './firebase_config.json'];
+    for (const path of candidates) {
+      try {
+        const res = await fetchWithTimeout(path, { cache: 'no-store' }, 1500);
+        if (res.ok) {
+          const json = await res.json();
+          if (json && json.databaseURL && String(json.databaseURL).startsWith('ht')) {
+            json.databaseURL = String(json.databaseURL).replace(/\/+$/, '');
+            state.firebaseCfg = json;
+            return json;
+          }
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  function setOnlineState(isOnline, mode) {
+    state.online = !!isOnline;
+    state.connected = !!isOnline;
+    state.mode = mode || (isOnline ? 'api' : 'offline');
+  }
+
+  function applyBanAndAuthFromPayload(data) {
+    if (!data || typeof data !== 'object') return;
+    if (data.banInfo && typeof data.banInfo === 'object') {
+      state.banInfo = {
+        banned: !!data.banInfo.banned,
+        reason: data.banInfo.reason || '',
+        banUntil: Number(data.banInfo.banUntil || 0),
+        permanent: !!data.banInfo.permanent
+      };
+    }
+    if (data.authInfo && typeof data.authInfo === 'object' && data.authInfo.provider) {
+      if (data.authInfo.provider !== 'guest' || !state.auth || state.auth.provider === 'guest') {
+        state.auth = {
+          provider: data.authInfo.provider || 'guest',
+          email: data.authInfo.email || '',
+          displayName: data.authInfo.displayName || ''
+        };
+        saveStoredAuthSession(state.auth);
+      }
+    }
+    if (typeof data.answeredInquiries === 'number') {
+      state.answeredInquiries = data.answeredInquiries;
     }
   }
 
-  async function ensureFirebaseAuth() {
-    const apiKey = state.firebaseCfg.apiKey;
-    if (!apiKey || state.idToken) return state.idToken;
+  // 1. Bootstrap from Live Backend API or Firebase RTDB
+  async function bootstrap() {
+    if (typeof location !== 'undefined' && location.protocol.startsWith('ht')) {
+      try {
+        const res = await fetchWithTimeout(`/api/bootstrap?uid=${encodeURIComponent(state.uid)}`, { cache: 'no-store' }, 2400);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ok) {
+            setOnlineState(true, 'api');
+            state.lastSyncAt = Date.now();
+            state.serverConfig = data.config || null;
+            if (Array.isArray(data.rankings)) state.remoteRankings = data.rankings;
+            if (Array.isArray(data.serverMail)) state.serverMail = data.serverMail;
+            applyBanAndAuthFromPayload(data);
+            return {
+              mode: 'api',
+              config: data.config || null,
+              save: data.save || null,
+              saveUpdatedAt: data.saveUpdatedAt || 0,
+              rankings: state.remoteRankings,
+              serverMail: state.serverMail,
+              banInfo: state.banInfo,
+              authInfo: state.auth
+            };
+          }
+        }
+      } catch (_) {}
+    }
+
+    const fb = await loadFirebaseConfigFile();
+    if (fb && fb.databaseURL) {
+      try {
+        const base = fb.databaseURL;
+        const [cfgRes, saveRes, rankRes, mailRes, banRes] = await Promise.all([
+          fetchWithTimeout(`${base}/sgr_config.json`, { cache: 'no-store' }, 2800).catch(() => null),
+          fetchWithTimeout(`${base}/sgr_users/${encodeURIComponent(state.uid)}.json`, { cache: 'no-store' }, 2800).catch(() => null),
+          fetchWithTimeout(`${base}/sgr_rankings.json`, { cache: 'no-store' }, 2800).catch(() => null),
+          fetchWithTimeout(`${base}/sgr_mail/${encodeURIComponent(state.uid)}.json`, { cache: 'no-store' }, 2800).catch(() => null),
+          fetchWithTimeout(`${base}/sgr_bans/${encodeURIComponent(state.uid)}.json`, { cache: 'no-store' }, 2800).catch(() => null)
+        ]);
+        const cfg = (cfgRes && cfgRes.ok) ? await cfgRes.json() : null;
+        const userDoc = (saveRes && saveRes.ok) ? await saveRes.json() : null;
+        const rankObj = (rankRes && rankRes.ok) ? await rankRes.json() : null;
+        const mailObj = (mailRes && mailRes.ok) ? await mailRes.json() : null;
+        const banObj = (banRes && banRes.ok) ? await banRes.json() : null;
+
+        setOnlineState(true, 'firebase');
+        state.lastSyncAt = Date.now();
+        state.serverConfig = cfg || null;
+        if (banObj && banObj.banned) {
+          const until = Number(banObj.banUntil || 0);
+          const active = until === 0 || Date.now() < until;
+          state.banInfo = { banned: active, reason: banObj.reason || '운영 정책 위반', banUntil: until, permanent: until === 0 };
+        }
+        if (rankObj && typeof rankObj === 'object') {
+          state.remoteRankings = Object.entries(rankObj).map(([k, v]) => Object.assign({ uid: k }, v));
+        }
+        if (mailObj && typeof mailObj === 'object') {
+          state.serverMail = Object.entries(mailObj)
+            .filter(([, m]) => m && !m.claimed)
+            .map(([id, m]) => Object.assign({ id, fromServer: true }, m));
+        }
+        return {
+          mode: 'firebase',
+          config: cfg || null,
+          save: (userDoc && userDoc.save) ? userDoc.save : null,
+          saveUpdatedAt: (userDoc && userDoc.updatedAt) ? userDoc.updatedAt : 0,
+          rankings: state.remoteRankings,
+          serverMail: state.serverMail,
+          banInfo: state.banInfo,
+          authInfo: state.auth
+        };
+      } catch (_) {}
+    }
+
+    setOnlineState(false, 'offline');
+    return {
+      mode: 'offline',
+      config: null,
+      save: null,
+      saveUpdatedAt: 0,
+      rankings: [],
+      serverMail: [],
+      banInfo: state.banInfo,
+      authInfo: state.auth
+    };
+  }
+
+  // 2. Debounced Non-Blocking Cloud Save + Ranking Snapshot Push
+  async function pushSaveNow(saveObj, rankingMeta) {
+    if (!saveObj || state.syncInFlight) return false;
+    if (state.banInfo && state.banInfo.banned) return false;
+    state.syncInFlight = true;
+    const now = Date.now();
+    saveObj._updatedAt = now;
+
     try {
-      const authRes = await fetchJsonWithTimeout(
-        `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(apiKey)}`,
-        {
+      if (state.mode === 'api') {
+        const res = await fetchWithTimeout('/api/save', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ returnSecureToken: true })
-        },
-        4000
-      );
-      if (authRes && authRes.idToken) {
-        state.idToken = authRes.idToken;
-        if (authRes.localId) {
-          state.uid = authRes.localId;
-          try { localStorage.setItem(UID_STORAGE_KEY, state.uid); } catch (_) {}
-        }
-      }
-    } catch (_) {}
-    return state.idToken;
-  }
-
-  function fbUrl(path) {
-    const base = (state.firebaseCfg.databaseURL || '').replace(/\/+$/, '');
-    const q = state.idToken ? `?auth=${encodeURIComponent(state.idToken)}` : '';
-    return `${base}/sgr_v1/${path}.json${q}`;
-  }
-
-  async function loadExternalConfigFile() {
-    if (location.protocol.indexOf('http') === 0) {
-      for (const candidate of ['./public/firebase_config.json', './firebase_config.json']) {
-        try {
-          const cfg = await fetchJsonWithTimeout(candidate, { cache: 'no-store' }, 1800);
-          if (cfg && typeof cfg === 'object') {
-            if (cfg.restApiBase) state.restApiBase = cfg.restApiBase.replace(/\/+$/, '');
-            if (cfg.firebase && cfg.firebase.databaseURL) {
-              state.firebaseCfg = {
-                apiKey: (cfg.firebase.apiKey || '').trim(),
-                databaseURL: (cfg.firebase.databaseURL || '').trim().replace(/\/+$/, ''),
-                projectId: (cfg.firebase.projectId || '').trim()
-              };
-            }
-            break;
-          }
-        } catch (_) {}
-      }
-    }
-    const override = loadStoredFirebaseOverride();
-    if (override && override.databaseURL) {
-      state.firebaseCfg = override;
-    }
-  }
-
-  async function bootstrapFromServer() {
-    getOrCreateUid();
-    await loadExternalConfigFile();
-
-    // 1. Priority 1: Google Firebase Realtime Database if databaseURL is configured
-    if (state.firebaseCfg && state.firebaseCfg.databaseURL) {
-      try {
-        await ensureFirebaseAuth();
-        const [cfg, userNode, ranksNode, mailNode] = await Promise.all([
-          fetchJsonWithTimeout(fbUrl('config'), {}, 3500).catch(() => null),
-          fetchJsonWithTimeout(fbUrl(`users/${state.uid}`), {}, 3500).catch(() => null),
-          fetchJsonWithTimeout(fbUrl('rankings'), {}, 3500).catch(() => null),
-          fetchJsonWithTimeout(fbUrl(`mailbox/${state.uid}`), {}, 3500).catch(() => null)
-        ]);
-        state.mode = 'firebase';
-        state.connected = true;
-        state.lastSyncAt = Date.now();
-        if (cfg && typeof cfg === 'object') {
-          state.serverConfig = cfg;
-          state.serverNotice = cfg.serverNotice || '';
-        }
-        if (ranksNode && typeof ranksNode === 'object') {
-          state.serverRankings = Object.values(ranksNode).filter(Boolean);
-        }
-        const serverMail = mailNode && typeof mailNode === 'object' ? Object.values(mailNode).filter(Boolean) : [];
-        return {
-          ok: true,
-          mode: 'firebase',
-          uid: state.uid,
-          config: state.serverConfig,
-          save: userNode && userNode.save ? userNode.save : null,
-          saveUpdatedAt: (userNode && userNode.updatedAt) || 0,
-          rankings: state.serverRankings,
-          serverMail
-        };
-      } catch (err) {
-        console.warn('[SGR_CLOUD] Firebase connection failed, trying REST backend:', err);
-      }
-    }
-
-    // 2. Priority 2: Live SQLite REST Backend Server (/api/bootstrap)
-    if (location.protocol.indexOf('http') === 0) {
-      try {
-        const boot = await fetchJsonWithTimeout(
-          `${state.restApiBase}/bootstrap?uid=${encodeURIComponent(state.uid)}`,
-          { cache: 'no-store' },
-          3000
-        );
-        if (boot && boot.ok) {
-          state.mode = 'rest';
-          state.connected = true;
-          state.lastSyncAt = Date.now();
-          state.serverConfig = boot.config || null;
-          state.serverNotice = (boot.config && boot.config.serverNotice) || '';
-          state.serverRankings = Array.isArray(boot.rankings) ? boot.rankings : null;
-          return {
-            ok: true,
-            mode: 'rest',
+          body: JSON.stringify({
             uid: state.uid,
-            config: state.serverConfig,
-            save: boot.save || null,
-            saveUpdatedAt: boot.saveUpdatedAt || 0,
-            rankings: state.serverRankings,
-            serverMail: Array.isArray(boot.serverMail) ? boot.serverMail : []
-          };
-        }
-      } catch (_) {}
-    }
-
-    state.mode = 'offline';
-    state.connected = false;
-    return { ok: false, mode: 'offline', uid: state.uid };
-  }
-
-  async function pushSaveNow(saveObj, rankingSnapshot = null) {
-    if (!saveObj) return false;
-    const uid = getOrCreateUid();
-    const nowMs = Date.now();
-
-    if (state.mode === 'firebase' && state.firebaseCfg.databaseURL) {
-      try {
-        await fetchJsonWithTimeout(
-          fbUrl(`users/${uid}`),
-          {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ uid, save: saveObj, updatedAt: nowMs })
-          },
-          3500
-        );
-        if (rankingSnapshot) {
-          await fetchJsonWithTimeout(
-            fbUrl(`rankings/${uid}`),
-            {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(Object.assign({ uid, updatedAt: nowMs }, rankingSnapshot))
-            },
-            3500
-          );
-          const ranksNode = await fetchJsonWithTimeout(fbUrl('rankings'), {}, 3000).catch(() => null);
-          if (ranksNode && typeof ranksNode === 'object') {
-            state.serverRankings = Object.values(ranksNode).filter(Boolean);
+            save: saveObj,
+            ranking: rankingMeta || null
+          })
+        }, 3000);
+        if (res.status === 403) {
+          const errData = await res.json().catch(() => ({}));
+          applyBanAndAuthFromPayload(errData);
+          if (typeof window.__SGR_ON_BAN_DETECTED === 'function') {
+            window.__SGR_ON_BAN_DETECTED(state.banInfo);
           }
+          return false;
         }
-        state.connected = true;
-        state.lastSyncAt = nowMs;
-        return true;
-      } catch (_) {
-        return false;
-      }
-    }
-
-    if (location.protocol.indexOf('http') === 0) {
-      try {
-        const res = await fetchJsonWithTimeout(
-          `${state.restApiBase}/save`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ uid, save: saveObj, ranking: rankingSnapshot })
-          },
-          3500
-        );
-        if (res && res.ok) {
-          state.mode = 'rest';
-          state.connected = true;
-          state.lastSyncAt = nowMs;
-          if (Array.isArray(res.rankings)) state.serverRankings = res.rankings;
+        if (res.ok) {
+          const respData = await res.json().catch(() => ({}));
+          applyBanAndAuthFromPayload(respData);
+          if (Array.isArray(respData.serverMail) && respData.serverMail.length && typeof window.__SGR_ON_SERVER_MAIL === 'function') {
+            window.__SGR_ON_SERVER_MAIL(respData.serverMail);
+          }
+          state.lastSyncAt = now;
+          setOnlineState(true, 'api');
           return true;
         }
-      } catch (_) {}
+      } else if (state.mode === 'firebase' && state.firebaseCfg && state.firebaseCfg.databaseURL) {
+        const base = state.firebaseCfg.databaseURL;
+        const reqs = [
+          fetchWithTimeout(`${base}/sgr_users/${encodeURIComponent(state.uid)}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ updatedAt: now, auth: state.auth, save: saveObj })
+          }, 3200)
+        ];
+        if (rankingMeta) {
+          reqs.push(
+            fetchWithTimeout(`${base}/sgr_rankings/${encodeURIComponent(state.uid)}.json`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(Object.assign({ updatedAt: now }, rankingMeta))
+            }, 3200)
+          );
+        }
+        await Promise.all(reqs);
+        state.lastSyncAt = now;
+        setOnlineState(true, 'firebase');
+        return true;
+      }
+    } catch (_) {
+    } finally {
+      state.syncInFlight = false;
     }
     return false;
   }
 
-  function schedulePushSave(saveObj, buildRankingFn) {
-    if (state._saveTimer) clearTimeout(state._saveTimer);
-    state._saveTimer = setTimeout(() => {
-      const rk = typeof buildRankingFn === 'function' ? buildRankingFn() : null;
-      pushSaveNow(saveObj, rk);
-    }, 650);
+  function schedulePushSave(saveObj, rankingMeta) {
+    if (state.pendingTimer) clearTimeout(state.pendingTimer);
+    state.pendingTimer = setTimeout(() => {
+      state.pendingTimer = null;
+      pushSaveNow(saveObj, rankingMeta);
+    }, 1100);
   }
 
   async function refreshRankings() {
-    if (state.mode === 'firebase' && state.firebaseCfg.databaseURL) {
-      try {
-        const ranksNode = await fetchJsonWithTimeout(fbUrl('rankings'), {}, 3000);
-        if (ranksNode && typeof ranksNode === 'object') {
-          state.serverRankings = Object.values(ranksNode).filter(Boolean);
+    try {
+      if (state.mode === 'api') {
+        const res = await fetchWithTimeout('/api/rankings', { cache: 'no-store' }, 2400);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && Array.isArray(data.rankings)) {
+            state.remoteRankings = data.rankings;
+            return state.remoteRankings;
+          }
         }
-      } catch (_) {}
-      return state.serverRankings;
-    }
-    if (location.protocol.indexOf('http') === 0) {
-      try {
-        const res = await fetchJsonWithTimeout(`${state.restApiBase}/rankings`, {}, 2500);
-        if (res && Array.isArray(res.rankings)) {
-          state.mode = 'rest';
-          state.connected = true;
-          state.serverRankings = res.rankings;
+      } else if (state.mode === 'firebase' && state.firebaseCfg && state.firebaseCfg.databaseURL) {
+        const res = await fetchWithTimeout(`${state.firebaseCfg.databaseURL}/sgr_rankings.json`, { cache: 'no-store' }, 2600);
+        if (res.ok) {
+          const obj = await res.json();
+          if (obj && typeof obj === 'object') {
+            state.remoteRankings = Object.entries(obj).map(([k, v]) => Object.assign({ uid: k }, v));
+            return state.remoteRankings;
+          }
         }
-      } catch (_) {}
-    }
-    return state.serverRankings;
+      }
+    } catch (_) {}
+    return state.remoteRankings;
   }
 
   async function markServerMailClaimed(mailIds) {
     if (!Array.isArray(mailIds) || !mailIds.length) return;
-    const uid = getOrCreateUid();
-    if (state.mode === 'firebase' && state.firebaseCfg.databaseURL) {
-      for (const mid of mailIds) {
-        fetchJsonWithTimeout(
-          fbUrl(`mailbox/${uid}/${mid}/claimed`),
-          { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: 'true' },
-          2500
-        ).catch(() => {});
-      }
-      return;
-    }
-    if (location.protocol.indexOf('http') === 0 && state.connected) {
-      fetchJsonWithTimeout(
-        `${state.restApiBase}/mailbox/claim`,
-        {
+    try {
+      if (state.mode === 'api') {
+        await fetchWithTimeout('/api/mailbox/claim', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ uid, mailIds })
-        },
-        2500
-      ).catch(() => {});
+          body: JSON.stringify({ uid: state.uid, mailIds })
+        }, 2500);
+      } else if (state.mode === 'firebase' && state.firebaseCfg && state.firebaseCfg.databaseURL) {
+        const base = state.firebaseCfg.databaseURL;
+        await Promise.all(mailIds.map(id =>
+          fetchWithTimeout(`${base}/sgr_mail/${encodeURIComponent(state.uid)}/${encodeURIComponent(id)}/claimed.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: 'true'
+          }, 2500)
+        ));
+      }
+    } catch (_) {}
+  }
+
+  // 3. Google Email & Apple Login / Guest Account Linking / Account Switch
+  function deterministicAccountUid(provider, email) {
+    const key = `${provider}:${email.toLowerCase()}`;
+    let h1 = 0x811c9dc5;
+    for (let i = 0; i < key.length; i++) {
+      h1 ^= key.charCodeAt(i);
+      h1 = Math.imul(h1, 0x01000193) >>> 0;
+    }
+    return `u_${provider}_${h1.toString(16).padStart(8, '0')}`;
+  }
+
+  async function loginWithOAuth({ provider, email, displayName, idToken, linkGuest = true, saveData = null, rankingSnapshot = null }) {
+    const cleanProvider = String(provider || '').toLowerCase();
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    if (cleanProvider !== 'google' && cleanProvider !== 'apple') {
+      throw new Error('Google 또는 Apple 로그인을 선택해 주세요.');
+    }
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      throw new Error('유효한 이메일 주소를 입력해 주세요.');
+    }
+
+    // Primary: Live Backend Server OAuth Account Resolution & Guest Linking
+    if (typeof location !== 'undefined' && location.protocol.startsWith('ht')) {
+      try {
+        const res = await fetchWithTimeout('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            provider: cleanProvider,
+            email: cleanEmail,
+            displayName: String(displayName || '').trim(),
+            idToken: idToken || '',
+            currentUid: state.uid,
+            linkGuest: !!linkGuest,
+            save: saveData,
+            ranking: rankingSnapshot
+          })
+        }, 3500);
+        const data = await res.json().catch(() => null);
+        if (res.ok && data && data.ok) {
+          setOnlineState(true, 'api');
+          setActiveUid(data.uid);
+          state.auth = {
+            provider: data.account.provider,
+            email: data.account.email,
+            displayName: data.account.displayName || cleanEmail.split('@')[0]
+          };
+          saveStoredAuthSession(state.auth);
+          applyBanAndAuthFromPayload(data);
+          return data;
+        }
+        if (data && data.error) throw new Error(data.error);
+      } catch (err) {
+        if (state.mode === 'api') throw err;
+      }
+    }
+
+    // Secondary: Firebase RTDB or Local Deterministic Account Binding
+    const nextUid = (linkGuest && state.auth.provider === 'guest')
+      ? state.uid
+      : deterministicAccountUid(cleanProvider, cleanEmail);
+
+    if (state.mode === 'firebase' && state.firebaseCfg && state.firebaseCfg.databaseURL) {
+      const base = state.firebaseCfg.databaseURL;
+      const accKey = encodeURIComponent(`${cleanProvider}_${cleanEmail.replace(/[.#$[\]/]/g, '_')}`);
+      const existingRes = await fetchWithTimeout(`${base}/sgr_auth_accounts/${accKey}.json`, { cache: 'no-store' }, 2800).catch(() => null);
+      const existingAcc = (existingRes && existingRes.ok) ? await existingRes.json() : null;
+      const resolvedUid = (existingAcc && existingAcc.uid) ? existingAcc.uid : nextUid;
+      const switched = resolvedUid !== state.uid;
+      setActiveUid(resolvedUid);
+      state.auth = {
+        provider: cleanProvider,
+        email: cleanEmail,
+        displayName: String(displayName || cleanEmail.split('@')[0]).slice(0, 16)
+      };
+      saveStoredAuthSession(state.auth);
+      if (!existingAcc) {
+        await fetchWithTimeout(`${base}/sgr_auth_accounts/${accKey}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uid: resolvedUid, provider: cleanProvider, email: cleanEmail, updatedAt: Date.now() })
+        }, 2800).catch(() => {});
+        if (saveData) await pushSaveNow(saveData, rankingSnapshot);
+      }
+      const boot = await bootstrap();
+      return {
+        ok: true,
+        uid: resolvedUid,
+        account: state.auth,
+        switchedAccount: switched,
+        linkedGuest: !switched,
+        save: boot.save,
+        saveUpdatedAt: boot.saveUpdatedAt,
+        serverMail: boot.serverMail,
+        banInfo: boot.banInfo
+      };
+    }
+
+    // Offline / Static Local Account Binding
+    setActiveUid(nextUid);
+    state.auth = {
+      provider: cleanProvider,
+      email: cleanEmail,
+      displayName: String(displayName || cleanEmail.split('@')[0]).slice(0, 16)
+    };
+    saveStoredAuthSession(state.auth);
+    return {
+      ok: true,
+      uid: nextUid,
+      account: state.auth,
+      switchedAccount: false,
+      linkedGuest: true,
+      save: saveData,
+      saveUpdatedAt: Date.now(),
+      serverMail: [],
+      banInfo: state.banInfo
+    };
+  }
+
+  async function logoutToNewGuest() {
+    if (state.mode === 'api') {
+      await fetchWithTimeout('/api/auth/logout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid: state.uid })
+      }, 2000).catch(() => {});
+    }
+    const freshUid = 'cmd_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    setActiveUid(freshUid);
+    state.auth = { provider: 'guest', email: '', displayName: '' };
+    state.banInfo = { banned: false, reason: '', banUntil: 0, permanent: false };
+    saveStoredAuthSession(null);
+    return freshUid;
+  }
+
+  // 4. Customer Inquiry Submission & History Sync
+  function loadLocalInquiries() {
+    try {
+      const raw = localStorage.getItem(LOCAL_INQUIRIES_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (_) {
+      return [];
     }
   }
 
+  function saveLocalInquiries(list) {
+    try { localStorage.setItem(LOCAL_INQUIRIES_KEY, JSON.stringify(list.slice(0, 50))); } catch (_) {}
+  }
+
+  async function fetchMyInquiries() {
+    if (typeof location !== 'undefined' && location.protocol.startsWith('ht')) {
+      try {
+        const res = await fetchWithTimeout(`/api/inquiries?uid=${encodeURIComponent(state.uid)}`, { cache: 'no-store' }, 2600);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && Array.isArray(data.inquiries)) {
+            state.inquiries = data.inquiries;
+            state.answeredInquiries = data.inquiries.filter(i => i.status === 'answered').length;
+            return state.inquiries;
+          }
+        }
+      } catch (_) {}
+    }
+    if (state.mode === 'firebase' && state.firebaseCfg && state.firebaseCfg.databaseURL) {
+      try {
+        const res = await fetchWithTimeout(`${state.firebaseCfg.databaseURL}/sgr_inquiries/${encodeURIComponent(state.uid)}.json`, { cache: 'no-store' }, 2600);
+        if (res.ok) {
+          const obj = await res.json();
+          if (obj && typeof obj === 'object') {
+            state.inquiries = Object.values(obj).sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
+            state.answeredInquiries = state.inquiries.filter(i => i.status === 'answered').length;
+            return state.inquiries;
+          }
+        }
+      } catch (_) {}
+    }
+    state.inquiries = loadLocalInquiries().filter(i => i.uid === state.uid);
+    return state.inquiries;
+  }
+
+  async function submitInquiry({ category, title, content, commanderName, clientMeta = '' }) {
+    const cleanTitle = String(title || '').trim();
+    const cleanContent = String(content || '').trim();
+    if (!cleanTitle || !cleanContent) {
+      throw new Error('문의 제목과 상세 내용을 모두 입력해 주세요.');
+    }
+    if (typeof location !== 'undefined' && location.protocol.startsWith('ht')) {
+      try {
+        const res = await fetchWithTimeout('/api/inquiries', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            uid: state.uid,
+            category: category || 'bug',
+            title: cleanTitle,
+            content: cleanContent,
+            commanderName: commanderName || '지휘관',
+            clientMeta
+          })
+        }, 3200);
+        const data = await res.json().catch(() => null);
+        if (res.ok && data && data.ok) {
+          setOnlineState(true, 'api');
+          await fetchMyInquiries();
+          return data.inquiry;
+        }
+        if (data && data.error) throw new Error(data.error);
+      } catch (err) {
+        if (state.mode === 'api') throw err;
+      }
+    }
+
+    const now = new Date();
+    const fallbackItem = {
+      id: 'inq_local_' + Date.now().toString(36),
+      uid: state.uid,
+      commanderName: commanderName || '지휘관',
+      email: state.auth.email || '',
+      provider: state.auth.provider || 'guest',
+      category: category || 'bug',
+      title: cleanTitle,
+      content: cleanContent,
+      status: 'pending',
+      adminReply: '',
+      repliedAt: '',
+      createdAt: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+      createdMs: Date.now()
+    };
+
+    if (state.mode === 'firebase' && state.firebaseCfg && state.firebaseCfg.databaseURL) {
+      await fetchWithTimeout(`${state.firebaseCfg.databaseURL}/sgr_inquiries/${encodeURIComponent(state.uid)}/${fallbackItem.id}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(fallbackItem)
+      }, 2800).catch(() => {});
+    }
+
+    const localList = loadLocalInquiries();
+    localList.unshift(fallbackItem);
+    saveLocalInquiries(localList);
+    state.inquiries = localList.filter(i => i.uid === state.uid);
+    return fallbackItem;
+  }
+
   function statusBadgeText() {
-    if (state.mode === 'firebase' && state.connected) return 'FIREBASE LIVE';
-    if (state.mode === 'rest' && state.connected) return 'SERVER LIVE';
-    return 'OFFLINE CACHE';
+    if (!state.online) return '오프라인 (로컬 저장)';
+    return state.mode === 'firebase' ? 'Firebase 실시간 연동' : '사령부 서버 실시간 연동';
   }
 
   window.SGR_CLOUD = {
     state,
     getOrCreateUid,
-    bootstrapFromServer,
+    setActiveUid,
+    bootstrap,
+    bootstrapFromServer: bootstrap,
     pushSaveNow,
     schedulePushSave,
     refreshRankings,
     markServerMailClaimed,
+    loginWithOAuth,
+    logoutToNewGuest,
+    fetchMyInquiries,
+    submitInquiry,
     saveFirebaseOverride,
     loadStoredFirebaseOverride,
     statusBadgeText
