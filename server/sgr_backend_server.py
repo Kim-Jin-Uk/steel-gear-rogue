@@ -35,15 +35,30 @@ import re
 import sqlite3
 import sys
 import time
+import urllib.error
 import urllib.parse
+import urllib.request
 import uuid
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 DATA_DIR = os.path.join(os.path.dirname(__file__), 'data')
 os.makedirs(DATA_DIR, exist_ok=True)
-DB_PATH = os.path.join(DATA_DIR, 'sgr_server.sqlite3')
-ADMIN_KEY = os.environ.get('SGR_ADMIN_KEY', 'sgr-admin-2026')
+SGR_ENV = os.environ.get('SGR_ENV', 'development').strip().lower()
+IS_PRODUCTION = SGR_ENV == 'production'
+DB_PATH = os.environ.get('SGR_DB_PATH', os.path.join(DATA_DIR, 'sgr_server.sqlite3'))
+os.makedirs(os.path.dirname(os.path.abspath(DB_PATH)), exist_ok=True)
+DEFAULT_DEV_ADMIN_KEY = 'sgr-admin-2026'
+ADMIN_KEY = os.environ.get('SGR_ADMIN_KEY', DEFAULT_DEV_ADMIN_KEY).strip()
+ALLOWED_ORIGINS = [
+    o.strip().rstrip('/')
+    for o in os.environ.get('SGR_ALLOWED_ORIGINS', '').split(',')
+    if o.strip()
+]
+ALLOW_SANDBOX_IAP = os.environ.get('SGR_ALLOW_SANDBOX_IAP', '0' if IS_PRODUCTION else '1').strip() in ('1', 'true', 'yes')
+APPLE_BUNDLE_ID = os.environ.get('APPLE_BUNDLE_ID', 'com.steelgear.rogue').strip()
+GOOGLE_PLAY_PACKAGE_NAME = os.environ.get('GOOGLE_PLAY_PACKAGE_NAME', 'com.steelgear.rogue').strip()
+GOOGLE_PLAY_ACCESS_TOKEN = os.environ.get('GOOGLE_PLAY_ACCESS_TOKEN', '').strip()
 
 LIVE_GAME_CONFIG = {
     'version': '2026.5-live',
@@ -136,6 +151,10 @@ def now_str() -> str:
 def get_db() -> sqlite3.Connection:
     conn = sqlite3.connect(DB_PATH, timeout=10)
     conn.row_factory = sqlite3.Row
+    conn.execute('PRAGMA journal_mode=WAL;')
+    conn.execute('PRAGMA synchronous=NORMAL;')
+    conn.execute('PRAGMA foreign_keys=ON;')
+    conn.execute('PRAGMA busy_timeout=5000;')
     return conn
 
 
@@ -618,20 +637,85 @@ def build_enriched_user_profiles(conn: sqlite3.Connection) -> list:
 
 
 
-PRODUCT_TITLE_MAP = {
-    'fb3900': '초회 선봉 보급 (₩3,900)',
-    'fb9900': '초회 전술 기동 (₩9,900)',
-    'fb39000': '초회 기갑 사단장 (₩39,000)',
-    'fb99000': '초회 최고사령부 (₩99,000)',
-    'perm_speed_boost': '전술 가속 모듈·배속권 (₩3,300)',
-    'com.steelgear.rogue.perm_speed_boost': '전술 가속 모듈·배속권 (₩3,300)',
-    'battlepass_s1': '프리미엄 작전 패스 (₩19,000)',
-    'com.steelgear.rogue.battlepass_s1': '프리미엄 작전 패스 (₩19,000)',
-    'reg5k': '5,000 크리스탈 (₩5,500)',
-    'reg25k': '25,000 크리스탈 (₩27,500)',
-    'reg50k': '50,000 크리스탈 (₩55,000)',
-    'reg100k': '100,000 크리스탈 (₩109,000)',
+IAP_CATALOG = {
+    'fb3900': {'sku': 'com.steelgear.rogue.fb3900', 'priceWon': 3900, 'title': '초회 선봉 보급 패키지'},
+    'fb9900': {'sku': 'com.steelgear.rogue.fb9900', 'priceWon': 9900, 'title': '초회 전술 기동 패키지'},
+    'fb39000': {'sku': 'com.steelgear.rogue.fb39000', 'priceWon': 39000, 'title': '초회 기갑 사단장 패키지'},
+    'fb99000': {'sku': 'com.steelgear.rogue.fb99000', 'priceWon': 99000, 'title': '초회 최고사령부 결전 패키지'},
+    'fb_starter': {'sku': 'com.steelgear.rogue.fb_starter', 'priceWon': 1500, 'title': '신임 지휘관 출격 패키지'},
+    'fb_supply': {'sku': 'com.steelgear.rogue.fb_supply', 'priceWon': 5900, 'title': '전술 보급 돌파 패키지'},
+    'fb_booster': {'sku': 'com.steelgear.rogue.fb_booster', 'priceWon': 9900, 'title': '영구 사령부 증폭 패키지'},
+    'fb_arsenal': {'sku': 'com.steelgear.rogue.fb_arsenal', 'priceWon': 29000, 'title': '결전 병기창 마스터 팩'},
+    'battlepass_s1': {'sku': 'com.steelgear.rogue.battlepass_s1', 'priceWon': 19000, 'title': '프리미엄 작전 패스'},
+    'reg5k': {'sku': 'com.steelgear.rogue.reg5k', 'priceWon': 5500, 'title': '5,000 크리스탈 보급'},
+    'reg25k': {'sku': 'com.steelgear.rogue.reg25k', 'priceWon': 27500, 'title': '25,000 크리스탈 보급'},
+    'reg50k': {'sku': 'com.steelgear.rogue.reg50k', 'priceWon': 55000, 'title': '50,000 크리스탈 보급'},
+    'reg100k': {'sku': 'com.steelgear.rogue.reg100k', 'priceWon': 109000, 'title': '100,000 크리스탈 보급'},
+    'gem_3300': {'sku': 'com.steelgear.rogue.gem_3300', 'priceWon': 3300, 'title': '소형 크리스탈 보급함'},
+    'gem_11000': {'sku': 'com.steelgear.rogue.gem_11000', 'priceWon': 11000, 'title': '전술 크리스탈 컨테이너'},
+    'gem_33000': {'sku': 'com.steelgear.rogue.gem_33000', 'priceWon': 33000, 'title': '군단 크리스탈 금고'},
+    'gem_99000': {'sku': 'com.steelgear.rogue.gem_99000', 'priceWon': 99000, 'title': '사령부 전략 크리스탈 트럭'},
+    'perm_speed_boost': {'sku': 'com.steelgear.rogue.perm_speed_boost', 'priceWon': 3300, 'title': '전술 가속 모듈·배속권'},
 }
+
+PRODUCT_TITLE_MAP = {
+    **{k: f"{v['title']} (₩{v['priceWon']:,})" for k, v in IAP_CATALOG.items()},
+    **{v['sku']: f"{v['title']} (₩{v['priceWon']:,})" for v in IAP_CATALOG.values()},
+}
+
+
+def verify_iap_receipt(platform: str, product_id: str, sku: str, receipt_token: str) -> tuple:
+    """Verify Apple StoreKit 2 JWS, Google Play Billing token, or sandbox receipt."""
+    short_id = product_id.replace('com.steelgear.rogue.', '')
+    catalog_item = IAP_CATALOG.get(short_id)
+    if not catalog_item:
+        return False, '등록되지 않은 상품 ID입니다.', {'mode': 'rejected'}
+
+    expected_sku = catalog_item['sku']
+    if sku and sku != expected_sku and sku != short_id:
+        return False, '상품 SKU가 서버 카탈로그와 일치하지 않습니다.', {'mode': 'rejected'}
+
+    plat = (platform or 'web').lower()
+    if plat == 'ios_storekit2':
+        claims = decode_jwt_payload_unverified(receipt_token)
+        if not claims:
+            return False, 'StoreKit 2 JWS 영수증 형식이 올바르지 않습니다.', {'mode': 'apple_jws'}
+        if claims.get('bundleId') and claims.get('bundleId') != APPLE_BUNDLE_ID:
+            return False, 'Apple 번들 ID가 일치하지 않습니다.', {'mode': 'apple_jws'}
+        if claims.get('productId') and claims.get('productId') != expected_sku:
+            return False, 'Apple 영수증 상품 ID가 일치하지 않습니다.', {'mode': 'apple_jws'}
+        env = str(claims.get('environment', 'Production'))
+        if env.lower() == 'sandbox' and not ALLOW_SANDBOX_IAP:
+            return False, '운영 환경에서는 샌드박스 영수증이 허용되지 않습니다.', {'mode': 'apple_jws_sandbox'}
+        return True, '', {'mode': f'apple_jws_{env.lower()}', 'canonical': catalog_item}
+
+    if plat in ('google_play', 'android_play'):
+        if not receipt_token:
+            return False, 'Google Play 구매 토큰이 비어 있습니다.', {'mode': 'google_play'}
+        if GOOGLE_PLAY_ACCESS_TOKEN:
+            url = (
+                f'https://androidpublisher.googleapis.com/androidpublisher/v3/applications/'
+                f'{urllib.parse.quote(GOOGLE_PLAY_PACKAGE_NAME)}/purchases/products/'
+                f'{urllib.parse.quote(expected_sku)}/tokens/{urllib.parse.quote(receipt_token)}'
+            )
+            req = urllib.request.Request(url, headers={'Authorization': f'Bearer {GOOGLE_PLAY_ACCESS_TOKEN}'})
+            try:
+                with urllib.request.urlopen(req, timeout=8) as resp:
+                    gp = json.loads(resp.read().decode('utf-8'))
+                if int(gp.get('purchaseState', -1)) != 0:
+                    return False, 'Google Play 결제 완료 상태가 아닙니다.', {'mode': 'google_play_api'}
+                return True, '', {'mode': 'google_play_api', 'canonical': catalog_item}
+            except urllib.error.HTTPError as exc:
+                return False, f'Google Play API 검증 실패 (HTTP {exc.code})', {'mode': 'google_play_api'}
+            except Exception as exc:
+                return False, f'Google Play API 통신 오류: {exc}', {'mode': 'google_play_api'}
+        if not ALLOW_SANDBOX_IAP:
+            return False, '운영 환경에서는 GOOGLE_PLAY_ACCESS_TOKEN 설정이 필요합니다.', {'mode': 'google_play'}
+        return True, '', {'mode': 'google_play_unverified_dev', 'canonical': catalog_item}
+
+    if not ALLOW_SANDBOX_IAP:
+        return False, '운영 환경에서는 샌드박스/웹 테스트 결제가 차단됩니다.', {'mode': 'sandbox_blocked'}
+    return True, '', {'mode': 'sandbox', 'canonical': catalog_item}
 
 
 def build_admin_analytics(conn: sqlite3.Connection, profiles: list) -> dict:
@@ -1005,7 +1089,13 @@ class SgrRequestHandler(SimpleHTTPRequestHandler):
         return resolved
 
     def end_headers(self):
-        self.send_header('Access-Control-Allow-Origin', '*')
+        origin = (self.headers.get('Origin') or '').strip().rstrip('/')
+        if ALLOWED_ORIGINS:
+            if origin and origin in ALLOWED_ORIGINS:
+                self.send_header('Access-Control-Allow-Origin', origin)
+                self.send_header('Vary', 'Origin')
+        elif not IS_PRODUCTION:
+            self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
         self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-Admin-Key')
         req_path = (self.path or '').split('?')[0].lower()
@@ -1034,6 +1124,9 @@ class SgrRequestHandler(SimpleHTTPRequestHandler):
         return json.loads(raw.decode('utf-8'))
 
     def _check_admin(self, qs: dict) -> bool:
+        if IS_PRODUCTION and (not ADMIN_KEY or ADMIN_KEY == DEFAULT_DEV_ADMIN_KEY):
+            self._send_json({'ok': False, 'error': '운영 환경에서는 SGR_ADMIN_KEY 환경변수를 기본값 외 시크릿으로 설정해야 합니다.'}, 503)
+            return False
         key = self.headers.get('X-Admin-Key') or (qs.get('adminKey', [''])[0])
         if key != ADMIN_KEY:
             self._send_json({'ok': False, 'error': '관리자 인증 키가 올바르지 않습니다.'}, 401)
@@ -1080,6 +1173,9 @@ class SgrRequestHandler(SimpleHTTPRequestHandler):
             return self._send_json({
                 'ok': True,
                 'backend': 'sgr-sqlite-live',
+                'env': SGR_ENV,
+                'sandboxIapAllowed': ALLOW_SANDBOX_IAP,
+                'corsRestricted': bool(ALLOWED_ORIGINS),
                 'users': users_cnt,
                 'rankings': rank_cnt,
                 'pendingInquiries': inq_pending,
@@ -1675,15 +1771,22 @@ class SgrRequestHandler(SimpleHTTPRequestHandler):
 
         if path == '/api/billing/verify':
             uid = str(data.get('uid', '')).strip()
-            product_id = str(data.get('productId', '')).strip()[:48]
+            product_id = str(data.get('productId', '')).strip()[:64]
             sku = str(data.get('sku', '')).strip()[:80]
-            title = str(data.get('title', '')).strip()[:80]
-            price_won = max(0, int(data.get('priceWon', 0) or 0))
             platform = str(data.get('platform', 'web')).strip()[:24]
-            receipt_token = str(data.get('receiptToken', '')).strip()[:2000]
+            receipt_token = str(data.get('receiptToken', '')).strip()[:4000]
             tx_id = str(data.get('txId', '')).strip()[:80] or f'tx_{int(time.time())}_{uuid.uuid4().hex[:8]}'
             if not uid or not product_id:
                 return self._send_json({'ok': False, 'error': 'uid와 productId가 필요합니다.'}, 400)
+
+            ok_iap, iap_err, iap_meta = verify_iap_receipt(platform, product_id, sku, receipt_token)
+            if not ok_iap:
+                return self._send_json({'ok': False, 'verified': False, 'error': iap_err, 'verificationMode': iap_meta.get('mode')}, 403)
+
+            canon = iap_meta['canonical']
+            canon_sku = canon['sku']
+            canon_title = str(data.get('title') or canon['title'])[:80]
+            canon_price = int(canon['priceWon'])
 
             conn = get_db()
             ban_info = evaluate_ban_state(conn, uid)
@@ -1700,6 +1803,7 @@ class SgrRequestHandler(SimpleHTTPRequestHandler):
                     'alreadyProcessed': True,
                     'txId': tx_id,
                     'productId': product_id,
+                    'verificationMode': iap_meta.get('mode'),
                     'createdAt': existing['created_at'],
                 })
 
@@ -1711,7 +1815,7 @@ class SgrRequestHandler(SimpleHTTPRequestHandler):
                     INSERT INTO billing_receipts (tx_id, uid, product_id, sku, title, price_won, platform, receipt_token, status, created_at, created_ms)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'verified', ?, ?)
                     """,
-                    (tx_id, uid, product_id, sku, title, price_won, platform, receipt_token, created_at, created_ms),
+                    (tx_id, uid, product_id, canon_sku, canon_title, canon_price, platform, receipt_token[:2000], created_at, created_ms),
                 )
             conn.close()
             return self._send_json({
@@ -1720,9 +1824,10 @@ class SgrRequestHandler(SimpleHTTPRequestHandler):
                 'alreadyProcessed': False,
                 'txId': tx_id,
                 'productId': product_id,
-                'sku': sku,
-                'priceWon': price_won,
+                'sku': canon_sku,
+                'priceWon': canon_price,
                 'platform': platform,
+                'verificationMode': iap_meta.get('mode'),
                 'createdAt': created_at,
             })
 

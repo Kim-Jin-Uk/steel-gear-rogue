@@ -17,9 +17,12 @@ dist/
 xcuserdata/
 *.xcuserstate
 
-# Android APK build outputs & synced bundle cache
+# Android APK build outputs, signing keys & synced bundle cache
 android_apk_project/.gradle/
 android_apk_project/build/
 android_apk_project/app/build/
 android_apk_project/local.properties
+android_apk_project/keystore.properties
 android_apk_project/app/src/main/assets/web_bundle/
+*.jks
+*.keystore
