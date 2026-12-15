@@ -1,6 +1,190 @@
 import UIKit
 import WebKit
+import Network
 
+// MARK: - Embedded Localhost HTTP Server (Loopback Secure Context for WKWebView WebGL + localStorage + WebAudio)
+final class LocalBundleHttpServer {
+    static let shared = LocalBundleHttpServer()
+
+    private static let mimeMap: [String: String] = [
+        "html": "text/html; charset=utf-8",
+        "js": "application/javascript; charset=utf-8",
+        "mjs": "application/javascript; charset=utf-8",
+        "css": "text/css; charset=utf-8",
+        "json": "application/json; charset=utf-8",
+        "webmanifest": "application/manifest+json; charset=utf-8",
+        "svg": "image/svg+xml",
+        "png": "image/png",
+        "jpg": "image/jpeg",
+        "jpeg": "image/jpeg",
+        "webp": "image/webp",
+        "ico": "image/x-icon",
+        "wav": "audio/wav",
+        "mp3": "audio/mpeg"
+    ]
+
+    private let queue = DispatchQueue(label: "com.steelgear.rogue.http", qos: .userInitiated)
+    private var listener: NWListener?
+    private(set) var port: UInt16 = 0
+    private var readyCallbacks: [(UInt16?) -> Void] = []
+    private var didFinishSetup = false
+
+    func startIfNeeded(completion: @escaping (UInt16?) -> Void) {
+        queue.async {
+            if self.didFinishSetup {
+                let p: UInt16? = self.port > 0 ? self.port : nil
+                DispatchQueue.main.async { completion(p) }
+                return
+            }
+            self.readyCallbacks.append(completion)
+            if self.listener != nil { return }
+
+            let params = NWParameters.tcp
+            params.acceptLocalOnly = true
+            params.allowLocalEndpointReuse = true
+
+            guard let lst = try? NWListener(using: params) else {
+                self.finishSetup(port: nil)
+                return
+            }
+            self.listener = lst
+
+            lst.stateUpdateHandler = { [weak self] state in
+                guard let self = self else { return }
+                switch state {
+                case .ready:
+                    if let rawPort = lst.port?.rawValue, rawPort > 0 {
+                        self.finishSetup(port: rawPort)
+                    } else {
+                        self.finishSetup(port: nil)
+                    }
+                case .failed, .cancelled:
+                    self.finishSetup(port: nil)
+                default:
+                    break
+                }
+            }
+
+            lst.newConnectionHandler = { [weak self] conn in
+                self?.handleConnection(conn)
+            }
+
+            lst.start(queue: self.queue)
+
+            self.queue.asyncAfter(deadline: .now() + 0.45) { [weak self] in
+                guard let self = self, !self.didFinishSetup else { return }
+                self.finishSetup(port: nil)
+            }
+        }
+    }
+
+    private func finishSetup(port: UInt16?) {
+        guard !didFinishSetup else { return }
+        didFinishSetup = true
+        self.port = port ?? 0
+        let cbs = readyCallbacks
+        readyCallbacks.removeAll()
+        DispatchQueue.main.async {
+            for cb in cbs { cb(port) }
+        }
+    }
+
+    private func handleConnection(_ conn: NWConnection) {
+        conn.start(queue: queue)
+        conn.receive(minimumIncompleteLength: 1, maximumLength: 65536) { [weak self] data, _, _, error in
+            guard let self = self, error == nil, let reqData = data, !reqData.isEmpty else {
+                conn.cancel()
+                return
+            }
+            let reqText = String(decoding: reqData, as: UTF8.self)
+            let firstLine = reqText.split(separator: "\r\n", maxSplits: 1, omittingEmptySubsequences: true).first
+                ?? reqText.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: true).first
+                ?? ""
+            let parts = firstLine.split(separator: " ")
+            let method = parts.count >= 1 ? String(parts[0]).uppercased() : "GET"
+            let rawTarget = parts.count >= 2 ? String(parts[1]) : "/"
+
+            let respData = self.buildHttpResponse(method: method, rawTarget: rawTarget)
+            conn.send(
+                content: respData,
+                contentContext: .finalMessage,
+                isComplete: true,
+                completion: .contentProcessed { [weak self] _ in
+                    self?.queue.asyncAfter(deadline: .now() + 1.5) {
+                        conn.cancel()
+                    }
+                }
+            )
+        }
+    }
+
+    private func buildHttpResponse(method: String, rawTarget: String) -> Data {
+        if method == "OPTIONS" {
+            return makeHttpPacket(status: "204 No Content", mime: "text/plain; charset=utf-8", body: Data())
+        }
+
+        let cleanPathOnly = rawTarget.components(separatedBy: "?").first?.components(separatedBy: "#").first ?? "/"
+        let decodedPath = cleanPathOnly.removingPercentEncoding ?? cleanPathOnly
+        var relPath = decodedPath
+        while relPath.hasPrefix("/") { relPath.removeFirst() }
+        if relPath.isEmpty { relPath = "index.html" }
+
+        if relPath.hasPrefix("api/") || relPath == "api" {
+            let offlineJson = Data("{\"ok\":false,\"offline\":true}".utf8)
+            return makeHttpPacket(status: "200 OK", mime: "application/json; charset=utf-8", body: offlineJson)
+        }
+
+        guard let bundleRoot = Bundle.main.resourceURL?.appendingPathComponent("web_bundle", isDirectory: true) else {
+            return makeHttpPacket(status: "404 Not Found", mime: "text/plain; charset=utf-8", body: Data("Missing web_bundle".utf8))
+        }
+
+        let rootStd = bundleRoot.standardizedFileURL.path
+        var candidateUrl = bundleRoot.appendingPathComponent(relPath).standardizedFileURL
+        var isDir: ObjCBool = false
+
+        if !(candidateUrl.path.hasPrefix(rootStd)
+             && FileManager.default.fileExists(atPath: candidateUrl.path, isDirectory: &isDir)
+             && !isDir.boolValue) {
+            let publicFallback = bundleRoot
+                .appendingPathComponent("public", isDirectory: true)
+                .appendingPathComponent(relPath)
+                .standardizedFileURL
+            var isFallbackDir: ObjCBool = false
+            if publicFallback.path.hasPrefix(rootStd),
+               FileManager.default.fileExists(atPath: publicFallback.path, isDirectory: &isFallbackDir),
+               !isFallbackDir.boolValue {
+                candidateUrl = publicFallback
+            } else {
+                return makeHttpPacket(status: "404 Not Found", mime: "text/plain; charset=utf-8", body: Data("Not Found".utf8))
+            }
+        }
+
+        guard let body = try? Data(contentsOf: candidateUrl) else {
+            return makeHttpPacket(status: "500 Internal Server Error", mime: "text/plain; charset=utf-8", body: Data("Read Error".utf8))
+        }
+
+        let ext = candidateUrl.pathExtension.lowercased()
+        let mime = Self.mimeMap[ext] ?? "application/octet-stream"
+        return makeHttpPacket(status: "200 OK", mime: mime, body: body)
+    }
+
+    private func makeHttpPacket(status: String, mime: String, body: Data) -> Data {
+        let header =
+            "HTTP/1.1 \(status)\r\n" +
+            "Content-Type: \(mime)\r\n" +
+            "Content-Length: \(body.count)\r\n" +
+            "Cache-Control: no-store, no-cache, must-revalidate\r\n" +
+            "Access-Control-Allow-Origin: *\r\n" +
+            "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n" +
+            "Access-Control-Allow-Headers: Content-Type\r\n" +
+            "Connection: close\r\n\r\n"
+        var packet = Data(header.utf8)
+        packet.append(body)
+        return packet
+    }
+}
+
+// MARK: - Fallback Custom URL Scheme Handler (sgr)
 final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
     private static let mimeMap: [String: String] = [
         "html": "text/html; charset=utf-8",
@@ -19,13 +203,55 @@ final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
         "mp3": "audio/mpeg"
     ]
 
-    func webView(_ webView: WKWebView, start urlSchemeTask: WKURLSchemeTask) {
-        guard let reqUrl = urlSchemeTask.request.url else {
-            urlSchemeTask.didFailWithError(URLError(.badURL))
-            return
+    private var activeTasks = Set<ObjectIdentifier>()
+    private let lock = NSLock()
+
+    private func markStarted(_ task: WKURLSchemeTask) {
+        lock.lock()
+        activeTasks.insert(ObjectIdentifier(task as AnyObject))
+        lock.unlock()
+    }
+
+    private func claimForCompletion(_ task: WKURLSchemeTask) -> Bool {
+        lock.lock()
+        let existed = activeTasks.remove(ObjectIdentifier(task as AnyObject)) != nil
+        lock.unlock()
+        return existed
+    }
+
+    private func markStopped(_ task: WKURLSchemeTask) {
+        lock.lock()
+        activeTasks.remove(ObjectIdentifier(task as AnyObject))
+        lock.unlock()
+    }
+
+    private func sendResponse(task: WKURLSchemeTask, url: URL, statusCode: Int, mime: String, body: Data) {
+        guard claimForCompletion(task) else { return }
+        let headers: [String: String] = [
+            "Content-Type": mime,
+            "Content-Length": "\(body.count)",
+            "Cache-Control": "no-cache",
+            "Access-Control-Allow-Origin": "*"
+        ]
+        if let httpResp = HTTPURLResponse(url: url, statusCode: statusCode, httpVersion: "HTTP/1.1", headerFields: headers) {
+            task.didReceive(httpResp)
+        } else {
+            let fallbackResp = URLResponse(
+                url: url,
+                mimeType: mime.components(separatedBy: ";").first ?? "application/octet-stream",
+                expectedContentLength: body.count,
+                textEncodingName: "utf-8"
+            )
+            task.didReceive(fallbackResp)
         }
-        guard let bundleRoot = Bundle.main.resourceURL?.appendingPathComponent("web_bundle", isDirectory: true) else {
-            urlSchemeTask.didFailWithError(URLError(.fileDoesNotExist))
+        task.didReceive(body)
+        task.didFinish()
+    }
+
+    func webView(_ webView: WKWebView, start urlSchemeTask: WKURLSchemeTask) {
+        markStarted(urlSchemeTask)
+        guard let reqUrl = urlSchemeTask.request.url else {
+            if claimForCompletion(urlSchemeTask) { urlSchemeTask.didFailWithError(URLError(.badURL)) }
             return
         }
 
@@ -33,41 +259,59 @@ final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
         while relPath.hasPrefix("/") { relPath.removeFirst() }
         if relPath.isEmpty { relPath = "index.html" }
 
-        let targetUrl = bundleRoot.appendingPathComponent(relPath).standardizedFileURL
-        let rootPrefix = bundleRoot.standardizedFileURL.path
-        guard targetUrl.path.hasPrefix(rootPrefix),
-              FileManager.default.fileExists(atPath: targetUrl.path),
-              let data = try? Data(contentsOf: targetUrl) else {
-            let notFound = HTTPURLResponse(
-                url: reqUrl,
-                statusCode: 404,
-                httpVersion: "HTTP/1.1",
-                headerFields: ["Content-Type": "text/plain; charset=utf-8"]
-            )!
-            urlSchemeTask.didReceive(notFound)
-            urlSchemeTask.didReceive(Data("Not Found".utf8))
-            urlSchemeTask.didFinish()
+        if relPath.hasPrefix("api/") || relPath == "api" {
+            sendResponse(task: urlSchemeTask, url: reqUrl, statusCode: 200, mime: "application/json; charset=utf-8", body: Data("{\"ok\":false,\"offline\":true}".utf8))
             return
         }
 
-        let ext = targetUrl.pathExtension.lowercased()
-        let mime = Self.mimeMap[ext] ?? "application/octet-stream"
-        let headers: [String: String] = [
-            "Content-Type": mime,
-            "Content-Length": "\(data.count)",
-            "Cache-Control": "no-cache",
-            "Access-Control-Allow-Origin": "*"
-        ]
-        if let resp = HTTPURLResponse(url: reqUrl, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: headers) {
-            urlSchemeTask.didReceive(resp)
-        } else {
-            urlSchemeTask.didReceive(URLResponse(url: reqUrl, mimeType: mime, expectedContentLength: data.count, textEncodingName: "utf-8"))
+        guard let bundleRoot = Bundle.main.resourceURL?.appendingPathComponent("web_bundle", isDirectory: true) else {
+            sendResponse(task: urlSchemeTask, url: reqUrl, statusCode: 404, mime: "text/plain; charset=utf-8", body: Data("Missing web_bundle".utf8))
+            return
         }
-        urlSchemeTask.didReceive(data)
-        urlSchemeTask.didFinish()
+
+        let rootStd = bundleRoot.standardizedFileURL.path
+        var candidateUrl = bundleRoot.appendingPathComponent(relPath).standardizedFileURL
+        var isDir: ObjCBool = false
+
+        if !(candidateUrl.path.hasPrefix(rootStd)
+             && FileManager.default.fileExists(atPath: candidateUrl.path, isDirectory: &isDir)
+             && !isDir.boolValue) {
+            let publicFallback = bundleRoot.appendingPathComponent("public", isDirectory: true).appendingPathComponent(relPath).standardizedFileURL
+            var isFallbackDir: ObjCBool = false
+            if publicFallback.path.hasPrefix(rootStd),
+               FileManager.default.fileExists(atPath: publicFallback.path, isDirectory: &isFallbackDir),
+               !isFallbackDir.boolValue {
+                candidateUrl = publicFallback
+            } else {
+                sendResponse(task: urlSchemeTask, url: reqUrl, statusCode: 404, mime: "text/plain; charset=utf-8", body: Data("Not Found".utf8))
+                return
+            }
+        }
+
+        guard let data = try? Data(contentsOf: candidateUrl) else {
+            sendResponse(task: urlSchemeTask, url: reqUrl, statusCode: 500, mime: "text/plain; charset=utf-8", body: Data("Read Error".utf8))
+            return
+        }
+
+        let ext = candidateUrl.pathExtension.lowercased()
+        let mime = Self.mimeMap[ext] ?? "application/octet-stream"
+        sendResponse(task: urlSchemeTask, url: reqUrl, statusCode: 200, mime: mime, body: data)
     }
 
-    func webView(_ webView: WKWebView, stop urlSchemeTask: WKURLSchemeTask) {}
+    func webView(_ webView: WKWebView, stop urlSchemeTask: WKURLSchemeTask) {
+        markStopped(urlSchemeTask)
+    }
+}
+
+private final class WeakScriptMessageProxy: NSObject, WKScriptMessageHandler {
+    weak var target: WKScriptMessageHandler?
+    init(target: WKScriptMessageHandler) {
+        self.target = target
+        super.init()
+    }
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        target?.userContentController(userContentController, didReceive: message)
+    }
 }
 
 final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate {
@@ -83,25 +327,57 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
     override var prefersStatusBarHidden: Bool { true }
     override var prefersHomeIndicatorAutoHidden: Bool { true }
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
-    override var supportedInterfaceOrientations: UIInterfaceOrientationMask { [.landscapeLeft, .landscapeRight] }
-    override var preferredInterfaceOrientationForPresentation: UIInterfaceOrientation { .landscapeRight }
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
+        if #available(iOS 14.0, *), ProcessInfo.processInfo.isiOSAppOnMac {
+            return .all
+        }
+        return [.landscapeLeft, .landscapeRight]
+    }
     override var shouldAutorotate: Bool { true }
+
+    private static func makeLocalEntryUrl(port: UInt16) -> URL? {
+        var comps = URLComponents()
+        comps.scheme = "http"
+        comps.host = "localhost"
+        comps.port = Int(port)
+        comps.path = "/index.html"
+        return comps.url
+    }
+
+    private static func makeFallbackSchemeUrl() -> URL? {
+        var comps = URLComponents()
+        comps.scheme = "sgr"
+        comps.host = "app"
+        comps.path = "/index.html"
+        return comps.url
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor(red: 0.035, green: 0.047, blue: 0.063, alpha: 1.0)
+        view.backgroundColor = UIColor(red: 0.055, green: 0.075, blue: 0.105, alpha: 1.0)
 
-        lightHaptic.prepare()
-        mediumHaptic.prepare()
-        heavyHaptic.prepare()
+        let isRunningOnMacDesktop: Bool = {
+            if #available(iOS 14.0, *) {
+                return ProcessInfo.processInfo.isiOSAppOnMac
+            }
+            return false
+        }()
 
+        if !isRunningOnMacDesktop {
+            lightHaptic.prepare()
+            mediumHaptic.prepare()
+            heavyHaptic.prepare()
+        }
+
+        let proxy = WeakScriptMessageProxy(target: self)
         let contentController = WKUserContentController()
-        contentController.add(self, name: "haptics")
-        contentController.add(self, name: "jslog")
+        contentController.add(proxy, name: "haptics")
+        contentController.add(proxy, name: "jslog")
 
+        let isMobileFlag = isRunningOnMacDesktop ? "false" : "true"
         let bootSource = """
         window.__SGR_NATIVE_IOS = true;
-        window.__SGR_IS_MOBILE = true;
+        window.__SGR_IS_MOBILE = \(isMobileFlag);
         window.addEventListener('error', function(e) {
           try {
             window.webkit.messageHandlers.jslog.postMessage('ERR: ' + (e.message || '') + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0));
@@ -125,11 +401,10 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
         cfg.setURLSchemeHandler(schemeHandler, forURLScheme: "sgr")
         cfg.allowsInlineMediaPlayback = true
         cfg.mediaTypesRequiringUserActionForPlayback = []
-        cfg.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs")
 
         webView = WKWebView(frame: view.bounds, configuration: cfg)
         webView.translatesAutoresizingMaskIntoConstraints = false
-        webView.isOpaque = true
+        webView.isOpaque = false
         webView.backgroundColor = view.backgroundColor
         webView.scrollView.backgroundColor = view.backgroundColor
         webView.scrollView.isScrollEnabled = false
@@ -147,17 +422,15 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
             webView.topAnchor.constraint(equalTo: view.topAnchor),
             webView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
+
+        didLoadGame = true
+        loadBundledGame()
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         enforceLandscapeGeometry()
-        if !didLoadGame {
-            didLoadGame = true
-            loadBundledGame()
-        } else {
-            notifyWebViewportChanged()
-        }
+        notifyWebViewportChanged()
     }
 
     override func viewDidLayoutSubviews() {
@@ -172,6 +445,7 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
 
     private func enforceLandscapeGeometry() {
         if #available(iOS 16.0, *) {
+            if ProcessInfo.processInfo.isiOSAppOnMac { return }
             setNeedsUpdateOfSupportedInterfaceOrientations()
             if let scene = view.window?.windowScene, scene.interfaceOrientation.isPortrait {
                 scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) { _ in }
@@ -191,19 +465,25 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
     }
 
     private func loadBundledGame() {
-        if Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "web_bundle") != nil,
-           let schemeUrl = URL(string: "sgr://app/index.html") {
-            webView.load(URLRequest(url: schemeUrl))
-        } else if let indexUrl = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "web_bundle") {
-            let bundleDir = indexUrl.deletingLastPathComponent()
-            webView.loadFileURL(indexUrl, allowingReadAccessTo: bundleDir)
-        } else {
+        guard Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "web_bundle") != nil else {
             let fallbackHtml = """
-            <html><body style="background:#090c10;color:#f0f4f8;font-family:-apple-system;display:flex;align-items:center;justify-content:center;height:100vh">
+            <html><body style="background:#0d1219;color:#f0f4f8;font-family:-apple-system;display:flex;align-items:center;justify-content:center;height:100vh">
             <div><h2>web_bundle 리소스를 찾을 수 없습니다</h2><p>Xcode에서 Product &gt; Clean Build Folder (⇧⌘K) 후 다시 Run(⌘R) 해 주세요.</p></div>
             </body></html>
             """
             webView.loadHTMLString(fallbackHtml, baseURL: nil)
+            return
+        }
+
+        LocalBundleHttpServer.shared.startIfNeeded { [weak self] port in
+            guard let self = self else { return }
+            if let p = port, p > 0, let localUrl = Self.makeLocalEntryUrl(port: p) {
+                print("[SteelGearRogue] Loading via embedded loopback HTTP server on port \(p)")
+                self.webView.load(URLRequest(url: localUrl, cachePolicy: .reloadIgnoringLocalCacheData))
+            } else if let schemeUrl = Self.makeFallbackSchemeUrl() {
+                print("[SteelGearRogue] Loading via custom scheme fallback")
+                self.webView.load(URLRequest(url: schemeUrl))
+            }
         }
     }
 
@@ -214,6 +494,17 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in
             self?.notifyWebViewportChanged()
+        }
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        print("[SteelGearRogue] Provisional navigation failed: \(error.localizedDescription)")
+        if let currentScheme = webView.url?.scheme, currentScheme == "http",
+           let schemeUrl = Self.makeFallbackSchemeUrl() {
+            webView.load(URLRequest(url: schemeUrl))
+        } else if let indexUrl = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "web_bundle") {
+            let bundleDir = indexUrl.deletingLastPathComponent()
+            webView.loadFileURL(indexUrl, allowingReadAccessTo: bundleDir)
         }
     }
 
@@ -230,6 +521,7 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
             return
         }
         guard message.name == "haptics" else { return }
+        if #available(iOS 14.0, *), ProcessInfo.processInfo.isiOSAppOnMac { return }
         let kind = (message.body as? String) ?? "light"
         switch kind {
         case "heavy":

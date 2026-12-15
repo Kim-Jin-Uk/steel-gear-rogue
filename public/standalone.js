@@ -91,13 +91,22 @@
     const aspect = Math.max(1.32, Math.min(2.42, effW / Math.max(1, effH)));
     const nextH = IS_MOBILE_ENV ? 520 : 620;
     const nextW = Math.round(nextH * aspect);
-    if (nextW === W && nextH === H && canvas.width === nextW) return;
+    if (nextW === W && nextH === H && canvas.width === nextW) {
+      if (glRenderer && (glRenderer.W !== W || glRenderer.H !== H) && typeof glRenderer.resize === 'function') {
+        glRenderer.resize(W, H);
+      }
+      return;
+    }
     W = nextW;
     H = nextH;
     canvas.width = W;
     canvas.height = H;
-    if (glCanvas) { glCanvas.width = W; glCanvas.height = H; }
-    if (glRenderer && typeof glRenderer.resize === 'function') glRenderer.resize(W, H);
+    if (glRenderer && typeof glRenderer.resize === 'function') {
+      glRenderer.resize(W, H);
+    } else if (glCanvas) {
+      glCanvas.width = W;
+      glCanvas.height = H;
+    }
     if (typeof RADAR_RECT !== 'undefined' && RADAR_RECT) RADAR_RECT.x = W - RADAR_RECT.w - 12;
   }
   window.__SGR_ON_VIEWPORT_RESIZE = applyDynamicWidescreen;
@@ -4721,15 +4730,19 @@
 
       const M3D = window.SGR3D_HQ || window.MODELS3D;
       if ($('modalTankPreviewWrap') && M3D && typeof M3D.mountHangarTankPreview === 'function') {
-        M3D.mountHangarTankPreview($('modalTankPreviewWrap'), {
-          studioModal: true,
-          heightPx: 300,
-          chassisId: ch.id,
-          evoPreview: modalEvo,
-          autoRotate: modalAutoRot,
-          resetView: resetCam,
-          weaponItem: previewWep
-        });
+        try {
+          M3D.mountHangarTankPreview($('modalTankPreviewWrap'), {
+            studioModal: true,
+            heightPx: 300,
+            chassisId: ch.id,
+            evoPreview: modalEvo,
+            autoRotate: modalAutoRot,
+            resetView: resetCam,
+            weaponItem: previewWep
+          });
+        } catch (modalPrevErr) {
+          console.warn('[SGR Modal Preview Error]', modalPrevErr);
+        }
       }
 
       $('m3dCloseBtn').addEventListener('click', () => renderHangar());
@@ -6417,12 +6430,16 @@
     // Equip & Chassis Events
     const M3D = window.SGR3D_HQ || window.MODELS3D;
     if ($('hangarTankWrap') && M3D && typeof M3D.mountHangarTankPreview === 'function') {
-      const previewId = (hangarPreviewChassisId && CHASSIS.some(c => c.id === hangarPreviewChassisId)) ? hangarPreviewChassisId : selCh.id;
-      M3D.mountHangarTankPreview($('hangarTankWrap'), {
-        chassisId: previewId,
-        evoPreview: hangarEvoPreview,
-        weaponItem: SAVE.equipped && SAVE.equipped.weapon
-      });
+      try {
+        const previewId = (hangarPreviewChassisId && CHASSIS.some(c => c.id === hangarPreviewChassisId)) ? hangarPreviewChassisId : selCh.id;
+        M3D.mountHangarTankPreview($('hangarTankWrap'), {
+          chassisId: previewId,
+          evoPreview: hangarEvoPreview,
+          weaponItem: SAVE.equipped && SAVE.equipped.weapon
+        });
+      } catch (previewErr) {
+        console.warn('[SGR Hangar Preview Error]', previewErr);
+      }
     }
     if ($('openStudio3DBtn')) $('openStudio3DBtn').addEventListener('click', (e) => {
       e.stopPropagation();
@@ -6645,7 +6662,7 @@
       showToast(`${pkg.title} 구매 완료`, 2200);
       renderHangar();
     }));
-    panel.querySelectorAll('[data-claim-att]').forEach(b => b.addEventListener('click', claimWelcomeAttendance));
+    panel.querySelectorAll('[data-claim-att]').forEach(b => b.addEventListener('click', () => { if (claimWelcomeAttendanceDay()) renderHangar(); }));
     if ($('testNextAttDayBtn')) $('testNextAttDayBtn').addEventListener('click', () => {
       SAVE.welcomeAttLastDay = (SAVE.welcomeAttLastDay || 0) - 1;
       persistSave(); renderHangar();

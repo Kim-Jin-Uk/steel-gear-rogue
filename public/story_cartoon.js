@@ -568,7 +568,7 @@
       });
     }
 
-    document.body.appendChild(wrap);
+    (document.getElementById('sgrAppRoot') || document.body).appendChild(wrap);
     renderCut();
   }
 

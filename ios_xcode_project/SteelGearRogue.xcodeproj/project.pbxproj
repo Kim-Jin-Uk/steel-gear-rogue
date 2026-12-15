@@ -134,7 +134,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -eu\nREPO_ROOT=\"${SRCROOT}/..\"\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web_bundle\"\nrm -rf \"${DEST}\"\nmkdir -p \"${DEST}/public\"\ncp -f \"${REPO_ROOT}/index.html\" \"${DEST}/index.html\"\ncp -Rf \"${REPO_ROOT}/public/.\" \"${DEST}/public/\"\ntest -f \"${DEST}/index.html\"\ntest -f \"${DEST}/public/standalone.js\"\necho \"[SteelGearRogue] Bundled index.html + public/ into ${DEST}\"\n";
+			shellScript = "set -eu\nREPO_ROOT=\"${SRCROOT}/..\"\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web_bundle\"\nrm -rf \"${DEST}\"\nmkdir -p \"${DEST}/public\"\ncp -f \"${REPO_ROOT}/index.html\" \"${DEST}/index.html\"\ncp -Rf \"${REPO_ROOT}/public/\"* \"${DEST}/public/\"\nfor req in vendor/three.min.js models3d_blender_aaa.js models3d_hq.js models3d.js icons.js bgm_engine.js cloud_backend.js story_cartoon.js standalone.js mobile_controls.js; do\n  test -f \"${DEST}/public/${req}\"\ndone\ntest -f \"${DEST}/index.html\"\necho \"[SteelGearRogue] Bundled index.html + 10 core modules into ${DEST}\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -187,7 +187,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 20;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = SteelGearRogue/Info.plist;
@@ -196,11 +196,13 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.7.1;
+				MARKETING_VERSION = 1.7.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.steelgear.rogue.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -210,7 +212,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 20;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = SteelGearRogue/Info.plist;
@@ -219,11 +221,13 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.7.1;
+				MARKETING_VERSION = 1.7.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.steelgear.rogue.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};

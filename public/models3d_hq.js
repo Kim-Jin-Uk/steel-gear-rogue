@@ -5257,8 +5257,8 @@
         }
       };
       if (this.isContextLost()) throw new Error('WebGL context lost during initialization');
-      this.renderer.setSize(Math.max(1, width), Math.max(1, height), false);
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.isMobile ? 1.0 : 1.5));
+      this.renderer.setSize(Math.max(1, width), Math.max(1, height), false);
       this.renderer.toneMapping = this.isMobile ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
       this.renderer.toneMappingExposure = 1.24;
       this.renderer.outputEncoding = THREE.sRGBEncoding;
@@ -6727,26 +6727,40 @@
         }
       };
 
-      function ensureLoop(st) {
-        if (st.disposed || !st.renderer) {
+      function revivePreviewRendererIfNeeded(st, heightPx) {
+        if (!st.disposed && st.renderer) {
           try {
-            const built = buildPreviewRendererAndCanvas(st.heightPx || 154);
-            if (st.pCanvas && st.pCanvas.parentNode) {
-              st.pCanvas.parentNode.replaceChild(built.pCanvas, st.pCanvas);
+            const gl = st.renderer.getContext && st.renderer.getContext();
+            if (gl && (typeof gl.isContextLost !== 'function' || !gl.isContextLost())) {
+              return true;
             }
-            st.pCanvas = built.pCanvas;
-            st.renderer = built.renderer;
-            st.disposed = false;
-            st.lastW = 0;
-            st.lastH = 0;
-            bindPreviewCanvasEvents(st, built.pCanvas);
-            if (!built.isMobPrev && window.SGR_BLENDER_AAA && window.SGR_BLENDER_AAA.ensureStudioEnvironment) {
-              window.SGR_BLENDER_AAA.ensureStudioEnvironment(st.renderer, st.scene);
-            }
-          } catch (_) {
-            return;
-          }
+          } catch (_) {}
         }
+        try {
+          const built = buildPreviewRendererAndCanvas(heightPx || st.heightPx || 186);
+          if (st.pCanvas && st.pCanvas.parentNode) {
+            st.pCanvas.parentNode.replaceChild(built.pCanvas, st.pCanvas);
+          }
+          st.pCanvas = built.pCanvas;
+          st.renderer = built.renderer;
+          st.disposed = false;
+          st.lastW = 0;
+          st.lastH = 0;
+          bindPreviewCanvasEvents(st, built.pCanvas);
+          if (!built.isMobPrev && window.SGR_BLENDER_AAA && window.SGR_BLENDER_AAA.ensureStudioEnvironment) {
+            window.SGR_BLENDER_AAA.ensureStudioEnvironment(st.renderer, st.scene);
+          }
+          return true;
+        } catch (err) {
+          console.warn('[SGR Hangar Preview WebGL unavailable]', err);
+          st.renderer = null;
+          st.disposed = true;
+          return false;
+        }
+      }
+
+      function ensureLoop(st) {
+        if (!revivePreviewRendererIfNeeded(st, st.heightPx || 186)) return;
         if (st.raf) return;
         const tick = (now) => {
           if (st.disposed || !st.renderer || !st.pCanvas || !st.pCanvas.isConnected) {
@@ -6819,6 +6833,7 @@
 
       return function mountHangarTankPreview(targetEl, opts = {}) {
         if (!targetEl || !window.THREE) return;
+        try {
         const wrap = targetEl.tagName === 'CANVAS' ? (targetEl.parentElement || targetEl) : targetEl;
         const isModal = wrap.id === 'modalTankPreviewWrap' || !!opts.studioModal;
         const slotKey = isModal ? 'modal' : 'hangar';
@@ -6827,15 +6842,20 @@
         if (!st) {
           st = createPreviewInstance(slotKey, heightPx);
           instances.set(slotKey, st);
+        } else {
+          st.heightPx = heightPx;
+          if (!revivePreviewRendererIfNeeded(st, heightPx)) return;
         }
+        if (!st || !st.renderer || !st.pCanvas) return;
         st.pCanvas.style.height = `${heightPx}px`;
         if (typeof opts.autoRotate === 'boolean') st.autoRotate = opts.autoRotate;
         if (opts.resetView) { st.zoom = 1.0; st.pitch = 0.36; st.rotY = 0.58; }
 
         if (wrap && st.pCanvas.parentElement !== wrap) {
-          const oldCanvas = wrap.querySelector('canvas');
-          if (oldCanvas && oldCanvas !== st.pCanvas) wrap.replaceChild(st.pCanvas, oldCanvas);
-          else wrap.insertBefore(st.pCanvas, wrap.firstChild);
+          const oldCanvas = wrap.querySelector ? wrap.querySelector('canvas') : null;
+          if (oldCanvas && oldCanvas !== st.pCanvas && wrap.replaceChild) wrap.replaceChild(st.pCanvas, oldCanvas);
+          else if (wrap.insertBefore) wrap.insertBefore(st.pCanvas, wrap.firstChild || null);
+          else if (wrap.appendChild) wrap.appendChild(st.pCanvas);
         }
 
         const w = Math.max(240, st.pCanvas.clientWidth || wrap.clientWidth || (isModal ? 420 : 280));
@@ -6874,6 +6894,9 @@
         st.camera.updateProjectionMatrix();
         st.renderer.render(st.scene, st.camera);
         ensureLoop(st);
+        } catch (err) {
+          console.warn('[SGR mountHangarTankPreview skipped]', err);
+        }
       };
     })(),
     createChassisById,

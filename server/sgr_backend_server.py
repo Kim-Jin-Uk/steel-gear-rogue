@@ -644,10 +644,23 @@ class SgrRequestHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=REPO_ROOT, **kwargs)
 
+    def translate_path(self, path):
+        resolved = super().translate_path(path)
+        if not os.path.exists(resolved):
+            clean_rel = os.path.relpath(resolved, REPO_ROOT)
+            if not clean_rel.startswith('..') and not clean_rel.startswith('public' + os.sep):
+                alt = os.path.join(REPO_ROOT, 'public', clean_rel)
+                if os.path.exists(alt):
+                    return alt
+        return resolved
+
     def end_headers(self):
         self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
         self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-Admin-Key')
+        req_path = (self.path or '').split('?')[0].lower()
+        if req_path in ('/', '') or req_path.endswith(('.html', '.js', '.mjs', '.webmanifest', '.json')):
+            self.send_header('Cache-Control', 'no-cache, must-revalidate')
         super().end_headers()
 
     def do_OPTIONS(self):

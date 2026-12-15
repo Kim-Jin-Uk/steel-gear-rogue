@@ -337,51 +337,134 @@ input[type="range"].sgr-slider::-webkit-slider-thumb{-webkit-appearance:none;app
     <canvas id="gl3d" width="1120" height="560"></canvas>
     <canvas id="game" width="1120" height="560"></canvas>
   </div>
-  <div id="overlay"><div class="panel" id="panel"><p class="sub">시스템 초기화 중...</p></div></div>
+  <div id="overlay"><div class="panel" id="panel"><div style="margin:auto;text-align:center;padding:24px"><div class="eyebrow" style="color:#f3c669;margin-bottom:6px">STEEL GEAR COMMAND</div><h1 style="font-size:18px;margin-bottom:8px">전술 시스템 초기화 중...</h1><p class="sub" id="sgrBootProgress">핵심 모듈 로딩 준비 중 (0 / 10)</p></div></div></div>
 </div>
 <script>
 (function loadSgrScripts() {
-  var files = [
-    'vendor/three.min.js',
-    'models3d_blender_aaa.js',
-    'models3d_hq.js',
-    'models3d.js',
-    'icons.js',
-    'bgm_engine.js',
-    'cloud_backend.js',
-    'story_cartoon.js',
-    'standalone.js',
-    'mobile_controls.js'
-  ];
-  var prefix = './public/';
-  var idx = 0;
+  var CACHE_VER = 'steel-gear-rogue-v12';
+  var BUST = (location.protocol.indexOf('http') === 0) ? '?v=20' : '';
 
-  function loadNext(retried) {
-    if (idx >= files.length) return;
-    var f = files[idx];
+  // Safely purge older Service Worker caches (wrapped in try/catch for custom schemes & file://)
+  try {
+    if (location.protocol.indexOf('http') === 0 && typeof window.caches !== 'undefined' && window.caches && window.caches.keys) {
+      window.caches.keys().then(function (keys) {
+        keys.forEach(function (k) {
+          if (k !== CACHE_VER) window.caches.delete(k).catch(function () {});
+        });
+      }).catch(function () {});
+    }
+  } catch (_) {}
+
+  var modules = [
+    { file: 'vendor/three.min.js', check: function () { return !!(window.THREE || window.__THREE__); } },
+    { file: 'models3d_blender_aaa.js', check: function () { return !!window.SGR_BLENDER_AAA; } },
+    { file: 'models3d_hq.js', check: function () { return !!window.SGR3D_HQ; } },
+    { file: 'models3d.js', check: function () { return !!window.SGR3D; } },
+    { file: 'icons.js', check: function () { return !!window.SGR_UI; } },
+    { file: 'bgm_engine.js', check: function () { return !!window.SGR_BGM; } },
+    { file: 'cloud_backend.js', check: function () { return !!window.SGR_CLOUD; } },
+    { file: 'story_cartoon.js', check: function () { return !!window.SGR_STORY_CARTOON; } },
+    { file: 'standalone.js', check: function () { return !!window.__SGR_STANDALONE_LOADED__; } },
+    { file: 'mobile_controls.js', check: function () { return !!window.__SGR_MOBILE_LOADED__; } }
+  ];
+
+  var prefixes = ['./public/', './', '/public/', '/'];
+  var activePrefixIdx = 0;
+  var idx = 0;
+  var lastRuntimeErr = '';
+
+  window.addEventListener('error', function (ev) {
+    if (ev && ev.message) {
+      lastRuntimeErr = ev.message + (ev.filename ? ' (' + ev.filename.split('/').pop() + ':' + (ev.lineno || 0) + ')' : '');
+    }
+  });
+
+  window.__SGR_HARD_RECOVER = function () {
+    var tasks = [];
+    if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+      tasks.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+        return Promise.all(regs.map(function (r) { return r.unregister(); }));
+      }).catch(function () {}));
+    }
+    try {
+      if (typeof window.caches !== 'undefined' && window.caches && window.caches.keys) {
+        tasks.push(window.caches.keys().then(function (keys) {
+          return Promise.all(keys.map(function (k) { return window.caches.delete(k); }));
+        }).catch(function () {}));
+      }
+    } catch (_) {}
+    Promise.all(tasks).finally(function () {
+      var base = location.href.split('?')[0].split('#')[0];
+      location.replace(base + (location.protocol.indexOf('http') === 0 ? '?recover=' + Date.now() : ''));
+    });
+  };
+
+  function showLoadFailure(f, detail) {
+    var p = document.getElementById('panel');
+    if (!p) return;
+    p.innerHTML =
+      '<h1>스크립트 로드 실패</h1>' +
+      '<p class="sub"><code>' + f + '</code> 모듈 초기화에 실패했습니다.' +
+      (detail ? '<br/><span style="font-size:11px;opacity:0.8">' + detail + '</span>' : '') +
+      '</p>' +
+      '<div style="margin-top:14px;display:flex;gap:8px;justify-content:center">' +
+      '<button class="gold" onclick="window.__SGR_HARD_RECOVER()" style="padding:10px 16px;cursor:pointer">캐시 초기화 후 다시 실행</button>' +
+      '</div>';
+  }
+
+  function tryLoadModule(modIdx, prefixAttemptOrder) {
+    if (modIdx >= modules.length) return;
+    var mod = modules[modIdx];
+    if (prefixAttemptOrder.length === 0) {
+      showLoadFailure(mod.file, lastRuntimeErr);
+      return;
+    }
+    var progEl = document.getElementById('sgrBootProgress');
+    if (progEl) progEl.textContent = '핵심 모듈 로딩 중 (' + (modIdx + 1) + ' / ' + modules.length + ') — ' + mod.file;
+    var pIdx = prefixAttemptOrder[0];
     var s = document.createElement('script');
-    s.src = prefix + f;
+    s.async = false;
+    s.src = prefixes[pIdx] + mod.file + BUST;
     s.onload = function () {
-      idx++;
-      loadNext(false);
+      // Guard against Vite/SPA 200 OK HTML fallback or empty cached responses
+      if (mod.check()) {
+        activePrefixIdx = pIdx;
+        idx = modIdx + 1;
+        loadCurrent();
+      } else {
+        if (s.parentNode) s.parentNode.removeChild(s);
+        tryLoadModule(modIdx, prefixAttemptOrder.slice(1));
+      }
     };
     s.onerror = function () {
-      if (!retried) {
-        prefix = (prefix === './public/') ? './' : './public/';
-        loadNext(true);
-      } else {
-        var p = document.getElementById('panel');
-        if (p) {
-          p.innerHTML = '<h1>스크립트 로드 실패</h1><p class="sub"><code>' + f + '</code> 파일을 불러올 수 없습니다.</p>';
-        }
-      }
+      if (s.parentNode) s.parentNode.removeChild(s);
+      tryLoadModule(modIdx, prefixAttemptOrder.slice(1));
     };
     document.body.appendChild(s);
   }
-  loadNext(false);
+
+  function loadCurrent() {
+    if (idx >= modules.length) return;
+    var order = [activePrefixIdx];
+    for (var i = 0; i < prefixes.length; i++) {
+      if (i !== activePrefixIdx) order.push(i);
+    }
+    tryLoadModule(idx, order);
+  }
+
+  loadCurrent();
+
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./public/sw.js').catch(function () {});
+      var swUrl = prefixes[activePrefixIdx] + 'sw.js' + BUST;
+      fetch(swUrl, { cache: 'no-store' }).then(function (res) {
+        var ct = (res.headers && res.headers.get('content-type')) || '';
+        if (res.ok && ct.indexOf('javascript') !== -1) {
+          navigator.serviceWorker.register(swUrl).then(function (reg) {
+            if (reg && reg.update) reg.update().catch(function () {});
+          }).catch(function () {});
+        }
+      }).catch(function () {});
     });
   }
 })();

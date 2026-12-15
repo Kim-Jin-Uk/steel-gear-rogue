@@ -14,3 +14,5 @@ dist/
 [Uu]ser[Ss]ettings/
 *.csproj
 *.sln
+xcuserdata/
+*.xcuserstate
