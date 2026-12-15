@@ -269,12 +269,28 @@
     sub.stop(hitT + 0.6);
   }
 
+  let bgmVolumeRatio = 0.85;
+
+  function syncMasterGain() {
+    if (masterGain && ctx) {
+      const target = bgmEnabled ? (BGM_MASTER_VOL * Math.max(0, Math.min(1.25, bgmVolumeRatio))) : 0.0;
+      masterGain.gain.setValueAtTime(target, ctx.currentTime);
+    }
+  }
+
+  function setVolume(vol01) {
+    bgmVolumeRatio = Math.max(0, Math.min(1, Number(vol01)));
+    bgmEnabled = bgmVolumeRatio > 0.005;
+    ensureCtx();
+    syncMasterGain();
+    return bgmVolumeRatio;
+  }
+
   function toggleBgm(force) {
     bgmEnabled = typeof force === 'boolean' ? force : !bgmEnabled;
+    if (bgmEnabled && bgmVolumeRatio <= 0.01) bgmVolumeRatio = 0.85;
     ensureCtx();
-    if (masterGain && ctx) {
-      masterGain.gain.setValueAtTime(bgmEnabled ? BGM_MASTER_VOL : 0.0, ctx.currentTime);
-    }
+    syncMasterGain();
     return bgmEnabled;
   }
 
@@ -285,6 +301,7 @@
 
   const unlockOnce = () => {
     ensureCtx();
+    syncMasterGain();
     if (!isPlaying) startStageBgm(currentStageIdx, bossIntensify);
   };
   window.addEventListener('pointerdown', unlockOnce, { once: false, passive: true });
@@ -295,6 +312,8 @@
     setBossActive,
     playBossStinger,
     toggleBgm,
+    setVolume,
+    getVolume: () => bgmVolumeRatio,
     isEnabled: () => bgmEnabled,
     getTrackName,
     STAGE_THEMES

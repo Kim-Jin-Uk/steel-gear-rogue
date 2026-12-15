@@ -12,45 +12,45 @@ using SteelGearRogue.Mobile;
 namespace SteelGearRogue.EditorTools
 {
     /// <summary>
-    /// 1-Click & Headless Batch CLI Mobile Builder for Steel Gear Rogue.
-    /// Menus:
-    ///   - SteelGearRogue > 1. Configure Mobile PlayerSettings (Android ARM64 / iOS)
-    ///   - SteelGearRogue > 2. Generate/Open Mobile Main Scene
-    ///   - SteelGearRogue > 3. Build Android APK (Builds/SteelGearRogue.apk)
-    ///   - SteelGearRogue > 4. Build iOS Xcode Project (Builds/iOS_Xcode)
+    /// 1-Click & Headless Batch CLI Mobile Builder for Steel Gear Rogue (Forced Landscape + Full-Bleed Edge-to-Edge).
     /// </summary>
     public static class SgrOneClickMobileBuilder
     {
         private const string MainScenePath = "Assets/Scenes/SteelGearRogue_MobileMain.unity";
         private const string BundleId = "com.steelgear.rogue";
 
-        [MenuItem("SteelGearRogue/1. Configure Mobile PlayerSettings (Android ARM64 & iOS)")]
+        [MenuItem("SteelGearRogue/1. Configure Mobile PlayerSettings (Forced Landscape & Fullscreen)")]
         public static void ConfigureMobileSettings()
         {
             PlayerSettings.companyName = "SteelGearCommand";
             PlayerSettings.productName = "Steel Gear Rogue";
-            PlayerSettings.bundleVersion = "1.6.0";
+            PlayerSettings.bundleVersion = "1.7.0";
+
+            // Strict Landscape Enforcement (LandscapeLeft & LandscapeRight ONLY, Portrait Disabled)
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
             PlayerSettings.allowedAutorotateToLandscapeRight = true;
             PlayerSettings.allowedAutorotateToPortrait = false;
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.statusBarHidden = true;
 
-            // Android ARM64 IL2CPP High-Performance Configuration
+            // Android ARM64 IL2CPP Full-Bleed Edge-to-Edge
             PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, BundleId);
             PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
             PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
+            PlayerSettings.Android.renderOutsideSafeArea = true;
 
-            // iOS ARM64 Xcode Configuration
+            // iOS ARM64 Xcode Full-Screen Landscape Configuration
             PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.iOS, BundleId);
             PlayerSettings.SetScriptingBackend(BuildTargetGroup.iOS, ScriptingImplementation.IL2CPP);
-            PlayerSettings.iOS.targetOSVersionString = "14.0";
+            PlayerSettings.iOS.targetOSVersionString = "15.0";
             PlayerSettings.iOS.requiresFullScreen = true;
+            PlayerSettings.iOS.hideHomeButton = true;
 
             AssetDatabase.SaveAssets();
-            Debug.Log("[SteelGearRogue] Mobile PlayerSettings configured (Android ARM64 IL2CPP + iOS 14+ Landscape).");
+            Debug.Log("[SteelGearRogue] Forced-Landscape Full-Bleed Mobile PlayerSettings configured.");
         }
 
         [MenuItem("SteelGearRogue/2. Generate or Open Mobile Main Scene")]
@@ -63,6 +63,7 @@ namespace SteelGearRogue.EditorTools
                 var host = new GameObject("SGR_MobileRuntimeHost");
                 host.AddComponent<SgrZeroGcPoolAndBatchManager>();
                 host.AddComponent<GameSpeedAndRunManager>();
+                host.AddComponent<SgrCloudBackendSync>();
                 host.AddComponent<SgrMobileRuntimeBootstrap>();
                 EditorSceneManager.SaveScene(scene, MainScenePath);
             }
@@ -76,28 +77,13 @@ namespace SteelGearRogue.EditorTools
         }
 
         [MenuItem("SteelGearRogue/3. Build Android APK (Builds/SteelGearRogue.apk)")]
-        public static void BuildAndroidApkMenu()
-        {
-            BuildAndroidApkInternal(false);
-        }
+        public static void BuildAndroidApkMenu() => BuildAndroidApkInternal(false);
 
         [MenuItem("SteelGearRogue/4. Build iOS Xcode Project (Builds/iOS_Xcode)")]
-        public static void BuildIosXcodeMenu()
-        {
-            BuildIosXcodeInternal(false);
-        }
+        public static void BuildIosXcodeMenu() => BuildIosXcodeInternal(false);
 
-        // Batch CLI Entrypoint: Unity -batchmode -quit -projectPath ... -executeMethod SteelGearRogue.EditorTools.SgrOneClickMobileBuilder.BuildAndroidApkBatch
-        public static void BuildAndroidApkBatch()
-        {
-            BuildAndroidApkInternal(true);
-        }
-
-        // Batch CLI Entrypoint: Unity -batchmode -quit -projectPath ... -executeMethod SteelGearRogue.EditorTools.SgrOneClickMobileBuilder.BuildIosXcodeBatch
-        public static void BuildIosXcodeBatch()
-        {
-            BuildIosXcodeInternal(true);
-        }
+        public static void BuildAndroidApkBatch() => BuildAndroidApkInternal(true);
+        public static void BuildIosXcodeBatch() => BuildIosXcodeInternal(true);
 
         private static void BuildAndroidApkInternal(bool quitOnFail)
         {
@@ -116,15 +102,8 @@ namespace SteelGearRogue.EditorTools
             };
 
             BuildReport report = BuildPipeline.BuildPlayer(opts);
-            if (report.summary.result == BuildResult.Succeeded)
-            {
-                Debug.Log($"[SteelGearRogue] Android APK built: {apkPath} ({report.summary.totalSize / (1024 * 1024)} MB)");
-            }
-            else
-            {
-                Debug.LogError($"[SteelGearRogue] Android APK build failed: {report.summary.result}");
-                if (quitOnFail) EditorApplication.Exit(1);
-            }
+            if (report.summary.result != BuildResult.Succeeded && quitOnFail)
+                EditorApplication.Exit(1);
         }
 
         private static void BuildIosXcodeInternal(bool quitOnFail)
@@ -143,15 +122,8 @@ namespace SteelGearRogue.EditorTools
             };
 
             BuildReport report = BuildPipeline.BuildPlayer(opts);
-            if (report.summary.result == BuildResult.Succeeded)
-            {
-                Debug.Log($"[SteelGearRogue] iOS Xcode project generated at: {xcodeDir}");
-            }
-            else
-            {
-                Debug.LogError($"[SteelGearRogue] iOS Xcode build failed: {report.summary.result}");
-                if (quitOnFail) EditorApplication.Exit(1);
-            }
+            if (report.summary.result != BuildResult.Succeeded && quitOnFail)
+                EditorApplication.Exit(1);
         }
     }
 }

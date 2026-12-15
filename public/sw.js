@@ -1,4 +1,4 @@
-const CACHE_NAME = 'steel-gear-rogue-v7';
+const CACHE_NAME = 'steel-gear-rogue-v8';
 const CORE_ASSETS = [
   '../index.html',
   './manifest.webmanifest',

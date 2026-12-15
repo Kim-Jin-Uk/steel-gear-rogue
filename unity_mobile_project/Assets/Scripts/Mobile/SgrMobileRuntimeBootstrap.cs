@@ -30,11 +30,11 @@ namespace SteelGearRogue.Mobile
             go.AddComponent<SgrMobileRuntimeBootstrap>();
         }
 
-        [Header("3D Orbital Camera (Controlled by Bottom-Right Touchpad)")]
+        [Header("3D Orbital Camera (Zoomed Closer for Mobile Readability)")]
         public float cameraFov = 35f;
         public float cameraYawRad = 0f;       // 360-degree horizontal orbit
-        public float cameraPitchRad = 0.73f;  // ~41.8 deg forward-angled 3/4 view (clamped 0.38..1.34)
-        public float cameraDistance = 28f;
+        public float cameraPitchRad = 0.69f;  // Forward-angled 3/4 view (clamped 0.38..1.32)
+        public float cameraDistance = 17.5f;  // Zoomed ~1.6x closer so tank is large & detailed on mobile
 
         [Header("Player Chassis & Lv.30 Progression")]
         public string activeChassisId = "nemesis_prime";
@@ -66,13 +66,17 @@ namespace SteelGearRogue.Mobile
         private Vector2 _camLastPos;
         private int _camPresetIdx;
 
-        // Lv.30 Slower XP Curve State
+        // Lv.30 Slower XP Curve & Top-Right Settings State
         private int _level = 1;
         private int _xp;
         private int _xpNeed = 68;
         private int _kills;
         private float _playerHp = 350f;
         private float _playerMaxHp = 350f;
+        private bool _settingsOpen;
+        private float _bgmVol = 0.85f;
+        private float _sfxVol = 0.85f;
+        private bool _hapticsOn = true;
 
         // First-Play-Only Prologue Cartoon State
         private bool _showPrologueCartoon;
@@ -352,7 +356,7 @@ namespace SteelGearRogue.Mobile
 
         private void Update()
         {
-            if (_showPrologueCartoon)
+            if (_showPrologueCartoon || _settingsOpen)
             {
                 UpdateOrbitalCamera();
                 return;
@@ -459,13 +463,12 @@ namespace SteelGearRogue.Mobile
 
         private void CycleCameraPreset()
         {
-            _camPresetIdx = (_camPresetIdx + 1) % 4;
+            _camPresetIdx = (_camPresetIdx + 1) % 3;
             switch (_camPresetIdx)
             {
-                case 0: cameraPitchRad = 0.73f; cameraDistance = 28f; break; // Tactical 3/4
-                case 1: cameraPitchRad = 1.06f; cameraDistance = 23f; break; // Low Chase Action
-                case 2: cameraPitchRad = 0.42f; cameraDistance = 34f; break; // Wide Commander Bird's-Eye
-                case 3: cameraYawRad += Mathf.PI * 0.25f; cameraPitchRad = 0.80f; break; // Isometric Diagonal
+                case 0: cameraPitchRad = 0.69f; cameraDistance = 17.5f; break; // Mobile Zoomed 3/4
+                case 1: cameraPitchRad = 0.92f; cameraDistance = 14.2f; break; // Close Chase Action
+                case 2: cameraPitchRad = 0.46f; cameraDistance = 22.0f; break; // Tactical Overview
             }
         }
 
@@ -695,9 +698,70 @@ namespace SteelGearRogue.Mobile
             if (mgr != null)
             {
                 string spdLbl = mgr.is2xSpeed ? "2.0x" : "1.0x";
-                if (GUI.Button(new Rect(safe.xMax - 118f, safe.yMin + 10f, 96f, 38f), spdLbl, btnStyle))
+                if (GUI.Button(new Rect(safe.xMax - 208f, safe.yMin + 10f, 84f, 38f), spdLbl, btnStyle))
                     mgr.ToggleGameSpeed();
             }
+
+            if (GUI.Button(new Rect(safe.xMax - 116f, safe.yMin + 10f, 102f, 38f), "설정", btnStyle))
+                _settingsOpen = !_settingsOpen;
+
+            if (_settingsOpen)
+                DrawIngameSettingsModal(safe, btnStyle);
+        }
+
+        private void DrawIngameSettingsModal(Rect safe, GUIStyle btnStyle)
+        {
+            float w = Mathf.Min(safe.width * 0.84f, 760f);
+            float h = Mathf.Min(safe.height * 0.80f, 440f);
+            Rect modal = new Rect(safe.center.x - w * 0.5f, safe.center.y - h * 0.5f, w, h);
+
+            GUIStyle boxStyle = new GUIStyle(GUI.skin.box)
+            {
+                fontSize = Mathf.Max(15, Screen.height / 32),
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.UpperLeft,
+                padding = new RectOffset(22, 22, 18, 18),
+                normal = { textColor = Color.white }
+            };
+            float atkVal = Mathf.Round(58f * (1f + (_level - 1) * 0.085f));
+            GUI.Box(modal, $"전투 설정 · 빌드 확인 (LV.{_level}/{maxIngameLevel})\n\n[현재 전투 빌드]\n주무기: 쌍열 리퍼 레일건 (위력 {atkVal} · 주기 0.18s · 관통)\n기체: 네메시스 오버로드 · 체력 {Mathf.CeilToInt(_playerHp)}/{Mathf.CeilToInt(_playerMaxHp)}", boxStyle);
+
+            GUIStyle lblStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = Mathf.Max(13, Screen.height / 36),
+                fontStyle = FontStyle.Bold,
+                normal = { textColor = new Color(0.88f, 0.92f, 0.97f) }
+            };
+
+            float y0 = modal.yMin + 150f;
+            GUI.Label(new Rect(modal.xMin + 24f, y0, 180f, 28f), $"배경음 (BGM): {Mathf.RoundToInt(_bgmVol * 100f)}%", lblStyle);
+            _bgmVol = GUI.HorizontalSlider(new Rect(modal.xMin + 220f, y0 + 8f, modal.width - 260f, 24f), _bgmVol, 0f, 1f);
+
+            GUI.Label(new Rect(modal.xMin + 24f, y0 + 44f, 180f, 28f), $"효과음 (SFX): {Mathf.RoundToInt(_sfxVol * 100f)}%", lblStyle);
+            _sfxVol = GUI.HorizontalSlider(new Rect(modal.xMin + 220f, y0 + 52f, modal.width - 260f, 24f), _sfxVol, 0f, 1f);
+            AudioListener.volume = Mathf.Max(_bgmVol, _sfxVol);
+
+            string hapTxt = _hapticsOn ? "햅틱 진동: ON" : "햅틱 진동: OFF";
+            if (GUI.Button(new Rect(modal.xMin + 24f, y0 + 92f, 180f, 40f), hapTxt, btnStyle))
+            {
+                _hapticsOn = !_hapticsOn;
+                if (_hapticsOn && Application.isMobilePlatform) Handheld.Vibrate();
+            }
+
+            if (GUI.Button(new Rect(modal.xMax - 320f, modal.yMax - 60f, 146f, 42f), "항복 (긴급 사출)", btnStyle))
+            {
+                _settingsOpen = false;
+                _level = 1;
+                _xp = 0;
+                _xpNeed = CalcIngameXpNeed(1);
+                _kills = 0;
+                _playerMaxHp = 350f;
+                _playerHp = 350f;
+                _playerRoot.position = Vector3.zero;
+            }
+
+            if (GUI.Button(new Rect(modal.xMax - 162f, modal.yMax - 60f, 140f, 42f), "전투 계속하기 ▶", btnStyle))
+                _settingsOpen = false;
         }
 
         private void DrawPrologueCartoonOverlay(Rect safe)

@@ -1,16 +1,78 @@
 /**
- * Steel Gear Rogue — Dual-Thumb Mobile Touch Controls & Camera Viewpoint Touchpad
+ * Steel Gear Rogue — Forced Landscape Viewport, Full-Bleed Widescreen & Dual-Thumb Touchpads
+ * - Forces Landscape orientation on mobile (screen.orientation.lock + automatic 90deg CSS landscape container when held vertically)
  * - Left Touchpad: Zero-reflow GPU-accelerated (`translate3d`) Floating Movement Joystick
- * - Right Touchpad (Replaces removed Booster button): 3D Camera Orbit (Yaw) & Angle (Pitch/Zoom) Touchpad
+ * - Right Touchpad: 3D Camera Orbit (Yaw) & Angle/Zoom (Pitch) Touchpad
  */
 (function initSteelGearMobileControls() {
   if (window.__SGR_MOBILE_LOADED__) return;
   window.__SGR_MOBILE_LOADED__ = true;
 
+  const appRoot = document.getElementById('sgrAppRoot') || document.body;
+  const overlayEl = document.getElementById('overlay');
+
+  const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
+    (('ontouchstart' in window || navigator.maxTouchPoints > 0) && Math.min(window.innerWidth, window.innerHeight) < 1024) ||
+    /[?&]mobile=1/.test(location.search || '');
+  window.__SGR_IS_MOBILE = isMobileDevice;
+  if (isMobileDevice) {
+    document.body.classList.add('is-mobile-ui');
+  }
+
+  // Forced Landscape Layout & Coordinate Remapper (Works even on iOS Safari with Portrait Orientation Lock ON)
+  let rotatedPortrait = false;
+  let landW = window.innerWidth;
+  let landH = window.innerHeight;
+
+  function syncLandscapeLayout() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    if (isMobileDevice && vh > vw) {
+      rotatedPortrait = true;
+      landW = vh;
+      landH = vw;
+      appRoot.style.width = `${vh}px`;
+      appRoot.style.height = `${vw}px`;
+      appRoot.style.transform = `translate(${vw}px, 0px) rotate(90deg)`;
+    } else {
+      rotatedPortrait = false;
+      landW = vw;
+      landH = vh;
+      appRoot.style.width = `${vw}px`;
+      appRoot.style.height = `${vh}px`;
+      appRoot.style.transform = 'none';
+    }
+    window.__SGR_VIEWPORT = { w: landW, h: landH, rotated: rotatedPortrait };
+    if (typeof window.__SGR_ON_VIEWPORT_RESIZE === 'function') {
+      window.__SGR_ON_VIEWPORT_RESIZE(landW, landH);
+    }
+  }
+
+  function toLandscapeXY(clientX, clientY) {
+    if (!rotatedPortrait) {
+      return { x: clientX, y: clientY };
+    }
+    const vw = window.innerWidth;
+    return { x: clientY, y: vw - clientX };
+  }
+  window.__SGR_TO_LANDSCAPE_XY = toLandscapeXY;
+
+  window.addEventListener('resize', syncLandscapeLayout, { passive: true });
+  window.addEventListener('orientationchange', () => setTimeout(syncLandscapeLayout, 60), { passive: true });
+  syncLandscapeLayout();
+
+  // Attempt OS-level Screen Orientation Lock on first user gesture where supported (Android Chrome / Installed PWA)
+  const tryLockLandscapeOnce = () => {
+    if (isMobileDevice && screen.orientation && typeof screen.orientation.lock === 'function') {
+      screen.orientation.lock('landscape').catch(() => {});
+    }
+  };
+  window.addEventListener('pointerdown', tryLockLandscapeOnce, { once: true, passive: true });
+
   const joyState = { active: false, dx: 0, dy: 0 };
   window.__SGR_JOYSTICK = joyState;
 
-  const DEFAULT_PITCH = 0.73;
+  const DEFAULT_PITCH = isMobileDevice ? 0.69 : 0.73;
   const camState = {
     yaw: 0,
     pitch: DEFAULT_PITCH,
@@ -25,9 +87,9 @@
     },
     cyclePreset() {
       const presets = [
-        { pitch: 0.73, zoom: 1.00, label: '기본 3/4 시점' },
-        { pitch: 0.46, zoom: 0.86, label: '로우 숄더 박진감 시점' },
-        { pitch: 1.18, zoom: 1.14, label: '하이 전술 탑뷰 시점' }
+        { pitch: DEFAULT_PITCH, zoom: 1.00, label: '표준 시점' },
+        { pitch: 0.50, zoom: 0.80, label: '근접 확대 시점' },
+        { pitch: 1.12, zoom: 1.16, label: '전술 광각 시점' }
       ];
       this.presetIdx = (this.presetIdx + 1) % presets.length;
       const p = presets[this.presetIdx];
@@ -41,105 +103,78 @@
   const style = document.createElement('style');
   style.id = 'sgr-mobile-style';
   style.textContent = `
-    html, body { width:100%; height:100%; overflow:hidden; overscroll-behavior:none; touch-action:none; }
-    #stageWrap { transform-origin:center center; touch-action:none; will-change:transform; }
-    #sgrTouchToggle { padding:4px 9px; font-size:11.2px; border-radius:6px; background:#182c42; border:1px solid #3898ec; color:#e0f2fe; cursor:pointer; white-space:nowrap; }
-    #sgrTouchToggle.off { background:#1a2330; border-color:#36465e; color:#8fa0b5; }
-    #sgrMobileLayer { position:fixed; inset:0; z-index:9; pointer-events:none; contain:layout style; }
-    #sgrMobileLayer.sgr-mc-hidden, #sgrMobileLayer.sgr-mc-disabled { opacity:0 !important; pointer-events:none !important; visibility:hidden; }
-    #sgrJoyZone { position:fixed; left:0; bottom:0; width:48vw; height:60vh; pointer-events:auto; touch-action:none; }
-    #sgrJoyBase { position:fixed; left:0; top:0; width:116px; height:116px; border-radius:50%; background:radial-gradient(circle, rgba(15,23,42,.32) 0%, rgba(15,23,42,.74) 100%); border:2px solid rgba(56,189,248,.58); display:flex; align-items:center; justify-content:center; pointer-events:none; will-change:transform; }
-    #sgrJoyKnob { width:46px; height:46px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #bae6fd, #0284c7); border:2px solid #e0f2fe; will-change:transform; }
+    #sgrMobileLayer { position:absolute; inset:0; z-index:9; pointer-events:none; contain:layout style; }
+    #sgrMobileLayer.sgr-mc-hidden { opacity:0 !important; pointer-events:none !important; visibility:hidden; }
+    #sgrJoyZone { position:absolute; left:0; bottom:0; width:46%; height:64%; pointer-events:auto; touch-action:none; }
+    #sgrJoyBase { position:absolute; left:0; top:0; width:112px; height:112px; border-radius:50%; background:radial-gradient(circle, rgba(15,23,42,.30) 0%, rgba(15,23,42,.74) 100%); border:2px solid rgba(56,189,248,.58); display:flex; align-items:center; justify-content:center; pointer-events:none; will-change:transform; }
+    #sgrJoyKnob { width:44px; height:44px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #bae6fd, #0284c7); border:2px solid #e0f2fe; will-change:transform; }
 
-    /* Right-Hand Camera Viewpoint Touchpad (Replaces former Booster button) */
-    #sgrCamZone { position:fixed; right:0; bottom:0; width:48vw; height:52vh; pointer-events:auto; touch-action:none; }
+    #sgrCamZone { position:absolute; right:0; bottom:0; width:46%; height:58%; pointer-events:auto; touch-action:none; }
     #sgrCamPadBase {
-      position:fixed; right:22px; bottom:20px; width:116px; height:116px; border-radius:50%;
+      position:absolute; right:max(20px, env(safe-area-inset-right)); bottom:max(18px, env(safe-area-inset-bottom));
+      width:112px; height:112px; border-radius:50%;
       background:radial-gradient(circle, rgba(20,27,37,.42) 0%, rgba(12,17,25,.82) 100%);
       border:2px solid rgba(224,159,62,.72);
       display:flex; flex-direction:column; align-items:center; justify-content:center;
       pointer-events:none; will-change:transform;
     }
-    #sgrCamPadCrossH { position:absolute; width:74%; height:1px; background:rgba(243,198,105,.25); }
-    #sgrCamPadCrossV { position:absolute; height:74%; width:1px; background:rgba(243,198,105,.25); }
-    #sgrCamPadLabel { position:absolute; top:10px; font-size:9.5px; font-weight:800; letter-spacing:.05em; color:#f3c669; pointer-events:none; }
-    #sgrCamPadSub { position:absolute; bottom:10px; font-size:9px; font-weight:700; color:#9fb0c4; pointer-events:none; }
+    #sgrCamPadCrossH { position:absolute; width:74%; height:1px; background:rgba(243,198,105,.24); }
+    #sgrCamPadCrossV { position:absolute; height:74%; width:1px; background:rgba(243,198,105,.24); }
+    #sgrCamPadLabel { position:absolute; top:9px; font-size:9px; font-weight:800; letter-spacing:.05em; color:#f3c669; pointer-events:none; }
+    #sgrCamPadSub { position:absolute; bottom:9px; font-size:8.8px; font-weight:700; color:#9fb0c4; pointer-events:none; }
     #sgrCamPadKnob {
-      width:44px; height:44px; border-radius:50%;
+      width:42px; height:42px; border-radius:50%;
       background:radial-gradient(circle at 35% 35%, #fde68a, #d97706);
       border:2px solid #fef3c7; will-change:transform; z-index:2;
       display:flex; align-items:center; justify-content:center;
-      color:#141008; font-size:10px; font-weight:900;
+      color:#141008; font-size:9.5px; font-weight:900;
     }
 
-    #sgrActionCluster { position:fixed; right:22px; bottom:148px; display:flex; flex-direction:column; align-items:flex-end; gap:8px; pointer-events:auto; z-index:10; }
-    .sgr-sub-row { display:flex; gap:6px; }
-    .sgr-mini-btn { padding:7px 11px; border-radius:6px; background:rgba(15,20,28,.90); border:1px solid #36465e; color:#f0f4f8; font-size:11.2px; font-weight:700; cursor:pointer; }
-    .sgr-mini-btn.cam { border-color:rgba(224,159,62,.7); color:#f3c669; }
+    #sgrCamQuickBar {
+      position:absolute; right:max(20px, env(safe-area-inset-right)); bottom:calc(max(18px, env(safe-area-inset-bottom)) + 120px);
+      display:flex; gap:5px; pointer-events:auto; z-index:10;
+    }
+    .sgr-cam-pill { padding:6px 10px; border-radius:6px; background:rgba(13,18,26,.88); border:1px solid rgba(224,159,62,.65); color:#f3c669; font-size:11px; font-weight:800; cursor:pointer; }
   `;
   document.head.appendChild(style);
-
-  const stageWrap = document.getElementById('stageWrap');
-  const overlayEl = document.getElementById('overlay');
-  const hudRight = document.querySelector('#hud > div:last-child');
-
-  function fitStage() {
-    if (!stageWrap) return;
-    const scale = Math.min((window.innerWidth - 8) / 980, (window.innerHeight - 86) / 620, 1.35);
-    stageWrap.style.transform = `scale(${Math.max(0.32, scale).toFixed(4)})`;
-  }
-  window.addEventListener('resize', fitStage, { passive: true });
-  fitStage();
-
-  const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
-  let savedTouch = null;
-  try { savedTouch = localStorage.getItem('sgr_touch_on'); } catch (_) {}
-  // Default ON so both mobile and desktop testers can immediately drag the new right-side camera touchpad
-  let touchEnabled = savedTouch !== null ? savedTouch === '1' : true;
 
   const layer = document.createElement('div');
   layer.id = 'sgrMobileLayer';
   layer.innerHTML = `
     <div id="sgrJoyZone"></div>
     <div id="sgrJoyBase"><div id="sgrJoyKnob"></div></div>
-    <div id="sgrCamZone" title="드래그하여 3D 카메라 회전·각도 조절 / 더블탭 시점 초기화"></div>
+    <div id="sgrCamZone"></div>
     <div id="sgrCamPadBase">
       <div id="sgrCamPadCrossH"></div>
       <div id="sgrCamPadCrossV"></div>
-      <span id="sgrCamPadLabel">CAM VIEW</span>
+      <span id="sgrCamPadLabel">시점 조작</span>
       <div id="sgrCamPadKnob">360°</div>
-      <span id="sgrCamPadSub">시점 드래그</span>
+      <span id="sgrCamPadSub">0° · 40°</span>
     </div>
-    <div id="sgrActionCluster">
-      <div class="sgr-sub-row">
-        <button class="sgr-mini-btn cam" id="sgrMobCamPreset">시점 전환</button>
-        <button class="sgr-mini-btn cam" id="sgrMobCamReset">정면 ↺</button>
-      </div>
-      <div class="sgr-sub-row">
-        <button class="sgr-mini-btn" id="sgrMobBag">빌드</button>
-        <button class="sgr-mini-btn" id="sgrMobSpd"><span id="sgrMobSpdLbl">1.0x</span></button>
-      </div>
+    <div id="sgrCamQuickBar">
+      <button class="sgr-cam-pill" id="sgrMobCamPreset">시점 전환</button>
+      <button class="sgr-cam-pill" id="sgrMobCamReset">정면</button>
     </div>
   `;
-  document.body.appendChild(layer);
+  appRoot.appendChild(layer);
 
-  // Left Movement Joystick (100% GPU translate3d, zero DOM layout reflow)
+  // Left Movement Joystick
   let joyPointerId = null;
-  let originX = 82;
-  let originY = Math.max(140, window.innerHeight - 82);
-  const maxR = 44;
+  let originX = 78;
+  let originY = Math.max(130, landH - 74);
+  const maxR = 42;
   const joyZone = document.getElementById('sgrJoyZone');
   const joyBase = document.getElementById('sgrJoyBase');
   const joyKnob = document.getElementById('sgrJoyKnob');
 
   function placeJoyBase(x, y) {
-    joyBase.style.transform = `translate3d(${(x - 58).toFixed(1)}px, ${(y - 58).toFixed(1)}px, 0)`;
+    joyBase.style.transform = `translate3d(${(x - 56).toFixed(1)}px, ${(y - 56).toFixed(1)}px, 0)`;
   }
   placeJoyBase(originX, originY);
   window.addEventListener('resize', () => {
     if (joyPointerId === null) {
-      originX = 82;
-      originY = Math.max(140, window.innerHeight - 82);
+      originX = 78;
+      originY = Math.max(130, landH - 74);
       placeJoyBase(originX, originY);
     }
   }, { passive: true });
@@ -152,7 +187,7 @@
     joyKnob.style.transform = 'translate3d(0px,0px,0)';
   }
 
-  // Right Camera Viewpoint Touchpad (Orbit Yaw + Pitch Elevation + Zoom)
+  // Right Camera Viewpoint Touchpad
   let camPointerId = null;
   let camLastX = 0;
   let camLastY = 0;
@@ -166,9 +201,7 @@
   function updateCamReadout() {
     const degYaw = Math.round(((camState.yaw * 180 / Math.PI) % 360 + 360) % 360);
     const degPitch = Math.round(camState.pitch * 180 / Math.PI);
-    if (camSub) camSub.textContent = `${degYaw}° · 각도 ${degPitch}°`;
-    const hudCam = document.getElementById('hCamView');
-    if (hudCam) hudCam.textContent = `${degYaw}°/${degPitch}°`;
+    if (camSub) camSub.textContent = `${degYaw}° · ${degPitch}°`;
   }
 
   function resetCamPadKnob() {
@@ -180,39 +213,21 @@
   function syncOverlayVisibility() {
     const ovOpen = overlayEl && !overlayEl.classList.contains('hidden');
     layer.classList.toggle('sgr-mc-hidden', !!ovOpen);
-    layer.classList.toggle('sgr-mc-disabled', !touchEnabled);
-    if (ovOpen || !touchEnabled) {
+    if (ovOpen) {
       resetJoy();
       resetCamPadKnob();
     }
   }
-
-  if (hudRight) {
-    const tBtn = document.createElement('button');
-    tBtn.id = 'sgrTouchToggle';
-    const syncT = () => {
-      tBtn.textContent = touchEnabled ? '패드 ON' : '패드 OFF';
-      tBtn.classList.toggle('off', !touchEnabled);
-      syncOverlayVisibility();
-    };
-    tBtn.onclick = () => {
-      touchEnabled = !touchEnabled;
-      try { localStorage.setItem('sgr_touch_on', touchEnabled ? '1' : '0'); } catch (_) {}
-      syncT();
-    };
-    hudRight.appendChild(tBtn);
-    syncT();
-  }
   if (overlayEl) new MutationObserver(syncOverlayVisibility).observe(overlayEl, { attributes: true, attributeFilter: ['class'] });
   syncOverlayVisibility();
 
-  // Left Movement Pad Events
   joyZone.addEventListener('pointerdown', (e) => {
     if (joyPointerId !== null) return;
     joyPointerId = e.pointerId;
     try { joyZone.setPointerCapture(e.pointerId); } catch (_) {}
-    originX = e.clientX;
-    originY = e.clientY;
+    const pt = toLandscapeXY(e.clientX, e.clientY);
+    originX = pt.x;
+    originY = pt.y;
     placeJoyBase(originX, originY);
     joyState.active = true;
     joyState.dx = 0;
@@ -220,16 +235,17 @@
   });
   joyZone.addEventListener('pointermove', (e) => {
     if (e.pointerId !== joyPointerId) return;
-    let dx = e.clientX - originX;
-    let dy = e.clientY - originY;
+    const pt = toLandscapeXY(e.clientX, e.clientY);
+    let dx = pt.x - originX;
+    let dy = pt.y - originY;
     let dist = Math.hypot(dx, dy);
     const ang = Math.atan2(dy, dx);
     if (dist > maxR) {
-      originX = e.clientX - Math.cos(ang) * maxR;
-      originY = e.clientY - Math.sin(ang) * maxR;
+      originX = pt.x - Math.cos(ang) * maxR;
+      originY = pt.y - Math.sin(ang) * maxR;
       placeJoyBase(originX, originY);
-      dx = e.clientX - originX;
-      dy = e.clientY - originY;
+      dx = pt.x - originX;
+      dy = pt.y - originY;
       dist = maxR;
     }
     joyKnob.style.transform = `translate3d(${(Math.cos(ang) * dist).toFixed(1)}px, ${(Math.sin(ang) * dist).toFixed(1)}px, 0)`;
@@ -244,7 +260,6 @@
   joyZone.addEventListener('pointerup', (e) => { if (e.pointerId === joyPointerId) resetJoy(); });
   joyZone.addEventListener('pointercancel', (e) => { if (e.pointerId === joyPointerId) resetJoy(); });
 
-  // Right Camera Viewpoint Touchpad Events
   camZone.addEventListener('pointerdown', (e) => {
     if (camPointerId !== null) return;
     const now = performance.now();
@@ -257,26 +272,26 @@
     lastCamTapAt = now;
     camPointerId = e.pointerId;
     try { camZone.setPointerCapture(e.pointerId); } catch (_) {}
-    camStartX = camLastX = e.clientX;
-    camStartY = camLastY = e.clientY;
+    const pt = toLandscapeXY(e.clientX, e.clientY);
+    camStartX = camLastX = pt.x;
+    camStartY = camLastY = pt.y;
     camState.active = true;
   });
   camZone.addEventListener('pointermove', (e) => {
     if (e.pointerId !== camPointerId) return;
-    const stepDx = e.clientX - camLastX;
-    const stepDy = e.clientY - camLastY;
-    camLastX = e.clientX;
-    camLastY = e.clientY;
+    const pt = toLandscapeXY(e.clientX, e.clientY);
+    const stepDx = pt.x - camLastX;
+    const stepDy = pt.y - camLastY;
+    camLastX = pt.x;
+    camLastY = pt.y;
 
-    // Smooth 360-degree horizontal camera yaw + vertical pitch elevation
     camState.yaw -= stepDx * 0.0135;
-    camState.pitch = Math.max(0.38, Math.min(1.36, camState.pitch + stepDy * 0.0085));
-    // Subtle dynamic zoom coupled to pitch (closer at low action angle, wider at tactical top view)
-    camState.zoom = 0.84 + ((camState.pitch - 0.38) / (1.36 - 0.38)) * 0.32;
+    camState.pitch = Math.max(0.38, Math.min(1.32, camState.pitch + stepDy * 0.0085));
+    camState.zoom = 0.78 + ((camState.pitch - 0.38) / (1.32 - 0.38)) * 0.38;
 
-    const visDx = e.clientX - camStartX;
-    const visDy = e.clientY - camStartY;
-    const visDist = Math.min(36, Math.hypot(visDx, visDy));
+    const visDx = pt.x - camStartX;
+    const visDy = pt.y - camStartY;
+    const visDist = Math.min(34, Math.hypot(visDx, visDy));
     const visAng = Math.atan2(visDy, visDx);
     camKnob.style.transform = `translate3d(${(Math.cos(visAng) * visDist).toFixed(1)}px, ${(Math.sin(visAng) * visDist).toFixed(1)}px, 0)`;
     updateCamReadout();
@@ -284,7 +299,6 @@
   camZone.addEventListener('pointerup', (e) => { if (e.pointerId === camPointerId) resetCamPadKnob(); });
   camZone.addEventListener('pointercancel', (e) => { if (e.pointerId === camPointerId) resetCamPadKnob(); });
 
-  // Quick Camera Preset & Reset Buttons
   document.getElementById('sgrMobCamPreset').addEventListener('pointerdown', (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -298,18 +312,6 @@
     updateCamReadout();
   });
 
-  document.getElementById('sgrMobSpd').addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    const b = document.getElementById('spdBtn');
-    if (b) b.click();
-  });
-  document.getElementById('sgrMobBag').addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    const b = document.getElementById('bagHudBtn');
-    if (b) b.click();
-  });
-
-  // Keyboard Q / E / R support for Camera Rotation & Reset on Desktop
   window.addEventListener('keydown', (e) => {
     const ovOpen = overlayEl && !overlayEl.classList.contains('hidden');
     if (ovOpen) return;

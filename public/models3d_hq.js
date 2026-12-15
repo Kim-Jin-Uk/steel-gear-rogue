@@ -5216,12 +5216,13 @@
       this.H = height;
       this.isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test((typeof navigator !== 'undefined' && navigator.userAgent) || '') ||
         (('ontouchstart' in window) && Math.min(window.innerWidth, window.innerHeight) < 1024);
-      // Orbitable & Tiltable Tactical 3/4 Perspective Camera (Controlled by Right Camera Touchpad!)
+      // Orbitable & Tiltable Tactical 3/4 Perspective Camera (Zoomed closer on mobile so tank is crisp & large!)
       this.yaw = 0;
-      this.pitch = 0.73;
+      this.pitch = this.isMobile ? 0.69 : 0.73;
       this.zoom = 1.0;
       this.fov = 35;
-      this.camLookZOffset = -42;
+      this.distFactor = this.isMobile ? 0.32 : 0.43;
+      this.camLookZOffset = this.isMobile ? -24 : -36;
       this._camLeadX = 0;
       this._camLeadZ = 0;
       this._curCX = 0;
@@ -5255,9 +5256,9 @@
       this._activeFxBuf = [];
 
       const halfFovRad = (this.fov * 0.5) * (Math.PI / 180);
-      this.camDist = (height * 0.54) / Math.tan(halfFovRad);
+      this.camDist = (height * this.distFactor) / Math.tan(halfFovRad);
       const sinP = Math.sin(this.pitch), cosP = Math.cos(this.pitch);
-      this.camera = new THREE.PerspectiveCamera(this.fov, width / Math.max(1, height), 16, 4200);
+      this.camera = new THREE.PerspectiveCamera(this.fov, width / Math.max(1, height), 14, 4200);
       this.camera.position.set(0, this.camDist * sinP, this.camLookZOffset + this.camDist * cosP);
       this.camera.lookAt(0, 0, this.camLookZOffset);
 
@@ -5404,6 +5405,17 @@
     _inView(lx, lz, pad = 0) {
       const maxR = 1180 + pad;
       return (lx * lx + lz * lz) <= (maxR * maxR);
+    }
+
+    resize(width, height) {
+      if (!width || !height) return;
+      this.W = width;
+      this.H = height;
+      const halfFovRad = (this.fov * 0.5) * (Math.PI / 180);
+      this.camDist = (height * this.distFactor) / Math.tan(halfFovRad);
+      this.renderer.setSize(width, height, false);
+      this.camera.aspect = width / Math.max(1, height);
+      this.camera.updateProjectionMatrix();
     }
 
     projectWorld(wx, wy, yLift = 0, seed = 1337) {
@@ -5708,7 +5720,7 @@
       const effDist = this.camDist * this.zoom;
       const sinP = Math.sin(this.pitch), cosP = Math.cos(this.pitch);
       const horizDist = effDist * cosP;
-      const lookAheadMag = 46 * cosP;
+      const lookAheadMag = (this.isMobile ? 26 : 38) * cosP;
       const focusX = px + this._camLeadX - Math.sin(this.yaw) * lookAheadMag;
       const focusY = ph * 0.42;
       const focusZ = pz + this._camLeadZ - Math.cos(this.yaw) * lookAheadMag;
